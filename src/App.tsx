@@ -37,9 +37,11 @@ import { ProcessView } from './components/pages/ProcessView';
 import { PlaceholderPageView } from './components/pages/PlaceholderPageView';
 import { MODULE_RUNNERS } from './navigation/moduleRegistry';
 import { routeToPath, pathToRoute, routeTitle } from './navigation/routeUrl';
+import { useLocale } from './i18n/LocaleContext';
 
 export default function App() {
   // The URL is the source of truth on load; navigateTo keeps it in sync afterwards.
+  const { t } = useLocale();
   const [routeState, setRouteState] = useState<ERPRouteState>(() => pathToRoute(window.location.pathname));
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>(ENTERPRISE_COMPANIES[0].id);
   const [selectedBranchId, setSelectedBranchId] = useState<string>(ENTERPRISE_BRANCHES[0].id);
@@ -358,13 +360,14 @@ export default function App() {
         </div>
 
         {/* Dynamic Viewport Container */}
-        <main className="flex-1 overflow-y-auto py-6 sm:py-8">
+        {/* Module screens are English-only for now, so they stay left to right in Arabic mode (plan A7). */}
+        <main dir="ltr" className="flex-1 overflow-y-auto py-6 sm:py-8">
           <div className="w-[90%] mx-auto">
             <ErrorBoundary
               resetKey={`${routeState.view}|${routeState.moduleId ?? ''}|${routeState.functionalAreaId ?? ''}|${routeState.processId ?? ''}|${routeState.transactionId ?? ''}`}
               onGoHome={() => navigateTo({ view: 'dashboard' })}
             >
-            <Suspense fallback={<div className="py-24 flex flex-col items-center gap-3 text-sm text-slate-500 dark:text-slate-400"><BrandLogo className="h-12 w-auto animate-pulse" alt="" /><span>Loading module…</span></div>}>
+            <Suspense fallback={<div dir="auto" className="py-24 flex flex-col items-center gap-3 text-sm text-slate-500 dark:text-slate-400"><BrandLogo className="h-12 w-auto animate-pulse" alt="" /><span>{t('app.loadingModule')}</span></div>}>
             {/* View 1: Executive Dashboard */}
             {routeState.view === 'dashboard' && (
               <DashboardView

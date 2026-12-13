@@ -88,6 +88,8 @@ Module size (lines / views / store functions), used to size the rollout waves:
 - No grey panels in light theme; brand-indigo primary buttons; light outlined secondary buttons.
 - Chart grid, axes and tooltips follow the theme (CSS variables in `src/index.css`).
 - Brand assets in `public/brand/` (mark, light/dark lockups and wordmarks, app-icon tiles, favicons, social image).
+- English/Arabic switch in the top bar (`src/i18n/`): the shell (sidebar, top bar, breadcrumbs, loading and error panels) and all 17 module names are translated; Arabic flips the page to right to left and is remembered (`artify_erp_locale`). Module screens are still English and stay left to right until each is translated.
+- Top bar no longer squeezes the search box to nothing at 1280px (user name, AI label and shortcut hint show from 1536px).
 
 ## 3. Guiding principles
 
@@ -188,7 +190,7 @@ Built in Phase B, before any business module goes live.
 | A4 ✅ (Finance pilot) | Data adapter seam | Add the `mock`/`http` adapter pattern (section 4.4) to two pilot stores (System Management, Finance) | Pilot stores read through the adapter with no UI change |
 | A5 ✅ (kit + pilots) | Shared form and table kit | react-hook-form + zod form components; one data-table component with sorting, filtering, pagination and virtualised rows | New and refactored screens use the kit |
 | A6 | Money and dates | Central formatting helpers; OMR with 3 decimals; fix screens that show OMR with 2 decimals | Lint rule or test catches raw `toFixed` on money |
-| A7 | Arabic and RTL groundwork | i18n library, string extraction for the shell and navigation, `dir="rtl"` layout check | Shell and sidebar render correctly in Arabic |
+| A7 ✅ (shell) | Arabic and RTL groundwork | i18n library, string extraction for the shell and navigation, `dir="rtl"` layout check | Shell and sidebar render correctly in Arabic |
 | A8 | Accessibility pass | Focus rings, keyboard navigation for tabs, menus and modals, contrast check in both themes | No critical issues in an automated axe scan of every module |
 | A9 | Performance budget | Split the largest chunks, measure bundle per module | Initial JS under an agreed budget; no build size warnings |
 | A10 | Test expansion | Playwright end-to-end for navigation and key flows; screenshot tests in both themes | Runs in CI on every pull request |

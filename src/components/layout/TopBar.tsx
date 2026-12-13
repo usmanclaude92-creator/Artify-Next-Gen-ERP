@@ -19,12 +19,14 @@ import {
   Layers,
   Sun,
   Moon,
-  Menu
+  Menu,
+  Languages
 } from 'lucide-react';
 import { ERPRouteState, ERPUserRole, ERPNotification } from '../../types/erp';
 import { ENTERPRISE_COMPANIES, ENTERPRISE_BRANCHES, MOCK_USER_ROLES, MOCK_SYSTEM_NOTIFICATIONS } from '../../navigation/erpHierarchy';
 import { useTheme } from '../../context/ThemeContext';
 import { BrandLogo } from '../common/BrandLogo';
+import { useLocale } from '@/src/i18n/LocaleContext';
 
 interface TopBarProps {
   currentRoute: ERPRouteState;
@@ -57,6 +59,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenMobileNav
 }) => {
   const { theme, toggleTheme } = useTheme();
+  const { t, toggleLocale } = useLocale();
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
   const [isBranchDropdownOpen, setIsBranchDropdownOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -80,9 +83,9 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Mobile navigation toggle */}
         <button
           onClick={onOpenMobileNav}
-          aria-label="Open navigation menu"
+          aria-label={t('top.openNav')}
           aria-controls="app-sidebar"
-          className="lg:hidden shrink-0 p-2 -ml-1 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="lg:hidden shrink-0 p-2 -ms-1 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           <Menu className="w-4 h-4" />
         </button>
@@ -99,14 +102,14 @@ export const TopBar: React.FC<TopBarProps> = ({
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-slate-50/70 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-xs font-semibold text-slate-800 dark:text-slate-200"
           >
             <Building2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <span className="hidden sm:inline max-w-[140px] xl:max-w-[160px] truncate">{activeCompany.name}</span>
+            <span dir="auto" className="hidden sm:inline max-w-[140px] xl:max-w-[160px] truncate">{activeCompany.name}</span>
             <ChevronDown className="w-3 h-3 text-slate-400 dark:text-slate-500" />
           </button>
 
           {isCompanyDropdownOpen && (
-            <div className="absolute left-0 mt-1.5 w-72 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-1.5 z-40 animate-in fade-in zoom-in-95">
+            <div className="absolute start-0 mt-1.5 w-72 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-1.5 z-40 animate-in fade-in zoom-in-95">
               <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
-                Operating Entities & Subsidiaries
+                {t('top.entities')}
               </div>
               <div className="mt-1 space-y-0.5">
                 {ENTERPRISE_COMPANIES.map(company => (
@@ -116,16 +119,16 @@ export const TopBar: React.FC<TopBarProps> = ({
                       onSelectCompany(company.id);
                       setIsCompanyDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between text-xs transition-colors ${
+                    className={`w-full text-start px-3 py-2 rounded-lg flex items-center justify-between text-xs transition-colors ${
                       company.id === selectedCompanyId
                         ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold'
                         : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <div>
-                      <p className="truncate font-medium">{company.name}</p>
+                      <p dir="auto" className="truncate font-medium">{company.name}</p>
                       <p className="text-[10px] text-slate-400 dark:text-slate-500">
-                        {company.country} • Currency: {company.currency}
+                        {company.country} • {t('top.currency')}: {company.currency}
                       </p>
                     </div>
                     <span className="font-mono text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400">
@@ -150,14 +153,14 @@ export const TopBar: React.FC<TopBarProps> = ({
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-slate-50/70 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-xs text-slate-700 dark:text-slate-300 font-medium"
           >
             <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="max-w-[130px] truncate">{activeBranch.name}</span>
+            <span dir="auto" className="max-w-[130px] truncate">{activeBranch.name}</span>
             <ChevronDown className="w-3 h-3 text-slate-400 dark:text-slate-500" />
           </button>
 
           {isBranchDropdownOpen && (
-            <div className="absolute left-0 mt-1.5 w-64 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-1.5 z-40 animate-in fade-in zoom-in-95">
+            <div className="absolute start-0 mt-1.5 w-64 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-1.5 z-40 animate-in fade-in zoom-in-95">
               <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
-                Operating Site & Branch
+                {t('top.branches')}
               </div>
               <div className="mt-1 space-y-0.5">
                 {ENTERPRISE_BRANCHES.map(branch => (
@@ -167,13 +170,13 @@ export const TopBar: React.FC<TopBarProps> = ({
                       onSelectBranch(branch.id);
                       setIsBranchDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between text-xs transition-colors ${
+                    className={`w-full text-start px-3 py-2 rounded-lg flex items-center justify-between text-xs transition-colors ${
                       branch.id === selectedBranchId
                         ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold'
                         : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                     }`}
                   >
-                    <span className="truncate">{branch.name}</span>
+                    <span dir="auto" className="truncate">{branch.name}</span>
                     <span className="font-mono text-[10px] bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded text-slate-500 dark:text-slate-400">
                       {branch.code}
                     </span>
@@ -194,7 +197,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
           <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/80 rounded-md text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
             <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-            <span>Phase 1 Architecture Active</span>
+            <span>{t('top.phaseActive')}</span>
           </div>
         </div>
       </div>
@@ -207,9 +210,9 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           <div className="flex items-center gap-2 truncate">
             <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
-            <span className="truncate"><span className="hidden sm:inline">Search 17 Modules, Vouchers, Reports...</span><span className="sm:hidden">Search</span></span>
+            <span className="truncate"><span className="hidden sm:inline">{t('top.searchLong')}</span><span className="sm:hidden">{t('top.searchShort')}</span></span>
           </div>
-          <kbd className="hidden xl:inline-flex shrink-0 whitespace-nowrap items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">
+          <kbd dir="ltr" className="hidden 2xl:inline-flex shrink-0 whitespace-nowrap items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">
             ⌘K / Ctrl+K
           </kbd>
         </button>
@@ -217,13 +220,26 @@ export const TopBar: React.FC<TopBarProps> = ({
 
       {/* Right Section: Theme Toggle, AI Button, Approvals, Tasks, Notifications, Profile */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Language Toggle (English / Arabic) */}
+        <button
+          id="locale-toggle-btn"
+          type="button"
+          onClick={toggleLocale}
+          title={t('top.language')}
+          aria-label={t('top.language')}
+          className="p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/70 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer"
+        >
+          <Languages className="w-4 h-4" />
+          <span className="hidden sm:inline text-[11px] font-bold leading-none">{t('top.languageShort')}</span>
+        </button>
+
         {/* Theme Toggle Button */}
         <button
           id="theme-toggle-btn"
           type="button"
           onClick={toggleTheme}
-          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          title={theme === 'dark' ? t('top.lightMode') : t('top.darkMode')}
+          aria-label={theme === 'dark' ? t('top.lightMode') : t('top.darkMode')}
           className="p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/70 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-all flex items-center justify-center cursor-pointer group"
         >
           {theme === 'dark' ? (
@@ -236,10 +252,12 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* AI Command Center Launcher */}
         <button
           onClick={() => onNavigate({ view: 'ai' })}
+          title={t('top.aiCommand')}
+          aria-label={t('top.aiCommand')}
           className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5 text-indigo-200" />
-          <span className="hidden xl:inline">AI Command</span>
+          <span className="hidden 2xl:inline">{t('top.aiCommand')}</span>
         </button>
 
         {/* Approvals Quick Button */}
@@ -251,31 +269,32 @@ export const TopBar: React.FC<TopBarProps> = ({
               setIsUserDropdownOpen(false);
               setIsCompanyDropdownOpen(false);
             }}
-            title="Pending Approvals"
+            title={t('top.pendingApprovals')}
+            aria-label={t('top.pendingApprovals')}
             className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg relative transition-colors"
           >
             <CheckCircle2 className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"></span>
+            <span className="absolute top-1 end-1 w-2 h-2 rounded-full bg-amber-500"></span>
           </button>
 
           {isApprovalsOpen && (
-            <div className="absolute right-0 mt-1.5 w-80 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-3 z-40 animate-in fade-in zoom-in-95">
+            <div className="absolute end-0 mt-1.5 w-80 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-3 z-40 animate-in fade-in zoom-in-95">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                 <span className="font-semibold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
-                  Executive Approval Queue
+                  {t('top.approvalQueue')}
                 </span>
                 <span className="text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 px-1.5 py-0.5 rounded-full">
-                  2 Pending
+                  {t('top.pendingCount', { count: 2 })}
                 </span>
               </div>
               <div className="mt-2 space-y-2 text-xs">
                 <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
                   <div className="flex justify-between font-semibold text-slate-800 dark:text-slate-200">
-                    <span>Payment Run #PR-2026-088</span>
+                    <span dir="auto">Payment Run #PR-2026-088</span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-mono">OMR 142,500</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Banking & Treasury • Dual CFO Signature Required</p>
+                  <p dir="auto" className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Banking & Treasury • Dual CFO Signature Required</p>
                   <div className="mt-2 flex gap-1.5">
                     <button
                       onClick={() => {
@@ -284,17 +303,17 @@ export const TopBar: React.FC<TopBarProps> = ({
                       }}
                       className="px-2 py-1 bg-indigo-600 text-white rounded text-[11px] font-medium hover:bg-indigo-700"
                     >
-                      View Approval
+                      {t('top.viewApproval')}
                     </button>
                   </div>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
                   <div className="flex justify-between font-semibold text-slate-800 dark:text-slate-200">
-                    <span>Subcontract Variation #VO-04</span>
+                    <span dir="auto">Subcontract Variation #VO-04</span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-mono">OMR 38,000</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Construction • Muscat Marina Tower</p>
+                  <p dir="auto" className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Construction • Muscat Marina Tower</p>
                   <div className="mt-2 flex gap-1.5">
                     <button
                       onClick={() => {
@@ -303,7 +322,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                       }}
                       className="px-2 py-1 bg-indigo-600 text-white rounded text-[11px] font-medium hover:bg-indigo-700"
                     >
-                      View Approval
+                      {t('top.viewApproval')}
                     </button>
                   </div>
                 </div>
@@ -321,23 +340,24 @@ export const TopBar: React.FC<TopBarProps> = ({
               setIsUserDropdownOpen(false);
               setIsCompanyDropdownOpen(false);
             }}
-            title="Notifications"
+            title={t('top.notifications')}
+            aria-label={t('top.notifications')}
             className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg relative transition-colors"
           >
             <Bell className="w-4 h-4" />
             {unreadNotifCount > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500"></span>
+              <span className="absolute top-1 end-1 w-2 h-2 rounded-full bg-rose-500"></span>
             )}
           </button>
 
           {isNotificationsOpen && (
-            <div className="absolute right-0 mt-1.5 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-3 z-40 animate-in fade-in zoom-in-95">
+            <div className="absolute end-0 mt-1.5 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-3 z-40 animate-in fade-in zoom-in-95">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-xs text-slate-900 dark:text-slate-100">System Notifications</span>
+                  <span className="font-semibold text-xs text-slate-900 dark:text-slate-100">{t('top.systemNotifications')}</span>
                   {unreadNotifCount > 0 && (
                     <span className="text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded-full">
-                      {unreadNotifCount} New
+                      {t('top.newCount', { count: unreadNotifCount })}
                     </span>
                   )}
                 </div>
@@ -345,7 +365,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   onClick={markAllRead}
                   className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-medium cursor-pointer"
                 >
-                  Mark all read
+                  {t('top.markAllRead')}
                 </button>
               </div>
 
@@ -367,8 +387,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                       }`}
                     ></span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900 dark:text-slate-100 text-xs">{notif.title}</p>
-                      <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5 leading-relaxed">{notif.message}</p>
+                      <p dir="auto" className="font-semibold text-slate-900 dark:text-slate-100 text-xs">{notif.title}</p>
+                      <p dir="auto" className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5 leading-relaxed">{notif.message}</p>
                       <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 mt-1">
                         <span>{notif.moduleRef}</span>
                         <span>{notif.timestamp}</span>
@@ -390,29 +410,29 @@ export const TopBar: React.FC<TopBarProps> = ({
               setIsApprovalsOpen(false);
               setIsCompanyDropdownOpen(false);
             }}
-            className="flex items-center gap-2 p-1 pl-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-xs"
+            className="flex items-center gap-2 p-1 ps-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-xs"
           >
             <div className="w-6 h-6 rounded-md bg-indigo-600 text-white font-bold text-[11px] flex items-center justify-center">
               {activeRole.avatar}
             </div>
-            <div className="text-left hidden xl:block">
-              <p className="font-semibold text-slate-800 dark:text-slate-200 text-xs leading-none">{activeRole.name}</p>
-              <p className="text-[10px] text-slate-400 dark:text-slate-500 leading-none mt-0.5">{activeRole.title}</p>
+            <div className="text-start hidden 2xl:block">
+              <p className="font-semibold text-slate-800 dark:text-slate-200 text-xs leading-none" dir="auto">{activeRole.name}</p>
+              <p className="text-[10px] text-slate-400 dark:text-slate-500 leading-none mt-0.5" dir="auto">{activeRole.title}</p>
             </div>
             <ChevronDown className="w-3 h-3 text-slate-400 dark:text-slate-500" />
           </button>
 
           {isUserDropdownOpen && (
-            <div className="absolute right-0 mt-1.5 w-72 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-2 z-40 animate-in fade-in zoom-in-95">
+            <div className="absolute end-0 mt-1.5 w-72 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-2 z-40 animate-in fade-in zoom-in-95">
               <div className="p-2 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-100 dark:border-slate-700/60">
-                <p className="font-bold text-xs text-slate-900 dark:text-slate-100">{activeRole.name}</p>
-                <p className="text-xs text-slate-600 dark:text-slate-400">{activeRole.title}</p>
-                <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium mt-1">Department: {activeRole.department}</p>
+                <p dir="auto" className="font-bold text-xs text-slate-900 dark:text-slate-100">{activeRole.name}</p>
+                <p dir="auto" className="text-xs text-slate-600 dark:text-slate-400">{activeRole.title}</p>
+                <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium mt-1">{t('top.department')}: {activeRole.department}</p>
               </div>
 
               <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
-                  Switch Executive Role (Simulate Persona)
+                  {t('top.switchRole')}
                 </p>
                 <div className="space-y-0.5">
                   {MOCK_USER_ROLES.map(role => (
@@ -422,7 +442,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                         onSelectRole(role);
                         setIsUserDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs transition-colors ${
+                      className={`w-full text-start px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-xs transition-colors ${
                         role.id === activeRole.id
                           ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold'
                           : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'
@@ -432,8 +452,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                         {role.avatar}
                       </span>
                       <div className="truncate">
-                        <p className="font-medium truncate">{role.name}</p>
-                        <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">{role.title}</p>
+                        <p dir="auto" className="font-medium truncate">{role.name}</p>
+                        <p dir="auto" className="text-[10px] text-slate-400 dark:text-slate-500 truncate">{role.title}</p>
                       </div>
                     </button>
                   ))}
@@ -446,10 +466,10 @@ export const TopBar: React.FC<TopBarProps> = ({
                     onOpenPermissionsModal();
                     setIsUserDropdownOpen(false);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2 font-medium"
+                  className="w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2 font-medium"
                 >
                   <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
-                  <span>Inspect Enterprise Permission Matrix</span>
+                  <span>{t('top.permissionMatrix')}</span>
                 </button>
               </div>
             </div>
