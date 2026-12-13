@@ -49,6 +49,7 @@ New modules or features should follow this same shape rather than introducing a 
 - `mockRandom.ts` — seeded RNG for seed data and mock IDs. Use it instead of `Math.random` so data stays stable across reloads and tests.
 - `BrandLogo.tsx` — variants `mark` (colour "A" glyph, both themes), `wordmark`, `lockup`, `tile` (these three swap light/dark artwork with the theme). Assets live in `public/brand/`.
 - `BrandWatermark.tsx` — faint branding inside hero/header panels. The parent needs `relative overflow-hidden isolate`; the watermark sits behind content (`-z-10`). Use a different `variant` for each panel on the same page.
+- `ErrorBoundary.tsx` — wraps the routed view in `App.tsx`; a crashing view shows a recovery panel and resets on navigation.
 - `useMediaQuery.ts` — drives the responsive shell (drawer sidebar below 1024px).
 
 **Theming:** class-based dark mode via `@variant dark` in `src/index.css`. Every colour class needs a light value and a `dark:` twin. Light theme uses light panels (no dark cards, no `bg-slate-900/10`-style grey tints); primary buttons are `bg-indigo-600 hover:bg-indigo-700 text-white` in both themes; secondary buttons are white/outlined in light and `dark:bg-slate-800` in dark. Recharts grid lines, axes and tooltips are themed by CSS variables in `src/index.css` (`--chart-*`); don't hardcode grid/axis/tooltip colours in charts, and pick series colours that are visible on both backgrounds.
