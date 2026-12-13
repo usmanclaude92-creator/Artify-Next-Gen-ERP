@@ -19,17 +19,17 @@ npm test         # vitest run (jsdom + Testing Library)
 npm run clean    # rm -rf dist server.js
 ```
 
-Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `mockRandom.test.ts` covers the seeded RNG. The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, after a frozen `bun install`, on every push to `main` and every pull request.
+Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; plus unit tests for money formatting, the error boundary and the seeded RNG. The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, after a frozen `bun install`, on every push to `main` and every pull request.
 
 ## Architecture
 
-**Stack:** React 19 + TypeScript + Vite 6 + Tailwind CSS 4 (`@tailwindcss/vite` plugin, no `tailwind.config`). No router library — navigation is hand-rolled state. `@google/genai` is a listed dependency for planned AI features but is not currently called anywhere in `src/`; treat AI Command Center / `*AIAssistantModal` / `*AICopilotModal` components as UI shells until real Gemini calls are added.
+**Stack:** React 19 + TypeScript + Vite 6 + Tailwind CSS 4 (`@tailwindcss/vite` plugin, no `tailwind.config`). No router library — navigation is a small hand-rolled router (route state synced to the URL with the History API). `@google/genai` is a listed dependency for planned AI features but is not currently called anywhere in `src/`; treat AI Command Center / `*AIAssistantModal` / `*AICopilotModal` components as UI shells until real Gemini calls are added.
 
 **Entry point:** `index.html` → `src/main.tsx` → `ThemeProvider` (`src/context/ThemeContext.tsx`, class-based dark mode, persisted to `localStorage['artify_erp_theme']`) → `src/App.tsx`. `main.tsx` also mounts `FeedbackHost` for toasts and confirm dialogs.
 
-**Navigation model (4 levels):** Module → Functional Area → Process → Transaction, typed in `src/types/erp.ts` (`ERPModule` → `ERPFunctionalArea` → `ERPProcess` → `ERPTransaction`) and driven entirely by static data in `src/navigation/data/modules_01_05.ts`, `modules_06_10.ts`, `modules_11_17.ts`, aggregated by `src/navigation/erpHierarchy.ts` into `ERP_MODULES` plus a flattened `ERP_SEARCH_INDEX` (powers the Ctrl/Cmd+K global search modal). Current route is a plain `ERPRouteState` object (`{ view, moduleId?, functionalAreaId?, processId?, transactionId? }`) held in `App.tsx` state — there is no URL routing.
+**Navigation model (4 levels):** Module → Functional Area → Process → Transaction, typed in `src/types/erp.ts` (`ERPModule` → `ERPFunctionalArea` → `ERPProcess` → `ERPTransaction`) and driven entirely by static data in `src/navigation/data/modules_01_05.ts`, `modules_06_10.ts`, `modules_11_17.ts`, aggregated by `src/navigation/erpHierarchy.ts` into `ERP_MODULES` plus a flattened `ERP_SEARCH_INDEX` (powers the Ctrl/Cmd+K global search modal). Current route is a plain `ERPRouteState` object (`{ view, moduleId?, functionalAreaId?, processId?, transactionId? }`) held in `App.tsx` state and mirrored in the URL by `src/navigation/routeUrl.ts`: `/` dashboard, `/ai` AI Command Center, `/m/:module/:area/:process/:transaction` (ids from the navigation data). `App.tsx` reads the URL on load, `navigateTo` pushes history entries, and a `popstate` listener handles back/forward; unknown ids fall back to the deepest valid level. `vercel.json` rewrites all paths to `index.html` so deep links work in production. Always navigate through `navigateTo`/`onNavigate`, never by setting `window.location`.
 
-**`App.tsx` dispatch pattern:** for each of the four route views (`module`, `functional_area`, `process`, `transaction`), `App.tsx` branches on `activeModule.id` and renders that module's `*ModuleRunner` component, falling back to a generic `ModuleLandingView`/`FunctionalAreaView`/`ProcessView` for modules without a custom runner. Runners are loaded with `React.lazy` inside a `Suspense` fallback. This produces a long, repetitive but consistent block (~1850 lines) — when wiring in a new module runner, add a matching `else if (activeModule.id === '<id>')` branch at all four levels rather than restructuring the dispatch.
+**Module runner registry:** `src/navigation/moduleRegistry.ts` maps each module id to its lazily-loaded `*ModuleRunner` (`MODULE_RUNNERS`) with a shared `ModuleRunnerProps` type. `App.tsx` (`renderHierarchyView`) renders the registered runner at all four levels (module, functional area, process, transaction), keyed by level so moving between levels remounts it, and falls back to the generic `ModuleLandingView`/`FunctionalAreaView`/`ProcessView`/`PlaceholderPageView` for modules without one. To add a module runner, add one entry to `MODULE_RUNNERS`; `src/test/appRouting.test.tsx` fails if a module in the navigation data has no runner.
 
 **Per-module structure** (`src/modules/<module>/`), consistent across all 17 modules:
 - `<Module>ModuleRunner.tsx` — module entry point / section switcher, reads its store via the module's hook.
@@ -62,7 +62,7 @@ New modules or features should follow this same shape rather than introducing a 
 
 - Match the existing per-module structure (`ModuleRunner` + `services/<module>Store.tsx` + `types/` + `components/<area>/`) — don't invent a parallel pattern for a single module.
 - Keep mock data and business logic inside the module's store/`data/` files, not inside view components.
-- Wire any new module that needs a custom runner into `App.tsx`'s existing per-view branch pattern (all four route levels), matching the surrounding style.
+- Register any new module runner in `src/navigation/moduleRegistry.ts`; don't add per-module branches to `App.tsx`.
 - Use the `@/` alias for root-relative imports.
 - Check new or changed UI in both light and dark themes and at mobile width.
 - Keep store functions typed with full payload types (`Omit<T, 'id' | ...>`), not `Partial<...>` or `any`, so view/store mismatches fail `tsc` instead of crashing at runtime.
@@ -75,10 +75,10 @@ New modules or features should follow this same shape rather than introducing a 
 
 ## Token-saving rules
 
-- `src/App.tsx` (~1850 lines) and the three `src/navigation/data/modules_*.ts` files (~1000+ lines each) are long and highly repetitive. Don't read them in full — use `Grep` for the specific module id/branch you need, or read a small representative slice, then generalize the pattern.
+- The three `src/navigation/data/modules_*.ts` files (~1000+ lines each) are long and highly repetitive. Don't read them in full — use `Grep` for the specific module id you need, or read a small representative slice, then generalize the pattern.
 - Module store files (e.g. `financeStore.tsx`, ~1000 lines) are mostly large mock-data literals (chart of accounts, etc.) followed by a small amount of actual logic near the bottom — grep for the function/hook you need rather than reading the whole file.
 - Don't re-read a file immediately after editing it to "confirm" the change.
 
 ## Scope discipline
 
-Modify only the files needed for the current task. Do not refactor unrelated modules, reformat untouched files, or "fix" the repetitive `App.tsx` dispatch pattern as a side effect of an unrelated change.
+Modify only the files needed for the current task. Do not refactor unrelated modules or reformat untouched files as a side effect of an unrelated change.

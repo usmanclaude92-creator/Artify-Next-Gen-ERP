@@ -38,7 +38,7 @@ Effort figures in this plan are planning estimates for sequencing and budgeting,
 | --- | --- |
 | Size | 17 modules, about 154k lines of TypeScript/TSX, 145 view components, about 550 store functions |
 | Modules | Each has a `ModuleRunner`, a context store (`services/<module>Store.tsx`), types, views and seed data |
-| Navigation | Module → Functional Area → Process → Transaction, held in React state; no URL routing; Ctrl/Cmd+K search |
+| Navigation | Module → Functional Area → Process → Transaction with shareable URLs (`/m/:module/...`), back/forward and deep links; Ctrl/Cmd+K search |
 | Loading | Module runners are lazy-loaded with a branded loading state |
 | Layout | Responsive shell: drawer sidebar below 1024px, collapsible sidebar on desktop |
 | Theme | Paired light and dark styling everywhere; theme-aware chart chrome |
@@ -182,8 +182,8 @@ Built in Phase B, before any business module goes live.
 
 | # | Task | Details | Done when |
 | --- | --- | --- | --- |
-| A1 | URL routing | Map the 4-level hierarchy to `/m/:module/:area?/:process?/:txn?`; deep links, back/forward, open in new tab | Every page has a shareable URL; refresh keeps the page |
-| A2 | Module registry | Replace the repeated per-module branches in `App.tsx` (about 1,850 lines) with a registry of lazy runners | `App.tsx` under 400 lines; adding a module is one registry entry |
+| A1 ✅ | URL routing | Map the 4-level hierarchy to `/m/:module/:area?/:process?/:txn?`; deep links, back/forward, open in new tab | Every page has a shareable URL; refresh keeps the page |
+| A2 ✅ | Module registry | Replace the repeated per-module branches in `App.tsx` (about 1,850 lines) with a registry of lazy runners | `App.tsx` under 400 lines; adding a module is one registry entry |
 | A3 ✅ | Error boundaries | One per module runner, with a friendly fallback and error reporting hook | A thrown error in one view does not blank the app |
 | A4 | Data adapter seam | Add the `mock`/`http` adapter pattern (section 4.4) to two pilot stores (System Management, Finance) | Pilot stores read through the adapter with no UI change |
 | A5 | Shared form and table kit | react-hook-form + zod form components; one data-table component with sorting, filtering, pagination and virtualised rows | New and refactored screens use the kit |
@@ -432,7 +432,7 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 - [ ] Accessibility pass (focus, keyboard, contrast).
 
 ### Priority 3: maintainability
-- [ ] Module registry to shrink `App.tsx` (Phase A, task A2).
+- [x] Module registry to shrink `App.tsx` (Phase A, task A2): 1,857 → about 400 lines.
 - [ ] Move remaining seed data out of store files into `data/`.
 - [ ] Interaction tests for create, approve and post flows.
 
@@ -452,7 +452,7 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 ## 17. Conventions to keep
 
 - Per-module structure: `ModuleRunner` + `services/<module>Store.tsx` + `types/` + `components/<area>/` + `data/`.
-- Until the registry (A2) lands, wire new runners into all four route levels in `App.tsx`.
+- Register new module runners in `src/navigation/moduleRegistry.ts` (one entry); navigate only through `navigateTo`/`onNavigate` so the URL stays in sync.
 - Every colour class has a light and a dark variant; check both themes before pushing.
 - Use `BrandLogo` and `BrandWatermark` for branding; never repeat a watermark artwork on one page.
 - Use `notify` and `confirmAction` from `Feedback.tsx` for user feedback.
