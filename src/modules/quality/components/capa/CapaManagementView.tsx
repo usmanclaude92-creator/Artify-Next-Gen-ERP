@@ -23,6 +23,7 @@ import {
   X,
   FileText
 } from 'lucide-react';
+import { TextField, SelectField, TextAreaField } from '@/src/components/common/FormField';
 
 export const CapaManagementView: React.FC = () => {
   const { capas, ncrs, fmeaRecords, addCAPA, addFmeaItem } = useQualityStore();
@@ -542,64 +543,43 @@ export const CapaManagementView: React.FC = () => {
             </div>
 
             <form onSubmit={handleCreateCapa} className="space-y-4 text-xs">
-              <div>
-                <label className="text-slate-600 dark:text-slate-400 block mb-1">CAPA Title *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Recurring bore diameter drift on CNC Line 2"
-                  value={capaForm.title}
-                  onChange={e => setCapaForm({ ...capaForm, title: e.target.value })}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
-                />
-              </div>
+              <TextField
+                label="CAPA Title"
+                required
+                placeholder="e.g. Recurring bore diameter drift on CNC Line 2"
+                value={capaForm.title}
+                onChange={e => setCapaForm({ ...capaForm, title: e.target.value })}
+              />
 
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-slate-600 dark:text-slate-400 block mb-1">Linked NCR</label>
-                  <select
-                    value={capaForm.linkedNcrId}
-                    onChange={e => setCapaForm({ ...capaForm, linkedNcrId: e.target.value })}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
-                  >
-                    <option value="">— Not linked —</option>
-                    {ncrs.map(n => (
-                      <option key={n.id} value={n.id}>{n.ncrNumber} — {n.title}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-slate-600 dark:text-slate-400 block mb-1">Target Resolution Date</label>
-                  <input
-                    type="date"
-                    value={capaForm.targetResolutionDate}
-                    onChange={e => setCapaForm({ ...capaForm, targetResolutionDate: e.target.value })}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-slate-600 dark:text-slate-400 block mb-1">CAPA Champion</label>
-                <input
-                  type="text"
-                  value={capaForm.championName}
-                  onChange={e => setCapaForm({ ...capaForm, championName: e.target.value })}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
+                <SelectField
+                  label="Linked NCR"
+                  value={capaForm.linkedNcrId}
+                  onChange={e => setCapaForm({ ...capaForm, linkedNcrId: e.target.value })}
+                  placeholder="— Not linked —"
+                  options={ncrs.map(n => ({ value: n.id, label: `${n.ncrNumber} — ${n.title}` }))}
+                />
+                <TextField
+                  label="Target Resolution Date"
+                  type="date"
+                  value={capaForm.targetResolutionDate}
+                  onChange={e => setCapaForm({ ...capaForm, targetResolutionDate: e.target.value })}
                 />
               </div>
 
-              <div>
-                <label className="text-slate-600 dark:text-slate-400 block mb-1">D2 Problem Statement *</label>
-                <textarea
-                  rows={3}
-                  required
-                  value={capaForm.problemStatement}
-                  onChange={e => setCapaForm({ ...capaForm, problemStatement: e.target.value })}
-                  placeholder="What is wrong, where, when, and how big is the problem?"
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
-                />
-              </div>
+              <TextField
+                label="CAPA Champion"
+                value={capaForm.championName}
+                onChange={e => setCapaForm({ ...capaForm, championName: e.target.value })}
+              />
+
+              <TextAreaField
+                label="D2 Problem Statement"
+                required
+                hint="What is wrong, where, when, and how big is the problem?"
+                value={capaForm.problemStatement}
+                onChange={e => setCapaForm({ ...capaForm, problemStatement: e.target.value })}
+              />
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
                 <button

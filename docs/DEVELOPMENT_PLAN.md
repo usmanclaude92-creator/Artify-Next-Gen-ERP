@@ -186,7 +186,7 @@ Built in Phase B, before any business module goes live.
 | A2 ✅ | Module registry | Replace the repeated per-module branches in `App.tsx` (about 1,850 lines) with a registry of lazy runners | `App.tsx` under 400 lines; adding a module is one registry entry |
 | A3 ✅ | Error boundaries | One per module runner, with a friendly fallback and error reporting hook | A thrown error in one view does not blank the app |
 | A4 ✅ (Finance pilot) | Data adapter seam | Add the `mock`/`http` adapter pattern (section 4.4) to two pilot stores (System Management, Finance) | Pilot stores read through the adapter with no UI change |
-| A5 | Shared form and table kit | react-hook-form + zod form components; one data-table component with sorting, filtering, pagination and virtualised rows | New and refactored screens use the kit |
+| A5 ✅ (kit + pilots) | Shared form and table kit | react-hook-form + zod form components; one data-table component with sorting, filtering, pagination and virtualised rows | New and refactored screens use the kit |
 | A6 | Money and dates | Central formatting helpers; OMR with 3 decimals; fix screens that show OMR with 2 decimals | Lint rule or test catches raw `toFixed` on money |
 | A7 | Arabic and RTL groundwork | i18n library, string extraction for the shell and navigation, `dir="rtl"` layout check | Shell and sidebar render correctly in Arabic |
 | A8 | Accessibility pass | Focus rings, keyboard navigation for tabs, menus and modals, contrast check in both themes | No critical issues in an automated axe scan of every module |

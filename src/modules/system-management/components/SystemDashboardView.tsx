@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { useSystemManagement } from '../services/systemManagementStore';
 import { MetricCard } from './common/MetricCard';
-import { StatusBadge } from './common/StatusBadge';
+import { StatusBadge } from '@/src/components/common/StatusBadge';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
 
 interface SystemDashboardViewProps {

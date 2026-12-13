@@ -51,6 +51,9 @@ New modules or features should follow this same shape rather than introducing a 
 - `mockRandom.ts` — seeded RNG for seed data and mock IDs. Use it instead of `Math.random` so data stays stable across reloads and tests.
 - `BrandLogo.tsx` — variants `mark` (colour "A" glyph, both themes), `wordmark`, `lockup`, `tile` (these three swap light/dark artwork with the theme). Assets live in `public/brand/`.
 - `BrandWatermark.tsx` — faint branding inside hero/header panels. The parent needs `relative overflow-hidden isolate`; the watermark sits behind content (`-z-10`). Use a different `variant` for each panel on the same page.
+- `DataTable.tsx` — shared table with search, sortable columns (numeric-aware), filters, pagination, column toggle, CSV export and batch actions. Use it for list screens instead of hand-built `<table>`s.
+- `FormModal.tsx` — standard modal form (title, body, Cancel/Save footer; omit `onSubmit` when the body has its own buttons). `StatusBadge.tsx` — status pill.
+- `FormField.tsx` — `TextField`, `SelectField`, `TextAreaField` (label, required marker, hint, error, aria wiring) and `requiredErrors()` for simple required-field validation.
 - `ErrorBoundary.tsx` — wraps the routed view in `App.tsx`; a crashing view shows a recovery panel and resets on navigation.
 - `useMediaQuery.ts` — drives the responsive shell (drawer sidebar below 1024px).
 

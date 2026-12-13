@@ -17,10 +17,10 @@ import {
   Compass
 } from 'lucide-react';
 import { useSystemManagement } from '../services/systemManagementStore';
-import { DataTable, ColumnDef } from './common/DataTable';
-import { StatusBadge } from './common/StatusBadge';
+import { DataTable, ColumnDef } from '@/src/components/common/DataTable';
+import { StatusBadge } from '@/src/components/common/StatusBadge';
 import { MetricCard } from './common/MetricCard';
-import { FormModal } from './common/FormModal';
+import { FormModal } from '@/src/components/common/FormModal';
 import { GroupHoldingManagementView } from './GroupHoldingManagementView';
 import { CompanySetupManagementView } from './CompanySetupManagementView';
 import { Company, Branch, Department, Location, OperatingUnit } from '../types';

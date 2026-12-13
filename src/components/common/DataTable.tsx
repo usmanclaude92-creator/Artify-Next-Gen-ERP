@@ -105,7 +105,10 @@ export function DataTable<T extends Record<string, any>>({
         if (valA === valB) return 0;
         if (valA === null || valA === undefined) return 1;
         if (valB === null || valB === undefined) return -1;
-        const comp = String(valA).localeCompare(String(valB), undefined, { numeric: true });
+        const comp =
+          typeof valA === 'number' && typeof valB === 'number'
+            ? valA - valB
+            : String(valA).localeCompare(String(valB), undefined, { numeric: true });
         return sortDirection === 'asc' ? comp : -comp;
       });
     }

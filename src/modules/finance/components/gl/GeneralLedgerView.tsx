@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
-import { JournalEntry, JournalLine } from '../../types/financeTypes';
+import { ChartOfAccount, JournalEntry, JournalLine } from '../../types/financeTypes';
 import {
   BookOpen,
   Plus,
@@ -28,6 +28,7 @@ import {
   DollarSign
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import { DataTable } from '@/src/components/common/DataTable';
 import { formatAmount, formatMoney } from '@/src/utils/money';
 
 export const GeneralLedgerView: React.FC = () => {
@@ -42,7 +43,6 @@ export const GeneralLedgerView: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<'coa' | 'journals' | 'recurring' | 'gl-inquiry'>('journals');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedClass, setSelectedClass] = useState<string>('ALL');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedAccountId, setSelectedAccountId] = useState<string>('coa-1011');
 
@@ -112,11 +112,6 @@ export const GeneralLedgerView: React.FC = () => {
   };
 
   // Filtered COA
-  const filteredAccounts = chartOfAccounts.filter(acc => {
-    const matchesSearch = acc.name.toLowerCase().includes(searchTerm.toLowerCase()) || acc.code.includes(searchTerm);
-    const matchesClass = selectedClass === 'ALL' || acc.accountClass === selectedClass;
-    return matchesSearch && matchesClass;
-  });
 
   // Selected Account for GL Inquiry
   const selectedAccount = chartOfAccounts.find(a => a.id === selectedAccountId) || chartOfAccounts[2];
@@ -331,97 +326,94 @@ export const GeneralLedgerView: React.FC = () => {
 
       {/* Tab 2: Chart of Accounts */}
       {activeTab === 'coa' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <div className="flex items-center gap-2">
-              {['ALL', 'ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE'].map(cls => (
-                <button
-                  key={cls}
-                  onClick={() => setSelectedClass(cls)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    selectedClass === cls
-                      ? 'bg-indigo-600 text-white dark:bg-white dark:text-slate-900'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {cls}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative w-full sm:w-72">
-              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-600 dark:text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search account code or name..."
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs"
-              />
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
-                    <th className="py-3 px-4">Account Code</th>
-                    <th className="py-3 px-4">Account Title</th>
-                    <th className="py-3 px-4">Class</th>
-                    <th className="py-3 px-4">Type / Level</th>
-                    <th className="py-3 px-4 text-right">Debit Movement</th>
-                    <th className="py-3 px-4 text-right">Credit Movement</th>
-                    <th className="py-3 px-4 text-right">Closing Balance</th>
-                    <th className="py-3 px-4 text-center">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {filteredAccounts.map(acc => (
-                    <tr
-                      key={acc.id}
-                      className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors ${
-                        acc.level === 1 ? 'bg-slate-50/50 dark:bg-slate-800/20 font-bold' : ''
-                      }`}
-                    >
-                      <td className="py-3 px-4 font-mono font-bold text-slate-900 dark:text-white">
-                        {acc.code}
-                      </td>
-                      <td className="py-3 px-4">
-                        <div style={{ paddingLeft: `${(acc.level - 1) * 16}px` }} className="flex items-center gap-2">
-                          {acc.level > 1 && <ChevronRight className="w-3 h-3 text-slate-600 dark:text-slate-400 shrink-0" />}
-                          <span className={acc.level === 1 ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300'}>
-                            {acc.name}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                          {acc.accountClass}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                        Level {acc.level} ({acc.subClass})
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-700 dark:text-slate-300">
-                        {acc.currentDebit > 0 ? `${currency} ${formatAmount(acc.currentDebit)}` : '-'}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-700 dark:text-slate-300">
-                        {acc.currentCredit > 0 ? `${currency} ${formatAmount(acc.currentCredit)}` : '-'}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                        {currency} {formatAmount(acc.closingBalance)}
-                      </td>
-                      <td className="py-3 px-4 text-center">
-                        <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        <DataTable<ChartOfAccount>
+          title="IFRS Chart of Accounts"
+          subtitle="Control accounts roll up their sub-accounts; balances in natural sign"
+          data={chartOfAccounts}
+          keyExtractor={acc => acc.id}
+          searchPlaceholder="Search account code or name..."
+          exportFileName="chart-of-accounts"
+          filterOptions={[
+            {
+              key: 'accountClass',
+              label: 'Class',
+              options: ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE'].map(c => ({ value: c, label: c })),
+              filterFn: (acc, value) => acc.accountClass === value
+            }
+          ]}
+          columns={[
+            {
+              key: 'code',
+              header: 'Account Code',
+              sortable: true,
+              accessor: acc => <span className="font-mono font-bold text-slate-900 dark:text-white">{acc.code}</span>
+            },
+            {
+              key: 'name',
+              header: 'Account Title',
+              sortable: true,
+              accessor: acc => (
+                <div style={{ paddingLeft: `${(acc.level - 1) * 16}px` }} className="flex items-center gap-2">
+                  {acc.level > 1 && <ChevronRight className="w-3 h-3 text-slate-600 dark:text-slate-400 shrink-0" />}
+                  <span className={acc.level === 1 ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300'}>
+                    {acc.name}
+                  </span>
+                </div>
+              )
+            },
+            {
+              key: 'accountClass',
+              header: 'Class',
+              sortable: true,
+              accessor: acc => (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                  {acc.accountClass}
+                </span>
+              )
+            },
+            {
+              key: 'subClass',
+              header: 'Type / Level',
+              accessor: acc => (
+                <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                  Level {acc.level} ({acc.subClass})
+                </span>
+              )
+            },
+            {
+              key: 'currentDebit',
+              header: 'Debit Movement',
+              sortable: true,
+              searchable: false,
+              className: 'text-right',
+              accessor: acc => (
+                <span className="font-mono text-slate-700 dark:text-slate-300">{acc.currentDebit > 0 ? formatMoney(acc.currentDebit, currency) : '-'}</span>
+              )
+            },
+            {
+              key: 'currentCredit',
+              header: 'Credit Movement',
+              sortable: true,
+              searchable: false,
+              className: 'text-right',
+              accessor: acc => (
+                <span className="font-mono text-slate-700 dark:text-slate-300">{acc.currentCredit > 0 ? formatMoney(acc.currentCredit, currency) : '-'}</span>
+              )
+            },
+            {
+              key: 'closingBalance',
+              header: 'Closing Balance',
+              sortable: true,
+              searchable: false,
+              className: 'text-right',
+              accessor: acc => (
+                <span className={`font-mono font-bold ${acc.closingBalance < 0 ? 'text-red-500 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                  {formatMoney(acc.closingBalance, currency)}
+                </span>
+              )
+            }
+          ]}
+        />
       )}
 
       {/* Tab 3: Recurring Journals */}
