@@ -154,7 +154,7 @@ export const PurchasingReceiptsView: React.FC = () => {
             onClick={() => setActiveTab('grn')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'grn'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -165,7 +165,7 @@ export const PurchasingReceiptsView: React.FC = () => {
             onClick={() => setActiveTab('ses')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'ses'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -176,7 +176,7 @@ export const PurchasingReceiptsView: React.FC = () => {
             onClick={() => setActiveTab('inspection')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'inspection'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -189,7 +189,7 @@ export const PurchasingReceiptsView: React.FC = () => {
           {activeTab === 'grn' && (
             <button
               onClick={() => setShowCreateGrnModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create GRN Receipt</span>
@@ -198,7 +198,7 @@ export const PurchasingReceiptsView: React.FC = () => {
           {activeTab === 'ses' && (
             <button
               onClick={() => setShowCreateSesModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Service Entry Sheet</span>
@@ -485,7 +485,7 @@ export const PurchasingReceiptsView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
                 >
                   Save Inspection Record
                 </button>
@@ -559,7 +559,7 @@ export const PurchasingReceiptsView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
                 >
                   Generate GRN Record
                 </button>
@@ -630,7 +630,7 @@ export const PurchasingReceiptsView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
                 >
                   Log Service Entry Sheet
                 </button>

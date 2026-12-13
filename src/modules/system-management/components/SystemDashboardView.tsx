@@ -150,7 +150,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
               <button
                 key={idx}
                 onClick={() => handleAskAi(q)}
-                className="px-2.5 py-1 rounded-lg bg-slate-800/70 hover:bg-slate-700/80 border border-slate-700 text-[11px] text-indigo-200 transition-colors cursor-pointer text-left"
+                className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-slate-700/80 border border-slate-300 dark:border-slate-700 text-[11px] text-indigo-700 dark:text-indigo-200 transition-colors cursor-pointer text-left"
               >
                 {q}
               </button>

@@ -38,3 +38,45 @@
   background: rgba(99, 102, 241, 0.9);
 }
 
+
+/* Recharts: theme-aware chrome (grid, axes, tooltips). Series colours stay as set per chart. */
+:root {
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+  --chart-axis-line: #cbd5e1;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #e2e8f0;
+  --chart-tooltip-text: #0f172a;
+}
+.dark {
+  --chart-grid: #1e293b;
+  --chart-axis: #94a3b8;
+  --chart-axis-line: #334155;
+  --chart-tooltip-bg: #0f172a;
+  --chart-tooltip-border: #334155;
+  --chart-tooltip-text: #f1f5f9;
+}
+.recharts-cartesian-grid line,
+.recharts-polar-grid line,
+.recharts-polar-grid polygon {
+  stroke: var(--chart-grid);
+}
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--chart-axis-line);
+}
+.recharts-cartesian-axis-tick-value,
+.recharts-polar-angle-axis-tick-value,
+.recharts-polar-radius-axis-tick-value {
+  fill: var(--chart-axis);
+}
+.recharts-default-tooltip {
+  background-color: var(--chart-tooltip-bg) !important;
+  border: 1px solid var(--chart-tooltip-border) !important;
+  color: var(--chart-tooltip-text) !important;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.12);
+}
+.recharts-default-tooltip .recharts-tooltip-label {
+  color: var(--chart-tooltip-text) !important;
+}

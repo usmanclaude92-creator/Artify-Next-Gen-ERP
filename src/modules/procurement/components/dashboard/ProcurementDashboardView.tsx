@@ -202,13 +202,13 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => handleRunAiCopilot('spend-optimization')}
-              className="px-3 py-1.5 rounded-lg bg-slate-900/10 dark:bg-white/10 hover:bg-slate-900/20 dark:hover:bg-white/20 text-xs font-medium transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-white/10 hover:bg-slate-900/20 dark:hover:bg-white/20 text-xs font-medium transition-colors cursor-pointer"
             >
               Analyze Spend Anomalies
             </button>
             <button
               onClick={() => handleRunAiCopilot('supplier-risk')}
-              className="px-3 py-1.5 rounded-lg bg-slate-900/10 dark:bg-white/10 hover:bg-slate-900/20 dark:hover:bg-white/20 text-xs font-medium transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-white/10 hover:bg-slate-900/20 dark:hover:bg-white/20 text-xs font-medium transition-colors cursor-pointer"
             >
               Supplier Risk & ESG
             </button>
@@ -222,14 +222,14 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
         </div>
 
         {isAiLoading && (
-          <div className="mt-4 p-3 bg-slate-900/5 dark:bg-white/5 rounded-xl border border-slate-900/10 dark:border-white/10 flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300">
+          <div className="mt-4 p-3 bg-white/60 dark:bg-white/5 rounded-xl border border-slate-200 dark:border-white/10 flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300">
             <div className="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
             <span>AI Copilot evaluating enterprise procurement datasets, purchase commitments, and invoice variances...</span>
           </div>
         )}
 
         {aiInsightResult && !isAiLoading && (
-          <div className="mt-4 p-4 bg-slate-900/10 dark:bg-white/10 rounded-xl border border-slate-900/15 dark:border-white/15 text-xs text-slate-900 dark:text-slate-100 font-mono whitespace-pre-line leading-relaxed">
+          <div className="mt-4 p-4 bg-white/80 dark:bg-white/10 rounded-xl border border-slate-200 dark:border-white/15 text-xs text-slate-900 dark:text-slate-100 font-mono whitespace-pre-line leading-relaxed">
             {aiInsightResult}
           </div>
         )}

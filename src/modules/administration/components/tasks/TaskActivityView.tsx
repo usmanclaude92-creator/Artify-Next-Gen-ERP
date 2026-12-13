@@ -106,7 +106,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
               03.05
             </div>
             <div>
@@ -139,7 +139,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
 
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Task</span>
@@ -428,7 +428,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
                       setSelectedTask({ ...selectedTask, status: st });
                     }}
                     className={`flex-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer transition-all ${
-                      selectedTask.status === st ? 'bg-slate-900 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      selectedTask.status === st ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     {st}
@@ -530,7 +530,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold cursor-pointer"
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold cursor-pointer"
                 >
                   Create Task
                 </button>

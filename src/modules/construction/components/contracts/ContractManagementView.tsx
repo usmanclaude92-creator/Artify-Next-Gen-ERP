@@ -392,7 +392,7 @@ export const ContractManagementView: React.FC = () => {
             </h4>
             <button
               onClick={() => setShowAddSubcontractModal(true)}
-              className="inline-flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold px-3 py-2 rounded-xl shadow transition-all hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-2 bg-indigo-600 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold px-3 py-2 rounded-xl shadow transition-all hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Trade Subcontract

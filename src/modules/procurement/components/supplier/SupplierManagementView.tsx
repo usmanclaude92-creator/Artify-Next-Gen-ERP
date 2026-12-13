@@ -178,7 +178,7 @@ export const SupplierManagementView: React.FC = () => {
             onClick={() => setActiveTab('master')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'master'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -189,7 +189,7 @@ export const SupplierManagementView: React.FC = () => {
             onClick={() => setActiveTab('evaluation')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'evaluation'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -200,7 +200,7 @@ export const SupplierManagementView: React.FC = () => {
             onClick={() => setActiveTab('contracts')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'contracts'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -211,7 +211,7 @@ export const SupplierManagementView: React.FC = () => {
             onClick={() => setActiveTab('performance')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'performance'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
@@ -224,7 +224,7 @@ export const SupplierManagementView: React.FC = () => {
           {activeTab === 'master' && (
             <button
               onClick={() => setShowAddSupplierModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Onboard New Vendor</span>
@@ -233,7 +233,7 @@ export const SupplierManagementView: React.FC = () => {
           {activeTab === 'evaluation' && (
             <button
               onClick={() => setShowScorecardModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Conduct Evaluation</span>
@@ -242,7 +242,7 @@ export const SupplierManagementView: React.FC = () => {
           {activeTab === 'contracts' && (
             <button
               onClick={() => setShowContractModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Archive New Contract</span>
@@ -519,7 +519,7 @@ export const SupplierManagementView: React.FC = () => {
             <div className="flex justify-end pt-3 border-t border-slate-100 dark:border-slate-800">
               <button
                 onClick={() => setSelectedSupplier(null)}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer"
               >
                 Close Vendor File
               </button>
@@ -618,7 +618,7 @@ export const SupplierManagementView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
                 >
                   Save to AVL Master
                 </button>
@@ -684,7 +684,7 @@ export const SupplierManagementView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
                 >
                   Record Scorecard
                 </button>
@@ -760,7 +760,7 @@ export const SupplierManagementView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
                 >
                   Save Contract
                 </button>

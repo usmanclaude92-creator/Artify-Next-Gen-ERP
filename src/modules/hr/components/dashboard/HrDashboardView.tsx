@@ -98,9 +98,9 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
             </button>
             <button
               onClick={() => onNavigate({ view: 'functional_area', moduleId: 'hr', functionalAreaId: 'recruitment' })}
-              className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-sm font-semibold rounded-xl border border-slate-700 transition-all flex items-center gap-2"
+              className="px-4 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 transition-all flex items-center gap-2"
             >
-              <UserPlus className="w-4 h-4 text-rose-400" />
+              <UserPlus className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               Post Job Opening
             </button>
           </div>

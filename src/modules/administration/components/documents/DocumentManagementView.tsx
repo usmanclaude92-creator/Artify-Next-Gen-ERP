@@ -117,7 +117,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
               03.03
             </div>
             <div>
@@ -159,7 +159,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
 
             <button
               onClick={() => setShowUploadModal(true)}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Register Document</span>
@@ -376,7 +376,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
                 ) : (
                   <button
                     onClick={() => restoreDocument(selectedDoc.id)}
-                    className="flex-1 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold text-xs cursor-pointer flex items-center justify-center gap-1"
+                    className="flex-1 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs cursor-pointer flex items-center justify-center gap-1"
                   >
                     <RefreshCw className="w-3 h-3" /> Restore to Active Vault
                   </button>
@@ -500,7 +500,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold cursor-pointer"
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold cursor-pointer"
                 >
                   Register in Vault
                 </button>

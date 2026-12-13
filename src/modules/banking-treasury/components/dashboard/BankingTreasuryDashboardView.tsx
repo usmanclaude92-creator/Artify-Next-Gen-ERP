@@ -184,7 +184,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
             </button>
             <button
               onClick={() => onNavigateToSubView('04.07')}
-              className="px-4 py-2.5 rounded-xl bg-slate-900/10 dark:bg-white/10 hover:bg-slate-900/20 dark:hover:bg-white/20 text-slate-900 dark:text-white text-xs font-bold transition-all border border-slate-900/15 dark:border-white/15 flex items-center justify-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-white/10 hover:bg-slate-900/20 dark:hover:bg-white/20 text-slate-900 dark:text-white text-xs font-bold transition-all border border-slate-200 dark:border-white/15 flex items-center justify-center gap-2 cursor-pointer"
             >
               <Sliders className="w-4 h-4" />
               <span>13-Week Cash Simulator</span>

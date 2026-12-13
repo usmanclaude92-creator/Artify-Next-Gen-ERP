@@ -74,7 +74,7 @@ export const AdministrationDashboardView: React.FC<AdministrationDashboardViewPr
 <BrandWatermark variant="mark" />
         <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-indigo-100 dark:from-indigo-600/20 to-transparent pointer-events-none" />
         <div className="relative z-10 space-y-2 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-900/10 dark:bg-white/10 text-indigo-800 dark:text-indigo-200 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/80 dark:bg-white/10 text-indigo-800 dark:text-indigo-200 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300" />
             <span>AI Executive Administration Intelligence</span>
           </div>
@@ -180,7 +180,7 @@ export const AdministrationDashboardView: React.FC<AdministrationDashboardViewPr
               </div>
               <div className="flex items-center gap-3 text-[11px]">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-slate-900" />
+                  <span className="w-2.5 h-2.5 rounded-xs bg-indigo-500" />
                   <span className="text-slate-600 dark:text-slate-400">Requests</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -199,7 +199,7 @@ export const AdministrationDashboardView: React.FC<AdministrationDashboardViewPr
                   <Tooltip
                     contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '11px' }}
                   />
-                  <Bar dataKey="requests" fill="#0f172a" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="requests" fill="#6366f1" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="completed" fill="#10b981" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -236,7 +236,7 @@ export const AdministrationDashboardView: React.FC<AdministrationDashboardViewPr
                   </div>
                   <button
                     onClick={() => onNavigateToSubView && onNavigateToSubView('03.04')}
-                    className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded text-[11px] font-semibold cursor-pointer"
+                    className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-semibold cursor-pointer"
                   >
                     Authorize
                   </button>

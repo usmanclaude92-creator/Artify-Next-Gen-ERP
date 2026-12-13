@@ -147,7 +147,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
               03.04
             </div>
             <div>
@@ -198,7 +198,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
 
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Raise Request</span>
@@ -419,7 +419,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
               {selectedReq.status === 'Approved' && (
                 <button
                   onClick={() => completeInternalRequest(selectedReq.id, 'Official document issued and signed.')}
-                  className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold cursor-pointer flex items-center justify-center gap-1"
+                  className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold cursor-pointer flex items-center justify-center gap-1"
                 >
                   <BadgeCheck className="w-3.5 h-3.5" /> Mark Fulfilled & Closed
                 </button>
@@ -449,7 +449,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
                     setNewCategory('Salary Certificate');
                   }}
                   className={`py-2 rounded-lg font-semibold cursor-pointer transition-all ${
-                    newType === 'Employee' ? 'bg-slate-900 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                    newType === 'Employee' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   Employee Request
@@ -461,7 +461,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
                     setNewCategory('Workstation Re-layout');
                   }}
                   className={`py-2 rounded-lg font-semibold cursor-pointer transition-all ${
-                    newType === 'Department' ? 'bg-slate-900 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                    newType === 'Department' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   Department Request
@@ -565,7 +565,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold cursor-pointer"
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold cursor-pointer"
                 >
                   Submit for Approval
                 </button>

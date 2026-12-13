@@ -102,7 +102,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
         </div>
 
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-xl border border-slate-700 transition-all cursor-pointer">
+          <button className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-white text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 transition-all cursor-pointer">
             <Printer className="w-4 h-4" />
             <span>Print Report</span>
           </button>

@@ -110,7 +110,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
               03.02
             </div>
             <div>
@@ -170,7 +170,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
 
             <button
               onClick={() => setShowRegisterModal(true)}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Log Correspondence</span>
@@ -346,7 +346,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
                 {selectedRecord.status !== 'Closed' && (
                   <button
                     onClick={() => updateCorrespondenceStatus(selectedRecord.id, 'Closed')}
-                    className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold cursor-pointer text-center"
+                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold cursor-pointer text-center"
                   >
                     Mark Responded & Close Ticket
                   </button>
@@ -388,7 +388,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
                     type="button"
                     onClick={() => setRegType(type)}
                     className={`py-2 rounded-lg font-semibold capitalize cursor-pointer transition-all ${
-                      regType === type ? 'bg-slate-900 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                      regType === type ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     {type}
@@ -500,7 +500,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold cursor-pointer"
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold cursor-pointer"
                 >
                   Log & Index Document
                 </button>

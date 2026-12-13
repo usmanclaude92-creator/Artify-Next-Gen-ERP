@@ -173,7 +173,7 @@ export const RegulatoryComplianceView: React.FC = () => {
           {activeTab === 'requirements' && (
             <button
               onClick={() => setIsAddReqOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition cursor-pointer shadow-sm"
             >
               <Plus className="w-4 h-4" /> Add Legal Requirement
             </button>
@@ -181,7 +181,7 @@ export const RegulatoryComplianceView: React.FC = () => {
           {activeTab === 'calendar' && (
             <button
               onClick={() => setIsAddEventOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition cursor-pointer shadow-sm"
             >
               <Plus className="w-4 h-4" /> Add Calendar Filing
             </button>
@@ -546,7 +546,7 @@ export const RegulatoryComplianceView: React.FC = () => {
             <div className="pt-4 border-t border-slate-200 flex justify-end">
               <button
                 onClick={() => setSelectedReqDetail(null)}
-                className="px-5 py-2 text-sm font-semibold bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition cursor-pointer"
+                className="px-5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition cursor-pointer"
               >
                 Close
               </button>

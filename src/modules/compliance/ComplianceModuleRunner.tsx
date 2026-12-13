@@ -187,7 +187,7 @@ const InnerComplianceRunner: React.FC<ComplianceModuleRunnerProps> = ({
       {/* Top Banner with Stats Strip */}
       <div className="bg-gradient-to-r from-slate-50 dark:from-slate-950 via-slate-50 dark:via-slate-900 to-indigo-50 dark:to-indigo-950 text-slate-900 dark:text-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200 dark:border-slate-800 relative overflow-hidden isolate">
 <BrandWatermark variant="mark" />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="flex items-center gap-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-500/30">
@@ -201,7 +201,7 @@ const InnerComplianceRunner: React.FC<ComplianceModuleRunnerProps> = ({
                   className={`p-1.5 rounded-xl border transition cursor-pointer ${
                     isFavorite
                       ? 'bg-amber-400/20 border-amber-400/40 text-amber-800 dark:text-amber-300'
-                      : 'bg-slate-900/10 dark:bg-white/10 border-slate-900/20 dark:border-white/20 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-white/80 dark:bg-white/10 border-slate-300 dark:border-white/20 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                   title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
                 >
@@ -228,8 +228,8 @@ const InnerComplianceRunner: React.FC<ComplianceModuleRunnerProps> = ({
           </div>
 
           {/* Quick Metrics */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-slate-900/10 dark:bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-slate-900/10 dark:border-white/10 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-3xl">
+            <div className="bg-white/80 dark:bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 text-center">
               <span className="text-[10px] uppercase font-bold tracking-wider text-slate-700 dark:text-slate-300 block">
                 Statutory Health
               </span>
@@ -239,7 +239,7 @@ const InnerComplianceRunner: React.FC<ComplianceModuleRunnerProps> = ({
               <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">Compliant</span>
             </div>
 
-            <div className="bg-slate-900/10 dark:bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-slate-900/10 dark:border-white/10 text-center">
+            <div className="bg-white/80 dark:bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 text-center">
               <span className="text-[10px] uppercase font-bold tracking-wider text-slate-700 dark:text-slate-300 block">
                 Tax Filings
               </span>
@@ -249,7 +249,7 @@ const InnerComplianceRunner: React.FC<ComplianceModuleRunnerProps> = ({
               <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">5% VAT Verified</span>
             </div>
 
-            <div className="bg-slate-900/10 dark:bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-slate-900/10 dark:border-white/10 text-center">
+            <div className="bg-white/80 dark:bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 text-center">
               <span className="text-[10px] uppercase font-bold tracking-wider text-slate-700 dark:text-slate-300 block">
                 Open Findings
               </span>
@@ -259,7 +259,7 @@ const InnerComplianceRunner: React.FC<ComplianceModuleRunnerProps> = ({
               <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5">Under CAPA</span>
             </div>
 
-            <div className="bg-slate-900/10 dark:bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-slate-900/10 dark:border-white/10 text-center">
+            <div className="bg-white/80 dark:bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 text-center">
               <span className="text-[10px] uppercase font-bold tracking-wider text-slate-700 dark:text-slate-300 block">
                 Fraud Flags
               </span>
@@ -293,7 +293,7 @@ const InnerComplianceRunner: React.FC<ComplianceModuleRunnerProps> = ({
                 }}
                 className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? 'bg-slate-900 text-white shadow-sm'
+                    ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >

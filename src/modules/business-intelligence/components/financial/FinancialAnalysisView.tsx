@@ -38,19 +38,19 @@ export const FinancialAnalysisView: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-          <div className="bg-slate-900/10 dark:bg-white/10 p-4 rounded-xl border border-slate-900/10 dark:border-white/10 backdrop-blur-xs">
+          <div className="bg-white/80 dark:bg-white/10 p-4 rounded-xl border border-slate-200 dark:border-white/10 backdrop-blur-xs">
             <span className="text-xs text-indigo-800 dark:text-indigo-200 block">1. Net Profit Margin</span>
             <span className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1 block">14.72%</span>
             <span className="text-[11px] text-slate-700 dark:text-slate-300 mt-1 block">Operating profitability per OMR revenue</span>
           </div>
 
-          <div className="bg-slate-900/10 dark:bg-white/10 p-4 rounded-xl border border-slate-900/10 dark:border-white/10 backdrop-blur-xs">
+          <div className="bg-white/80 dark:bg-white/10 p-4 rounded-xl border border-slate-200 dark:border-white/10 backdrop-blur-xs">
             <span className="text-xs text-indigo-800 dark:text-indigo-200 block">2. Asset Turnover Ratio</span>
             <span className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1 block">0.59x</span>
             <span className="text-[11px] text-slate-700 dark:text-slate-300 mt-1 block">Revenue generated per asset invested</span>
           </div>
 
-          <div className="bg-slate-900/10 dark:bg-white/10 p-4 rounded-xl border border-slate-900/10 dark:border-white/10 backdrop-blur-xs">
+          <div className="bg-white/80 dark:bg-white/10 p-4 rounded-xl border border-slate-200 dark:border-white/10 backdrop-blur-xs">
             <span className="text-xs text-indigo-800 dark:text-indigo-200 block">3. Financial Leverage Multiplier</span>
             <span className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1 block">1.60x</span>
             <span className="text-[11px] text-slate-700 dark:text-slate-300 mt-1 block">Assets / Equity equity multiplier</span>

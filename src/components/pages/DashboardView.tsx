@@ -259,7 +259,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         transactionId: 'tx-po-entry'
                       })
                     }
-                    className="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded text-[10px] font-semibold"
+                    className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-semibold"
                   >
                     Inspect Voucher
                   </button>
@@ -283,7 +283,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         transactionId: 'tx-asset-cap'
                       })
                     }
-                    className="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded text-[10px] font-semibold"
+                    className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-semibold"
                   >
                     Inspect Voucher
                   </button>
@@ -307,7 +307,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         transactionId: 'tx-ipc-cert'
                       })
                     }
-                    className="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded text-[10px] font-semibold"
+                    className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-semibold"
                   >
                     Inspect Voucher
                   </button>

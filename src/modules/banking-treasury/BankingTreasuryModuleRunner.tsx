@@ -129,7 +129,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}
-            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
               04
             </div>
             <div>
@@ -163,7 +163,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
             <button
               onClick={() => onNavigate({ view: 'module', moduleId: 'banking-treasury' })}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                !functionalArea ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                !functionalArea ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               <LayoutDashboard className="w-3.5 h-3.5" />
@@ -260,7 +260,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
 
             <button
               onClick={() => setShowPolicyModal(true)}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-300 dark:border-slate-700 cursor-pointer transition-colors"
               title="View Segregation of Duties & Delegation of Authority rules"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -269,7 +269,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
 
             <button
               onClick={resetToDefaultData}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-rose-300 border border-slate-700 cursor-pointer transition-colors"
+              className="p-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 border border-slate-300 dark:border-slate-700 cursor-pointer transition-colors"
               title="Reset Demo Data to Initial State"
             >
               <RefreshCw className="w-4 h-4" />
@@ -369,7 +369,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
             <div className="mt-5 pt-3 border-t border-slate-100 flex justify-end">
               <button
                 onClick={() => setShowPolicyModal(false)}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold text-xs cursor-pointer hover:bg-slate-800"
+                className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs cursor-pointer hover:bg-indigo-700"
               >
                 Close Policy Matrix
               </button>

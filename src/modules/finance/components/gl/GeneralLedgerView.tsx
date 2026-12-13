@@ -339,7 +339,7 @@ export const GeneralLedgerView: React.FC = () => {
                   onClick={() => setSelectedClass(cls)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     selectedClass === cls
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                      ? 'bg-indigo-600 text-white dark:bg-white dark:text-slate-900'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >

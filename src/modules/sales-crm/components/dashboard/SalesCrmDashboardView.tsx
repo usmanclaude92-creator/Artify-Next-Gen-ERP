@@ -137,9 +137,9 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
                   transactionId: 'tx-quote-creation'
                 })
               }
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs sm:text-sm border border-slate-700 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-white font-medium text-xs sm:text-sm border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
             >
-              <FileText className="w-4 h-4 text-indigo-400" />
+              <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               New Quotation
             </button>
             <button
@@ -152,9 +152,9 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
                   transactionId: 'tx-sales-pipeline'
                 })
               }
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs sm:text-sm border border-slate-700 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-white font-medium text-xs sm:text-sm border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
             >
-              <Layers className="w-4 h-4 text-emerald-400" />
+              <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               Deal Pipeline
             </button>
           </div>
@@ -244,7 +244,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
       </div>
 
       {/* AI Sales Copilot Assistant */}
-      <div className="bg-gradient-to-br from-indigo-900/10 via-slate-900/5 to-slate-900/20 dark:from-indigo-950/40 dark:via-slate-900/60 dark:to-slate-950 border border-indigo-200/70 dark:border-indigo-800/50 rounded-2xl p-6 shadow-sm relative overflow-hidden isolate">
+      <div className="bg-gradient-to-br from-indigo-50 via-white to-slate-50 dark:from-indigo-950/40 dark:via-slate-900/60 dark:to-slate-950 border border-indigo-200/70 dark:border-indigo-800/50 rounded-2xl p-6 shadow-sm relative overflow-hidden isolate">
 <BrandWatermark variant="lockup" />
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">

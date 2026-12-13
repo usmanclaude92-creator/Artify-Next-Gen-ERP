@@ -349,7 +349,7 @@ export const ExecutiveDashboardView: React.FC = () => {
           {aiInsights.map(insight => (
             <div
               key={insight.id}
-              className="bg-slate-900/10 dark:bg-white/10 hover:bg-slate-900/15 dark:hover:bg-white/15 border border-slate-900/10 dark:border-white/10 rounded-xl p-4 transition-all duration-200 flex flex-col justify-between backdrop-blur-xs"
+              className="bg-white/80 dark:bg-white/10 hover:bg-slate-900/15 dark:hover:bg-white/15 border border-slate-200 dark:border-white/10 rounded-xl p-4 transition-all duration-200 flex flex-col justify-between backdrop-blur-xs"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -367,7 +367,7 @@ export const ExecutiveDashboardView: React.FC = () => {
                 <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed mb-3">{insight.summary}</p>
               </div>
 
-              <div className="pt-2 border-t border-slate-900/10 dark:border-white/10 flex items-center justify-between text-xs">
+              <div className="pt-2 border-t border-slate-200 dark:border-white/10 flex items-center justify-between text-xs">
                 <span className="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium truncate max-w-[70%]">
                   Action: {insight.actionableRecommendation}
                 </span>

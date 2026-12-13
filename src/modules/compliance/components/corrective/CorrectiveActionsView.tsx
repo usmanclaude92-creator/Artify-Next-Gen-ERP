@@ -126,7 +126,7 @@ export const CorrectiveActionsView: React.FC = () => {
 
         <button
           onClick={() => setIsAddCapaOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition cursor-pointer shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition cursor-pointer shadow-sm"
         >
           <Plus className="w-4 h-4" /> Create CAPA Remediation Plan
         </button>

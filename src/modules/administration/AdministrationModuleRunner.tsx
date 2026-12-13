@@ -160,7 +160,7 @@ export const AdministrationModuleRunner: React.FC<AdministrationModuleRunnerProp
                   <ArrowLeft className="w-4 h-4" />
                 </button>
               )}
-              <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
+              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
                 03
               </div>
               <div>
@@ -187,7 +187,7 @@ export const AdministrationModuleRunner: React.FC<AdministrationModuleRunnerProp
               <button
                 onClick={() => onNavigate({ view: 'module', moduleId: 'administration' })}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  !functionalArea ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                  !functionalArea ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
