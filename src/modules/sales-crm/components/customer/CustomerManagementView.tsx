@@ -24,6 +24,7 @@ import { Customer, CustomerContact, CustomerTier, CustomerCategory } from '../..
 import { ERPUserRole } from '../../../../types/erp';
 import { mockRandom } from '@/src/utils/mockRandom';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR } from '@/src/utils/money';
 
 interface CustomerManagementViewProps {
   activeTransactionId?: string;
@@ -277,7 +278,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                   <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                     <span className="text-slate-500 dark:text-slate-400">Credit Limit:</span>
                     <span className="font-bold text-slate-900 dark:text-white">
-                      OMR {cust.creditTerms.creditLimitOMR.toLocaleString()}
+                      {formatOMR(cust.creditTerms.creditLimitOMR)}
                     </span>
                   </div>
 
@@ -349,28 +350,28 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                 <div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Credit Limit</div>
                   <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">
-                    OMR {selectedCustomer.creditTerms.creditLimitOMR.toLocaleString()}
+                    {formatOMR(selectedCustomer.creditTerms.creditLimitOMR)}
                   </div>
                   <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">{selectedCustomer.creditTerms.paymentTermsLabel}</div>
                 </div>
                 <div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Outstanding AR</div>
                   <div className="text-sm sm:text-base font-bold text-amber-600 dark:text-amber-400 mt-0.5">
-                    OMR {selectedCustomer.creditTerms.currentOutstandingOMR.toLocaleString()}
+                    {formatOMR(selectedCustomer.creditTerms.currentOutstandingOMR)}
                   </div>
                   <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Invoiced Balance</div>
                 </div>
                 <div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Unbilled Orders</div>
                   <div className="text-sm sm:text-base font-bold text-slate-700 dark:text-slate-300 mt-0.5">
-                    OMR {selectedCustomer.creditTerms.unbilledOrdersOMR.toLocaleString()}
+                    {formatOMR(selectedCustomer.creditTerms.unbilledOrdersOMR)}
                   </div>
                   <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Allocated in Whse</div>
                 </div>
                 <div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Available Credit</div>
                   <div className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    OMR {selectedCustomer.creditTerms.availableCreditOMR.toLocaleString()}
+                    {formatOMR(selectedCustomer.creditTerms.availableCreditOMR)}
                   </div>
                   <div className="text-[10px] text-emerald-500 dark:text-emerald-400 mt-0.5">Ready for Booking</div>
                 </div>

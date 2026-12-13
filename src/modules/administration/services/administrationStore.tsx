@@ -46,6 +46,7 @@ import {
   ENTERPRISE_ACTORS
 } from './workflowEngineService';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatOMR } from '@/src/utils/money';
 
 export interface WorkflowNotificationBanner {
   message: string;
@@ -244,9 +245,7 @@ export const AdministrationProvider: React.FC<{ children: React.ReactNode }> = (
     fleetVehicles, vehicleBookings, generalServices, officeAssets
   ]);
 
-  const formatCurrency = (amount: number): string => {
-    return `OMR ${(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`;
-  };
+  const formatCurrency = (amount: number): string => formatOMR(amount);
 
   // -------------------------------------------------------------
   // 03.01 Office Administration Methods
@@ -396,7 +395,7 @@ export const AdministrationProvider: React.FC<{ children: React.ReactNode }> = (
       module: 'Administration',
       entity: 'Stationery Request',
       recordId: newReq.requestNumber,
-      details: `Requisition submitted by ${newReq.requesterName} for ${newReq.items.length} items (Total: OMR ${newReq.totalCostOMR.toFixed(3)})`,
+      details: `Requisition submitted by ${newReq.requesterName} for ${newReq.items.length} items (Total: ${formatOMR(newReq.totalCostOMR)})`,
       actor: activeActor,
       result: 'SUCCESS'
     });
@@ -476,7 +475,7 @@ export const AdministrationProvider: React.FC<{ children: React.ReactNode }> = (
       module: 'Administration',
       entity: 'Stationery Request',
       recordId: target.requestNumber,
-      details: `Approved stationery requisition for OMR ${target.totalCostOMR.toFixed(3)} by ${actor.name}`,
+      details: `Approved stationery requisition for ${formatOMR(target.totalCostOMR)} by ${actor.name}`,
       actor,
       result: 'SUCCESS'
     });
@@ -1429,14 +1428,14 @@ export const AdministrationProvider: React.FC<{ children: React.ReactNode }> = (
       module: 'Administration',
       entity: 'Travel Request',
       recordId: newTrv.travelNumber,
-      details: `Travel authorization requested by ${travelerName} to ${newTrv.destinationCity} (Est: OMR ${total.toFixed(3)}). Routed into ${wfEval.workflowCode} (${wfEval.totalLevels} levels).`,
+      details: `Travel authorization requested by ${travelerName} to ${newTrv.destinationCity} (Est: ${formatOMR(total)}). Routed into ${wfEval.workflowCode} (${wfEval.totalLevels} levels).`,
       actor: activeActor,
       result: 'SUCCESS'
     });
 
     WorkflowEngineService.dispatchAlert({
       title: `Travel Approval Required: ${newTrv.travelNumber}`,
-      message: `${travelerName} requested business travel to ${newTrv.destinationCity}, ${newTrv.destinationCountry} (Total: OMR ${total.toFixed(3)}).`,
+      message: `${travelerName} requested business travel to ${newTrv.destinationCity}, ${newTrv.destinationCountry} (Total: ${formatOMR(total)}).`,
       severity: total > 1500 ? 'warning' : 'info',
       linkModule: '03.07 Travel & Transportation'
     });
@@ -1729,7 +1728,7 @@ export const AdministrationProvider: React.FC<{ children: React.ReactNode }> = (
       module: 'Administration',
       entity: 'General Service Request',
       recordId: newGSR.serviceRequestNumber,
-      details: `Service requisition submitted by ${requesterName} (Est. OMR ${budget.toFixed(3)}). Enrolled in ${wfEval.workflowCode}.`,
+      details: `Service requisition submitted by ${requesterName} (Est. ${formatOMR(budget)}). Enrolled in ${wfEval.workflowCode}.`,
       actor: activeActor,
       result: 'SUCCESS'
     });

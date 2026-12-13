@@ -19,6 +19,7 @@ import {
   DollarSign
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatMoney } from '@/src/utils/money';
 
 export const SupplierManagementView: React.FC = () => {
   const {
@@ -63,8 +64,7 @@ export const SupplierManagementView: React.FC = () => {
   const [contractVal, setContractVal] = useState<number>(100000);
   const [contractExpiry, setContractExpiry] = useState('2027-12-31');
 
-  const formatOMR = (amt?: number) =>
-    `OMR ${(amt ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatOMR = (amt?: number) => formatMoney(amt, 'OMR');
 
   const handleAddSupplierSubmit = (e: React.FormEvent) => {
     e.preventDefault();

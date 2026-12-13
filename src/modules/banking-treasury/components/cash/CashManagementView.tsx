@@ -24,6 +24,7 @@ import {
   Building,
   Coins
 } from 'lucide-react';
+import { formatMoney } from '@/src/utils/money';
 
 export const CashManagementView: React.FC = () => {
   const {
@@ -74,9 +75,7 @@ export const CashManagementView: React.FC = () => {
   const [newPayExpenseCategory, setNewPayExpenseCategory] = useState<string>('Emergency Office Maintenance');
   const [newPayAuthorizedBy, setNewPayAuthorizedBy] = useState('Dr. Tariq Al-Habsi (Finance Director)');
 
-  const formatCurrency = (val: number, curr = 'OMR') => {
-    return `${curr} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const formatCurrency = (val: number, curr = 'OMR') => formatMoney(val, curr);
 
   const handleCreateCashAccount = (e: React.FormEvent) => {
     e.preventDefault();

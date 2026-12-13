@@ -25,6 +25,7 @@ import {
   ShieldCheck,
   Coins
 } from 'lucide-react';
+import { formatAmount, formatMoney } from '@/src/utils/money';
 
 export const CashBankView: React.FC = () => {
   const {
@@ -70,7 +71,7 @@ export const CashBankView: React.FC = () => {
         <div className="text-right bg-slate-100/80 dark:bg-slate-800/80 p-4 rounded-2xl border border-slate-300 dark:border-slate-700">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-medium block">Total Enterprise Liquidity</span>
           <p className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-            {currency} {totalLiquidityOMR.toLocaleString()}
+            {currency} {formatAmount(totalLiquidityOMR)}
           </p>
           <span className="text-[10px] text-emerald-700 dark:text-emerald-300">Across 3 Operating Institutions + Petty Cash</span>
         </div>
@@ -139,19 +140,19 @@ export const CashBankView: React.FC = () => {
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">GL Book Balance:</span>
                   <strong className="text-slate-900 dark:text-white">
-                    {acc.currency} {acc.currentBookBalance.toLocaleString()}
+                    {acc.currency} {formatAmount(acc.currentBookBalance)}
                   </strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Bank Statement:</span>
                   <span className="text-slate-700 dark:text-slate-300">
-                    {acc.currency} {acc.statementBalance.toLocaleString()}
+                    {acc.currency} {formatAmount(acc.statementBalance)}
                   </span>
                 </div>
                 <div className="flex justify-between text-[11px]">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Reconciliation Variance:</span>
                   <span className={acc.unreconciledDifference === 0 ? 'text-emerald-600 dark:text-emerald-500 font-bold' : 'text-amber-700 dark:text-amber-500 font-bold'}>
-                    {acc.unreconciledDifference === 0 ? '✓ Balanced (0.00)' : `${acc.currency} ${acc.unreconciledDifference.toLocaleString()}`}
+                    {acc.unreconciledDifference === 0 ? '✓ Balanced (0.00)' : `${formatMoney(acc.unreconciledDifference, acc.currency)}`}
                   </span>
                 </div>
               </div>
@@ -220,10 +221,10 @@ export const CashBankView: React.FC = () => {
                       </td>
                       <td className="py-3 px-4 font-sans text-slate-800 dark:text-slate-200">{tx.description}</td>
                       <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">
-                        {tx.amount > 0 ? `${tx.currency} ${tx.amount.toLocaleString()}` : '-'}
+                        {tx.amount > 0 ? `${formatMoney(tx.amount, tx.currency)}` : '-'}
                       </td>
                       <td className="py-3 px-4 text-right text-red-600 dark:text-red-500 font-bold">
-                        {tx.amount < 0 ? `${tx.currency} ${Math.abs(tx.amount).toLocaleString()}` : '-'}
+                        {tx.amount < 0 ? `${formatMoney(Math.abs(tx.amount), tx.currency)}` : '-'}
                       </td>
                       <td className="py-3 px-4 text-center font-sans">
                         {tx.isReconciled ? (
@@ -273,7 +274,7 @@ export const CashBankView: React.FC = () => {
               
               <div className="flex justify-between py-1.5 border-b border-slate-200 dark:border-slate-700">
                 <span className="font-sans text-slate-600 dark:text-slate-400">Bank Statement Closing Balance:</span>
-                <strong className="text-slate-900 dark:text-white">{currency} {selectedAccount.statementBalance.toLocaleString()}</strong>
+                <strong className="text-slate-900 dark:text-white">{currency} {formatAmount(selectedAccount.statementBalance)}</strong>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-200 dark:border-slate-700 text-emerald-600 dark:text-emerald-400">
                 <span className="font-sans text-slate-600 dark:text-slate-400">Plus: Deposits in Transit:</span>
@@ -289,11 +290,11 @@ export const CashBankView: React.FC = () => {
               </div>
               <div className="flex justify-between py-2 text-sm font-bold text-emerald-600 dark:text-emerald-400 border-t-2 border-slate-300 dark:border-slate-600">
                 <span className="font-sans text-slate-900 dark:text-white">Adjusted Bank Balance:</span>
-                <span>{currency} {selectedAccount.currentBookBalance.toLocaleString()}</span>
+                <span>{currency} {formatAmount(selectedAccount.currentBookBalance)}</span>
               </div>
               <div className="flex justify-between py-2 text-sm font-bold text-slate-900 dark:text-white border-t border-slate-200 dark:border-slate-700">
                 <span className="font-sans">General Ledger Book Balance:</span>
-                <span>{currency} {selectedAccount.currentBookBalance.toLocaleString()}</span>
+                <span>{currency} {formatAmount(selectedAccount.currentBookBalance)}</span>
               </div>
               <div className="flex justify-between py-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
                 <span className="font-sans">Reconciled Net Difference:</span>

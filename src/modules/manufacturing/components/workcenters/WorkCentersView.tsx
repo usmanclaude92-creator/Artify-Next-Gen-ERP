@@ -25,6 +25,7 @@ import {
   Flame,
   ArrowRight
 } from 'lucide-react';
+import { formatOMR } from '@/src/utils/money';
 
 interface WorkCentersViewProps {
   initialTab?: 'centers' | 'oee' | 'labor' | 'scheduling';
@@ -176,7 +177,7 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
                   <div className="text-right">
                     <div className="text-xs text-slate-600 dark:text-slate-400">Burden Hourly Rate</div>
                     <div className="text-lg font-bold text-slate-900 dark:text-white">
-                      OMR {selectedCenter.totalHourlyBurdenRateOMR.toFixed(2)} / hr
+                      {formatOMR(selectedCenter.totalHourlyBurdenRateOMR)} / hr
                     </div>
                   </div>
                 </div>
@@ -285,7 +286,7 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
 
                 <div className="flex justify-between items-center text-xs text-slate-600 dark:text-slate-400 pt-1">
                   <span>Hourly Machine Absorption:</span>
-                  <strong className="text-slate-900 dark:text-white font-mono">OMR {wc.standardHourlyMachineRateOMR.toFixed(2)}</strong>
+                  <strong className="text-slate-900 dark:text-white font-mono">{formatOMR(wc.standardHourlyMachineRateOMR)}</strong>
                 </div>
               </div>
             ))}
@@ -331,7 +332,7 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
                       </div>
                     </td>
                     <td className="p-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      OMR {op.hourlyLaborRateOMR.toFixed(2)}
+                      {formatOMR(op.hourlyLaborRateOMR)}
                     </td>
                     <td className="p-3 text-center text-slate-700 dark:text-slate-300">OT ×{op.overtimeMultiplier}</td>
                   </tr>

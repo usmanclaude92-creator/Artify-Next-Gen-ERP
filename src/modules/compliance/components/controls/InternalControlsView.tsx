@@ -22,6 +22,7 @@ import {
   SlidersHorizontal,
   X
 } from 'lucide-react';
+import { formatOMR } from '@/src/utils/money';
 
 export const InternalControlsView: React.FC = () => {
   const {
@@ -323,7 +324,7 @@ export const InternalControlsView: React.FC = () => {
                   <div className="mt-2 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800">
                     <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Monetary Threshold</span>
                     <strong className="text-sm font-mono text-slate-900 dark:text-slate-100">
-                      OMR {rule.thresholdMinOMR.toLocaleString()} — OMR {rule.thresholdMaxOMR.toLocaleString()}
+                      {formatOMR(rule.thresholdMinOMR)} — {formatOMR(rule.thresholdMaxOMR)}
                     </strong>
                   </div>
                 </div>

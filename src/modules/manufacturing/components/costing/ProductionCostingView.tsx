@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   AlertTriangle
 } from 'lucide-react';
+import { formatOMR } from '@/src/utils/money';
 
 interface ProductionCostingViewProps {
   initialTab?: 'costing' | 'variance' | 'rollup';
@@ -99,7 +100,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
               <span className="text-xs text-slate-600 dark:text-slate-400">Total Standard Target</span>
               <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
-                OMR {costSummary.totalStandardCostOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                {formatOMR(costSummary.totalStandardCostOMR)}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">BOM Standard Rate Basis</p>
             </div>
@@ -107,7 +108,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
               <span className="text-xs text-slate-600 dark:text-slate-400">Total Actual Accumulated</span>
               <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
-                OMR {costSummary.totalActualCostOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                {formatOMR(costSummary.totalActualCostOMR)}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Direct GL Shop Floor Postings</p>
             </div>
@@ -115,7 +116,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
               <span className="text-xs text-slate-600 dark:text-slate-400">Net Manufacturing Variance</span>
               <div className={`text-2xl font-bold mt-1 ${isFavorable ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                {isFavorable ? '-' : '+'}OMR {Math.abs(costSummary.totalVarianceOMR).toFixed(2)}
+                {isFavorable ? '-' : '+'}{formatOMR(Math.abs(costSummary.totalVarianceOMR))}
               </div>
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold">
                 {costSummary.variancePercentage}% Favorable (Under Budget)

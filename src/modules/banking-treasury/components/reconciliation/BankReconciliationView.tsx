@@ -21,6 +21,7 @@ import {
   Plus,
   HelpCircle
 } from 'lucide-react';
+import { formatMoney } from '@/src/utils/money';
 
 export const BankReconciliationView: React.FC = () => {
   const {
@@ -54,9 +55,7 @@ export const BankReconciliationView: React.FC = () => {
   const [adjDesc, setAdjDesc] = useState('Monthly corporate internet banking & token maintenance charges');
   const [adjGlDebit, setAdjGlDebit] = useState('5090-01-001');
 
-  const formatCurrency = (val: number, curr = 'OMR') => {
-    return `${curr} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const formatCurrency = (val: number, curr = 'OMR') => formatMoney(val, curr);
 
   const handleRunMatching = () => {
     setMatchingInProgress(true);

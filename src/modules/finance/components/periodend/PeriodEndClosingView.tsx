@@ -23,6 +23,7 @@ import {
   Flame,
   Plus
 } from 'lucide-react';
+import { formatAmount, formatMoney } from '@/src/utils/money';
 
 export const PeriodEndClosingView: React.FC = () => {
   const {
@@ -233,15 +234,15 @@ export const PeriodEndClosingView: React.FC = () => {
               <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 font-mono text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Total Booking Amount:</span>
-                  <strong>{currency} {item.totalAmount.toLocaleString()}</strong>
+                  <strong>{currency} {formatAmount(item.totalAmount)}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Monthly Amortization:</span>
-                  <span className="text-purple-600 dark:text-purple-400">{currency} {item.monthlyAmortization.toLocaleString()}/mo</span>
+                  <span className="text-purple-600 dark:text-purple-400">{formatMoney(item.monthlyAmortization, currency)}/mo</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Remaining Carrying Balance:</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">{currency} {item.remainingAmount.toLocaleString()}</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">{currency} {formatAmount(item.remainingAmount)}</span>
                 </div>
               </div>
 

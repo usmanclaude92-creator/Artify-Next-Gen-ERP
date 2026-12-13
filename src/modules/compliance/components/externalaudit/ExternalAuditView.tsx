@@ -22,6 +22,7 @@ import {
   User,
   X
 } from 'lucide-react';
+import { formatOMR } from '@/src/utils/money';
 
 export const ExternalAuditView: React.FC = () => {
   const { auditorProfiles, pbcRequests, auditResponses, updatePbcStatus, addAuditQueryResponse } = useComplianceStore();
@@ -281,7 +282,7 @@ export const ExternalAuditView: React.FC = () => {
 
             <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
               <span className="text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px]">Statutory Engagement Fee</span>
-              <strong className="text-slate-900 dark:text-slate-100 text-sm block font-mono">OMR {currentAuditor.auditFeeAgreedOMR.toLocaleString()}</strong>
+              <strong className="text-slate-900 dark:text-slate-100 text-sm block font-mono">{formatOMR(currentAuditor.auditFeeAgreedOMR)}</strong>
               <span className="text-slate-600 dark:text-slate-400 block">Engagement Letter: {currentAuditor.engagementLetterSignedDate}</span>
             </div>
 

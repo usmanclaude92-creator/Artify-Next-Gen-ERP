@@ -19,6 +19,7 @@ import {
   FileText
 } from 'lucide-react';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR } from '@/src/utils/money';
 
 interface StockTransactionsViewProps {
   initialTab?: 'all' | 'receipts' | 'issues' | 'transfers' | 'adjustments' | 'opening';
@@ -266,7 +267,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                     {tx.lines.reduce((acc, l) => acc + l.quantity, 0)} Units
                   </td>
                   <td className="py-3 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                    OMR {tx.totalValueOMR.toFixed(2)}
+                    {formatOMR(tx.totalValueOMR)}
                   </td>
                   <td className="py-3 px-3">
                     <span
@@ -458,7 +459,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
 
                 <div className="text-right pt-2 border-t border-slate-300 dark:border-slate-700 text-xs font-mono">
                   <span className="text-slate-600 dark:text-slate-400">Total Line Valuation: </span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">OMR {(lineQty * lineCost).toFixed(2)}</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">{formatOMR((lineQty * lineCost))}</span>
                 </div>
               </div>
 
@@ -533,7 +534,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                     </div>
                     <div className="text-right font-mono">
                       <div className="font-bold text-slate-900 dark:text-white">{l.quantity} {l.uom}</div>
-                      <div className="text-emerald-600 dark:text-emerald-400">OMR {l.totalCostOMR.toFixed(2)}</div>
+                      <div className="text-emerald-600 dark:text-emerald-400">{formatOMR(l.totalCostOMR)}</div>
                     </div>
                   </div>
                 ))}

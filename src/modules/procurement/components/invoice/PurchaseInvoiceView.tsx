@@ -15,6 +15,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatMoney } from '@/src/utils/money';
 
 export const PurchaseInvoiceView: React.FC = () => {
   const {
@@ -41,8 +42,7 @@ export const PurchaseInvoiceView: React.FC = () => {
   const [subtotal, setSubtotal] = useState<number>(148000);
   const [vatAmount, setVatAmount] = useState<number>(7400);
 
-  const formatOMR = (amt: number) =>
-    `OMR ${amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatOMR = (amt: number) => formatMoney(amt, 'OMR');
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();

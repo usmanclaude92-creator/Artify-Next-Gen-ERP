@@ -43,6 +43,7 @@ import {
   CheckCheck
 } from 'lucide-react';
 import { confirmAction } from '@/src/components/common/Feedback';
+import { formatMoney } from '@/src/utils/money';
 
 export const ProjectSetupView: React.FC = () => {
   const {
@@ -382,7 +383,7 @@ export const ProjectSetupView: React.FC = () => {
             <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 font-mono">
-            {selectedProject?.currency || 'OMR'} {totalPortfolioValue.toLocaleString()}
+            {formatMoney(totalPortfolioValue, selectedProject?.currency || 'OMR')}
           </p>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">Total Awarded Commitments</span>
         </div>
@@ -393,7 +394,7 @@ export const ProjectSetupView: React.FC = () => {
             <TrendingUp className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           </div>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1 font-mono">
-            {selectedProject?.currency || 'OMR'} {totalPortfolioActual.toLocaleString()}
+            {formatMoney(totalPortfolioActual, selectedProject?.currency || 'OMR')}
           </p>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">Budget: {totalPortfolioBudget.toLocaleString()}</span>
         </div>

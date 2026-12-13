@@ -23,6 +23,7 @@ import {
   RotateCcw,
   Printer
 } from 'lucide-react';
+import { formatMoney } from '@/src/utils/money';
 
 export const PettyCashView: React.FC = () => {
   const {
@@ -82,9 +83,7 @@ export const PettyCashView: React.FC = () => {
   const [reconAccountId, setReconAccountId] = useState(pettyCashAccounts[0]?.id || '');
   const [reconCountedCash, setReconCountedCash] = useState<number>(485);
 
-  const formatCurrency = (val: number, curr = 'OMR') => {
-    return `${curr} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const formatCurrency = (val: number, curr = 'OMR') => formatMoney(val, curr);
 
   const handleCreateAccount = (e: React.FormEvent) => {
     e.preventDefault();

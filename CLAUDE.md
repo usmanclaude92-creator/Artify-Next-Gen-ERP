@@ -45,6 +45,7 @@ New modules or features should follow this same shape rather than introducing a 
 
 **Shared helpers** (`src/components/common/`, `src/utils/`, `src/hooks/`):
 - `Feedback.tsx` — `notify(...)` toasts and `await confirmAction(...)` dialogs. Use these, never `alert`/`confirm`.
+- `money.ts` — `formatOMR`, `formatMoney(amount, currency)`, `formatAmount`. OMR (and BHD/KWD/JOD) show 3 decimals, other currencies 2. Use these for every money display instead of `toLocaleString()`/`toFixed()`.
 - `mockRandom.ts` — seeded RNG for seed data and mock IDs. Use it instead of `Math.random` so data stays stable across reloads and tests.
 - `BrandLogo.tsx` — variants `mark` (colour "A" glyph, both themes), `wordmark`, `lockup`, `tile` (these three swap light/dark artwork with the theme). Assets live in `public/brand/`.
 - `BrandWatermark.tsx` — faint branding inside hero/header panels. The parent needs `relative overflow-hidden isolate`; the watermark sits behind content (`-z-10`). Use a different `variant` for each panel on the same page.

@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { notify } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatMoney, formatOMR } from '@/src/utils/money';
 
 export const PaymentManagementView: React.FC = () => {
   const {
@@ -97,9 +98,7 @@ export const PaymentManagementView: React.FC = () => {
   const [batchTotalCount, setBatchTotalCount] = useState(240);
   const [batchTotalAmount, setBatchTotalAmount] = useState(145000);
 
-  const formatCurrency = (val: number, curr = 'OMR') => {
-    return `${curr} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const formatCurrency = (val: number, curr = 'OMR') => formatMoney(val, curr);
 
   const handleCreateWire = (e: React.FormEvent) => {
     e.preventDefault();
@@ -956,14 +955,14 @@ export const PaymentManagementView: React.FC = () => {
                     <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 flex items-start gap-2 text-[11px]">
                       <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                       <div>
-                        <strong>DoA Limit Shortage (DOA-BNK-01):</strong> Your authorization limit of OMR {activeActor.approvalLimitOMR.toLocaleString()} is below the transaction value of OMR {(selectedQueueItem.amountInOMR || selectedQueueItem.amount).toLocaleString()}. Escalation to CFO or CEO is required.
+                        <strong>DoA Limit Shortage (DOA-BNK-01):</strong> Your authorization limit of {formatOMR(activeActor.approvalLimitOMR)} is below the transaction value of {formatOMR((selectedQueueItem.amountInOMR || selectedQueueItem.amount))}. Escalation to CFO or CEO is required.
                       </div>
                     </div>
                   ) : (
                     <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2 text-[11px]">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span>
-                        <strong>Authorization Verified:</strong> Segregation of duties validated. Authority limit of OMR {activeActor.approvalLimitOMR.toLocaleString()} exceeds requirement.
+                        <strong>Authorization Verified:</strong> Segregation of duties validated. Authority limit of {formatOMR(activeActor.approvalLimitOMR)} exceeds requirement.
                       </span>
                     </div>
                   )}
@@ -1003,7 +1002,7 @@ export const PaymentManagementView: React.FC = () => {
                           <div>
                             <span className="font-bold text-slate-900 block">{stage.role}</span>
                             <span className="text-[10px] text-slate-500">
-                              Designated: {stage.approverName} • Limit: OMR {stage.approvalLimitOMR.toLocaleString()}
+                              Designated: {stage.approverName} • Limit: {formatOMR(stage.approvalLimitOMR)}
                             </span>
                           </div>
                         </div>

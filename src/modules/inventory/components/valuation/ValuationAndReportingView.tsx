@@ -18,6 +18,7 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR } from '@/src/utils/money';
 
 interface ValuationAndReportingViewProps {
   initialTab?: 'valuation' | 'aging' | 'bincard' | 'abc_xyz';
@@ -97,7 +98,7 @@ export const ValuationAndReportingView: React.FC<ValuationAndReportingViewProps>
             <div className="bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Total Asset Valuation (FIFO)</span>
               <div className="mt-2 text-2xl font-bold text-slate-900 dark:text-white font-mono">
-                OMR {stats.totalInventoryValuationOMR.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                {formatOMR(stats.totalInventoryValuationOMR)}
               </div>
               <span className="text-xs text-purple-600 dark:text-purple-400 mt-1 block">General Ledger Asset Code: 1410-00</span>
             </div>
@@ -105,7 +106,7 @@ export const ValuationAndReportingView: React.FC<ValuationAndReportingViewProps>
             <div className="bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Average Unit Carrying Cost</span>
               <div className="mt-2 text-2xl font-bold text-cyan-600 dark:text-cyan-400 font-mono">
-                OMR {(stats.totalInventoryValuationOMR / (stats.totalPhysicalUnitsOnHand || 1)).toFixed(2)}
+                {formatOMR((stats.totalInventoryValuationOMR / (stats.totalPhysicalUnitsOnHand || 1)))}
               </div>
               <span className="text-xs text-slate-600 dark:text-slate-400 mt-1 block">Across {stats.totalSkuCount} active product lines</span>
             </div>
@@ -152,16 +153,16 @@ export const ValuationAndReportingView: React.FC<ValuationAndReportingViewProps>
                           {item.totalStockOnHand.toLocaleString()} {item.baseUom}
                         </td>
                         <td className="py-3 px-3 text-right font-mono text-slate-800 dark:text-slate-200">
-                          OMR {item.unitCostOMR.toFixed(2)}
+                          {formatOMR(item.unitCostOMR)}
                         </td>
                         <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-slate-400">
-                          OMR {item.weightedAvgCostOMR.toFixed(2)}
+                          {formatOMR(item.weightedAvgCostOMR)}
                         </td>
                         <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-slate-400">
-                          OMR {item.standardCostOMR.toFixed(2)}
+                          {formatOMR(item.standardCostOMR)}
                         </td>
                         <td className="py-3 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                          OMR {totalVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          {formatOMR(totalVal)}
                         </td>
                       </tr>
                     );

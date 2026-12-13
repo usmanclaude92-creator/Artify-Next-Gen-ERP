@@ -41,6 +41,7 @@ import {
   Tooltip,
   Legend
 } from 'recharts';
+import { formatMoney, formatOMR } from '@/src/utils/money';
 
 export const TreasuryManagementView: React.FC = () => {
   const {
@@ -97,9 +98,7 @@ export const TreasuryManagementView: React.FC = () => {
   const [pdcCustody, setPdcCustody] = useState<string>('Treasury Safe Vault');
   const [pdcLinkedRef, setPdcLinkedRef] = useState('INV-2026-08-992');
 
-  const formatCurrency = (val: number, curr = 'OMR') => {
-    return `${curr} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const formatCurrency = (val: number, curr = 'OMR') => formatMoney(val, curr);
 
   const chartData = cashFlowForecast.map((f) => {
     const stressBuffer = forecastScenario === 'Stress' ? 0.85 : 1.0;
@@ -345,7 +344,7 @@ export const TreasuryManagementView: React.FC = () => {
                   <XAxis dataKey="week" stroke="#94a3b8" fontSize={11} />
                   <YAxis stroke="#94a3b8" fontSize={11} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                   <Tooltip
-                    formatter={(value) => [`OMR ${Number(value).toLocaleString()}`, '']}
+                    formatter={(value) => [`${formatOMR(Number(value))}`, '']}
                     contentStyle={{ backgroundColor: '#0f172a', borderRadius: '8px', border: 'none', color: '#fff', fontSize: '12px' }}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />

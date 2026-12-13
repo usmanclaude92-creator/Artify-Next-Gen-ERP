@@ -18,6 +18,7 @@ import {
   SalesCrmStats
 } from '../types';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatOMR } from '@/src/utils/money';
 
 /** Fields the Customer Service form sends; addComplaint fills in the rest. */
 export interface ComplaintInput {
@@ -1907,7 +1908,7 @@ export const SalesCrmProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const score = Math.min(Math.round(bantScore * 0.7 + (isGovOrOil ? 25 : 15)), 98);
 
     const reasoning = isGovOrOil
-      ? `High strategic fit in ${lead.industry}. Verified budget (OMR ${lead.estimatedDealValueOMR.toLocaleString()}) with direct decision maker authority.`
+      ? `High strategic fit in ${lead.industry}. Verified budget (${formatOMR(lead.estimatedDealValueOMR)}) with direct decision maker authority.`
       : `Solid commercial opportunity with verified requirements. Recommended for rapid technical discovery call.`;
 
     const action = score >= 80 ? 'Fast-track conversion to formal Sales Opportunity' : 'Schedule BANT re-qualification meeting';

@@ -20,6 +20,7 @@ import { DeliveryNote, ARInvoice, CreditNote, CustomerAdvance } from '../../type
 import { ERPUserRole } from '../../../../types/erp';
 import { notify } from '@/src/components/common/Feedback';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR, formatAmount } from '@/src/utils/money';
 
 interface DeliveryAndBillingViewProps {
   activeTransactionId?: string;
@@ -66,7 +67,7 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
       setSelectedInvoice(inv);
       setActiveTab('invoicing');
       setBillingAlert(
-        `Tax Invoice ${inv.invoiceNumber} generated for ${inv.customerName}! 5% Oman VAT (${inv.vatAmountOMR.toLocaleString()} OMR) and QR verification token created.`
+        `Tax Invoice ${inv.invoiceNumber} generated for ${inv.customerName}! 5% Oman VAT (${formatAmount(inv.vatAmountOMR)} OMR) and QR verification token created.`
       );
       setTimeout(() => setBillingAlert(null), 7000);
     } catch (err) {
@@ -78,7 +79,7 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
     const settleAmt = inv.balanceDueOMR ?? inv.amountDueOMR ?? inv.grandTotalOMR;
     settleInvoicePayment(inv.id, settleAmt);
     setBillingAlert(
-      `Payment of OMR ${settleAmt.toLocaleString()} received and settled for Invoice ${inv.invoiceNumber}! Customer ledger updated.`
+      `Payment of ${formatOMR(settleAmt)} received and settled for Invoice ${inv.invoiceNumber}! Customer ledger updated.`
     );
     setTimeout(() => setBillingAlert(null), 7000);
   };
@@ -270,14 +271,14 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
                     <div className="flex items-center justify-between text-xs mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                       <span className="text-slate-500 dark:text-slate-400">Invoice Total:</span>
                       <span className="font-bold text-slate-900 dark:text-white">
-                        OMR {(inv.totalAmountOMR ?? inv.grandTotalOMR).toLocaleString()}
+                        {formatOMR((inv.totalAmountOMR ?? inv.grandTotalOMR))}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 mt-1">
                       <span>Due: {(inv.paymentDueDate ?? inv.dueDate)}</span>
                       <span className="font-semibold text-amber-600 dark:text-amber-400">
-                        Due: OMR {(inv.amountDueOMR ?? inv.balanceDueOMR).toLocaleString()}
+                        Due: {formatOMR((inv.amountDueOMR ?? inv.balanceDueOMR))}
                       </span>
                     </div>
                   </div>
@@ -371,10 +372,10 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
                             {(l.quantityBilled ?? l.invoicedQuantity)} {(l.uom ?? l.unitOfMeasure)}
                           </td>
                           <td className="px-3 py-2.5 text-right">
-                            OMR {l.unitPriceOMR.toLocaleString()}
+                            {formatOMR(l.unitPriceOMR)}
                           </td>
                           <td className="px-3 py-2.5 text-right font-bold text-slate-900 dark:text-white">
-                            OMR {(l.lineTotalOMR ?? l.totalOMR).toLocaleString()}
+                            {formatOMR((l.lineTotalOMR ?? l.totalOMR))}
                           </td>
                         </tr>
                       ))}
@@ -387,16 +388,16 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
                   <div className="w-full sm:w-72 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
                     <div className="flex justify-between text-slate-600 dark:text-slate-400">
                       <span>Taxable Net:</span>
-                      <span>OMR {(selectedInvoice.subtotalAmountOMR ?? selectedInvoice.subtotalOMR).toLocaleString()}</span>
+                      <span>{formatOMR((selectedInvoice.subtotalAmountOMR ?? selectedInvoice.subtotalOMR))}</span>
                     </div>
                     <div className="flex justify-between text-slate-600 dark:text-slate-400">
                       <span>Oman VAT (5%):</span>
-                      <span>OMR {selectedInvoice.vatAmountOMR.toLocaleString()}</span>
+                      <span>{formatOMR(selectedInvoice.vatAmountOMR)}</span>
                     </div>
                     <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between font-bold text-sm text-slate-900 dark:text-white">
                       <span>Grand Total:</span>
                       <span className="text-amber-600 dark:text-amber-400">
-                        OMR {(selectedInvoice.totalAmountOMR ?? selectedInvoice.grandTotalOMR).toLocaleString()}
+                        {formatOMR((selectedInvoice.totalAmountOMR ?? selectedInvoice.grandTotalOMR))}
                       </span>
                     </div>
                   </div>
@@ -446,7 +447,7 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between font-bold text-sm text-slate-900 dark:text-white">
                   <span>Advance Received:</span>
                   <span className="text-emerald-600 dark:text-emerald-400">
-                    OMR {(adv.amountReceivedOMR ?? adv.depositAmountOMR).toLocaleString()}
+                    {formatOMR((adv.amountReceivedOMR ?? adv.depositAmountOMR))}
                   </span>
                 </div>
               </div>

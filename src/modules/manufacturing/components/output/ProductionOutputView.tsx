@@ -23,6 +23,7 @@ import {
   ClipboardList
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatOMR } from '@/src/utils/money';
 
 interface ProductionOutputViewProps {
   initialTab?: 'receipts' | 'byproducts' | 'scrap' | 'closeout';
@@ -242,10 +243,10 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
                       {rec.receivedQuantity} {rec.uom}
                     </td>
                     <td className="p-3 text-right font-mono text-slate-700 dark:text-slate-300">
-                      OMR {rec.unitCostOMR.toFixed(2)}
+                      {formatOMR(rec.unitCostOMR)}
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      OMR {rec.totalInventoryValuationOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {formatOMR(rec.totalInventoryValuationOMR)}
                     </td>
                     <td className="p-3 text-center">
                       <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
@@ -344,7 +345,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
                   </div>
                   <div className="text-right">
                     <span className="text-xs text-rose-600 dark:text-rose-400 font-bold font-mono">
-                      -OMR {sc.estimatedScrapValueLossOMR.toFixed(2)} Loss
+                      -{formatOMR(sc.estimatedScrapValueLossOMR)} Loss
                     </span>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400">{sc.recordedDate}</div>
                   </div>

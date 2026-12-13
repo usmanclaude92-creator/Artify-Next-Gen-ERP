@@ -21,6 +21,7 @@ import {
   X,
   FileSpreadsheet
 } from 'lucide-react';
+import { formatOMR } from '@/src/utils/money';
 
 export const FraudMonitoringView: React.FC = () => {
   const {
@@ -199,7 +200,7 @@ export const FraudMonitoringView: React.FC = () => {
                   <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">{alert.anomalyDescription}</h4>
                   {alert.amountOMR && (
                     <span className="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">
-                      OMR {alert.amountOMR.toLocaleString()}
+                      {formatOMR(alert.amountOMR)}
                     </span>
                   )}
                 </div>

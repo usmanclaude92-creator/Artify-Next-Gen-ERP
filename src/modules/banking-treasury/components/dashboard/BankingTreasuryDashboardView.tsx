@@ -36,6 +36,7 @@ import {
   Legend
 } from 'recharts';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import { formatMoney, formatOMR } from '@/src/utils/money';
 
 interface DashboardProps {
   onNavigateToSubView: (faCodeOrId: string) => void;
@@ -60,9 +61,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
   const [aiAnalyzing, setAiAnalyzing] = useState(false);
   const [selectedCurrencyView, setSelectedCurrencyView] = useState<'OMR' | 'USD' | 'ALL'>('OMR');
 
-  const formatCurrency = (val: number, curr = 'OMR') => {
-    return `${curr} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const formatCurrency = (val: number, curr = 'OMR') => formatMoney(val, curr);
 
   const chartData = cashFlowForecast.map((item) => ({
     name: item.weekLabel.split(' ')[1] || item.weekLabel,
@@ -219,7 +218,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
                 <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} />
                 <YAxis stroke="#94a3b8" fontSize={11} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                 <Tooltip
-                  formatter={(value) => [`OMR ${Number(value).toLocaleString()}`, '']}
+                  formatter={(value) => [`${formatOMR(Number(value))}`, '']}
                   contentStyle={{ backgroundColor: '#0f172a', borderRadius: '8px', border: 'none', color: '#fff', fontSize: '12px' }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />

@@ -23,6 +23,7 @@ import {
   PieChart,
   CheckCheck
 } from 'lucide-react';
+import { formatMoney } from '@/src/utils/money';
 
 export const ReceiptManagementView: React.FC = () => {
   const {
@@ -78,9 +79,7 @@ export const ReceiptManagementView: React.FC = () => {
   const [depChequeCount, setDepChequeCount] = useState<number>(3);
   const [depDepositor, setDepDepositor] = useState('Salim Al-Ghafri (Chief Cashier)');
 
-  const formatCurrency = (val: number, curr = 'OMR') => {
-    return `${curr} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const formatCurrency = (val: number, curr = 'OMR') => formatMoney(val, curr);
 
   const handleCreateCustomerReceipt = (e: React.FormEvent) => {
     e.preventDefault();

@@ -15,6 +15,7 @@ import {
   Truck
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatMoney } from '@/src/utils/money';
 
 export const PurchasingReceiptsView: React.FC = () => {
   const {
@@ -54,8 +55,7 @@ export const PurchasingReceiptsView: React.FC = () => {
   const [quarantineQty, setQuarantineQty] = useState<number>(0);
   const [qcNotes, setQcNotes] = useState('');
 
-  const formatOMR = (amt: number) =>
-    `OMR ${amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatOMR = (amt: number) => formatMoney(amt, 'OMR');
 
   const handleCreateGrnSubmit = (e: React.FormEvent) => {
     e.preventDefault();

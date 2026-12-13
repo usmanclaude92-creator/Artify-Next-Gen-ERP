@@ -25,6 +25,7 @@ import {
   DollarSign
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatAmount, formatMoney } from '@/src/utils/money';
 
 export const AccountsPayableView: React.FC = () => {
   const {
@@ -144,7 +145,7 @@ export const AccountsPayableView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Open AP Payables</span>
           <p className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
-            {currency} {totalOutstandingAP.toLocaleString()}
+            {formatMoney(totalOutstandingAP, currency)}
           </p>
           <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">Across {supplierInvoices.length} supplier accounts</span>
         </div>
@@ -152,7 +153,7 @@ export const AccountsPayableView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Verified & Approved for GL Post</span>
           <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
-            {currency} {totalVerifiedPendingPost.toLocaleString()}
+            {formatMoney(totalVerifiedPendingPost, currency)}
           </p>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">Ready for automated GL journal creation</span>
         </div>
@@ -160,7 +161,7 @@ export const AccountsPayableView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Input VAT Recoverable (5%)</span>
           <p className="text-xl font-bold font-mono text-blue-600 dark:text-blue-400 mt-1">
-            {currency} {supplierInvoices.reduce((s, i) => s + i.vatAmount, 0).toLocaleString()}
+            {formatMoney(supplierInvoices.reduce((s, i) => s + i.vatAmount, 0), currency)}
           </p>
           <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">100% Tax Compliant</span>
         </div>
@@ -232,10 +233,10 @@ export const AccountsPayableView: React.FC = () => {
                 <div className="text-right">
                   <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">Grand Total (incl 5% VAT)</span>
                   <p className="text-sm font-bold font-mono text-slate-900 dark:text-white">
-                    {currency} {inv.grandTotal.toLocaleString()}
+                    {currency} {formatAmount(inv.grandTotal)}
                   </p>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                    Bal Due: {currency} {inv.balanceDue.toLocaleString()}
+                    Bal Due: {formatMoney(inv.balanceDue, currency)}
                   </span>
                 </div>
 
@@ -289,7 +290,7 @@ export const AccountsPayableView: React.FC = () => {
               <div>
                 <span className="text-slate-600 dark:text-slate-400 block text-[10px]">Net Taxable Base & 5% VAT:</span>
                 <span className="text-slate-700 dark:text-slate-300 font-mono">
-                  Base: {currency} {inv.subTotal.toLocaleString()} + VAT: {currency} {inv.vatAmount.toLocaleString()}
+                  Base: {currency} {formatAmount(inv.subTotal)} + VAT: {currency} {formatAmount(inv.vatAmount)}
                 </span>
               </div>
               <div>
@@ -434,15 +435,15 @@ export const AccountsPayableView: React.FC = () => {
               <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl space-y-1.5 font-mono text-xs border border-slate-200 dark:border-slate-700">
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Net Subtotal:</span>
-                  <span className="font-bold">{currency} {subTotal.toLocaleString()}</span>
+                  <span className="font-bold">{currency} {formatAmount(subTotal)}</span>
                 </div>
                 <div className="flex justify-between text-blue-600 dark:text-blue-400">
                   <span className="font-sans">Input VAT (5% Standard Oman):</span>
-                  <span className="font-bold">+ {currency} {vatAmount.toLocaleString()}</span>
+                  <span className="font-bold">+ {currency} {formatAmount(vatAmount)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold pt-2 border-t border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
                   <span className="font-sans">Grand Total Payable:</span>
-                  <span className="text-amber-600 dark:text-amber-400">{currency} {grandTotal.toLocaleString()}</span>
+                  <span className="text-amber-600 dark:text-amber-400">{currency} {formatAmount(grandTotal)}</span>
                 </div>
               </div>
 

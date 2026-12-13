@@ -22,6 +22,7 @@ import {
   X,
   Target
 } from 'lucide-react';
+import { formatOMR } from '@/src/utils/money';
 
 export const RiskManagementView: React.FC = () => {
   const { riskItems, addRiskItem, updateRiskItem } = useComplianceStore();
@@ -302,7 +303,7 @@ export const RiskManagementView: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-4 py-4 font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
-                        OMR {r.financialExposureOMR.toLocaleString()}
+                        {formatOMR(r.financialExposureOMR)}
                       </td>
                       <td className="px-4 py-4 text-right">
                         <button

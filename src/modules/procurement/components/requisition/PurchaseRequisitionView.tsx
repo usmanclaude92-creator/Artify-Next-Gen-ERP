@@ -17,6 +17,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { notify } from '@/src/components/common/Feedback';
+import { formatMoney } from '@/src/utils/money';
 
 export const PurchaseRequisitionView: React.FC = () => {
   const {
@@ -64,8 +65,7 @@ export const PurchaseRequisitionView: React.FC = () => {
     }
   ]);
 
-  const formatOMR = (amt: number) =>
-    `OMR ${amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatOMR = (amt: number) => formatMoney(amt, 'OMR');
 
   const addLine = () => {
     setLines([

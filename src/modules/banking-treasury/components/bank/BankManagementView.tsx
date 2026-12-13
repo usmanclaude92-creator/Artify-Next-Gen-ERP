@@ -24,6 +24,7 @@ import {
   DollarSign,
   Filter
 } from 'lucide-react';
+import { formatMoney } from '@/src/utils/money';
 
 export const BankManagementView: React.FC = () => {
   const {
@@ -77,9 +78,7 @@ export const BankManagementView: React.FC = () => {
   const [newSigLimit, setNewSigLimit] = useState(1000000);
   const [newSigPoa, setNewSigPoa] = useState('MOCI-POA-2026-');
 
-  const formatCurrency = (val: number, curr = 'OMR') => {
-    return `${curr} ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const formatCurrency = (val: number, curr = 'OMR') => formatMoney(val, curr);
 
   const handleCreateBankMaster = (e: React.FormEvent) => {
     e.preventDefault();

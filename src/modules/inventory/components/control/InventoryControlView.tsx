@@ -21,6 +21,7 @@ import {
   ClipboardList
 } from 'lucide-react';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR } from '@/src/utils/money';
 
 interface InventoryControlViewProps {
   initialTab?: 'reservations' | 'reorder_points' | 'eoq_minmax' | 'cycle_counts';
@@ -478,7 +479,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
                   </div>
                   <div className="bg-slate-100/60 dark:bg-slate-800/60 p-2 rounded">
                     <span className="text-slate-600 dark:text-slate-400 text-[10px] block">Variance Value</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">OMR {cc.totalVarianceValueOMR.toFixed(2)}</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">{formatOMR(cc.totalVarianceValueOMR)}</span>
                   </div>
                   <div className="bg-slate-100/60 dark:bg-slate-800/60 p-2 rounded">
                     <span className="text-slate-600 dark:text-slate-400 text-[10px] block">Status</span>
@@ -641,7 +642,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
                           {l.varianceQuantity > 0 ? `+${l.varianceQuantity}` : l.varianceQuantity}
                         </td>
                         <td className="py-2 px-2 text-right font-mono text-slate-700 dark:text-slate-300">
-                          OMR {l.varianceValueOMR.toFixed(2)}
+                          {formatOMR(l.varianceValueOMR)}
                         </td>
                       </tr>
                     ))}

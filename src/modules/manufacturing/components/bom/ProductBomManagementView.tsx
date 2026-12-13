@@ -29,6 +29,7 @@ import {
   Share2,
   Sparkles
 } from 'lucide-react';
+import { formatOMR } from '@/src/utils/money';
 
 interface ProductBomManagementViewProps {
   initialTab?: 'boms' | 'versions' | 'routings' | 'specs';
@@ -238,7 +239,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                   <h4 className="text-xs font-semibold text-slate-900 dark:text-white mt-1 line-clamp-1">{bom.productName}</h4>
                   <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 mt-2">
                     <span>{bom.components.length} Components • {bom.routingSteps.length} Ops</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">OMR {bom.totalStandardCostOMR.toFixed(2)}</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatOMR(bom.totalStandardCostOMR)}</span>
                   </div>
                 </div>
               ))}
@@ -268,7 +269,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                   <div className="text-right">
                     <div className="text-xs text-slate-600 dark:text-slate-400">Total Standard Cost</div>
                     <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
-                      OMR {selectedBom.totalStandardCostOMR.toFixed(2)}
+                      {formatOMR(selectedBom.totalStandardCostOMR)}
                     </div>
                   </div>
                 </div>
@@ -277,15 +278,15 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                 <div className="grid grid-cols-3 gap-3">
                   <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-center">
                     <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-medium">Material Cost</div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">OMR {selectedBom.totalMaterialCostOMR.toFixed(2)}</div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">{formatOMR(selectedBom.totalMaterialCostOMR)}</div>
                   </div>
                   <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-center">
                     <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-medium">Labor Cost</div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">OMR {selectedBom.totalLaborCostOMR.toFixed(2)}</div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">{formatOMR(selectedBom.totalLaborCostOMR)}</div>
                   </div>
                   <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-center">
                     <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-medium">Machine & Overhead</div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">OMR {selectedBom.totalMachineCostOMR.toFixed(2)}</div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">{formatOMR(selectedBom.totalMachineCostOMR)}</div>
                   </div>
                 </div>
 
@@ -328,9 +329,9 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                               {comp.quantityPerUnit} {comp.uom}
                             </td>
                             <td className="p-2.5 text-center text-slate-600 dark:text-slate-400">{comp.scrapAllowancePct}%</td>
-                            <td className="p-2.5 text-right font-mono">OMR {comp.unitCostOMR.toFixed(2)}</td>
+                            <td className="p-2.5 text-right font-mono">{formatOMR(comp.unitCostOMR)}</td>
                             <td className="p-2.5 text-right font-bold text-slate-900 dark:text-white font-mono">
-                              OMR {comp.totalCostOMR.toFixed(2)}
+                              {formatOMR(comp.totalCostOMR)}
                             </td>
                             <td className="p-2.5 text-center">
                               <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px]">
@@ -361,7 +362,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                             <span className="text-slate-600 dark:text-slate-400 ml-2">({byp.itemCode})</span>
                           </div>
                           <div className="text-emerald-600 dark:text-emerald-400 font-bold">
-                            +{byp.expectedOutputRatio} {byp.uom} / unit (Credit: OMR {byp.estimatedValueOMR.toFixed(2)} / {byp.uom})
+                            +{byp.expectedOutputRatio} {byp.uom} / unit (Credit: {formatOMR(byp.estimatedValueOMR)} / {byp.uom})
                           </div>
                         </div>
                       ))}
@@ -483,7 +484,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                     <div className="text-right">
                       <span className="text-slate-600 dark:text-slate-400">Cost / Unit:</span>{' '}
                       <strong className="text-emerald-600 dark:text-emerald-400 font-bold">
-                        OMR {step.totalStepCostPerUnitOMR.toFixed(2)}
+                        {formatOMR(step.totalStepCostPerUnitOMR)}
                       </strong>
                     </div>
                   </div>

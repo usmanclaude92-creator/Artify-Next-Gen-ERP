@@ -15,6 +15,7 @@ import {
   Layers,
   ArrowRight
 } from 'lucide-react';
+import { formatMoney } from '@/src/utils/money';
 
 export const PurchasePlanningView: React.FC = () => {
   const {
@@ -37,8 +38,7 @@ export const PurchasePlanningView: React.FC = () => {
   const [newBudgetOMR, setNewBudgetOMR] = useState<number>(500000);
   const [newRemarks, setNewRemarks] = useState('');
 
-  const formatOMR = (amt: number) =>
-    `OMR ${amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatOMR = (amt: number) => formatMoney(amt, 'OMR');
 
   const handleCreatePlan = (e: React.FormEvent) => {
     e.preventDefault();

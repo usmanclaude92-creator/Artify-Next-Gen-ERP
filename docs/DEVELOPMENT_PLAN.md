@@ -421,7 +421,8 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 - [x] Tighten store functions that accept `Partial<...>` payloads: Assets `postRevaluation` and `postImpairment`, Quality `addNcr` and `addCapa`, Manufacturing `createWorkOrder`. (Also added the missing "Launch 8D CAPA" modal.)
 - [x] Remove `any` from stores, module runners and shared types (246 → about 40 usages). Remaining: local form initial-state casts in some views and generic row handling in the BI report engine.
 - [ ] Cross-check Financial Statements (16.10) figures against the seed ledger.
-- [ ] Show OMR amounts with 3 decimals consistently.
+- [x] Central money helper (`src/utils/money.ts`); OMR shown with 3 decimals in all local formatters, every explicit "OMR …" display and the whole Financial Accounting module.
+- [ ] Convert the remaining unlabelled amount cells in other modules once each amount carries its currency (some modules hold AED/USD amounts).
 - [ ] Decide what to do with the partial localStorage persistence until the API exists: make it consistent across modules with a "reset demo data" action, or remove it.
 
 ### Priority 2: UI polish

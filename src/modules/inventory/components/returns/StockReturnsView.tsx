@@ -17,6 +17,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR } from '@/src/utils/money';
 
 interface StockReturnsViewProps {
   initialTab?: 'all' | 'customer_rma' | 'vendor_returns' | 'qc_inspection';
@@ -252,7 +253,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
                     <span className="text-slate-700 dark:text-slate-300">{(ret.lines[0]?.returnReason ?? '').replace(/_/g, ' ')}</span>
                   </td>
                   <td className="py-3 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                    OMR {ret.totalValueOMR.toFixed(2)}
+                    {formatOMR(ret.totalValueOMR)}
                   </td>
                   <td className="py-3 px-3">
                     <span

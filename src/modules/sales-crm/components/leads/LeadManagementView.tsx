@@ -22,6 +22,7 @@ import { useSalesCrm } from '../../services/salesCrmStore';
 import { Lead, LeadSource, LeadStatus, LeadRating } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR } from '@/src/utils/money';
 
 interface LeadManagementViewProps {
   activeTransactionId?: string;
@@ -263,7 +264,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">{lead.source}</div>
                   </td>
                   <td className="px-4 py-3.5 text-right font-bold text-slate-900 dark:text-white">
-                    OMR {lead.estimatedDealValueOMR.toLocaleString()}
+                    {formatOMR(lead.estimatedDealValueOMR)}
                   </td>
                   <td className="px-4 py-3.5 text-center">
                     <span

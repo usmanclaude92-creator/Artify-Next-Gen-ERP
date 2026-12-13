@@ -22,6 +22,7 @@ import { Opportunity, OpportunityStage } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR, formatAmount } from '@/src/utils/money';
 
 interface OpportunityManagementViewProps {
   activeTransactionId?: string;
@@ -209,7 +210,7 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
         <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Total Pipeline Value</div>
           <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1">
-            OMR {stats.totalPipelineValueOMR.toLocaleString()}
+            {formatOMR(stats.totalPipelineValueOMR)}
           </div>
           <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">{opportunities.length} Registered Deals</div>
         </div>
@@ -217,7 +218,7 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
         <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Weighted Forecast (EV)</div>
           <div className="text-lg sm:text-xl font-bold text-purple-600 dark:text-purple-400 mt-1">
-            OMR {stats.weightedPipelineValueOMR.toLocaleString()}
+            {formatOMR(stats.weightedPipelineValueOMR)}
           </div>
           <div className="text-[11px] text-purple-500 dark:text-purple-400 mt-0.5">Probability Adjusted</div>
         </div>
@@ -225,7 +226,7 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
         <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Won Revenue (YTD)</div>
           <div className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-            OMR {opportunities.filter((o) => o.stage === 'Closed Won').reduce((s, o) => s + o.dealValueOMR, 0).toLocaleString()}
+            {formatOMR(opportunities.filter((o) => o.stage === 'Closed Won').reduce((s, o) => s + o.dealValueOMR, 0))}
           </div>
           <div className="text-[11px] text-emerald-500 dark:text-emerald-400 mt-0.5">100% Milestone Reached</div>
         </div>
@@ -293,7 +294,7 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 flex items-center justify-between">
                       <span>{stageOpps.length} Deals</span>
                       <span className="font-bold text-slate-900 dark:text-white">
-                        OMR {stageTotal.toLocaleString()}
+                        {formatOMR(stageTotal)}
                       </span>
                     </div>
 
@@ -319,7 +320,7 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
 
                           <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-slate-800">
                             <span className="font-bold text-slate-900 dark:text-white">
-                              OMR {opp.dealValueOMR.toLocaleString()}
+                              {formatOMR(opp.dealValueOMR)}
                             </span>
                             <span className="text-[10px] text-slate-600 dark:text-slate-400">
                               {opp.expectedCloseDate.slice(5)}
@@ -401,10 +402,10 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
                       </span>
                     </td>
                     <td className="px-4 py-3.5 text-right font-bold text-slate-900 dark:text-white">
-                      {opp.dealValueOMR.toLocaleString()}
+                      {formatAmount(opp.dealValueOMR)}
                     </td>
                     <td className="px-4 py-3.5 text-right text-xs font-bold text-purple-600 dark:text-purple-400">
-                      {opp.weightedValueOMR.toLocaleString()}
+                      {formatAmount(opp.weightedValueOMR)}
                     </td>
                     <td className="px-4 py-3.5 text-xs text-slate-600 dark:text-slate-400">
                       {opp.expectedCloseDate}

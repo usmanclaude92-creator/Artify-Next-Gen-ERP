@@ -25,6 +25,7 @@ import { ERPUserRole } from '../../../../types/erp';
 import { notify } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR, formatAmount } from '@/src/utils/money';
 
 interface SalesQuotationsViewProps {
   activeTransactionId?: string;
@@ -191,7 +192,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
     try {
       const order = createSalesOrderFromQuotation(quote.id, `LPO-${quote.quotationNumber}`);
       setOrderCreatedMsg(
-        `Sales Order ${(order.orderNumber ?? order.soNumber)} successfully booked and confirmed for ${order.customerName} (Total: OMR ${(order.totalAmountOMR ?? order.grandTotalOMR).toLocaleString()})! Inventory reserved.`
+        `Sales Order ${(order.orderNumber ?? order.soNumber)} successfully booked and confirmed for ${order.customerName} (Total: ${formatOMR((order.totalAmountOMR ?? order.grandTotalOMR))})! Inventory reserved.`
       );
       setTimeout(() => setOrderCreatedMsg(null), 7000);
     } catch (err) {
@@ -329,7 +330,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                   <div className="flex items-center justify-between text-xs mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <span className="text-slate-500 dark:text-slate-400">Total (incl. 5% VAT):</span>
                     <span className="font-bold text-slate-900 dark:text-white">
-                      OMR {(quote.totalAmountOMR ?? quote.grandTotalOMR).toLocaleString()}
+                      {formatOMR((quote.totalAmountOMR ?? quote.grandTotalOMR))}
                     </span>
                   </div>
 
@@ -450,7 +451,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                             {(line.unitPriceOMR ?? line.listPriceOMR).toLocaleString()}
                           </td>
                           <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 dark:text-white">
-                            {line.lineTotalOMR.toLocaleString()}
+                            {formatAmount(line.lineTotalOMR)}
                           </td>
                         </tr>
                       ))}
@@ -465,31 +466,31 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                   <div className="flex justify-between text-slate-600 dark:text-slate-400">
                     <span>Subtotal:</span>
                     <span className="font-semibold text-slate-900 dark:text-white">
-                      OMR {(selectedQuote.subtotalAmountOMR ?? selectedQuote.subtotalOMR).toLocaleString()}
+                      {formatOMR((selectedQuote.subtotalAmountOMR ?? selectedQuote.subtotalOMR))}
                     </span>
                   </div>
 
                   {(selectedQuote.discountAmountOMR ?? selectedQuote.totalDiscountOMR) > 0 && (
                     <div className="flex justify-between text-rose-600 dark:text-rose-400">
                       <span>Discount ({selectedQuote.discountPercentage}%):</span>
-                      <span>- OMR {(selectedQuote.discountAmountOMR ?? selectedQuote.totalDiscountOMR).toLocaleString()}</span>
+                      <span>- {formatOMR((selectedQuote.discountAmountOMR ?? selectedQuote.totalDiscountOMR))}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between text-slate-600 dark:text-slate-400">
                     <span>Taxable Base:</span>
-                    <span>OMR {(selectedQuote.taxableAmountOMR ?? selectedQuote.subtotalOMR).toLocaleString()}</span>
+                    <span>{formatOMR((selectedQuote.taxableAmountOMR ?? selectedQuote.subtotalOMR))}</span>
                   </div>
 
                   <div className="flex justify-between text-slate-600 dark:text-slate-400">
                     <span>Oman VAT (5.0%):</span>
-                    <span>OMR {selectedQuote.vatAmountOMR.toLocaleString()}</span>
+                    <span>{formatOMR(selectedQuote.vatAmountOMR)}</span>
                   </div>
 
                   <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between font-bold text-sm text-slate-900 dark:text-white">
                     <span>Grand Total:</span>
                     <span className="text-emerald-600 dark:text-emerald-400">
-                      OMR {(selectedQuote.totalAmountOMR ?? selectedQuote.grandTotalOMR).toLocaleString()}
+                      {formatOMR((selectedQuote.totalAmountOMR ?? selectedQuote.grandTotalOMR))}
                     </span>
                   </div>
                 </div>
@@ -569,11 +570,11 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                           {item.description}
                         </span>
                         <div className="text-[10px] text-slate-400">
-                          {item.quantity} {item.uom} × OMR {item.unitPriceOMR.toLocaleString()}
+                          {item.quantity} {item.uom} × {formatOMR(item.unitPriceOMR)}
                         </div>
                       </div>
                       <span className="font-bold text-slate-900 dark:text-white">
-                        OMR {(item.quantity * item.unitPriceOMR).toLocaleString()}
+                        {formatOMR((item.quantity * item.unitPriceOMR))}
                       </span>
                       <button
                         type="button"

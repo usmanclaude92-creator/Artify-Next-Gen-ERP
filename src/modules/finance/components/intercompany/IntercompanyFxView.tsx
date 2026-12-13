@@ -14,6 +14,7 @@ import {
   Building2,
   TrendingUp
 } from 'lucide-react';
+import { formatAmount, formatMoney } from '@/src/utils/money';
 
 type Tab = 'intercompany' | 'rates' | 'exposure';
 
@@ -86,7 +87,7 @@ export const IntercompanyFxView: React.FC = () => {
             <div className="text-[10px] uppercase text-slate-600 dark:text-slate-400">Pending Match</div>
           </div>
           <div>
-            <div className="text-xl font-bold">{currency} {pendingAmount.toLocaleString()}</div>
+            <div className="text-xl font-bold">{currency} {formatAmount(pendingAmount)}</div>
             <div className="text-[10px] uppercase text-slate-600 dark:text-slate-400">Unmatched Value</div>
           </div>
           <div>
@@ -145,7 +146,7 @@ export const IntercompanyFxView: React.FC = () => {
                     </div>
                   </td>
                   <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{t.description}</td>
-                  <td className="py-3 px-4 text-right font-mono">{t.currency} {t.amount.toLocaleString()}</td>
+                  <td className="py-3 px-4 text-right font-mono">{formatMoney(t.amount, t.currency)}</td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusStyle[t.status]}`}>
                       {t.status.replace('_', ' ')}
@@ -275,7 +276,7 @@ export const IntercompanyFxView: React.FC = () => {
                       <td className="py-3 px-4 font-mono">{e.ref}</td>
                       <td className="py-3 px-4">{e.party}</td>
                       <td className="py-3 px-4">{e.side}</td>
-                      <td className="py-3 px-4 text-right font-mono">{e.currency} {e.amount.toLocaleString()}</td>
+                      <td className="py-3 px-4 text-right font-mono">{formatMoney(e.amount, e.currency)}</td>
                       <td className="py-3 px-4 text-right font-mono">{e.rate ? e.rate.toFixed(4) : 'n/a'}</td>
                       <td className="py-3 px-4 text-right font-mono">{e.baseAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
                     </tr>

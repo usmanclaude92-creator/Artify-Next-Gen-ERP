@@ -66,6 +66,7 @@ import {
 } from '../data/mockBankingTreasuryData';
 import { BankingWorkflowEngine, ENTERPRISE_BANKING_ACTORS } from './bankingWorkflowEngine';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatOMR } from '@/src/utils/money';
 
 const STORAGE_KEY = 'ARTIFY_ERP_BANKING_TREASURY_V2';
 
@@ -477,7 +478,7 @@ export const BankingTreasuryProvider: React.FC<{ children: React.ReactNode }> = 
       entityId: newReceipt.id,
       entityReference: newReceipt.receiptNumber,
       amountOMR: data.amount,
-      details: `Cash receipt of OMR ${data.amount.toLocaleString()} received from ${data.receivedFrom}. GL voucher ${glEntry.voucherNumber} posted.`
+      details: `Cash receipt of ${formatOMR(data.amount)} received from ${data.receivedFrom}. GL voucher ${glEntry.voucherNumber} posted.`
     });
     setAuditLogs((prev) => [audit, ...prev]);
   };
@@ -529,7 +530,7 @@ export const BankingTreasuryProvider: React.FC<{ children: React.ReactNode }> = 
       entityId: newPayment.id,
       entityReference: newPayment.voucherNumber,
       amountOMR: data.amount,
-      details: `Cash disbursement voucher ${newPayment.voucherNumber} of OMR ${data.amount.toLocaleString()} paid to ${data.payeeName}.`
+      details: `Cash disbursement voucher ${newPayment.voucherNumber} of ${formatOMR(data.amount)} paid to ${data.payeeName}.`
     });
     setAuditLogs((prev) => [audit, ...prev]);
 
@@ -615,7 +616,7 @@ export const BankingTreasuryProvider: React.FC<{ children: React.ReactNode }> = 
       entityId: newPay.id,
       entityReference: newPay.paymentReference,
       amountOMR: amountOMR,
-      details: `Bank wire payment ${newPay.paymentReference} submitted for OMR ${amountOMR.toLocaleString()} to ${data.beneficiaryName}. Routed to ${wfEval.workflowName}.`
+      details: `Bank wire payment ${newPay.paymentReference} submitted for ${formatOMR(amountOMR)} to ${data.beneficiaryName}. Routed to ${wfEval.workflowName}.`
     });
     setAuditLogs((prev) => [audit, ...prev]);
 
@@ -666,7 +667,7 @@ export const BankingTreasuryProvider: React.FC<{ children: React.ReactNode }> = 
       entityId: newChq.id,
       entityReference: `CHQ-${data.chequeNumber}`,
       amountOMR: data.amount,
-      details: `Cheque #${data.chequeNumber} issued for OMR ${data.amount.toLocaleString()} to ${data.payeeName}.`
+      details: `Cheque #${data.chequeNumber} issued for ${formatOMR(data.amount)} to ${data.payeeName}.`
     });
     setAuditLogs((prev) => [audit, ...prev]);
 
@@ -731,7 +732,7 @@ export const BankingTreasuryProvider: React.FC<{ children: React.ReactNode }> = 
       entityId: newBatch.id,
       entityReference: newBatch.batchNumber,
       amountOMR: data.totalAmount,
-      details: `Electronic payment batch ${newBatch.batchNumber} created for OMR ${data.totalAmount.toLocaleString()} (${data.totalTransactions} transactions).`
+      details: `Electronic payment batch ${newBatch.batchNumber} created for ${formatOMR(data.totalAmount)} (${data.totalTransactions} transactions).`
     });
     setAuditLogs((prev) => [audit, ...prev]);
 
@@ -953,7 +954,7 @@ export const BankingTreasuryProvider: React.FC<{ children: React.ReactNode }> = 
         entityId: item.transactionId,
         entityReference: item.transactionRef,
         amountOMR: item.amountInOMR || item.amount,
-        details: `Final approval granted for ${item.transactionRef} (OMR ${(item.amountInOMR || item.amount).toLocaleString()}) by ${activeActor.name}. GL journal voucher ${glEntry.voucherNumber} created and Bank Book Balance adjusted.`
+        details: `Final approval granted for ${item.transactionRef} (${formatOMR((item.amountInOMR || item.amount))}) by ${activeActor.name}. GL journal voucher ${glEntry.voucherNumber} created and Bank Book Balance adjusted.`
       });
       setAuditLogs((prev) => [audit, ...prev]);
 
@@ -1054,7 +1055,7 @@ export const BankingTreasuryProvider: React.FC<{ children: React.ReactNode }> = 
       entityId: newRcpt.id,
       entityReference: newRcpt.receiptNumber,
       amountOMR: data.amountOMR || data.amountReceived,
-      details: `Customer collection ${newRcpt.receiptNumber} posted for OMR ${data.amountReceived.toLocaleString()} from ${data.customerName}. GL Voucher: ${gl.voucherNumber}`
+      details: `Customer collection ${newRcpt.receiptNumber} posted for ${formatOMR(data.amountReceived)} from ${data.customerName}. GL Voucher: ${gl.voucherNumber}`
     });
     setAuditLogs((prev) => [audit, ...prev]);
   };
@@ -1243,7 +1244,7 @@ export const BankingTreasuryProvider: React.FC<{ children: React.ReactNode }> = 
       entityId: newAdj.id,
       entityReference: newAdj.adjustmentNumber,
       amountOMR: data.amount,
-      details: `Reconciliation adjustment ${newAdj.adjustmentNumber} posted for OMR ${data.amount.toLocaleString()} (${data.adjustmentType}). GL Voucher: ${gl.voucherNumber}`
+      details: `Reconciliation adjustment ${newAdj.adjustmentNumber} posted for ${formatOMR(data.amount)} (${data.adjustmentType}). GL Voucher: ${gl.voucherNumber}`
     });
     setAuditLogs((prev) => [audit, ...prev]);
   };

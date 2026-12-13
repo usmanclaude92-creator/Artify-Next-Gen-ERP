@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { notify } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatMoney } from '@/src/utils/money';
 
 export const PurchaseReturnsView: React.FC = () => {
   const {
@@ -39,8 +40,7 @@ export const PurchaseReturnsView: React.FC = () => {
   const [returnAmount, setReturnAmount] = useState<number>(3780);
   const [returnRemarks, setReturnRemarks] = useState('');
 
-  const formatOMR = (amt: number) =>
-    `OMR ${amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatOMR = (amt: number) => formatMoney(amt, 'OMR');
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();

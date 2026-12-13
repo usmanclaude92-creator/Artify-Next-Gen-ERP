@@ -23,6 +23,7 @@ import {
   Zap,
   ArrowRight
 } from 'lucide-react';
+import { formatAmount } from '@/src/utils/money';
 
 export const ImportExportView: React.FC = () => {
   const {
@@ -435,22 +436,22 @@ export const ImportExportView: React.FC = () => {
             <div className="space-y-3 font-mono text-xs">
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between">
                 <span className="text-slate-600 dark:text-slate-400 font-sans">CIF Base:</span>
-                <span className="font-bold text-slate-900 dark:text-white">{calcCifValue.toLocaleString()} OMR</span>
+                <span className="font-bold text-slate-900 dark:text-white">{formatAmount(calcCifValue)} OMR</span>
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between">
                 <span className="text-slate-600 dark:text-slate-400 font-sans">Calculated Customs Duty ({calcDutyRate}%):</span>
-                <span className="font-bold text-amber-700 dark:text-amber-400">+{calculatedDuty.toLocaleString()} OMR</span>
+                <span className="font-bold text-amber-700 dark:text-amber-400">+{formatAmount(calculatedDuty)} OMR</span>
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between">
                 <span className="text-slate-600 dark:text-slate-400 font-sans">Calculated Import VAT ({calcVatRate}% on CIF + Duty):</span>
-                <span className="font-bold text-cyan-600 dark:text-cyan-400">+{calculatedVat.toLocaleString()} OMR</span>
+                <span className="font-bold text-cyan-600 dark:text-cyan-400">+{formatAmount(calculatedVat)} OMR</span>
               </div>
 
               <div className="p-4 bg-teal-50 dark:bg-teal-950/40 rounded-xl border border-teal-800/60 flex justify-between text-sm">
                 <span className="text-teal-700 dark:text-teal-300 font-sans font-bold">Total Customs Due:</span>
-                <span className="font-black text-emerald-600 dark:text-emerald-400">{calculatedTotalPayable.toLocaleString()} OMR</span>
+                <span className="font-black text-emerald-600 dark:text-emerald-400">{formatAmount(calculatedTotalPayable)} OMR</span>
               </div>
             </div>
           </div>

@@ -28,6 +28,7 @@ import {
   DollarSign
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import { formatAmount, formatMoney } from '@/src/utils/money';
 
 export const GeneralLedgerView: React.FC = () => {
   const {
@@ -259,7 +260,7 @@ export const GeneralLedgerView: React.FC = () => {
                     <div className="text-right">
                       <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">Total Amount</span>
                       <p className="text-sm font-bold font-mono text-slate-900 dark:text-white">
-                        {currency} {jv.totalDebit.toLocaleString()}
+                        {currency} {formatAmount(jv.totalDebit)}
                       </p>
                     </div>
                     <span
@@ -301,10 +302,10 @@ export const GeneralLedgerView: React.FC = () => {
                           </td>
                           <td className="py-2.5 px-3 font-sans text-slate-600 dark:text-slate-400">{l.description}</td>
                           <td className="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white">
-                            {l.debit > 0 ? l.debit.toLocaleString() : '-'}
+                            {l.debit > 0 ? formatAmount(l.debit) : '-'}
                           </td>
                           <td className="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white">
-                            {l.credit > 0 ? l.credit.toLocaleString() : '-'}
+                            {l.credit > 0 ? formatAmount(l.credit) : '-'}
                           </td>
                         </tr>
                       ))}
@@ -313,10 +314,10 @@ export const GeneralLedgerView: React.FC = () => {
                           Balanced Total:
                         </td>
                         <td className="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">
-                          {currency} {jv.totalDebit.toLocaleString()}
+                          {currency} {formatAmount(jv.totalDebit)}
                         </td>
                         <td className="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">
-                          {currency} {jv.totalCredit.toLocaleString()}
+                          {currency} {formatAmount(jv.totalCredit)}
                         </td>
                       </tr>
                     </tbody>
@@ -403,13 +404,13 @@ export const GeneralLedgerView: React.FC = () => {
                         Level {acc.level} ({acc.subClass})
                       </td>
                       <td className="py-3 px-4 text-right font-mono text-slate-700 dark:text-slate-300">
-                        {acc.currentDebit > 0 ? `${currency} ${acc.currentDebit.toLocaleString()}` : '-'}
+                        {acc.currentDebit > 0 ? `${currency} ${formatAmount(acc.currentDebit)}` : '-'}
                       </td>
                       <td className="py-3 px-4 text-right font-mono text-slate-700 dark:text-slate-300">
-                        {acc.currentCredit > 0 ? `${currency} ${acc.currentCredit.toLocaleString()}` : '-'}
+                        {acc.currentCredit > 0 ? `${currency} ${formatAmount(acc.currentCredit)}` : '-'}
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                        {currency} {acc.closingBalance.toLocaleString()}
+                        {currency} {formatAmount(acc.closingBalance)}
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
@@ -513,7 +514,7 @@ export const GeneralLedgerView: React.FC = () => {
               <div className="text-right">
                 <span className="text-xs text-slate-500 dark:text-slate-400">Current Closing Balance</span>
                 <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                  {currency} {selectedAccount.closingBalance.toLocaleString()}
+                  {currency} {formatAmount(selectedAccount.closingBalance)}
                 </p>
               </div>
             </div>
@@ -537,7 +538,7 @@ export const GeneralLedgerView: React.FC = () => {
                     <td className="py-2.5 px-3">—</td>
                     <td className="py-2.5 px-3 font-sans">OPENING</td>
                     <td className="py-2.5 px-3 font-sans">Opening Balance Forward</td>
-                    <td className="py-2.5 px-3 text-right">{selectedAccount.openingBalance > 0 ? selectedAccount.openingBalance.toLocaleString() : '-'}</td>
+                    <td className="py-2.5 px-3 text-right">{selectedAccount.openingBalance > 0 ? formatAmount(selectedAccount.openingBalance) : '-'}</td>
                     <td className="py-2.5 px-3 text-right">-</td>
                     <td className="py-2.5 px-3 text-center font-sans text-[10px]">AUDITED</td>
                   </tr>
@@ -547,8 +548,8 @@ export const GeneralLedgerView: React.FC = () => {
                       <td className="py-2.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">{tx.voucherNumber}</td>
                       <td className="py-2.5 px-3 font-sans text-slate-600 dark:text-slate-400">{tx.type}</td>
                       <td className="py-2.5 px-3 font-sans text-slate-900 dark:text-white">{tx.description}</td>
-                      <td className="py-2.5 px-3 text-right text-slate-900 dark:text-white font-bold">{tx.debit > 0 ? tx.debit.toLocaleString() : '-'}</td>
-                      <td className="py-2.5 px-3 text-right text-slate-900 dark:text-white font-bold">{tx.credit > 0 ? tx.credit.toLocaleString() : '-'}</td>
+                      <td className="py-2.5 px-3 text-right text-slate-900 dark:text-white font-bold">{tx.debit > 0 ? formatAmount(tx.debit) : '-'}</td>
+                      <td className="py-2.5 px-3 text-right text-slate-900 dark:text-white font-bold">{tx.credit > 0 ? formatAmount(tx.credit) : '-'}</td>
                       <td className="py-2.5 px-3 text-center font-sans">
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
                           {tx.status}
@@ -698,10 +699,10 @@ export const GeneralLedgerView: React.FC = () => {
                 <div className={`p-3 rounded-xl flex justify-between items-center text-xs font-mono font-bold ${
                   isBalanced ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300'
                 }`}>
-                  <span>Debit Total: {currency} {totalDebit.toLocaleString()}</span>
-                  <span>Credit Total: {currency} {totalCredit.toLocaleString()}</span>
+                  <span>Debit Total: {currency} {formatAmount(totalDebit)}</span>
+                  <span>Credit Total: {currency} {formatAmount(totalCredit)}</span>
                   <span>
-                    {isBalanced ? '✓ VOUCHER BALANCED' : `⚠ UNBALANCED (Diff: ${currency} ${Math.abs(totalDebit - totalCredit).toLocaleString()})`}
+                    {isBalanced ? '✓ VOUCHER BALANCED' : `⚠ UNBALANCED (Diff: ${formatMoney(Math.abs(totalDebit - totalCredit), currency)})`}
                   </span>
                 </div>
               </div>

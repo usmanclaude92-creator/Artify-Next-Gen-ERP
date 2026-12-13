@@ -19,6 +19,7 @@ import { StatusBadge } from './common/StatusBadge';
 import { MetricCard } from './common/MetricCard';
 import { FormModal } from './common/FormModal';
 import { ApprovalWorkflow, ApprovalMatrixRule, DelegationOfAuthority, ApprovalLimit, EscalationRule } from '../types';
+import { formatAmount } from '@/src/utils/money';
 
 export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = ({ activeTab: initialTab = 'workflows' }) => {
   const {
@@ -234,7 +235,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
       header: 'Delegated Cap (OMR)',
       accessor: item => (
         <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-          {item.maxApprovalLimitOMR.toLocaleString()} OMR
+          {formatAmount(item.maxApprovalLimitOMR)} OMR
         </span>
       )
     },
@@ -262,8 +263,8 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
       header: 'Monetary Threshold Band (OMR)',
       accessor: item => (
         <span className="font-mono text-slate-800 dark:text-slate-200 font-semibold">
-          {item.minAmount.toLocaleString()} OMR —{' '}
-          {item.maxAmount ? `${item.maxAmount.toLocaleString()} OMR` : 'Unlimited (Executive Board)'}
+          {formatAmount(item.minAmount)} OMR —{' '}
+          {item.maxAmount ? `${formatAmount(item.maxAmount)} OMR` : 'Unlimited (Executive Board)'}
         </span>
       )
     },

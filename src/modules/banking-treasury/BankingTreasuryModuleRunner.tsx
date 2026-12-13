@@ -28,6 +28,7 @@ import {
   Lock,
   Layers
 } from 'lucide-react';
+import { formatOMR } from '@/src/utils/money';
 
 interface BankingTreasuryModuleRunnerProps {
   module: ERPModule;
@@ -221,7 +222,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
                 <span>
                   Authority Limit:{' '}
                   <strong className="text-emerald-600 dark:text-emerald-400">
-                    OMR {activeActor.approvalLimitOMR.toLocaleString()}
+                    {formatOMR(activeActor.approvalLimitOMR)}
                   </strong>
                 </span>
                 <span>•</span>
@@ -249,7 +250,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
                           ? 'bg-indigo-600 text-white shadow-xs'
                           : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700/60'
                       }`}
-                      title={`${actor.name} — ${actor.role} (Limit: OMR ${actor.approvalLimitOMR.toLocaleString()})`}
+                      title={`${actor.name} — ${actor.role} (Limit: ${formatOMR(actor.approvalLimitOMR)})`}
                     >
                       {shortName}
                     </button>

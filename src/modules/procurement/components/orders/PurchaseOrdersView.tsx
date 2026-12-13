@@ -15,6 +15,7 @@ import {
   DollarSign,
   AlertTriangle
 } from 'lucide-react';
+import { formatMoney } from '@/src/utils/money';
 
 export const PurchaseOrdersView: React.FC = () => {
   const {
@@ -72,8 +73,7 @@ export const PurchaseOrdersView: React.FC = () => {
   const [releaseAmount, setReleaseAmount] = useState<number>(25000);
   const [releaseDesc, setReleaseDesc] = useState('');
 
-  const formatOMR = (amt: number) =>
-    `OMR ${amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatOMR = (amt: number) => formatMoney(amt, 'OMR');
 
   const handleCreatePoSubmit = (e: React.FormEvent) => {
     e.preventDefault();

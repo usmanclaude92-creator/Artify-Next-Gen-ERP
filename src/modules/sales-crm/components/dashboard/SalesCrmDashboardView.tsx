@@ -27,6 +27,7 @@ import {
 import { useSalesCrm } from '../../services/salesCrmStore';
 import { ERPUserRole } from '../../../../types/erp';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import { formatOMR, formatAmount } from '@/src/utils/money';
 
 interface SalesCrmDashboardViewProps {
   onNavigate: (route: {
@@ -75,7 +76,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
         );
       } else {
         setAiResponse(
-          `**AI Sales Intelligence Synthesis:**\n- **Pipeline Health:** Total active pipeline stands at **OMR ${stats.totalPipelineValueOMR.toLocaleString()}** with weighted revenue projection of **OMR ${stats.weightedPipelineValueOMR.toLocaleString()}**.\n- **Lead Conversion Rate:** Hot leads from Oil & Gas and Public Utilities convert at **62.5%**.\n- **Action Item:** 2 quotations (QUO-2026-00451) require commercial director discount sign-off to close before month-end.`
+          `**AI Sales Intelligence Synthesis:**\n- **Pipeline Health:** Total active pipeline stands at **${formatOMR(stats.totalPipelineValueOMR)}** with weighted revenue projection of **${formatOMR(stats.weightedPipelineValueOMR)}**.\n- **Lead Conversion Rate:** Hot leads from Oil & Gas and Public Utilities convert at **62.5%**.\n- **Action Item:** 2 quotations (QUO-2026-00451) require commercial director discount sign-off to close before month-end.`
         );
       }
       setIsAiThinking(false);
@@ -174,11 +175,11 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
           </div>
           <div className="mt-3">
             <div className="text-2xl font-bold text-slate-900 dark:text-white">
-              OMR {stats.totalPipelineValueOMR.toLocaleString()}
+              {formatOMR(stats.totalPipelineValueOMR)}
             </div>
             <div className="flex items-center gap-1.5 mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
               <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>Weighted: OMR {stats.weightedPipelineValueOMR.toLocaleString()}</span>
+              <span>Weighted: {formatOMR(stats.weightedPipelineValueOMR)}</span>
             </div>
           </div>
         </div>
@@ -194,7 +195,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
           </div>
           <div className="mt-3">
             <div className="text-2xl font-bold text-slate-900 dark:text-white">
-              OMR {stats.ytdBookedSalesOrdersOMR.toLocaleString()}
+              {formatOMR(stats.ytdBookedSalesOrdersOMR)}
             </div>
             <div className="flex items-center gap-1.5 mt-1.5 text-xs text-slate-500 dark:text-slate-400">
               <span>{salesOrders.length} Confirmed LPOs</span>
@@ -213,11 +214,11 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
           </div>
           <div className="mt-3">
             <div className="text-2xl font-bold text-slate-900 dark:text-white">
-              OMR {stats.ytdBilledRevenueOMR.toLocaleString()}
+              {formatOMR(stats.ytdBilledRevenueOMR)}
             </div>
             <div className="flex items-center gap-1.5 mt-1.5 text-xs text-amber-600 dark:text-amber-400 font-medium">
               <Clock className="w-3.5 h-3.5" />
-              <span>AR Due: OMR {stats.outstandingReceivablesOMR.toLocaleString()}</span>
+              <span>AR Due: {formatOMR(stats.outstandingReceivablesOMR)}</span>
             </div>
           </div>
         </div>
@@ -390,7 +391,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-right font-bold text-slate-900 dark:text-white">
-                        {opp.dealValueOMR.toLocaleString()}
+                        {formatAmount(opp.dealValueOMR)}
                       </td>
                       <td className="px-4 py-3.5 text-center">
                         <div className="inline-flex items-center gap-1 font-semibold text-xs text-slate-800 dark:text-slate-200">
@@ -557,7 +558,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
                         BANT: {lead.bant.bantScore}/100
                       </span>
                       <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                        OMR {lead.estimatedDealValueOMR.toLocaleString()}
+                        {formatOMR(lead.estimatedDealValueOMR)}
                       </span>
                     </div>
                   </div>

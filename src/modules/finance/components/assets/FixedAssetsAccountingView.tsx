@@ -24,6 +24,7 @@ import {
   DollarSign,
   Download
 } from 'lucide-react';
+import { formatAmount, formatMoney } from '@/src/utils/money';
 
 export const FixedAssetsAccountingView: React.FC = () => {
   const {
@@ -86,7 +87,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
-              Monthly IAS 16 Depreciation successfully calculated and posted to GL: <strong>Debit Depreciation Expense (6030) / Credit Accumulated Depreciation (1520)</strong> for <strong>{currency} {totalMonthlyDeprRate.toLocaleString()}</strong>.
+              Monthly IAS 16 Depreciation successfully calculated and posted to GL: <strong>Debit Depreciation Expense (6030) / Credit Accumulated Depreciation (1520)</strong> for <strong>{formatMoney(totalMonthlyDeprRate, currency)}</strong>.
             </span>
           </div>
           <span className="font-mono font-bold">JV-DEPRECIATION-POSTED</span>
@@ -98,7 +99,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Historical Cost Basis (PPE)</span>
           <p className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
-            {currency} {totalCostBasis.toLocaleString()}
+            {formatMoney(totalCostBasis, currency)}
           </p>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">Asset Register Gross Value</span>
         </div>
@@ -106,7 +107,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Accumulated Depreciation</span>
           <p className="text-xl font-bold font-mono text-red-600 dark:text-red-500 mt-1">
-            - {currency} {totalAccumDepr.toLocaleString()}
+            - {formatMoney(totalAccumDepr, currency)}
           </p>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">Total Reserve to date</span>
         </div>
@@ -114,7 +115,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Net Carrying Book Value (NBV)</span>
           <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
-            {currency} {totalNetBookValue.toLocaleString()}
+            {currency} {formatAmount(totalNetBookValue)}
           </p>
           <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">IFRS Balance Sheet Asset Value</span>
         </div>
@@ -122,7 +123,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Monthly Depreciation Expense</span>
           <p className="text-xl font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-1">
-            {currency} {totalMonthlyDeprRate.toLocaleString()}
+            {formatMoney(totalMonthlyDeprRate, currency)}
           </p>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">Monthly P&L Impact</span>
         </div>
@@ -182,7 +183,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
                 <div className="text-right font-mono">
                   <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium font-sans">Net Book Value (NBV)</span>
                   <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
-                    {currency} {fa.netBookValue.toLocaleString()}
+                    {currency} {formatAmount(fa.netBookValue)}
                   </p>
                 </div>
 
@@ -196,19 +197,19 @@ export const FixedAssetsAccountingView: React.FC = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs bg-slate-50 dark:bg-slate-800/30 p-3 rounded-xl font-mono">
               <div>
                 <span className="text-slate-600 dark:text-slate-400 block text-[10px] font-sans">Gross Cost Basis:</span>
-                <strong className="text-slate-900 dark:text-white">{currency} {fa.costBasis.toLocaleString()}</strong>
+                <strong className="text-slate-900 dark:text-white">{formatMoney(fa.costBasis, currency)}</strong>
               </div>
               <div>
                 <span className="text-slate-600 dark:text-slate-400 block text-[10px] font-sans">Residual Salvage Value:</span>
-                <span className="text-slate-700 dark:text-slate-300">{currency} {fa.salvageValue.toLocaleString()}</span>
+                <span className="text-slate-700 dark:text-slate-300">{currency} {formatAmount(fa.salvageValue)}</span>
               </div>
               <div>
                 <span className="text-slate-600 dark:text-slate-400 block text-[10px] font-sans">Accumulated Depreciation:</span>
-                <span className="text-red-600 dark:text-red-500 font-bold">- {currency} {fa.accumulatedDepreciation.toLocaleString()}</span>
+                <span className="text-red-600 dark:text-red-500 font-bold">- {currency} {formatAmount(fa.accumulatedDepreciation)}</span>
               </div>
               <div>
                 <span className="text-slate-600 dark:text-slate-400 block text-[10px] font-sans">Monthly Depreciation Rate:</span>
-                <span className="text-indigo-600 dark:text-indigo-400 font-bold">{currency} {fa.monthlyDepreciationRate.toLocaleString()}/mo</span>
+                <span className="text-indigo-600 dark:text-indigo-400 font-bold">{formatMoney(fa.monthlyDepreciationRate, currency)}/mo</span>
               </div>
             </div>
           </div>

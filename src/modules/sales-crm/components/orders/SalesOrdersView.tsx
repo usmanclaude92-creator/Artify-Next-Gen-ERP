@@ -20,6 +20,7 @@ import { SalesOrder, SalesOrderStatus, FulfillmentStatus } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
 import { notify } from '@/src/components/common/Feedback';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR } from '@/src/utils/money';
 
 interface SalesOrdersViewProps {
   activeTransactionId?: string;
@@ -203,7 +204,7 @@ export const SalesOrdersView: React.FC<SalesOrdersViewProps> = ({
                   <div className="flex items-center justify-between text-xs mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <span className="text-slate-500 dark:text-slate-400">Order Value:</span>
                     <span className="font-bold text-slate-900 dark:text-white">
-                      OMR {(order.totalAmountOMR ?? order.grandTotalOMR).toLocaleString()}
+                      {formatOMR((order.totalAmountOMR ?? order.grandTotalOMR))}
                     </span>
                   </div>
 
@@ -345,10 +346,10 @@ export const SalesOrdersView: React.FC<SalesOrdersViewProps> = ({
                             {(line.quantityDelivered ?? line.deliveredQuantity)} {(line.uom ?? line.unitOfMeasure)}
                           </td>
                           <td className="px-3 py-2.5 text-right">
-                            OMR {line.unitPriceOMR.toLocaleString()}
+                            {formatOMR(line.unitPriceOMR)}
                           </td>
                           <td className="px-3 py-2.5 text-right font-bold text-slate-900 dark:text-white">
-                            OMR {line.lineTotalOMR.toLocaleString()}
+                            {formatOMR(line.lineTotalOMR)}
                           </td>
                         </tr>
                       ))}
@@ -362,16 +363,16 @@ export const SalesOrdersView: React.FC<SalesOrdersViewProps> = ({
                 <div className="w-full sm:w-72 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
                   <div className="flex justify-between text-slate-600 dark:text-slate-400">
                     <span>Taxable Base:</span>
-                    <span>OMR {(selectedOrder.taxableAmountOMR ?? selectedOrder.subtotalOMR).toLocaleString()}</span>
+                    <span>{formatOMR((selectedOrder.taxableAmountOMR ?? selectedOrder.subtotalOMR))}</span>
                   </div>
                   <div className="flex justify-between text-slate-600 dark:text-slate-400">
                     <span>Oman VAT (5%):</span>
-                    <span>OMR {selectedOrder.vatAmountOMR.toLocaleString()}</span>
+                    <span>{formatOMR(selectedOrder.vatAmountOMR)}</span>
                   </div>
                   <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between font-bold text-sm text-slate-900 dark:text-white">
                     <span>Order Total:</span>
                     <span className="text-cyan-600 dark:text-cyan-400">
-                      OMR {(selectedOrder.totalAmountOMR ?? selectedOrder.grandTotalOMR).toLocaleString()}
+                      {formatOMR((selectedOrder.totalAmountOMR ?? selectedOrder.grandTotalOMR))}
                     </span>
                   </div>
                 </div>

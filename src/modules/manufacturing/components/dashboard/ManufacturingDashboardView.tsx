@@ -30,6 +30,7 @@ import {
   BarChart2
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import { formatOMR } from '@/src/utils/money';
 
 interface ManufacturingDashboardViewProps {
   onNavigate: (route: ERPRouteState) => void;
@@ -164,7 +165,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">
-              OMR {stats.totalWipValuationOMR.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {formatOMR(stats.totalWipValuationOMR)}
             </span>
             <span className="text-xs text-cyan-600 dark:text-cyan-400 font-medium">5 Bays</span>
           </div>
@@ -172,7 +173,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
             <div className="bg-cyan-500 h-full rounded-full" style={{ width: '68%' }} />
           </div>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-2">
-            FG Output Value MTD: OMR {stats.finishedGoodsProducedValueOMR.toLocaleString()}
+            FG Output Value MTD: {formatOMR(stats.finishedGoodsProducedValueOMR)}
           </p>
         </div>
 
@@ -364,7 +365,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
                     </div>
                     <div className="text-right">
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        OMR {rec.totalInventoryValuationOMR.toLocaleString()}
+                        {formatOMR(rec.totalInventoryValuationOMR)}
                       </div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">{rec.receivedDate}</span>
                     </div>
@@ -452,7 +453,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
                 </div>
                 <div className="flex justify-between">
                   <span>Burden Rate:</span>
-                  <strong className="text-slate-800 dark:text-slate-200">OMR {wc.totalHourlyBurdenRateOMR.toFixed(2)} / hr</strong>
+                  <strong className="text-slate-800 dark:text-slate-200">{formatOMR(wc.totalHourlyBurdenRateOMR)} / hr</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Installed Assets:</span>

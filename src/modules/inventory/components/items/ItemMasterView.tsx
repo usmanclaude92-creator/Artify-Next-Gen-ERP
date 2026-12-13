@@ -22,6 +22,7 @@ import {
   DollarSign
 } from 'lucide-react';
 import type { ERPRouteState } from '@/src/types/erp';
+import { formatOMR } from '@/src/utils/money';
 
 interface ItemMasterViewProps {
   initialTab?: 'items' | 'categories' | 'uoms' | 'attributes';
@@ -306,7 +307,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                         </td>
                         <td className="py-3 px-3">
                           <div className="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                            OMR {item.unitCostOMR.toFixed(2)}
+                            {formatOMR(item.unitCostOMR)}
                           </div>
                           <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">
                             {item.valuationMethod}
@@ -314,7 +315,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                         </td>
                         <td className="py-3 px-3">
                           <div className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                            OMR {item.sellingPriceOMR.toFixed(2)}
+                            {formatOMR(item.sellingPriceOMR)}
                           </div>
                           <span className="text-[10px] text-slate-600 dark:text-slate-400">
                             Margin: {(((item.sellingPriceOMR - item.unitCostOMR) / item.sellingPriceOMR) * 100).toFixed(0)}%

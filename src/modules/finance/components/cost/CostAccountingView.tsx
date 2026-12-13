@@ -22,6 +22,7 @@ import {
   Sliders,
   DollarSign
 } from 'lucide-react';
+import { formatAmount, formatMoney } from '@/src/utils/money';
 
 export const CostAccountingView: React.FC = () => {
   const {
@@ -64,7 +65,7 @@ export const CostAccountingView: React.FC = () => {
         <div className="text-right bg-slate-100/80 dark:bg-slate-800/80 p-4 rounded-2xl border border-slate-300 dark:border-slate-700">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-medium block">Total Business Unit Revenue</span>
           <p className="text-2xl font-bold font-mono text-teal-600 dark:text-teal-400">
-            {currency} {totalProfitCenterRev.toLocaleString()}
+            {formatMoney(totalProfitCenterRev, currency)}
           </p>
           <span className="text-[10px] text-teal-700 dark:text-teal-300">
             Net Margin: {((totalProfitCenterNet / totalProfitCenterRev) * 100).toFixed(1)}%
@@ -146,19 +147,19 @@ export const CostAccountingView: React.FC = () => {
                 <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 font-mono text-xs">
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400 font-sans">Operating Revenue:</span>
-                    <strong className="text-slate-900 dark:text-white">{currency} {pc.revenue.toLocaleString()}</strong>
+                    <strong className="text-slate-900 dark:text-white">{formatMoney(pc.revenue, currency)}</strong>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400 font-sans">Direct Production Costs:</span>
-                    <span className="text-red-600 dark:text-red-500">- {currency} {pc.directCosts.toLocaleString()}</span>
+                    <span className="text-red-600 dark:text-red-500">- {formatMoney(pc.directCosts, currency)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400 font-sans">Allocated HQ Overhead:</span>
-                    <span className="text-amber-700 dark:text-amber-500">- {currency} {pc.allocatedOverhead.toLocaleString()}</span>
+                    <span className="text-amber-700 dark:text-amber-500">- {formatMoney(pc.allocatedOverhead, currency)}</span>
                   </div>
                   <div className="flex justify-between text-sm font-bold text-teal-600 dark:text-teal-400 pt-2 border-t border-slate-200 dark:border-slate-700">
                     <span className="font-sans">Net Contribution Margin:</span>
-                    <span>{currency} {pc.netProfit.toLocaleString()} ({pc.marginPercent}%)</span>
+                    <span>{currency} {formatAmount(pc.netProfit)} ({pc.marginPercent}%)</span>
                   </div>
                 </div>
               </div>
@@ -197,10 +198,10 @@ export const CostAccountingView: React.FC = () => {
                     <td className="py-3 px-4 font-sans font-medium text-slate-900 dark:text-white">{cc.name}</td>
                     <td className="py-3 px-4 font-sans text-slate-600 dark:text-slate-400">{cc.department}</td>
                     <td className="py-3 px-4 font-sans text-slate-700 dark:text-slate-300">{cc.manager}</td>
-                    <td className="py-3 px-4 text-right text-slate-900 dark:text-white">{currency} {cc.budgetAllocated.toLocaleString()}</td>
-                    <td className="py-3 px-4 text-right text-slate-900 dark:text-white">{currency} {cc.actualCost.toLocaleString()}</td>
+                    <td className="py-3 px-4 text-right text-slate-900 dark:text-white">{formatMoney(cc.budgetAllocated, currency)}</td>
+                    <td className="py-3 px-4 text-right text-slate-900 dark:text-white">{currency} {formatAmount(cc.actualCost)}</td>
                     <td className="py-3 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">
-                      + {currency} {cc.variance.toLocaleString()}
+                      + {formatMoney(cc.variance, currency)}
                     </td>
                   </tr>
                 ))}
@@ -229,7 +230,7 @@ export const CostAccountingView: React.FC = () => {
                 <div className="flex items-center gap-4">
                   <div className="text-right font-mono">
                     <span className="text-[10px] text-slate-600 dark:text-slate-400 font-sans">Pool Amount</span>
-                    <p className="text-base font-bold text-slate-900 dark:text-white">{currency} {cycle.totalPoolAmount.toLocaleString()}</p>
+                    <p className="text-base font-bold text-slate-900 dark:text-white">{currency} {formatAmount(cycle.totalPoolAmount)}</p>
                   </div>
 
                   <button
@@ -251,7 +252,7 @@ export const CostAccountingView: React.FC = () => {
                       <span className="font-bold text-slate-900 dark:text-white block truncate">{tgt.profitCenterName}</span>
                       <div className="flex justify-between mt-2 font-mono">
                         <span className="text-teal-600 dark:text-teal-400 font-bold">{tgt.sharePercent}% Share</span>
-                        <strong className="text-slate-900 dark:text-white">{currency} {tgt.allocatedAmount.toLocaleString()}</strong>
+                        <strong className="text-slate-900 dark:text-white">{currency} {formatAmount(tgt.allocatedAmount)}</strong>
                       </div>
                     </div>
                   ))}

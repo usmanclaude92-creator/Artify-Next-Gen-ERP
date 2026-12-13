@@ -27,6 +27,7 @@ import {
   UserCheck
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatAmount, formatMoney } from '@/src/utils/money';
 
 export const AccountsReceivableView: React.FC = () => {
   const {
@@ -171,7 +172,7 @@ export const AccountsReceivableView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Outstanding AR</span>
           <p className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">
-            {currency} {totalReceivables.toLocaleString()}
+            {formatMoney(totalReceivables, currency)}
           </p>
           <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">Across active client projects</span>
         </div>
@@ -179,7 +180,7 @@ export const AccountsReceivableView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Collections Recorded (YTD)</span>
           <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
-            {currency} {totalCollected.toLocaleString()}
+            {formatMoney(totalCollected, currency)}
           </p>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">100% matched to bank receipts</span>
         </div>
@@ -187,7 +188,7 @@ export const AccountsReceivableView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Overdue Invoices (&gt; 60 Days)</span>
           <p className="text-xl font-bold font-mono text-red-600 dark:text-red-400 mt-1">
-            {currency} {overdueReceivables.toLocaleString()}
+            {formatMoney(overdueReceivables, currency)}
           </p>
           <span className="text-[11px] text-red-600 dark:text-red-500 font-semibold">Dunning Level 2 Reminder Issued</span>
         </div>
@@ -261,10 +262,10 @@ export const AccountsReceivableView: React.FC = () => {
                   <div className="text-right font-mono">
                     <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium font-sans">Grand Total (incl 5% VAT)</span>
                     <p className="text-sm font-bold text-slate-900 dark:text-white">
-                      {currency} {inv.grandTotal.toLocaleString()}
+                      {currency} {formatAmount(inv.grandTotal)}
                     </p>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Balance: {currency} {inv.balanceAmount.toLocaleString()}
+                      Balance: {currency} {formatAmount(inv.balanceAmount)}
                     </span>
                   </div>
 
@@ -295,7 +296,7 @@ export const AccountsReceivableView: React.FC = () => {
               <div className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/30 p-3 rounded-xl flex justify-between items-center">
                 <span>{inv.lines[0]?.description || 'Statutory certified bill'}</span>
                 <span className="font-mono font-medium text-slate-700 dark:text-slate-300">
-                  Taxable: {currency} {inv.subTotal.toLocaleString()} + 5% VAT: {currency} {inv.vatAmount.toLocaleString()}
+                  Taxable: {currency} {formatAmount(inv.subTotal)} + 5% VAT: {currency} {formatAmount(inv.vatAmount)}
                 </span>
               </div>
             </div>
@@ -327,7 +328,7 @@ export const AccountsReceivableView: React.FC = () => {
                 <div className="text-right">
                   <span className="text-[10px] text-slate-600 dark:text-slate-400">Total Receipt Amount</span>
                   <p className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                    {currency} {rec.amount.toLocaleString()}
+                    {formatMoney(rec.amount, currency)}
                   </p>
                 </div>
               </div>
@@ -338,7 +339,7 @@ export const AccountsReceivableView: React.FC = () => {
                 {rec.allocations.map((alloc, idx) => (
                   <div key={idx} className="flex justify-between font-mono">
                     <span className="text-slate-600 dark:text-slate-400">Applied to Invoice {alloc.invoiceNumber}:</span>
-                    <strong className="text-slate-900 dark:text-white">{currency} {alloc.allocatedAmount.toLocaleString()}</strong>
+                    <strong className="text-slate-900 dark:text-white">{currency} {formatAmount(alloc.allocatedAmount)}</strong>
                   </div>
                 ))}
               </div>
@@ -491,15 +492,15 @@ export const AccountsReceivableView: React.FC = () => {
               <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl space-y-1.5 font-mono text-xs border border-slate-200 dark:border-slate-700">
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Revenue Subtotal:</span>
-                  <span className="font-bold">{currency} {subTotal.toLocaleString()}</span>
+                  <span className="font-bold">{currency} {formatAmount(subTotal)}</span>
                 </div>
                 <div className="flex justify-between text-blue-600 dark:text-blue-400">
                   <span className="font-sans">Output VAT (5% Standard Oman):</span>
-                  <span className="font-bold">+ {currency} {vatAmount.toLocaleString()}</span>
+                  <span className="font-bold">+ {currency} {formatAmount(vatAmount)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold pt-2 border-t border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
                   <span className="font-sans">Total Billed to Customer:</span>
-                  <span className="text-blue-600 dark:text-blue-400">{currency} {grandTotal.toLocaleString()}</span>
+                  <span className="text-blue-600 dark:text-blue-400">{currency} {formatAmount(grandTotal)}</span>
                 </div>
               </div>
 
@@ -545,7 +546,7 @@ export const AccountsReceivableView: React.FC = () => {
                 >
                   {customerInvoices.map(inv => (
                     <option key={inv.id} value={inv.id}>
-                      {inv.invoiceNumber} — {inv.customerName} (Bal Due: {currency} {inv.balanceAmount.toLocaleString()})
+                      {inv.invoiceNumber} — {inv.customerName} (Bal Due: {currency} {formatAmount(inv.balanceAmount)})
                     </option>
                   ))}
                 </select>

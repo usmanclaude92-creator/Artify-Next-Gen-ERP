@@ -28,6 +28,7 @@ import {
   X
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import { formatOMR } from '@/src/utils/money';
 
 export const TaxComplianceView: React.FC = () => {
   const {
@@ -239,7 +240,7 @@ export const TaxComplianceView: React.FC = () => {
               <div>
                 <span className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block">Total Output VAT (Sales)</span>
                 <strong className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100">
-                  OMR {totalOutputVat.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  {formatOMR(totalOutputVat)}
                 </strong>
                 <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block mt-0.5">5% Standard Rate on Supplies</span>
               </div>
@@ -252,7 +253,7 @@ export const TaxComplianceView: React.FC = () => {
               <div>
                 <span className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block">Total Input VAT (Purchases)</span>
                 <strong className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100">
-                  OMR {totalInputVat.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  {formatOMR(totalInputVat)}
                 </strong>
                 <span className="text-[11px] text-indigo-600 dark:text-indigo-400 block mt-0.5">Deductible Tax on Invoices</span>
               </div>
@@ -266,7 +267,7 @@ export const TaxComplianceView: React.FC = () => {
               <div>
                 <span className="text-xs uppercase font-bold text-slate-600 dark:text-slate-400 block">Net VAT Settlement Position</span>
                 <strong className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                  OMR {netVatPayable.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  {formatOMR(netVatPayable)}
                 </strong>
                 <span className="text-[11px] text-slate-700 dark:text-slate-300 block mt-0.5">Payable to Oman Tax Authority</span>
               </div>
@@ -332,7 +333,7 @@ export const TaxComplianceView: React.FC = () => {
                         )}
                       </td>
                       <td className="px-4 py-4 font-mono text-xs font-medium text-slate-800 dark:text-slate-200">
-                        OMR {rec.taxableAmountOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {formatOMR(rec.taxableAmountOMR)}
                       </td>
                       <td className="px-4 py-4">
                         <span
@@ -405,17 +406,17 @@ export const TaxComplianceView: React.FC = () => {
                         <span className="text-[11px] text-slate-500 dark:text-slate-400">Prep: {sched.preparedBy} • Rev: {sched.reviewedBy}</span>
                       </td>
                       <td className="px-4 py-4 font-mono text-xs text-slate-800 dark:text-slate-200">
-                        OMR {sched.accountingBasisOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {formatOMR(sched.accountingBasisOMR)}
                       </td>
                       <td className="px-4 py-4 font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">
                         {sched.taxAdjustmentsOMR >= 0 ? '+' : ''} OMR{' '}
                         {sched.taxAdjustmentsOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-4 py-4 font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
-                        OMR {sched.taxableBasisOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {formatOMR(sched.taxableBasisOMR)}
                       </td>
                       <td className="px-4 py-4 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                        OMR {sched.taxLiabilityOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {formatOMR(sched.taxLiabilityOMR)}
                       </td>
                       <td className="px-4 py-4">
                         <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
@@ -459,7 +460,7 @@ export const TaxComplianceView: React.FC = () => {
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1">
                   <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Net Tax Payable</span>
                   <strong className="text-lg font-bold font-mono text-slate-900 dark:text-slate-100">
-                    OMR {tr.netTaxPayableOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    {formatOMR(tr.netTaxPayableOMR)}
                   </strong>
                 </div>
 
@@ -625,7 +626,7 @@ export const TaxComplianceView: React.FC = () => {
               <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-xs flex justify-between items-center">
                 <span className="text-emerald-800 font-semibold">Standard 5% VAT Calculated:</span>
                 <strong className="font-mono text-emerald-900 text-sm">
-                  OMR {((vatForm.taxableAmountOMR || 0) * 0.05).toFixed(2)}
+                  {formatOMR(((vatForm.taxableAmountOMR || 0) * 0.05))}
                 </strong>
               </div>
 
@@ -678,7 +679,7 @@ export const TaxComplianceView: React.FC = () => {
                 <span className="text-xs uppercase font-bold text-slate-400 block mb-1">Return Period</span>
                 <p className="font-semibold text-slate-900">{selectedReturnPay.returnType} ({selectedReturnPay.period})</p>
                 <p className="text-sm font-mono font-bold text-emerald-700 mt-1">
-                  Payable: OMR {selectedReturnPay.netTaxPayableOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  Payable: {formatOMR(selectedReturnPay.netTaxPayableOMR)}
                 </p>
               </div>
 

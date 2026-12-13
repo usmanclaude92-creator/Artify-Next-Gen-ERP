@@ -22,6 +22,7 @@ import {
   Percent,
   Receipt
 } from 'lucide-react';
+import { formatAmount, formatMoney } from '@/src/utils/money';
 
 type ReportId = 'trial-balance' | 'income-statement' | 'balance-sheet' | 'cash-flow' | 'vat-return';
 
@@ -167,12 +168,12 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
             <div>
               <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-1">
                 <span>REVENUE FROM CONTRACTS WITH CUSTOMERS (IFRS 15)</span>
-                <span>{currency} {totalRevenue.toLocaleString()}</span>
+                <span>{currency} {formatAmount(totalRevenue)}</span>
               </div>
               <div className="pl-4 space-y-1 text-slate-600 dark:text-slate-400">
                 <div className="flex justify-between">
                   <span>Project & Construction Contracting Revenue</span>
-                  <span>{currency} {totalRevenue.toLocaleString()}</span>
+                  <span>{currency} {formatAmount(totalRevenue)}</span>
                 </div>
               </div>
             </div>
@@ -181,12 +182,12 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
               <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-1">
                 <span>COST OF SALES & SITE DIRECT EXPENSES</span>
-                <span className="text-red-500 dark:text-red-400">- ({currency} {costOfSales.toLocaleString()})</span>
+                <span className="text-red-500 dark:text-red-400">- ({formatMoney(costOfSales, currency)})</span>
               </div>
               <div className="pl-4 space-y-1 text-slate-600 dark:text-slate-400">
                 <div className="flex justify-between">
                   <span>Raw Materials & Subcontractor Direct Incurred</span>
-                  <span>{currency} {costOfSales.toLocaleString()}</span>
+                  <span>{formatMoney(costOfSales, currency)}</span>
                 </div>
               </div>
             </div>
@@ -194,14 +195,14 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
             {/* Gross Profit */}
             <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-2 px-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
               <span className="font-sans">GROSS PROFIT</span>
-              <span className="text-emerald-600 dark:text-emerald-400">{currency} {grossProfit.toLocaleString()} ({((grossProfit / totalRevenue) * 100).toFixed(1)}%)</span>
+              <span className="text-emerald-600 dark:text-emerald-400">{currency} {formatAmount(grossProfit)} ({((grossProfit / totalRevenue) * 100).toFixed(1)}%)</span>
             </div>
 
             {/* Operating Expenses */}
             <div className="pt-2">
               <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-1">
                 <span>OPERATING & ADMINISTRATIVE EXPENSES</span>
-                <span className="text-red-500 dark:text-red-400">- ({currency} {operatingExpenses.toLocaleString()})</span>
+                <span className="text-red-500 dark:text-red-400">- ({currency} {formatAmount(operatingExpenses)})</span>
               </div>
               <div className="pl-4 space-y-1 text-slate-600 dark:text-slate-400">
                 <div className="flex justify-between">
@@ -218,7 +219,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
             {/* Net Operating Income */}
             <div className="flex justify-between font-bold text-base text-slate-900 dark:text-white py-3 px-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl">
               <span className="font-sans">NET OPERATING PROFIT (EBIT)</span>
-              <span className="text-rose-600 dark:text-rose-400">{currency} {netIncome.toLocaleString()}</span>
+              <span className="text-rose-600 dark:text-rose-400">{currency} {formatAmount(netIncome)}</span>
             </div>
           </div>
         </div>
@@ -255,7 +256,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
                   </div>
                   <div className="flex justify-between font-bold text-slate-900 dark:text-white pt-1 border-t border-slate-100 dark:border-slate-800">
                     <span>Total Non-Current Assets</span>
-                    <span>{currency} {nonCurrentAssets.toLocaleString()}</span>
+                    <span>{currency} {formatAmount(nonCurrentAssets)}</span>
                   </div>
                 </div>
               </div>
@@ -277,14 +278,14 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
                   </div>
                   <div className="flex justify-between font-bold text-slate-900 dark:text-white pt-1 border-t border-slate-100 dark:border-slate-800">
                     <span>Total Current Assets</span>
-                    <span>{currency} {currentAssets.toLocaleString()}</span>
+                    <span>{currency} {formatAmount(currentAssets)}</span>
                   </div>
                 </div>
               </div>
 
               <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-2 px-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
                 <span className="font-sans">TOTAL ASSETS</span>
-                <span className="text-emerald-600 dark:text-emerald-400">{currency} {totalAssets.toLocaleString()}</span>
+                <span className="text-emerald-600 dark:text-emerald-400">{currency} {formatAmount(totalAssets)}</span>
               </div>
             </div>
 
@@ -307,7 +308,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
                   </div>
                   <div className="flex justify-between text-rose-600 dark:text-rose-400">
                     <span>Current Year Net Income</span>
-                    <span>{currency} {netIncome.toLocaleString()}</span>
+                    <span>{currency} {formatAmount(netIncome)}</span>
                   </div>
                 </div>
               </div>
@@ -332,7 +333,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
 
               <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-2 px-3 bg-blue-50 dark:bg-blue-950/40 rounded-xl border border-blue-200 dark:border-blue-500/30">
                 <span className="font-sans">TOTAL EQUITY & LIAB.</span>
-                <span className="text-blue-600 dark:text-blue-400">{currency} {totalEquityAndLiabilities.toLocaleString()}</span>
+                <span className="text-blue-600 dark:text-blue-400">{currency} {formatAmount(totalEquityAndLiabilities)}</span>
               </div>
             </div>
           </div>
@@ -373,20 +374,20 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
                     <td className="py-3 px-4 font-sans font-medium text-slate-900 dark:text-white">{acc.name}</td>
                     <td className="py-3 px-4 font-sans text-slate-500 dark:text-slate-400">{acc.accountClass}</td>
                     <td className="py-3 px-4 text-right text-slate-900 dark:text-white">
-                      {acc.currentDebit > 0 ? `${currency} ${acc.currentDebit.toLocaleString()}` : '-'}
+                      {acc.currentDebit > 0 ? `${currency} ${formatAmount(acc.currentDebit)}` : '-'}
                     </td>
                     <td className="py-3 px-4 text-right text-slate-900 dark:text-white">
-                      {acc.currentCredit > 0 ? `${currency} ${acc.currentCredit.toLocaleString()}` : '-'}
+                      {acc.currentCredit > 0 ? `${currency} ${formatAmount(acc.currentCredit)}` : '-'}
                     </td>
                     <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
-                      {currency} {acc.closingBalance.toLocaleString()}
+                      {currency} {formatAmount(acc.closingBalance)}
                     </td>
                   </tr>
                 ))}
                 <tr className="bg-slate-100 dark:bg-slate-800 font-bold border-t-2 border-slate-300 dark:border-slate-600 text-sm">
                   <td colSpan={3} className="py-3 px-4 font-sans uppercase">Total Trial Balance Proof:</td>
-                  <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400">{currency} {totalDebit.toLocaleString()}</td>
-                  <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400">{currency} {totalCredit.toLocaleString()}</td>
+                  <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400">{currency} {formatAmount(totalDebit)}</td>
+                  <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400">{currency} {formatAmount(totalCredit)}</td>
                   <td className="py-3 px-4 text-right text-rose-600 dark:text-rose-400">✓ Balanced</td>
                 </tr>
               </tbody>
@@ -413,11 +414,11 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
               </span>
               <div className="flex justify-between pl-3 text-slate-600 dark:text-slate-400">
                 <span>Standard 5% Taxable Supplies Base:</span>
-                <span>{currency} {(totalOutputVAT * 20).toLocaleString()}</span>
+                <span>{formatMoney((totalOutputVAT * 20), currency)}</span>
               </div>
               <div className="flex justify-between pl-3 text-blue-600 dark:text-blue-400 font-bold border-t border-slate-200 dark:border-slate-700 pt-1">
                 <span>Total Output Tax Due:</span>
-                <span>{currency} {totalOutputVAT.toLocaleString()}</span>
+                <span>{currency} {formatAmount(totalOutputVAT)}</span>
               </div>
             </div>
 
@@ -428,18 +429,18 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
               </span>
               <div className="flex justify-between pl-3 text-slate-600 dark:text-slate-400">
                 <span>Standard 5% Taxable Incurred Purchases Base:</span>
-                <span>{currency} {(totalInputVAT * 20).toLocaleString()}</span>
+                <span>{formatMoney((totalInputVAT * 20), currency)}</span>
               </div>
               <div className="flex justify-between pl-3 text-emerald-600 dark:text-emerald-400 font-bold border-t border-slate-200 dark:border-slate-700 pt-1">
                 <span>Total Input Tax Recoverable:</span>
-                <span>{currency} {totalInputVAT.toLocaleString()}</span>
+                <span>{currency} {formatAmount(totalInputVAT)}</span>
               </div>
             </div>
 
             {/* Net VAT */}
             <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-3 px-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl">
               <span className="font-sans">NET VAT PAYABLE TO TAX AUTHORITY (Box 1 - Box 2)</span>
-              <span className="text-rose-600 dark:text-rose-400">{currency} {netVatPayable.toLocaleString()}</span>
+              <span className="text-rose-600 dark:text-rose-400">{currency} {formatAmount(netVatPayable)}</span>
             </div>
           </div>
         </div>

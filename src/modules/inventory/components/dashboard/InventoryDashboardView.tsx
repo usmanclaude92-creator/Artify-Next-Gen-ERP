@@ -26,6 +26,7 @@ import {
   Activity
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import { formatOMR } from '@/src/utils/money';
 
 interface InventoryDashboardViewProps {
   onNavigate: (route: {
@@ -75,7 +76,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
-              OMR {stats.totalInventoryValuationOMR.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {formatOMR(stats.totalInventoryValuationOMR)}
             </span>
           </div>
           <div className="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
@@ -226,7 +227,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
               </p>
               <div className="mt-2 flex items-center justify-between">
                 <span className="text-[10px] text-slate-600 dark:text-slate-400">
-                  {rec.impactValueOMR ? `Impact: OMR ${rec.impactValueOMR.toLocaleString()}` : 'Efficiency Gain'}
+                  {rec.impactValueOMR ? `Impact: ${formatOMR(rec.impactValueOMR)}` : 'Efficiency Gain'}
                 </span>
                 <button
                   onClick={() => applyAiRecommendation(rec.id)}

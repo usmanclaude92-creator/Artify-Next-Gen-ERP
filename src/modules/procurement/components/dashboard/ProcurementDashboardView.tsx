@@ -22,6 +22,7 @@ import {
   FileText
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import { formatMoney } from '@/src/utils/money';
 
 interface ProcurementDashboardViewProps {
   onNavigateToSubView: (faCodeOrId: string) => void;
@@ -47,12 +48,7 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
   const [aiInsightResult, setAiInsightResult] = useState<string | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
 
-  const formatOMR = (amount: number) => {
-    return `OMR ${amount.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })}`;
-  };
+  const formatOMR = (amount: number) => formatMoney(amount, 'OMR');
 
   const handleRunAiCopilot = (topic: string) => {
     setIsAiLoading(true);

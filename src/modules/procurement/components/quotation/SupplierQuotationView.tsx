@@ -14,6 +14,7 @@ import {
   DollarSign,
   AlertCircle
 } from 'lucide-react';
+import { formatMoney } from '@/src/utils/money';
 
 export const SupplierQuotationView: React.FC = () => {
   const {
@@ -44,8 +45,7 @@ export const SupplierQuotationView: React.FC = () => {
   const [techScore, setTechScore] = useState<number>(95);
   const [evalRemarks, setEvalRemarks] = useState('');
 
-  const formatOMR = (amt: number) =>
-    `OMR ${amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatOMR = (amt: number) => formatMoney(amt, 'OMR');
 
   const currentRfqQuotes = quotations.filter(
     (q) => !selectedRfqFilter || q.rfqNumber === selectedRfqFilter
