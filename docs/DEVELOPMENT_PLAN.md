@@ -92,6 +92,7 @@ Module size (lines / views / store functions), used to size the rollout waves:
 - Top bar no longer squeezes the search box to nothing at 1280px (user name, AI label and shortcut hint show from 1536px).
 - Accessibility pass: an axe scan of the dashboard, the AI page and every module page in both themes went from 731 critical/serious findings to none; across all 124 functional-area pages there are no critical findings and about 15 serious contrast edge cases left. About 1,200 form controls got accessible names from their visible labels, icon-only buttons got names, light-mode text colours were darkened to meet WCAG AA (palette tokens in `src/index.css`), keyboard focus is always visible, shared dialogs trap focus and close on Escape, top-bar menus close on Escape or an outside click, and animations respect reduced-motion settings.
 - Performance budget: startup JavaScript cut from 299 KB to 145 KB gzipped by importing only the 83 navigation icons (not the whole icon library), splitting React and the chart library into long-lived vendor chunks, and loading System Management's 18 screens on demand. `npm run size` (also in CI) fails the build if startup JS passes 200 KB gzip, an app chunk passes 80 KB or a vendor chunk passes 130 KB. Fixed a module icon name that didn't exist (`Tool` → `Wrench`).
+- Playwright end-to-end suite (`e2e/`, `npm run e2e`) in CI against the production build: navigation, back/forward and deep links, all 17 modules open without errors, theme and Arabic switches, an NCR create flow, Ctrl+K search, and an axe accessibility check in both themes.
 
 ## 3. Guiding principles
 
@@ -195,7 +196,7 @@ Built in Phase B, before any business module goes live.
 | A7 ✅ (shell) | Arabic and RTL groundwork | i18n library, string extraction for the shell and navigation, `dir="rtl"` layout check | Shell and sidebar render correctly in Arabic |
 | A8 ✅ | Accessibility pass | Focus rings, keyboard navigation for tabs, menus and modals, contrast check in both themes | No critical issues in an automated axe scan of every module |
 | A9 ✅ | Performance budget | Split the largest chunks, measure bundle per module | Initial JS under an agreed budget; no build size warnings |
-| A10 | Test expansion | Playwright end-to-end for navigation and key flows; screenshot tests in both themes | Runs in CI on every pull request |
+| A10 ✅ (no screenshots yet) | Test expansion | Playwright end-to-end for navigation and key flows; screenshot tests in both themes | Runs in CI on every pull request |
 | A11 ✅ | CI pipeline | GitHub Actions: lint, unit tests, build, Playwright; Vercel preview per pull request | `main` protected; merge needs green checks and a review |
 | A12 | Backlog clean-up | Close the Priority 1 items in section 15 | Items checked off |
 
@@ -432,7 +433,7 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 ### Priority 2: UI polish
 - [x] Projects (10) and Budgeting (11) headers wrap their titles into a narrow column.
 - [ ] Replace the logo artwork with an AFE-branded vector (SVG) source; current logos are raster and read "NEXT GEN ERP SYSTEM".
-- [ ] Screenshot tests for both themes.
+- [ ] Screenshot tests for both themes (Playwright `toHaveScreenshot`; baselines must be generated on the CI runner so fonts match).
 - [x] Accessibility pass (focus, keyboard, contrast).
 - [ ] Give the module-specific modals (not built on `FormModal`) the same Escape and focus handling via `useDialogFocus`; fix the remaining axe findings (about 15 contrast edge cases on tinted rows, heading order, missing page `h1` in Manufacturing).
 

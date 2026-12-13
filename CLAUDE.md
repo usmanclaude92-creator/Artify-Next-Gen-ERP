@@ -16,11 +16,12 @@ npm run build    # vite production build
 npm run preview  # preview a production build
 npm run lint     # tsc --noEmit (typecheck; React types are installed, so it checks JSX and store hooks)
 npm run size     # performance budget check on dist/ (run after build)
+npm run e2e      # Playwright end-to-end tests (e2e/) against a fresh production build
 npm test         # vitest run (jsdom + Testing Library)
 npm run clean    # rm -rf dist server.js
 ```
 
-Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; `i18n.test.tsx` covers the English/Arabic switch; `a11y.test.tsx` covers dialog and menu keyboard behaviour; plus unit tests for money formatting, the error boundary and the seeded RNG. The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, then `npm run size`, after a frozen `bun install`, on every push to `main` and every pull request.
+Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; `i18n.test.tsx` covers the English/Arabic switch; `a11y.test.tsx` covers dialog and menu keyboard behaviour; plus unit tests for money formatting, the error boundary and the seeded RNG. End-to-end tests live in `e2e/` (Playwright, `playwright.config.ts`, served by `vite preview`): navigation and deep links, every module opening without an error, theme and Arabic switches, an NCR create flow, Ctrl+K search, and an axe check (no critical/serious findings in either theme). The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing, plus `npm run e2e` for UI changes. `@playwright/test` is pinned to the version whose Chromium is pre-installed in the cloud container; keep it exact. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, then `npm run size` and the Playwright suite, after a frozen `bun install`, on every push to `main` and every pull request.
 
 ## Architecture
 
