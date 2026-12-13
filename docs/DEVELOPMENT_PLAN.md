@@ -4,7 +4,7 @@ Artify Financial Ecosystem (AFE): where the product stands, and the detailed pla
 
 - **Live demo:** https://erp.artifysols.com (Vercel project `afe`, auto-deploys from `main`)
 - **Status as of:** 2026-12-13, `main` at `69f012a`
-- **Today:** a front-end prototype. All data is fictional seed data held in memory. There is no backend, database, authentication or persistence; only the theme choice survives a reload.
+- **Today:** a front-end prototype. All data is fictional seed data. There is no backend, database or authentication. Nine module stores save parts of their state to the browser's localStorage, so some edits survive a reload on the same browser; this is partial and differs by module.
 
 Effort figures in this plan are planning estimates for sequencing and budgeting, not commitments. They assume the team in section 12 and should be re-estimated at the start of each phase.
 
@@ -46,6 +46,7 @@ Effort figures in this plan are planning estimates for sequencing and budgeting,
 | Type safety | Real React types; `tsc --noEmit` passes |
 | Tests | Vitest smoke tests render every module runner and open every tab (37 tests) |
 | Deploy | Vercel, bun lockfile, production build passes |
+| Persistence | Browser localStorage only, in 9 of 17 stores, partial and inconsistent; to be replaced by the API (Phase B and C) |
 
 Module size (lines / views / store functions), used to size the rollout waves:
 
@@ -417,10 +418,11 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 
 ### Priority 1: correctness
 - [ ] Verify every System Management create form end-to-end in the browser.
-- [ ] Tighten store functions that accept `Partial<...>` payloads: Assets `postRevaluation` and `postImpairment` (and Asset Valuation view payloads), Quality `addNcr` and `addCapa`, Manufacturing `createWorkOrder`.
+- [x] Tighten store functions that accept `Partial<...>` payloads: Assets `postRevaluation` and `postImpairment`, Quality `addNcr` and `addCapa`, Manufacturing `createWorkOrder`. (Also added the missing "Launch 8D CAPA" modal.)
 - [ ] Remove remaining `: any` usages, starting with `hrStore.tsx` and the Finance, Quality, Construction and Assets module runners.
 - [ ] Cross-check Financial Statements (16.10) figures against the seed ledger.
 - [ ] Show OMR amounts with 3 decimals consistently.
+- [ ] Decide what to do with the partial localStorage persistence until the API exists: make it consistent across modules with a "reset demo data" action, or remove it.
 
 ### Priority 2: UI polish
 - [ ] Projects (10) and Budgeting (11) headers wrap their titles into a narrow column.
