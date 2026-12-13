@@ -17,10 +17,11 @@ import {
   ArrowDownLeft,
   ArrowUpRight
 } from 'lucide-react';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface ValuationAndReportingViewProps {
   initialTab?: 'valuation' | 'aging' | 'bincard' | 'abc_xyz';
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
 }
 
 export const ValuationAndReportingView: React.FC<ValuationAndReportingViewProps> = ({

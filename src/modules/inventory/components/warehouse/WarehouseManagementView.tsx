@@ -20,10 +20,11 @@ import {
   Mail,
   User
 } from 'lucide-react';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface WarehouseManagementViewProps {
   initialTab?: 'warehouses' | 'bins' | 'zones' | 'capacity';
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
 }
 
 export const WarehouseManagementView: React.FC<WarehouseManagementViewProps> = ({

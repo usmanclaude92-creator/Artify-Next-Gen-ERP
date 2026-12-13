@@ -225,7 +225,7 @@ export const ManagementDashboardView: React.FC = () => {
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                         <XAxis dataKey="month" stroke="#64748b" fontSize={11} />
                         <YAxis stroke="#64748b" fontSize={11} tickFormatter={val => `${(val / 1000).toFixed(0)}k`} />
-                        <Tooltip formatter={(val: any) => [`${currencySymbol} ${Number(val).toLocaleString()}`, '']} />
+                        <Tooltip formatter={(val) => [`${currencySymbol} ${Number(val).toLocaleString()}`, '']} />
                         <Legend />
                         <Line type="monotone" dataKey="revenue" name="Revenue" stroke="#4f46e5" strokeWidth={2.5} />
                         <Line type="monotone" dataKey="expenses" name="OPEX" stroke="#ef4444" strokeWidth={2} />
@@ -271,7 +271,7 @@ export const ManagementDashboardView: React.FC = () => {
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                         <XAxis dataKey="branch" stroke="#64748b" fontSize={10} tickFormatter={val => val.split(' ')[0]} />
                         <YAxis stroke="#64748b" fontSize={11} tickFormatter={val => `${(val / 1000).toFixed(0)}k`} />
-                        <Tooltip formatter={(val: any) => [`${currencySymbol} ${Number(val).toLocaleString()}`, 'Revenue']} />
+                        <Tooltip formatter={(val) => [`${currencySymbol} ${Number(val).toLocaleString()}`, 'Revenue']} />
                         <Bar dataKey="revenue" name="Revenue" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
@@ -336,7 +336,7 @@ export const ManagementDashboardView: React.FC = () => {
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                         <XAxis dataKey="accountOrDept" stroke="#64748b" fontSize={9} tickFormatter={v => v.split(' ')[0]} />
                         <YAxis stroke="#64748b" fontSize={10} />
-                        <Tooltip formatter={(val: any) => [`${currencySymbol} ${Number(val).toLocaleString()}`, '']} />
+                        <Tooltip formatter={(val) => [`${currencySymbol} ${Number(val).toLocaleString()}`, '']} />
                         <Bar dataKey="ytdBudgetOMR" name="Budget" fill="#94a3b8" />
                         <Bar dataKey="ytdActualOMR" name="Actual" fill="#4f46e5" />
                       </BarChart>

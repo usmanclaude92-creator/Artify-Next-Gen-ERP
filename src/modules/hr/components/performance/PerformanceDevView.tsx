@@ -70,10 +70,7 @@ export const PerformanceDevView: React.FC<PerformanceDevViewProps> = ({
 
   const handleCreateCourse = (e: React.FormEvent) => {
     e.preventDefault();
-    addTrainingProgram({
-      ...courseForm,
-      enrolledEmployeeIds: []
-    });
+    addTrainingProgram(courseForm);
     setShowNewCourseModal(false);
   };
 
@@ -412,7 +409,7 @@ export const PerformanceDevView: React.FC<PerformanceDevViewProps> = ({
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Category</label>
                   <select
                     value={courseForm.category}
-                    onChange={e => setCourseForm({ ...courseForm, category: e.target.value as any })}
+                    onChange={e => setCourseForm({ ...courseForm, category: e.target.value as typeof courseForm.category })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   >
                     <option value="TECHNICAL">Technical & Engineering</option>

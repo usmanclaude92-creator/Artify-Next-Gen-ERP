@@ -465,7 +465,7 @@ export const MasterDataManagementView: React.FC<{ activeTab?: string }> = ({ act
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Collision Action</label>
             <select
               value={dupForm.action}
-              onChange={e => setDupForm({ ...dupForm, action: e.target.value as any })}
+              onChange={e => setDupForm({ ...dupForm, action: e.target.value as typeof dupForm.action })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
             >
               <option value="Block">Block Creation (Strict)</option>

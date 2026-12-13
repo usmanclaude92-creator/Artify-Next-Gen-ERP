@@ -512,7 +512,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Priority</label>
                   <select
                     value={newPriority}
-                    onChange={e => setNewPriority(e.target.value as any)}
+                    onChange={e => setNewPriority(e.target.value as typeof newPriority)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
                   >
                     <option value="Low">Low</option>

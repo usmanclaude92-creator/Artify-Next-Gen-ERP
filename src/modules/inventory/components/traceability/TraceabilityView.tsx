@@ -20,10 +20,11 @@ import {
   Lock,
   Boxes
 } from 'lucide-react';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface TraceabilityViewProps {
   initialTab?: 'batches' | 'serials' | 'fefo_expiry' | 'genealogy';
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
 }
 
 export const TraceabilityView: React.FC<TraceabilityViewProps> = ({

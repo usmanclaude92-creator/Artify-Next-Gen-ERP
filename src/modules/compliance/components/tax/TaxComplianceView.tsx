@@ -291,7 +291,7 @@ export const TaxComplianceView: React.FC = () => {
             <div className="flex items-center gap-2">
               <select
                 value={selectedDirection}
-                onChange={e => setSelectedDirection(e.target.value as any)}
+                onChange={e => setSelectedDirection(e.target.value as typeof selectedDirection)}
                 className="px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="ALL">All Directions</option>
@@ -575,7 +575,7 @@ export const TaxComplianceView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Direction</label>
                   <select
                     value={vatForm.direction}
-                    onChange={e => setVatForm({ ...vatForm, direction: e.target.value as any })}
+                    onChange={e => setVatForm({ ...vatForm, direction: e.target.value as typeof vatForm.direction })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="OUTPUT_VAT">Output VAT (Sales)</option>

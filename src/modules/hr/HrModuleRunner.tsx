@@ -78,7 +78,7 @@ export const HrModuleRunner: React.FC<HrModuleRunnerProps> = ({
     if (!functionalArea) {
       return (
         <HrDashboardView
-          onNavigate={(route: any) => onNavigate(route)}
+          onNavigate={onNavigate}
           activeRole={activeRole}
         />
       );
@@ -200,7 +200,7 @@ export const HrModuleRunner: React.FC<HrModuleRunnerProps> = ({
       default:
         return (
           <HrDashboardView
-            onNavigate={(route: any) => onNavigate(route)}
+            onNavigate={onNavigate}
             activeRole={activeRole}
           />
         );

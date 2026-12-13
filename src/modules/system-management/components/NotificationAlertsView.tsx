@@ -332,7 +332,7 @@ export const NotificationAlertsView: React.FC<{ activeTab?: string }> = ({ activ
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Delivery Channel</label>
             <select
               value={tmplForm.channel}
-              onChange={e => setTmplForm({ ...tmplForm, channel: e.target.value as any })}
+              onChange={e => setTmplForm({ ...tmplForm, channel: e.target.value as typeof tmplForm.channel })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
             >
               <option value="EMAIL">Email</option>

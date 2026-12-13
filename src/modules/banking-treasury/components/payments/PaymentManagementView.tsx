@@ -1163,7 +1163,7 @@ export const PaymentManagementView: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Payment Method</label>
                 <select
                   value={wireMethod}
-                  onChange={(e) => setWireMethod(e.target.value as any)}
+                  onChange={(e) => setWireMethod(e.target.value as typeof wireMethod)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
                 >
                   <option value="ACH / Local RTGS">ACH / Local RTGS (Central Bank of Oman)</option>

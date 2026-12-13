@@ -19,10 +19,11 @@ import { useSalesCrm } from '../../services/salesCrmStore';
 import { SalesOrder, SalesOrderStatus, FulfillmentStatus } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
 import { notify } from '@/src/components/common/Feedback';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface SalesOrdersViewProps {
   activeTransactionId?: string;
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
   activeRole: ERPUserRole;
 }
 
@@ -73,8 +74,8 @@ export const SalesOrdersView: React.FC<SalesOrdersViewProps> = ({
         `Delivery Note ${dn.deliveryNoteNumber} generated successfully! Dispatched via carrier "${dn.carrierName}" (Waybill: ${dn.waybillNumber}). Status updated to Dispatched.`
       );
       setTimeout(() => setDispatchAlertMsg(null), 7000);
-    } catch (err: any) {
-      notify(err.message);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -110,7 +111,7 @@ export const SalesOrdersView: React.FC<SalesOrdersViewProps> = ({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-cyan-600 text-white shadow-sm'

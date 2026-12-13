@@ -21,6 +21,7 @@ import {
   WorkflowStatus,
   TaskStatus
 } from '../types';
+import type { MeetingActionItem } from '../types';
 import {
   MOCK_NOTICES,
   MOCK_OFFICE_SERVICES,
@@ -109,7 +110,7 @@ interface AdministrationContextType {
   // 03.06 Meeting Management
   meetings: MeetingRecord[];
   addMeeting: (mtg: Partial<MeetingRecord>) => void;
-  updateMeetingMoM: (id: string, mom: string, decisions: string[], actionItems: any[]) => void;
+  updateMeetingMoM: (id: string, mom: string, decisions: string[], actionItems: MeetingActionItem[]) => void;
   convertMoMActionToTask: (meetingId: string, actionId: string) => void;
 
   // 03.07 Travel & Transportation
@@ -1279,7 +1280,7 @@ export const AdministrationProvider: React.FC<{ children: React.ReactNode }> = (
     });
   };
 
-  const updateMeetingMoM = (id: string, minutesOfMeeting: string, decisions: string[], actionItems: any[]) => {
+  const updateMeetingMoM = (id: string, minutesOfMeeting: string, decisions: string[], actionItems: MeetingActionItem[]) => {
     setMeetings(prev => prev.map(m => m.id === id ? {
       ...m,
       minutesOfMeeting,

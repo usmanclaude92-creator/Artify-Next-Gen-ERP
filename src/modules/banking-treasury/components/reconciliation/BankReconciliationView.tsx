@@ -432,7 +432,7 @@ export const BankReconciliationView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Statement Format *</label>
                   <select
                     value={importFormat}
-                    onChange={(e) => setImportFormat(e.target.value as any)}
+                    onChange={(e) => setImportFormat(e.target.value as typeof importFormat)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
                   >
                     <option value="MT940 SWIFT">SWIFT MT940 (.STA)</option>
@@ -493,7 +493,7 @@ export const BankReconciliationView: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Adjustment Category *</label>
                 <select
                   value={adjType}
-                  onChange={(e) => setAdjType(e.target.value as any)}
+                  onChange={(e) => setAdjType(e.target.value as typeof adjType)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
                 >
                   <option value="Bank Service Charges">Bank Service Charges & Commission</option>

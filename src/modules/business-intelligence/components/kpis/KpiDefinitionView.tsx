@@ -235,7 +235,7 @@ export const KpiDefinitionView: React.FC = () => {
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Category</label>
                   <select
                     value={newKpi.category}
-                    onChange={e => setNewKpi(prev => ({ ...prev, category: e.target.value as any }))}
+                    onChange={e => setNewKpi(prev => ({ ...prev, category: e.target.value as typeof prev.category }))}
                     className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:bg-white dark:focus:bg-slate-900"
                   >
                     <option value="Financial">Financial</option>
@@ -296,7 +296,7 @@ export const KpiDefinitionView: React.FC = () => {
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Frequency</label>
                   <select
                     value={newKpi.frequency}
-                    onChange={e => setNewKpi(prev => ({ ...prev, frequency: e.target.value as any }))}
+                    onChange={e => setNewKpi(prev => ({ ...prev, frequency: e.target.value as typeof prev.frequency }))}
                     className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
                   >
                     <option value="Daily">Daily</option>
@@ -310,7 +310,7 @@ export const KpiDefinitionView: React.FC = () => {
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Target Direction</label>
                   <select
                     value={newKpi.direction}
-                    onChange={e => setNewKpi(prev => ({ ...prev, direction: e.target.value as any }))}
+                    onChange={e => setNewKpi(prev => ({ ...prev, direction: e.target.value as typeof prev.direction }))}
                     className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
                   >
                     <option value="higher_is_better">Higher is Better</option>

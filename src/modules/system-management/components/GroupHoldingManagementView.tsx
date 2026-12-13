@@ -1134,7 +1134,7 @@ export const GroupHoldingManagementView: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Group Structure Type</label>
               <select
                 value={groupForm.groupType}
-                onChange={e => setGroupForm({ ...groupForm, groupType: e.target.value as any })}
+                onChange={e => setGroupForm({ ...groupForm, groupType: e.target.value as typeof groupForm.groupType })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="Holding Group">Holding Group</option>
@@ -1213,7 +1213,7 @@ export const GroupHoldingManagementView: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Consolidation Standard</label>
               <select
                 value={groupForm.consolidationMethod}
-                onChange={e => setGroupForm({ ...groupForm, consolidationMethod: e.target.value as any })}
+                onChange={e => setGroupForm({ ...groupForm, consolidationMethod: e.target.value as typeof groupForm.consolidationMethod })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="Full Consolidation (IFRS 10)">Full Consolidation (IFRS 10)</option>
@@ -1339,7 +1339,7 @@ export const GroupHoldingManagementView: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Control Mechanism</label>
               <select
                 value={memberForm.controlType}
-                onChange={e => setMemberForm({ ...memberForm, controlType: e.target.value as any })}
+                onChange={e => setMemberForm({ ...memberForm, controlType: e.target.value as typeof memberForm.controlType })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="Direct Control (>50%)">Direct Control (&gt;50%)</option>
@@ -1391,7 +1391,7 @@ export const GroupHoldingManagementView: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">IFRS Consolidation Accounting</label>
               <select
                 value={memberForm.consolidationTreatment}
-                onChange={e => setMemberForm({ ...memberForm, consolidationTreatment: e.target.value as any })}
+                onChange={e => setMemberForm({ ...memberForm, consolidationTreatment: e.target.value as typeof memberForm.consolidationTreatment })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="Consolidated">Consolidated (Line-by-line IFRS 10)</option>
@@ -1554,7 +1554,7 @@ export const GroupHoldingManagementView: React.FC = () => {
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Document Classification *</label>
             <select
               value={attachmentForm.category}
-              onChange={e => setAttachmentForm({ ...attachmentForm, category: e.target.value as any })}
+              onChange={e => setAttachmentForm({ ...attachmentForm, category: e.target.value as typeof attachmentForm.category })}
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="Articles of Association">Articles of Association</option>

@@ -74,7 +74,7 @@ export const InventoryModuleRunner: React.FC<InventoryModuleRunnerProps> = ({
     if (!functionalArea) {
       return (
         <InventoryDashboardView
-          onNavigate={(route: any) => onNavigate(route)}
+          onNavigate={onNavigate}
           activeRole={activeRole}
         />
       );
@@ -193,7 +193,7 @@ export const InventoryModuleRunner: React.FC<InventoryModuleRunnerProps> = ({
       default:
         return (
           <InventoryDashboardView
-            onNavigate={(route: any) => onNavigate(route)}
+            onNavigate={onNavigate}
             activeRole={activeRole}
           />
         );

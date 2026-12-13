@@ -458,7 +458,7 @@ export const CapitalCashBudgetView: React.FC = () => {
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Category</label>
                   <select
                     value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as any)}
+                    onChange={(e) => setNewCategory(e.target.value as typeof newCategory)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
                   >
                     <option value="Machinery & Equipment">Machinery & Equipment</option>

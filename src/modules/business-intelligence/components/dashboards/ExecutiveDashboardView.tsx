@@ -207,7 +207,7 @@ export const ExecutiveDashboardView: React.FC = () => {
                   tickFormatter={val => `${(val / 1000).toFixed(0)}k`}
                 />
                 <Tooltip
-                  formatter={(val: any) => [`${currencySymbol} ${Number(val).toLocaleString()}`, '']}
+                  formatter={(val) => [`${currencySymbol} ${Number(val).toLocaleString()}`, '']}
                   contentStyle={{ backgroundColor: '#1e293b', color: '#fff', borderRadius: '8px', border: 'none' }}
                 />
                 <Legend />
@@ -243,7 +243,7 @@ export const ExecutiveDashboardView: React.FC = () => {
                     <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(val: any) => [`${currencySymbol} ${Number(val).toLocaleString()}`, 'Spend']} />
+                <Tooltip formatter={(val) => [`${currencySymbol} ${Number(val).toLocaleString()}`, 'Spend']} />
               </PieChart>
             </ResponsiveContainer>
           </div>

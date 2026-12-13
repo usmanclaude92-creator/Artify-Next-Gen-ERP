@@ -398,7 +398,7 @@ export const InternalAuditView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Planned Quarter</label>
                   <select
                     value={engForm.plannedQuarter}
-                    onChange={e => setEngForm({ ...engForm, plannedQuarter: e.target.value as any })}
+                    onChange={e => setEngForm({ ...engForm, plannedQuarter: e.target.value as typeof engForm.plannedQuarter })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
                   >
                     <option value="Q1 2026">Q1 2026</option>
@@ -492,7 +492,7 @@ export const InternalAuditView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Severity</label>
                   <select
                     value={findForm.severity}
-                    onChange={e => setFindForm({ ...findForm, severity: e.target.value as any })}
+                    onChange={e => setFindForm({ ...findForm, severity: e.target.value as typeof findForm.severity })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
                   >
                     <option value="HIGH">High Risk</option>

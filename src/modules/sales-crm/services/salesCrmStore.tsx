@@ -19,6 +19,20 @@ import {
 } from '../types';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+/** Fields the Customer Service form sends; addComplaint fills in the rest. */
+export interface ComplaintInput {
+  customerId: string;
+  customerName: string;
+  contactPerson?: string;
+  contactPhone?: string;
+  category?: CustomerComplaint['category'];
+  subject: string;
+  description: string;
+  urgency?: CustomerComplaint['urgency'];
+  assignedEngineer?: string;
+  targetResolutionDate?: string;
+}
+
 // ============================================================================
 // INITIAL MOCK DATA — OMANI & GCC ENTERPRISE ECOSYSTEM
 // ============================================================================
@@ -1061,7 +1075,7 @@ interface SalesCrmContextType {
 
   // Actions — Customer Service
   logComplaint: (comp: Omit<CustomerComplaint, 'id' | 'ticketNumber' | 'loggedDate' | 'status'>) => CustomerComplaint;
-  addComplaint: (comp: any) => CustomerComplaint;
+  addComplaint: (comp: ComplaintInput) => CustomerComplaint;
   resolveComplaint: (id: string, resolution: string, rootCause: string) => void;
   createServiceRequest: (req: Omit<FieldServiceRequest, 'id' | 'requestNumber'>) => FieldServiceRequest;
   recordFollowUpSurvey: (surv: Omit<CustomerFollowUpSurvey, 'id' | 'surveyNumber' | 'feedbackDate'>) => CustomerFollowUpSurvey;
@@ -1701,7 +1715,7 @@ export const SalesCrmProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           return {
             ...sl,
             deliveredQuantity: newDelivered,
-            fulfillmentStatus: (newDelivered >= sl.orderedQuantity ? 'Complete' : 'Partial') as any
+            fulfillmentStatus: newDelivered >= sl.orderedQuantity ? ('Complete' as const) : ('Partial' as const)
           };
         });
         return {
@@ -1964,7 +1978,7 @@ export const SalesCrmProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return createARInvoiceFromDN(dnId);
   };
 
-  const addComplaint = (compData: any): CustomerComplaint => {
+  const addComplaint = (compData: ComplaintInput): CustomerComplaint => {
     return logComplaint({
       customerId: compData.customerId,
       customerName: compData.customerName,

@@ -625,7 +625,7 @@ export const InspectionTestingView: React.FC = () => {
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Inspection Type *</label>
                   <select
                     value={inspForm.type}
-                    onChange={e => setInspForm({ ...inspForm, type: e.target.value as any })}
+                    onChange={e => setInspForm({ ...inspForm, type: e.target.value as typeof inspForm.type })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
                   >
                     <option value="INCOMING">Incoming (Receiving QC)</option>
@@ -694,7 +694,7 @@ export const InspectionTestingView: React.FC = () => {
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Verdict Status</label>
                   <select
                     value={inspForm.status}
-                    onChange={e => setInspForm({ ...inspForm, status: e.target.value as any })}
+                    onChange={e => setInspForm({ ...inspForm, status: e.target.value as typeof inspForm.status })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   >
                     <option value="PASSED">Passed</option>

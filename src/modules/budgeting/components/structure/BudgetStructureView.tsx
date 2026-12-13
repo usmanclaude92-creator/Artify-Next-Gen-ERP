@@ -661,7 +661,7 @@ export const BudgetStructureView: React.FC = () => {
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Budget Type</label>
                   <select
                     value={newBudgetType}
-                    onChange={(e) => setNewBudgetType(e.target.value as any)}
+                    onChange={(e) => setNewBudgetType(e.target.value as typeof newBudgetType)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
                   >
                     <option value="Operating (OPEX)">Operating (OPEX)</option>

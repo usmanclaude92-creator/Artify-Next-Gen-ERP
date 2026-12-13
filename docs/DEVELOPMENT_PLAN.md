@@ -419,7 +419,7 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 ### Priority 1: correctness
 - [ ] Verify every System Management create form end-to-end in the browser.
 - [x] Tighten store functions that accept `Partial<...>` payloads: Assets `postRevaluation` and `postImpairment`, Quality `addNcr` and `addCapa`, Manufacturing `createWorkOrder`. (Also added the missing "Launch 8D CAPA" modal.)
-- [ ] Remove remaining `: any` usages, starting with `hrStore.tsx` and the Finance, Quality, Construction and Assets module runners.
+- [x] Remove `any` from stores, module runners and shared types (246 → about 40 usages). Remaining: local form initial-state casts in some views and generic row handling in the BI report engine.
 - [ ] Cross-check Financial Statements (16.10) figures against the seed ledger.
 - [ ] Show OMR amounts with 3 decimals consistently.
 - [ ] Decide what to do with the partial localStorage persistence until the API exists: make it consistent across modules with a "reset demo data" action, or remove it.

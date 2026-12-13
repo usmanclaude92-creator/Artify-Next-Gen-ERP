@@ -254,7 +254,7 @@ export const PurchaseReturnsView: React.FC = () => {
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Return Reason</label>
                 <select
                   value={returnReason}
-                  onChange={(e) => setReturnReason(e.target.value as any)}
+                  onChange={(e) => setReturnReason(e.target.value as typeof returnReason)}
                   className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
                 >
                   <option value="QC Failure / Defective Material">QC Failure / Defective Material</option>

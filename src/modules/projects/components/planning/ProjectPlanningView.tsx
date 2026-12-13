@@ -592,7 +592,7 @@ export const ProjectPlanningView: React.FC = () => {
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Specialization Role</label>
                   <select
                     value={newResourceForm.resourceRole}
-                    onChange={(e) => setNewResourceForm({ ...newResourceForm, resourceRole: e.target.value as any })}
+                    onChange={(e) => setNewResourceForm({ ...newResourceForm, resourceRole: e.target.value as typeof newResourceForm.resourceRole })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   >
                     <option value="PROJECT_ENGINEER">Project Engineer</option>
@@ -607,7 +607,7 @@ export const ProjectPlanningView: React.FC = () => {
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Resource Type</label>
                   <select
                     value={newResourceForm.resourceType}
-                    onChange={(e) => setNewResourceForm({ ...newResourceForm, resourceType: e.target.value as any })}
+                    onChange={(e) => setNewResourceForm({ ...newResourceForm, resourceType: e.target.value as typeof newResourceForm.resourceType })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   >
                     <option value="INTERNAL_STAFF">Internal Direct Staff</option>

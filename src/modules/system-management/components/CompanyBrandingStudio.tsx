@@ -547,7 +547,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                   </label>
                   <select
                     value={letterheadTemplate}
-                    onChange={e => setLetterheadTemplate(e.target.value as any)}
+                    onChange={e => setLetterheadTemplate(e.target.value as typeof letterheadTemplate)}
                     className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-900 font-medium"
                   >
                     <option value="Default Standard">Default Standard (Corporate Banner)</option>

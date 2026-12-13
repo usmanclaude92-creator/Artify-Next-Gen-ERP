@@ -16,10 +16,11 @@ import {
   Trash2,
   RefreshCw
 } from 'lucide-react';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface StockReturnsViewProps {
   initialTab?: 'all' | 'customer_rma' | 'vendor_returns' | 'qc_inspection';
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
 }
 
 export const StockReturnsView: React.FC<StockReturnsViewProps> = ({

@@ -357,7 +357,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Category</label>
                   <select
                     value={newCategory}
-                    onChange={e => setNewCategory(e.target.value as any)}
+                    onChange={e => setNewCategory(e.target.value as typeof newCategory)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
                   >
                     <option value="Office Interior & Relocation">Office Interior & Relocation</option>

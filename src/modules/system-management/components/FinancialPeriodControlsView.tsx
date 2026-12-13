@@ -600,7 +600,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Reset Rule</label>
             <select
               value={seqForm.resetFrequency}
-              onChange={e => setSeqForm({ ...seqForm, resetFrequency: e.target.value as any })}
+              onChange={e => setSeqForm({ ...seqForm, resetFrequency: e.target.value as typeof seqForm.resetFrequency })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
             >
               <option value="Annual">Annual (Fiscal Year Start)</option>

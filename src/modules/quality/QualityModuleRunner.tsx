@@ -28,6 +28,7 @@ import {
   FlaskConical
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import type { ERPFunctionalArea, ERPModule, ERPProcess, ERPRouteState, ERPTransaction, ERPUserRole } from '@/src/types/erp';
 
 const QualityDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSection = '14.01' }) => {
   const { standards, inspections, ncrs, capas, audits, kpiMetrics } = useQualityStore();
@@ -198,14 +199,14 @@ const QualityDashboardContent: React.FC<{ activeSection?: string }> = ({ activeS
 };
 
 interface QualityModuleRunnerProps {
-  module?: any;
-  functionalArea?: any;
-  process?: any;
-  transaction?: any;
-  onNavigate?: (route: any) => void;
+  module?: ERPModule;
+  functionalArea?: ERPFunctionalArea;
+  process?: ERPProcess;
+  transaction?: ERPTransaction;
+  onNavigate?: (route: ERPRouteState) => void;
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
-  activeRole?: any;
+  activeRole?: ERPUserRole;
   activeSection?: string;
 }
 

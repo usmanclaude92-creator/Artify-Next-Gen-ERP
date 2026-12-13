@@ -676,7 +676,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Authentication Method</label>
             <select
               value={userForm.authMethod}
-              onChange={e => setUserForm({ ...userForm, authMethod: e.target.value as any })}
+              onChange={e => setUserForm({ ...userForm, authMethod: e.target.value as typeof userForm.authMethod })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
             >
               <option value="SAML_SSO">SAML 2.0 / Okta / Azure AD</option>

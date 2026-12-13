@@ -412,7 +412,7 @@ export const AssetMaintenanceView: React.FC = () => {
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Work Order Type</label>
                   <select
                     value={woForm.type}
-                    onChange={e => setWoForm({ ...woForm, type: e.target.value as any })}
+                    onChange={e => setWoForm({ ...woForm, type: e.target.value as typeof woForm.type })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   >
                     <option value="PREVENTIVE">Preventive Maintenance</option>
@@ -425,7 +425,7 @@ export const AssetMaintenanceView: React.FC = () => {
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Priority</label>
                   <select
                     value={woForm.priority}
-                    onChange={e => setWoForm({ ...woForm, priority: e.target.value as any })}
+                    onChange={e => setWoForm({ ...woForm, priority: e.target.value as typeof woForm.priority })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   >
                     <option value="LOW">Low</option>
@@ -532,7 +532,7 @@ export const AssetMaintenanceView: React.FC = () => {
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Frequency</label>
                   <select
                     value={pmForm.frequency}
-                    onChange={e => setPmForm({ ...pmForm, frequency: e.target.value as any })}
+                    onChange={e => setPmForm({ ...pmForm, frequency: e.target.value as typeof pmForm.frequency })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   >
                     <option value="MONTHLY">Monthly</option>

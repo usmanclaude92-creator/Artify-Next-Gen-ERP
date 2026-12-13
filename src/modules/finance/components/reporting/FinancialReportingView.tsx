@@ -125,7 +125,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
           ].map(tab => (
             <button
               key={tab.id}
-              onClick={() => setActiveReport(tab.id as any)}
+              onClick={() => setActiveReport(tab.id as typeof activeReport)}
               className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
                 activeReport === tab.id
                   ? 'bg-rose-600 text-white shadow-md'

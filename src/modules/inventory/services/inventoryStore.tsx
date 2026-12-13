@@ -23,6 +23,7 @@ import {
   TransactionType,
   ValuationMethod
 } from '../types';
+import type { InspectionDisposition } from '../types';
 
 // ============================================================================
 // INITIAL SEED DATA — OMANI ENTERPRISE OPERATIONS
@@ -1314,7 +1315,7 @@ interface InventoryContextType {
   completeReturnInspection: (
     returnId: string,
     inspectedBy: string,
-    lines: { lineId: string; disposition: any; notes: string; passedQty: number; rejectedQty: number }[]
+    lines: { lineId: string; disposition: InspectionDisposition; notes: string; passedQty: number; rejectedQty: number }[]
   ) => void;
 
   // Action Handlers — Control & Counts
@@ -1596,7 +1597,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const completeReturnInspection = (
     returnId: string,
     inspectedBy: string,
-    inspectedLines: { lineId: string; disposition: any; notes: string; passedQty: number; rejectedQty: number }[]
+    inspectedLines: { lineId: string; disposition: InspectionDisposition; notes: string; passedQty: number; rejectedQty: number }[]
   ) => {
     setReturns((prev) =>
       prev.map((ret) => {

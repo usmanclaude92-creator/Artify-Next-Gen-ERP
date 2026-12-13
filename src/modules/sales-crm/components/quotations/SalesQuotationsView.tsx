@@ -24,10 +24,11 @@ import { Quotation, QuotationLineItem, QuotationStatus } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
 import { notify } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface SalesQuotationsViewProps {
   activeTransactionId?: string;
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
   activeRole: ERPUserRole;
 }
 
@@ -193,8 +194,8 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
         `Sales Order ${(order.orderNumber ?? order.soNumber)} successfully booked and confirmed for ${order.customerName} (Total: OMR ${(order.totalAmountOMR ?? order.grandTotalOMR).toLocaleString()})! Inventory reserved.`
       );
       setTimeout(() => setOrderCreatedMsg(null), 7000);
-    } catch (err: any) {
-      notify(err.message);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -238,7 +239,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-emerald-600 text-white shadow-sm'

@@ -914,7 +914,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   </label>
                   <select
                     value={locationForm.locationType}
-                    onChange={e => setLocationForm({ ...locationForm, locationType: e.target.value as any })}
+                    onChange={e => setLocationForm({ ...locationForm, locationType: e.target.value as typeof locationForm.locationType })}
                     className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none"
                   >
                     <option value="Headquarters">Headquarters</option>

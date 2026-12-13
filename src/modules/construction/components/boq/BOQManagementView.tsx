@@ -628,7 +628,7 @@ export const BOQManagementView: React.FC = () => {
                   <label className="block font-semibold mb-1">Revision Reason</label>
                   <select
                     value={newRevReason}
-                    onChange={e => setNewRevReason(e.target.value as any)}
+                    onChange={e => setNewRevReason(e.target.value as typeof newRevReason)}
                     className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     <option value="IFC_DRAWING_UPDATE">IFC Drawing Update</option>

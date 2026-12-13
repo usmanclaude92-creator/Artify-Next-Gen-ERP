@@ -572,7 +572,7 @@ export const QualityStandardsView: React.FC = () => {
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Category</label>
                   <select
                     value={stdForm.category}
-                    onChange={e => setStdForm({ ...stdForm, category: e.target.value as any })}
+                    onChange={e => setStdForm({ ...stdForm, category: e.target.value as typeof stdForm.category })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
                   >
                     <option value="ISO">ISO Standard</option>
@@ -679,7 +679,7 @@ export const QualityStandardsView: React.FC = () => {
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Item Category</label>
                   <select
                     value={specForm.category}
-                    onChange={e => setSpecForm({ ...specForm, category: e.target.value as any })}
+                    onChange={e => setSpecForm({ ...specForm, category: e.target.value as typeof specForm.category })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
                   >
                     <option value="RAW_MATERIAL">Raw Material</option>

@@ -345,7 +345,7 @@ export const TreasuryManagementView: React.FC = () => {
                   <XAxis dataKey="week" stroke="#94a3b8" fontSize={11} />
                   <YAxis stroke="#94a3b8" fontSize={11} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                   <Tooltip
-                    formatter={(value: any) => [`OMR ${Number(value).toLocaleString()}`, '']}
+                    formatter={(value) => [`OMR ${Number(value).toLocaleString()}`, '']}
                     contentStyle={{ backgroundColor: '#0f172a', borderRadius: '8px', border: 'none', color: '#fff', fontSize: '12px' }}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
@@ -728,7 +728,7 @@ export const TreasuryManagementView: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Facility Type *</label>
                 <select
                   value={facType}
-                  onChange={(e) => setFacType(e.target.value as any)}
+                  onChange={(e) => setFacType(e.target.value as typeof facType)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
                 >
                   <option value="Letter of Credit (LC Line)">Letter of Credit (LC Line)</option>
@@ -900,7 +900,7 @@ export const TreasuryManagementView: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Direction *</label>
                 <select
                   value={pdcDirection}
-                  onChange={(e) => setPdcDirection(e.target.value as any)}
+                  onChange={(e) => setPdcDirection(e.target.value as typeof pdcDirection)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
                 >
                   <option value="Receivable (Customer PDC)">Receivable (Customer PDC)</option>

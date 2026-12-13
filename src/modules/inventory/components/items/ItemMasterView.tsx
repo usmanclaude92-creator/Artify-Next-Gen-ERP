@@ -21,10 +21,11 @@ import {
   Sliders,
   DollarSign
 } from 'lucide-react';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface ItemMasterViewProps {
   initialTab?: 'items' | 'categories' | 'uoms' | 'attributes';
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
 }
 
 export const ItemMasterView: React.FC<ItemMasterViewProps> = ({

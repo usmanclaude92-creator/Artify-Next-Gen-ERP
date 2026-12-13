@@ -19,10 +19,11 @@ import { useSalesCrm } from '../../services/salesCrmStore';
 import { DeliveryNote, ARInvoice, CreditNote, CustomerAdvance } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
 import { notify } from '@/src/components/common/Feedback';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface DeliveryAndBillingViewProps {
   activeTransactionId?: string;
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
   activeRole: ERPUserRole;
 }
 
@@ -68,8 +69,8 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
         `Tax Invoice ${inv.invoiceNumber} generated for ${inv.customerName}! 5% Oman VAT (${inv.vatAmountOMR.toLocaleString()} OMR) and QR verification token created.`
       );
       setTimeout(() => setBillingAlert(null), 7000);
-    } catch (err: any) {
-      notify(err.message);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -114,7 +115,7 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-amber-600 text-white shadow-sm'

@@ -505,7 +505,7 @@ export const ComplianceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       controlName: 'Customer Credit Limit Block Override Authorization',
       controlObjective: 'Sales orders exceeding authorized customer credit lines require dual signoff from Credit Controller and CFO.',
       controlType: 'PREVENTATIVE',
-      frequency: 'EVENT_DRIVEN' as any,
+      frequency: 'EVENT_DRIVEN',
       ownerRole: 'Credit Control Lead',
       automatedOrManual: 'AUTOMATED',
       keyControl: true,

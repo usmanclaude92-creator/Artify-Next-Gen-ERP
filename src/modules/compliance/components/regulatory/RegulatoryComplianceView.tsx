@@ -583,7 +583,7 @@ export const RegulatoryComplianceView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
                   <select
                     value={reqForm.category}
-                    onChange={e => setReqForm({ ...reqForm, category: e.target.value as any })}
+                    onChange={e => setReqForm({ ...reqForm, category: e.target.value as typeof reqForm.category })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="COMMERCIAL_COMPANIES">Commercial Companies Law</option>
@@ -678,7 +678,7 @@ export const RegulatoryComplianceView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Review Frequency</label>
                   <select
                     value={reqForm.frequency}
-                    onChange={e => setReqForm({ ...reqForm, frequency: e.target.value as any })}
+                    onChange={e => setReqForm({ ...reqForm, frequency: e.target.value as typeof reqForm.frequency })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="ANNUAL">Annual</option>

@@ -18,10 +18,11 @@ import {
   Layers,
   FileText
 } from 'lucide-react';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface StockTransactionsViewProps {
   initialTab?: 'all' | 'receipts' | 'issues' | 'transfers' | 'adjustments' | 'opening';
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
 }
 
 export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({

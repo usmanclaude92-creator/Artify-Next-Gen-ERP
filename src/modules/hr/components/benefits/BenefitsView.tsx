@@ -417,7 +417,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Loan Type</label>
                 <select
                   value={loanForm.loanType}
-                  onChange={e => setLoanForm({ ...loanForm, loanType: e.target.value as any })}
+                  onChange={e => setLoanForm({ ...loanForm, loanType: e.target.value as typeof loanForm.loanType })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                 >
                   <option value="HOUSING_ASSISTANCE">Housing Rent Assistance</option>

@@ -423,7 +423,7 @@ export const AssetDisposalView: React.FC = () => {
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Disposal Method *</label>
                   <select
                     value={dispForm.disposalType}
-                    onChange={e => setDispForm({ ...dispForm, disposalType: e.target.value as any })}
+                    onChange={e => setDispForm({ ...dispForm, disposalType: e.target.value as typeof dispForm.disposalType })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                   >
                     <option value="AUCTION">Commercial Sale</option>

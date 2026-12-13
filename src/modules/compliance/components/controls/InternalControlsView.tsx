@@ -530,7 +530,7 @@ export const InternalControlsView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Process Area</label>
                   <select
                     value={ctrlForm.processArea}
-                    onChange={e => setCtrlForm({ ...ctrlForm, processArea: e.target.value as any })}
+                    onChange={e => setCtrlForm({ ...ctrlForm, processArea: e.target.value as typeof ctrlForm.processArea })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="PROCURE_TO_PAY">Procure-to-Pay (P2P)</option>
@@ -569,7 +569,7 @@ export const InternalControlsView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Type</label>
                   <select
                     value={ctrlForm.controlType}
-                    onChange={e => setCtrlForm({ ...ctrlForm, controlType: e.target.value as any })}
+                    onChange={e => setCtrlForm({ ...ctrlForm, controlType: e.target.value as typeof ctrlForm.controlType })}
                     className="w-full px-2 py-2 border border-slate-200 rounded-lg text-xs"
                   >
                     <option value="PREVENTATIVE">Preventative</option>
@@ -581,7 +581,7 @@ export const InternalControlsView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Execution</label>
                   <select
                     value={ctrlForm.automatedOrManual}
-                    onChange={e => setCtrlForm({ ...ctrlForm, automatedOrManual: e.target.value as any })}
+                    onChange={e => setCtrlForm({ ...ctrlForm, automatedOrManual: e.target.value as typeof ctrlForm.automatedOrManual })}
                     className="w-full px-2 py-2 border border-slate-200 rounded-lg text-xs"
                   >
                     <option value="AUTOMATED">Automated</option>
@@ -593,7 +593,7 @@ export const InternalControlsView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Frequency</label>
                   <select
                     value={ctrlForm.frequency}
-                    onChange={e => setCtrlForm({ ...ctrlForm, frequency: e.target.value as any })}
+                    onChange={e => setCtrlForm({ ...ctrlForm, frequency: e.target.value as typeof ctrlForm.frequency })}
                     className="w-full px-2 py-2 border border-slate-200 rounded-lg text-xs"
                   >
                     <option value="CONTINUOUS">Continuous</option>
@@ -691,7 +691,7 @@ export const InternalControlsView: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Test Conclusion</label>
                 <select
                   value={testForm.testConclusion}
-                  onChange={e => setTestForm({ ...testForm, testConclusion: e.target.value as any })}
+                  onChange={e => setTestForm({ ...testForm, testConclusion: e.target.value as typeof testForm.testConclusion })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
                 >
                   <option value="OPERATING_EFFECTIVELY">Operating Effectively (Pass)</option>

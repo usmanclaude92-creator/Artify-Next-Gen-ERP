@@ -126,8 +126,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
     createTransferRequest({
       ...transForm,
       employeeName: emp?.fullName || transForm.employeeName,
-      fromDepartment: emp?.department || transForm.fromDepartment,
-      fromDesignation: emp?.designation || transForm.fromDesignation
+      fromDepartment: emp?.department || transForm.fromDepartment
     });
     setShowTransferModal(false);
   };
@@ -584,7 +583,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Separation Type</label>
                 <select
                   value={sepForm.separationType}
-                  onChange={e => setSepForm({ ...sepForm, separationType: e.target.value as any })}
+                  onChange={e => setSepForm({ ...sepForm, separationType: e.target.value as typeof sepForm.separationType })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                 >
                   <option value="RESIGNATION">Voluntary Resignation</option>

@@ -817,7 +817,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Site Classification</label>
             <select
               value={branchForm.type}
-              onChange={e => setBranchForm({ ...branchForm, type: e.target.value as any })}
+              onChange={e => setBranchForm({ ...branchForm, type: e.target.value as typeof branchForm.type })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500"
             >
               <option value="Commercial Office">Commercial Office</option>

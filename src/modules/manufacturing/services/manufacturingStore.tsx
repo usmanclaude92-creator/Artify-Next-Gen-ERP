@@ -28,6 +28,7 @@ import {
   WorkOrderPriority,
   ScrapReasonCode
 } from '../types';
+import type { WorkOrderOperationProgress } from '../types';
 import { mockRandom } from '@/src/utils/mockRandom';
 
 // ==========================================
@@ -1490,7 +1491,7 @@ interface ManufacturingContextType {
   updateBom: (id: string, updates: Partial<BillOfMaterials>) => void;
   createWorkOrder: (order: Omit<WorkOrder, 'id' | 'orderNumber' | 'completedQuantity' | 'scrappedQuantity' | 'totalActualWipCostOMR'>) => WorkOrder;
   updateWorkOrderStatus: (id: string, status: WorkOrderStatus) => void;
-  updateWorkOrderOperation: (workOrderId: string, stepNumber: number, updates: any) => void;
+  updateWorkOrderOperation: (workOrderId: string, stepNumber: number, updates: Partial<WorkOrderOperationProgress>) => void;
   issueMaterialsToWorkOrder: (issue: Omit<MaterialIssueVoucher, 'id' | 'voucherNumber'>) => MaterialIssueVoucher;
   returnMaterialsFromWorkOrder: (ret: Omit<MaterialReturnVoucher, 'id' | 'returnVoucherNumber'>) => MaterialReturnVoucher;
   recordProductionReceipt: (receipt: Omit<ProductionReceiptVoucher, 'id' | 'receiptNumber'>) => ProductionReceiptVoucher;
@@ -1693,7 +1694,7 @@ export const ManufacturingProvider: React.FC<{ children: React.ReactNode }> = ({
     );
   };
 
-  const updateWorkOrderOperation = (workOrderId: string, stepNumber: number, updates: any) => {
+  const updateWorkOrderOperation = (workOrderId: string, stepNumber: number, updates: Partial<WorkOrderOperationProgress>) => {
     setWorkOrders((prev) =>
       prev.map((w) => {
         if (w.id === workOrderId) {

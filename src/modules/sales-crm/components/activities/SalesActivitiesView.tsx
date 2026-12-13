@@ -16,10 +16,11 @@ import {
 import { useSalesCrm } from '../../services/salesCrmStore';
 import { SalesActivity, ActivityType, ActivityPriority, ActivityStatus } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface SalesActivitiesViewProps {
   activeTransactionId?: string;
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
   activeRole: ERPUserRole;
 }
 
@@ -135,7 +136,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-teal-600 text-white shadow-sm'
@@ -280,7 +281,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                 </label>
                 <select
                   value={actType}
-                  onChange={(e) => setActType(e.target.value as any)}
+                  onChange={(e) => setActType(e.target.value as typeof actType)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:outline-none"
                 >
                   <option value="Client In-Person Meeting">Client In-Person Meeting</option>
@@ -354,7 +355,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                   </label>
                   <select
                     value={actPriority}
-                    onChange={(e) => setActPriority(e.target.value as any)}
+                    onChange={(e) => setActPriority(e.target.value as typeof actPriority)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:outline-none"
                   >
                     <option value="Urgent">Urgent</option>

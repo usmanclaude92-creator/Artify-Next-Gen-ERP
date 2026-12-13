@@ -96,7 +96,7 @@ export const BiFilterBar: React.FC<BiFilterBarProps> = ({
               <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Compare vs:</span>
               <select
                 value={filters.comparisonPeriod || 'previous_period'}
-                onChange={e => setFilters(prev => ({ ...prev, comparisonPeriod: e.target.value as any }))}
+                onChange={e => setFilters(prev => ({ ...prev, comparisonPeriod: e.target.value as typeof prev.comparisonPeriod }))}
                 className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer"
               >
                 <option value="previous_period">Prior Period (Sequential)</option>

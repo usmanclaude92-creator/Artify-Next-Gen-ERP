@@ -595,7 +595,7 @@ export const SiteWorkManagementView: React.FC = () => {
                   <label className="block font-semibold mb-1">Weather</label>
                   <select
                     value={newDsrWeather}
-                    onChange={e => setNewDsrWeather(e.target.value as any)}
+                    onChange={e => setNewDsrWeather(e.target.value as typeof newDsrWeather)}
                     className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     <option value="CLEAR_SUNNY">Clear Sunny</option>

@@ -88,7 +88,7 @@ export const KpiMonitoringView: React.FC = () => {
                         <LineChart data={kpi.historicalTrend}>
                           <XAxis dataKey="date" hide />
                           <YAxis hide domain={['auto', 'auto']} />
-                          <Tooltip formatter={(val: any) => [`${val} ${kpi.unit}`, 'Value']} />
+                          <Tooltip formatter={(val) => [`${val} ${kpi.unit}`, 'Value']} />
                           <Line
                             type="monotone"
                             dataKey="value"

@@ -556,7 +556,7 @@ export const ReceiptManagementView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Payment Mode</label>
                   <select
                     value={rcptInstrument}
-                    onChange={(e) => setRcptInstrument(e.target.value as any)}
+                    onChange={(e) => setRcptInstrument(e.target.value as typeof rcptInstrument)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
                   >
                     <option value="Direct Bank Wire">Direct Bank Wire</option>
@@ -732,7 +732,7 @@ export const ReceiptManagementView: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Income Category</label>
                 <select
                   value={otherCategory}
-                  onChange={(e) => setOtherCategory(e.target.value as any)}
+                  onChange={(e) => setOtherCategory(e.target.value as typeof otherCategory)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
                 >
                   <option value="Bank Term Deposit Interest">Bank Term Deposit Interest</option>

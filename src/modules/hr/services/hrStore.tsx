@@ -37,6 +37,117 @@ import {
 } from '../types';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+// Inputs accepted by the form-facing helpers below. They allow the field names
+// used by the HR views and fill in defaults before calling the typed submit* functions.
+export interface LoanApplicationInput {
+  employeeId: string;
+  employeeName: string;
+  department: string;
+  loanType: EmployeeLoan['loanType'];
+  principalAmount: number;
+  interestRate?: number;
+  tenureMonths: number;
+  monthlyDeduction: number;
+  disbursementDate?: string;
+  currency?: string;
+  reason?: string;
+  deductionStartMonth: EmployeeLoan['deductionStartMonth'];
+}
+
+export interface SalaryAdvanceInput {
+  employeeId: string;
+  employeeName: string;
+  department: string;
+  amount?: number;
+  requestedAmount?: number;
+  accruedEarnedSalary?: number;
+  recoveryMonth?: string;
+  deductionPayrollMonth?: string;
+  currency?: string;
+  reason?: string;
+}
+
+export interface TrainingProgramInput {
+  code?: string;
+  courseCode?: string;
+  title: string;
+  category?: TrainingCourse['category'];
+  instructorOrProvider?: string;
+  trainerProvider?: string;
+  durationHours?: number;
+  costPerParticipant?: number;
+  currency?: string;
+  startDate?: string;
+  endDate?: string;
+  maxParticipants?: number;
+  status?: TrainingCourse['status'] | 'ENROLLING';
+  location?: TrainingCourse['location'];
+}
+
+export interface TransferRequestInput {
+  employeeId: string;
+  employeeName: string;
+  effectiveDate: string;
+  fromDepartment: string;
+  toDepartment: string;
+  fromBranch?: string;
+  toBranch?: string;
+  fromManager?: string;
+  toManager?: string;
+  fromCostCenter?: string;
+  toCostCenter?: string;
+  relocationAllowance?: number;
+  reason?: string;
+}
+
+export interface PromotionRequestInput {
+  employeeId: string;
+  employeeName: string;
+  effectiveDate: string;
+  fromDesignation?: string;
+  currentTitle?: string;
+  toDesignation?: string;
+  newTitle?: string;
+  fromGrade?: string;
+  currentGrade?: string;
+  toGrade?: string;
+  newGrade?: string;
+  fromSalary?: number;
+  currentSalary?: number;
+  toSalary?: number;
+  newSalary?: number;
+  currency?: string;
+  incrementPercentage?: number;
+  percentageHike?: number;
+  justification?: string;
+}
+
+export interface DisciplinaryActionInput {
+  employeeId: string;
+  employeeName: string;
+  department?: string;
+  incidentDate?: string;
+  conductedBy?: string;
+  reportedBy?: string;
+  infractionCategory?: DisciplinaryIncident['incidentCategory'];
+  incidentCategory?: DisciplinaryIncident['incidentCategory'];
+  severity?: DisciplinaryIncident['severity'] | 'MEDIUM';
+  warningLevel?: string;
+  actionTaken?: string;
+  description?: string;
+  committeeFindings?: string;
+  pipAssigned?: boolean;
+}
+
+export type SeparationInput = Partial<Omit<EmployeeSeparation, 'id' | 'separationNumber' | 'status'>> & {
+  employeeId: string;
+  employeeName: string;
+  department: string;
+  designation: string;
+  resignationDate?: string;
+};
+
+
 // ==========================================
 // SEED DATA GENERATORS
 // ==========================================
@@ -1551,10 +1662,10 @@ interface HrStoreContextType {
 
   // Benefits & Loans Actions
   submitEmployeeLoan: (loan: Omit<EmployeeLoan, 'id' | 'loanNumber' | 'repaidAmount' | 'remainingBalance' | 'status'>) => void;
-  applyForLoan: (loan: any) => void;
+  applyForLoan: (loan: LoanApplicationInput) => void;
   updateLoanStatus: (id: string, status: EmployeeLoan['status']) => void;
   submitSalaryAdvance: (advance: Omit<SalaryAdvance, 'id' | 'advanceNumber' | 'requestDate' | 'status'>) => void;
-  requestSalaryAdvance: (advance: any) => void;
+  requestSalaryAdvance: (advance: SalaryAdvanceInput) => void;
   updateSalaryAdvanceStatus: (id: string, status: SalaryAdvance['status']) => void;
 
   // Performance & Training Actions
@@ -1562,18 +1673,18 @@ interface HrStoreContextType {
   submitReviewScore: (reviewId: string, finalScore: number, grade?: string) => void;
   enrollInTraining: (courseId: string, employeeId: string) => void;
   addTrainingCourse: (course: Omit<TrainingCourse, 'id' | 'enrolledParticipantsCount' | 'enrolledEmployeeIds'>) => void;
-  addTrainingProgram: (course: any) => void;
+  addTrainingProgram: (course: TrainingProgramInput) => void;
 
   // Lifecycle Actions
   submitTransfer: (transfer: Omit<EmployeeTransfer, 'id' | 'transferNumber' | 'status'>) => void;
-  createTransferRequest: (transfer: any) => void;
+  createTransferRequest: (transfer: TransferRequestInput) => void;
   updateTransferStatus: (id: string, status: EmployeeTransfer['status']) => void;
   submitPromotion: (promotion: Omit<EmployeePromotion, 'id' | 'promotionNumber' | 'status'>) => void;
-  createPromotionRequest: (promotion: any) => void;
+  createPromotionRequest: (promotion: PromotionRequestInput) => void;
   updatePromotionStatus: (id: string, status: EmployeePromotion['status']) => void;
   logDisciplinaryIncident: (incident: Omit<DisciplinaryIncident, 'id' | 'caseNumber' | 'status'>) => void;
-  recordDisciplinaryAction: (incident: any) => void;
-  initiateSeparation: (separation: any) => void;
+  recordDisciplinaryAction: (incident: DisciplinaryActionInput) => void;
+  initiateSeparation: (separation: SeparationInput) => void;
   updateSeparationClearance: (separationId: string, department: string, cleared: boolean) => void;
   calculateAndPostEosb: (settlement: Omit<EndOfServiceSettlement, 'id' | 'settlementNumber' | 'status'>) => void;
 }
@@ -1964,7 +2075,7 @@ export const HrProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     setLoans(prev => [newLoan, ...prev]);
   };
 
-  const applyForLoan = (loan: any) => {
+  const applyForLoan = (loan: LoanApplicationInput) => {
     submitEmployeeLoan({
       employeeId: loan.employeeId,
       employeeName: loan.employeeName,
@@ -1998,7 +2109,7 @@ export const HrProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     setSalaryAdvances(prev => [newAdv, ...prev]);
   };
 
-  const requestSalaryAdvance = (adv: any) => {
+  const requestSalaryAdvance = (adv: SalaryAdvanceInput) => {
     submitSalaryAdvance({
       employeeId: adv.employeeId,
       employeeName: adv.employeeName,
@@ -2059,7 +2170,7 @@ export const HrProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     setTrainingCourses(prev => [newC, ...prev]);
   };
 
-  const addTrainingProgram = (course: any) => {
+  const addTrainingProgram = (course: TrainingProgramInput) => {
     addTrainingCourse({
       courseCode: course.code || course.courseCode || `TRN-${Date.now()}`,
       title: course.title,
@@ -2087,7 +2198,7 @@ export const HrProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     setTransfers(prev => [newTrf, ...prev]);
   };
 
-  const createTransferRequest = (transfer: any) => {
+  const createTransferRequest = (transfer: TransferRequestInput) => {
     submitTransfer({
       employeeId: transfer.employeeId,
       employeeName: transfer.employeeName,
@@ -2119,7 +2230,7 @@ export const HrProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     setPromotions(prev => [newPrm, ...prev]);
   };
 
-  const createPromotionRequest = (promotion: any) => {
+  const createPromotionRequest = (promotion: PromotionRequestInput) => {
     submitPromotion({
       employeeId: promotion.employeeId,
       employeeName: promotion.employeeName,
@@ -2157,23 +2268,23 @@ export const HrProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     setDisciplinaryIncidents(prev => [newDisc, ...prev]);
   };
 
-  const recordDisciplinaryAction = (incident: any) => {
+  const recordDisciplinaryAction = (incident: DisciplinaryActionInput) => {
     logDisciplinaryIncident({
       employeeId: incident.employeeId,
       employeeName: incident.employeeName,
       department: incident.department || 'Operations',
       incidentDate: incident.incidentDate || new Date().toISOString().split('T')[0],
       reportedBy: incident.conductedBy || incident.reportedBy || 'HR Compliance',
-      incidentCategory: (incident.infractionCategory || incident.incidentCategory || 'POLICY_VIOLATION') as any,
-      severity: (incident.severity === 'MEDIUM' ? 'MODERATE' : (incident.severity || 'MINOR')) as any,
-      actionTaken: (incident.warningLevel === 'FIRST_WRITTEN_WARNING' ? 'WRITTEN_WARNING_1' : (incident.actionTaken || 'VERBAL_WARNING')) as any,
+      incidentCategory: incident.infractionCategory || incident.incidentCategory || 'POLICY_VIOLATION',
+      severity: incident.severity === 'MEDIUM' ? 'MODERATE' : (incident.severity || 'MINOR'),
+      actionTaken: incident.warningLevel === 'FIRST_WRITTEN_WARNING' ? 'WRITTEN_WARNING_1' : (incident.actionTaken || 'VERBAL_WARNING'),
       description: incident.description || '',
       committeeFindings: incident.actionTaken || incident.committeeFindings || 'Action recorded.',
       pipAssigned: !!incident.pipAssigned
     });
   };
 
-  const initiateSeparation = (sep: any) => {
+  const initiateSeparation = (sep: SeparationInput) => {
     const newSep: EmployeeSeparation = {
       id: `SEP-${Date.now()}`,
       separationNumber: `SEP-ART-2026-${Math.floor(100 + mockRandom() * 900)}`,

@@ -586,7 +586,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Category</label>
                   <select
                     value={newNotice.category}
-                    onChange={e => setNewNotice({ ...newNotice, category: e.target.value as any })}
+                    onChange={e => setNewNotice({ ...newNotice, category: e.target.value as typeof newNotice.category })}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
                   >
                     <option value="General">General</option>
@@ -600,7 +600,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Target Audience</label>
                   <select
                     value={newNotice.targetAudience}
-                    onChange={e => setNewNotice({ ...newNotice, targetAudience: e.target.value as any })}
+                    onChange={e => setNewNotice({ ...newNotice, targetAudience: e.target.value as typeof newNotice.targetAudience })}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
                   >
                     <option value="All Employees">All Employees</option>
@@ -755,7 +755,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Category</label>
                   <select
                     value={newFacilityOrder.category}
-                    onChange={e => setNewFacilityOrder({ ...newFacilityOrder, category: e.target.value as any })}
+                    onChange={e => setNewFacilityOrder({ ...newFacilityOrder, category: e.target.value as typeof newFacilityOrder.category })}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
                   >
                     <option value="HVAC & Climate">HVAC & Climate</option>
@@ -770,7 +770,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Priority</label>
                   <select
                     value={newFacilityOrder.priority}
-                    onChange={e => setNewFacilityOrder({ ...newFacilityOrder, priority: e.target.value as any })}
+                    onChange={e => setNewFacilityOrder({ ...newFacilityOrder, priority: e.target.value as typeof newFacilityOrder.priority })}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
                   >
                     <option value="Low">Low</option>

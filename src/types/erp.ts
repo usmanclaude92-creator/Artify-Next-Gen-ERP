@@ -34,7 +34,6 @@ export interface ERPTransaction {
   formType?: 'standard' | 'master' | 'report' | 'wizard' | 'dashboard' | string;
   complexity?: 'Low' | 'Medium' | 'High' | string;
   actionType?: string;
-  [key: string]: any;
 }
 
 export interface ERPProcess {
@@ -45,7 +44,6 @@ export interface ERPProcess {
   phase: ImplementationPhase;
   icon?: string;
   transactions: ERPTransaction[];
-  [key: string]: any;
 }
 
 export interface ERPFunctionalArea {
@@ -56,7 +54,6 @@ export interface ERPFunctionalArea {
   phase: ImplementationPhase;
   icon?: string;
   processes: ERPProcess[];
-  [key: string]: any;
 }
 
 export interface ERPModule {
@@ -77,10 +74,15 @@ export interface ERPModule {
     isPositive?: boolean;
     changeType?: 'positive' | 'negative' | 'neutral' | string;
     status?: string;
-    [key: string]: any;
+    trend?: string;
   }[];
   aiSuggestions?: string[];
-  [key: string]: any;
+  /** Roll-out phase number shown in some module headers. */
+  phaseNumber?: number;
+  /** Tailwind colour name used as the module accent (e.g. 'emerald'). */
+  color?: string;
+  /** Accent colour token for module chrome. */
+  accentColor?: string;
 }
 
 export interface ERPRouteState {

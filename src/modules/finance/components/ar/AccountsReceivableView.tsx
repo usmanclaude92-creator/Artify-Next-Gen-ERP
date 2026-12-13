@@ -566,7 +566,7 @@ export const AccountsReceivableView: React.FC = () => {
                   <label className="font-semibold block mb-1">Payment Method</label>
                   <select
                     value={paymentMethod}
-                    onChange={e => setPaymentMethod(e.target.value as any)}
+                    onChange={e => setPaymentMethod(e.target.value as typeof paymentMethod)}
                     className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
                   >
                     <option value="BANK_TRANSFER">Electronic Bank Transfer / Wire</option>

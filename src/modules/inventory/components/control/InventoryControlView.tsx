@@ -20,10 +20,11 @@ import {
   Sparkles,
   ClipboardList
 } from 'lucide-react';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface InventoryControlViewProps {
   initialTab?: 'reservations' | 'reorder_points' | 'eoq_minmax' | 'cycle_counts';
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
 }
 
 export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
@@ -515,7 +516,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Reservation Type</label>
                   <select
                     value={reserveType}
-                    onChange={(e) => setReserveType(e.target.value as any)}
+                    onChange={(e) => setReserveType(e.target.value as typeof reserveType)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium"
                   >
                     <option value="HARD_ALLOCATION">Hard Allocation (Physical Lock)</option>

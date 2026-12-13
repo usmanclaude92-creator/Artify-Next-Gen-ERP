@@ -73,7 +73,7 @@ export interface DashboardWidget {
     limit?: number;
     drillDownTarget?: string;
   };
-  customData?: any;
+  customData?: unknown;
 }
 
 export interface DashboardDefinition {
@@ -438,12 +438,15 @@ export type FilterOperator =
   | 'in_list'
   | 'date_range';
 
+/** A filter operand: a single value, or a list for 'in_list'. */
+export type ReportFilterValue = string | number | boolean | null | (string | number)[];
+
 export interface ReportFilter {
   id: string;
   fieldId: string;
   operator: FilterOperator;
-  value: any;
-  valueSecondary?: any; // For between
+  value: ReportFilterValue;
+  valueSecondary?: ReportFilterValue; // For between
 }
 
 export interface ReportSort {

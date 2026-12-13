@@ -23,10 +23,11 @@ import { useSalesCrm } from '../../services/salesCrmStore';
 import { Customer, CustomerContact, CustomerTier, CustomerCategory } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
 import { mockRandom } from '@/src/utils/mockRandom';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface CustomerManagementViewProps {
   activeTransactionId?: string;
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
   activeRole: ERPUserRole;
 }
 
@@ -184,7 +185,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-blue-600 text-white shadow-sm'
@@ -609,7 +610,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                   </label>
                   <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value as any)}
+                    onChange={(e) => setCategory(e.target.value as typeof category)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   >
                     <option value="Oil & Gas Upstream/Downstream">Oil & Gas</option>
@@ -625,7 +626,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                   </label>
                   <select
                     value={tier}
-                    onChange={(e) => setTier(e.target.value as any)}
+                    onChange={(e) => setTier(e.target.value as typeof tier)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   >
                     <option value="Tier 1 — Strategic Key Account">Tier 1 — Strategic Key Account</option>

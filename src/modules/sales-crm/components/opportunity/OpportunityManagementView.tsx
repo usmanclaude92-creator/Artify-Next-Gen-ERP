@@ -21,10 +21,11 @@ import { useSalesCrm } from '../../services/salesCrmStore';
 import { Opportunity, OpportunityStage } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface OpportunityManagementViewProps {
   activeTransactionId?: string;
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
   activeRole: ERPUserRole;
 }
 
@@ -190,7 +191,7 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-purple-600 text-white shadow-sm'
@@ -568,7 +569,7 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
                   </label>
                   <select
                     value={dealStage}
-                    onChange={(e) => setDealStage(e.target.value as any)}
+                    onChange={(e) => setDealStage(e.target.value as typeof dealStage)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:outline-none"
                   >
                     {STAGES.map((s) => (

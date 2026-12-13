@@ -581,7 +581,7 @@ export const GeneralLedgerView: React.FC = () => {
                   <label className="font-semibold block mb-1">Voucher Type</label>
                   <select
                     value={voucherType}
-                    onChange={e => setVoucherType(e.target.value as any)}
+                    onChange={e => setVoucherType(e.target.value as typeof voucherType)}
                     className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
                   >
                     <option value="GENERAL">GENERAL VOUCHER</option>

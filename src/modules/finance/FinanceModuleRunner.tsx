@@ -31,10 +31,11 @@ import {
   Sparkles
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import type { ERPFunctionalArea, ERPModule, ERPProcess, ERPRouteState, ERPTransaction, ERPUserRole } from '@/src/types/erp';
 
 interface FinanceDashboardContentProps {
   activeSection?: string;
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
 }
 
 const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
@@ -216,14 +217,14 @@ const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
 };
 
 export interface FinanceModuleRunnerProps {
-  module?: any;
-  functionalArea?: any;
-  process?: any;
-  transaction?: any;
-  onNavigate?: (route: any) => void;
+  module?: ERPModule;
+  functionalArea?: ERPFunctionalArea;
+  process?: ERPProcess;
+  transaction?: ERPTransaction;
+  onNavigate?: (route: ERPRouteState) => void;
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
-  activeRole?: any;
+  activeRole?: ERPUserRole;
   activeSection?: string;
 }
 

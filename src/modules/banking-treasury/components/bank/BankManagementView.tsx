@@ -669,7 +669,7 @@ export const BankManagementView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Account Type</label>
                   <select
                     value={newAccType}
-                    onChange={(e) => setNewAccType(e.target.value as any)}
+                    onChange={(e) => setNewAccType(e.target.value as typeof newAccType)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
                   >
                     <option value="Current Operating">Current Operating</option>
@@ -761,7 +761,7 @@ export const BankManagementView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Mandate Tier</label>
                   <select
                     value={newSigTier}
-                    onChange={(e) => setNewSigTier(e.target.value as any)}
+                    onChange={(e) => setNewSigTier(e.target.value as typeof newSigTier)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
                   >
                     <option value="Category A (Executive)">Category A (Executive)</option>

@@ -76,7 +76,7 @@ export const ManufacturingModuleRunner: React.FC<ManufacturingModuleRunnerProps>
     if (!functionalArea) {
       return (
         <ManufacturingDashboardView
-          onNavigate={(route: any) => onNavigate(route)}
+          onNavigate={onNavigate}
           activeRole={activeRole}
         />
       );
@@ -174,7 +174,7 @@ export const ManufacturingModuleRunner: React.FC<ManufacturingModuleRunnerProps>
       default:
         return (
           <ManufacturingDashboardView
-            onNavigate={(route: any) => onNavigate(route)}
+            onNavigate={onNavigate}
             activeRole={activeRole}
           />
         );

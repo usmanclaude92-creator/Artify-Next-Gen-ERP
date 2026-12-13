@@ -768,7 +768,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                   return (
                     <button
                       key={tab.key}
-                      onClick={() => setInspectorTab(tab.key as any)}
+                      onClick={() => setInspectorTab(tab.key as typeof inspectorTab)}
                       className={`flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                         isActive
                           ? 'border-indigo-600 text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900'
@@ -1550,7 +1550,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Legal Structure</label>
                   <select
                     value={formData.legalStructure}
-                    onChange={e => setFormData(prev => ({ ...prev, legalStructure: e.target.value as any }))}
+                    onChange={e => setFormData(prev => ({ ...prev, legalStructure: e.target.value as typeof prev.legalStructure }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900"
                   >
                     <option value="Closed Joint Stock Company (SAOC)">Closed Joint Stock Company (SAOC)</option>
@@ -1568,7 +1568,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Entity Role</label>
                   <select
                     value={formData.companyType}
-                    onChange={e => setFormData(prev => ({ ...prev, companyType: e.target.value as any }))}
+                    onChange={e => setFormData(prev => ({ ...prev, companyType: e.target.value as typeof prev.companyType }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900"
                   >
                     <option value="Subsidiary">Subsidiary</option>
@@ -1756,7 +1756,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tax Regime</label>
                   <select
                     value={formData.taxScheme}
-                    onChange={e => setFormData(prev => ({ ...prev, taxScheme: e.target.value as any }))}
+                    onChange={e => setFormData(prev => ({ ...prev, taxScheme: e.target.value as typeof prev.taxScheme }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900"
                   >
                     <option value="Standard VAT 5%">Standard VAT 5% (Oman / UAE)</option>
@@ -1966,7 +1966,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Header Layout Template</label>
                   <select
                     value={formData.letterheadTemplate || 'Default Standard'}
-                    onChange={e => setFormData(prev => ({ ...prev, letterheadTemplate: e.target.value as any }))}
+                    onChange={e => setFormData(prev => ({ ...prev, letterheadTemplate: e.target.value as typeof prev.letterheadTemplate }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900 font-medium"
                   >
                     <option value="Default Standard">Default Standard (Corporate Banner)</option>
@@ -2168,7 +2168,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Letterhead Layout Template</label>
                 <select
                   value={formData.letterheadTemplate || 'Default Standard'}
-                  onChange={e => setFormData(prev => ({ ...prev, letterheadTemplate: e.target.value as any }))}
+                  onChange={e => setFormData(prev => ({ ...prev, letterheadTemplate: e.target.value as typeof prev.letterheadTemplate }))}
                   className="w-full px-2.5 py-1.5 border rounded-lg text-xs bg-white dark:bg-slate-900 font-medium"
                 >
                   <option value="Default Standard">Default Standard (Corporate Banner)</option>
@@ -2392,7 +2392,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
               <select
                 value={attachmentForm.category}
-                onChange={e => setAttachmentForm(prev => ({ ...prev, category: e.target.value as any }))}
+                onChange={e => setAttachmentForm(prev => ({ ...prev, category: e.target.value as typeof prev.category }))}
                 className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-slate-900"
               >
                 <option value="Commercial Registration (CR)">Commercial Registration (CR)</option>

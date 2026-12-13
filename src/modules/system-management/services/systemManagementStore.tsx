@@ -95,6 +95,24 @@ import {
   INITIAL_SECURITY_EVENTS
 } from '../config/initialData';
 import { mockRandom } from '@/src/utils/mockRandom';
+import type { ERPRouteState } from '@/src/types/erp';
+
+/** Result of the (mocked) AI parser for corporate charters and shareholder resolutions. */
+export interface CorporateStructureExtraction {
+  extractedGroupName: string;
+  suggestedCode: string;
+  detectedType: string;
+  baseCurrency: string;
+  consolidationStandard: string;
+  entities: { code: string; name: string; role: string; ownership: number; control: string }[];
+  legalComplianceNote: string;
+}
+
+export interface AiSystemQueryResult {
+  answer: string;
+  recommendedAction?: string;
+  targetRoute?: ERPRouteState;
+}
 
 interface SystemManagementContextType {
   // 01.01 Org & 01.01.02 Group / Holding Master Data
@@ -147,7 +165,7 @@ interface SystemManagementContextType {
   checkDuplicateMembership: (groupId: string, companyId: string, excludeMembershipId?: string) => boolean;
 
   // AI Assistance for Corporate Structures
-  extractCorporateStructureWithAI: (docTextOrMetadata: string) => Promise<any>;
+  extractCorporateStructureWithAI: (docTextOrMetadata: string) => Promise<CorporateStructureExtraction>;
   generateStructureExplanationAI: (groupId: string) => Promise<string>;
   validateStructureWithAI: (groupId: string) => Promise<{ score: number; recommendations: string[]; anomalies: string[] }>;
 
@@ -259,7 +277,7 @@ interface SystemManagementContextType {
   terminateSession: (sessionId: string) => void;
 
   // AI Assistant Engine
-  runAiSystemQuery: (promptText: string) => Promise<{ answer: string; recommendedAction?: string; targetRoute?: any }>;
+  runAiSystemQuery: (promptText: string) => Promise<AiSystemQueryResult>;
 
   // Feedback Notification banner
   bannerMessage: { text: string; type: 'success' | 'info' | 'warning' | 'error' } | null;
@@ -1204,7 +1222,7 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
   // ─────────────────────────────────────────────────────────────
   // AI Assistive Intelligence for Corporate Holding Master
   // ─────────────────────────────────────────────────────────────
-  const extractCorporateStructureWithAI = async (docTextOrMetadata: string): Promise<any> => {
+  const extractCorporateStructureWithAI = async (docTextOrMetadata: string): Promise<CorporateStructureExtraction> => {
     // Grounded mock parser for corporate charters, articles of association, or shareholder resolutions
     await new Promise(r => setTimeout(r, 900));
     return {
@@ -2767,7 +2785,7 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
   };
 
   // AI Assistant Engine
-  const runAiSystemQuery = async (promptText: string): Promise<{ answer: string; recommendedAction?: string; targetRoute?: any }> => {
+  const runAiSystemQuery = async (promptText: string): Promise<AiSystemQueryResult> => {
     const clean = promptText.toLowerCase().trim();
 
     if (clean.includes('permission') || clean.includes('excessive') || clean.includes('sod') || clean.includes('conflict')) {

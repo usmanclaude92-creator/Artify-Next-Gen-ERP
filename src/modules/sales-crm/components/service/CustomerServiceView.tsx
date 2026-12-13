@@ -19,10 +19,11 @@ import {
 import { useSalesCrm } from '../../services/salesCrmStore';
 import { CustomerComplaint, ComplaintStatus, ComplaintUrgency } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface CustomerServiceViewProps {
   activeTransactionId?: string;
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
   activeRole: ERPUserRole;
 }
 
@@ -79,7 +80,6 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
       contactPhone: '+968 2400 0000',
       category: ticketCategory,
       urgency: ticketUrgency,
-      status: 'Open',
       subject: ticketSubject,
       description: ticketDesc,
       assignedEngineer: 'Eng. Hamed Al-Riyami (Field Technical Lead)',
@@ -138,7 +138,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-rose-600 text-white shadow-sm'
@@ -419,7 +419,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
                   </label>
                   <select
                     value={ticketCategory}
-                    onChange={(e) => setTicketCategory(e.target.value as any)}
+                    onChange={(e) => setTicketCategory(e.target.value as typeof ticketCategory)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
                   >
                     <option value="Product Quality Defect">Technical / Defect</option>
@@ -434,7 +434,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
                   </label>
                   <select
                     value={ticketUrgency}
-                    onChange={(e) => setTicketUrgency(e.target.value as any)}
+                    onChange={(e) => setTicketUrgency(e.target.value as typeof ticketUrgency)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
                   >
                     <option value="Critical / Emergency">Critical / Emergency (&lt; 4h)</option>

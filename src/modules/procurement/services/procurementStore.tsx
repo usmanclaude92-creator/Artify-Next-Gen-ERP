@@ -42,6 +42,16 @@ import {
 } from '../data/initialData';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+/** Older GRN line field names still sent by some procurement views. */
+interface LegacyGrnLineFields {
+  orderedQuantity?: number;
+  receivedQuantity?: number;
+  acceptedQuantity?: number;
+  rejectedQuantity?: number;
+  batchOrLotNumber?: string;
+  warehouseLocationCode?: string;
+}
+
 interface ProcurementContextType {
   // 05.01 Planning
   plans: ProcurementPlan[];
@@ -757,11 +767,13 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   const createGoodsReceiptNote: ProcurementContextType['createGoodsReceiptNote'] = (g) => {
-    const lines: GRNLineItem[] = (g.lines || []).map((l, idx) => {
-      const ordered = l.orderedQty ?? (l as any).orderedQuantity ?? 0;
-      const delivered = l.deliveredQty ?? (l as any).receivedQuantity ?? ordered;
-      const accepted = l.acceptedQty ?? (l as any).acceptedQuantity ?? delivered;
-      const rejected = l.rejectedQty ?? (l as any).rejectedQuantity ?? 0;
+    const lines: GRNLineItem[] = (g.lines || []).map((line, idx) => {
+      // Views may still send the older field names; accept both.
+      const l = line as typeof line & LegacyGrnLineFields;
+      const ordered = l.orderedQty ?? l.orderedQuantity ?? 0;
+      const delivered = l.deliveredQty ?? l.receivedQuantity ?? ordered;
+      const accepted = l.acceptedQty ?? l.acceptedQuantity ?? delivered;
+      const rejected = l.rejectedQty ?? l.rejectedQuantity ?? 0;
       const unitPrice = l.unitPrice ?? 0;
       return {
         ...l,
@@ -773,9 +785,9 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
         rejectedQty: rejected,
         unitPrice,
         lineTotal: l.lineTotal ?? unitPrice * delivered,
-        batchNumber: l.batchNumber ?? (l as any).batchOrLotNumber,
+        batchNumber: l.batchNumber ?? l.batchOrLotNumber,
         storageWarehouseId: l.storageWarehouseId ?? 'WH-MAIN',
-        storageBinLocation: l.storageBinLocation ?? (l as any).warehouseLocationCode ?? g.warehouseLocation ?? '',
+        storageBinLocation: l.storageBinLocation ?? l.warehouseLocationCode ?? g.warehouseLocation ?? '',
         inspectionResult: l.inspectionResult ?? 'Pending'
       };
     });

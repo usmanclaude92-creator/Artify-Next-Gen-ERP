@@ -21,10 +21,11 @@ import {
 import { useSalesCrm } from '../../services/salesCrmStore';
 import { Lead, LeadSource, LeadStatus, LeadRating } from '../../types';
 import { ERPUserRole } from '../../../../types/erp';
+import type { ERPRouteState } from '@/src/types/erp';
 
 interface LeadManagementViewProps {
   activeTransactionId?: string;
-  onNavigate?: (route: any) => void;
+  onNavigate?: (route: ERPRouteState) => void;
   activeRole: ERPUserRole;
 }
 
@@ -167,7 +168,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-indigo-600 text-white shadow-sm'
@@ -400,7 +401,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   </label>
                   <select
                     value={newIndustry}
-                    onChange={(e) => setNewIndustry(e.target.value as any)}
+                    onChange={(e) => setNewIndustry(e.target.value as typeof newIndustry)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   >
                     <option value="Oil & Gas">Oil & Gas</option>
@@ -448,7 +449,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   </label>
                   <select
                     value={newSource}
-                    onChange={(e) => setNewSource(e.target.value as any)}
+                    onChange={(e) => setNewSource(e.target.value as typeof newSource)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   >
                     <option value="Website / Inbound">Website / Inbound</option>

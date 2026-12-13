@@ -163,7 +163,7 @@ export const ScheduledReportsView: React.FC = () => {
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Frequency Cadence</label>
                   <select
                     value={newSchedule.frequency}
-                    onChange={e => setNewSchedule(prev => ({ ...prev, frequency: e.target.value as any }))}
+                    onChange={e => setNewSchedule(prev => ({ ...prev, frequency: e.target.value as typeof prev.frequency }))}
                     className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
                   >
                     <option value="Daily">Daily</option>
@@ -209,7 +209,7 @@ export const ScheduledReportsView: React.FC = () => {
                 <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Attachment Format</label>
                 <select
                   value={newSchedule.format}
-                  onChange={e => setNewSchedule(prev => ({ ...prev, format: e.target.value as any }))}
+                  onChange={e => setNewSchedule(prev => ({ ...prev, format: e.target.value as typeof prev.format }))}
                   className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
                 >
                   <option value="PDF">Formatted Executive PDF</option>

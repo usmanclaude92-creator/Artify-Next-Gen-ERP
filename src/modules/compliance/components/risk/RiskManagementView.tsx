@@ -429,7 +429,7 @@ export const RiskManagementView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
                   <select
                     value={riskForm.category}
-                    onChange={e => setRiskForm({ ...riskForm, category: e.target.value as any })}
+                    onChange={e => setRiskForm({ ...riskForm, category: e.target.value as typeof riskForm.category })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
                   >
                     <option value="FINANCIAL">Financial</option>

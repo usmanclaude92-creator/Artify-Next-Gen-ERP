@@ -77,7 +77,7 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
     if (!functionalArea) {
       return (
         <SalesCrmDashboardView
-          onNavigate={(route: any) => onNavigate(route)}
+          onNavigate={onNavigate}
           activeRole={activeRole}
         />
       );
@@ -151,7 +151,7 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
       default:
         return (
           <SalesCrmDashboardView
-            onNavigate={(route: any) => onNavigate(route)}
+            onNavigate={onNavigate}
             activeRole={activeRole}
           />
         );

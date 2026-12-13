@@ -29,6 +29,7 @@ import {
   HardHat
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
+import type { ERPFunctionalArea, ERPModule, ERPProcess, ERPRouteState, ERPTransaction, ERPUserRole } from '@/src/types/erp';
 
 const AssetDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSection = '13.01' }) => {
   const { assets, cwipProjects, workOrders, currency } = useAssetStore();
@@ -230,14 +231,14 @@ const AssetDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSec
 };
 
 interface AssetModuleRunnerProps {
-  module?: any;
-  functionalArea?: any;
-  process?: any;
-  transaction?: any;
-  onNavigate?: (route: any) => void;
+  module?: ERPModule;
+  functionalArea?: ERPFunctionalArea;
+  process?: ERPProcess;
+  transaction?: ERPTransaction;
+  onNavigate?: (route: ERPRouteState) => void;
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
-  activeRole?: any;
+  activeRole?: ERPUserRole;
   activeSection?: string;
 }
 

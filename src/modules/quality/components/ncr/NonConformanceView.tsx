@@ -404,7 +404,7 @@ export const NonConformanceView: React.FC = () => {
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Origin *</label>
                   <select
                     value={ncrForm.origin}
-                    onChange={e => setNcrForm({ ...ncrForm, origin: e.target.value as any })}
+                    onChange={e => setNcrForm({ ...ncrForm, origin: e.target.value as typeof ncrForm.origin })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-rose-500"
                   >
                     <option value="INCOMING_INSPECTION">Incoming Inspection</option>
@@ -418,7 +418,7 @@ export const NonConformanceView: React.FC = () => {
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Severity *</label>
                   <select
                     value={ncrForm.severity}
-                    onChange={e => setNcrForm({ ...ncrForm, severity: e.target.value as any })}
+                    onChange={e => setNcrForm({ ...ncrForm, severity: e.target.value as typeof ncrForm.severity })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-rose-500"
                   >
                     <option value="CRITICAL">Critical (Safety/Shutdown)</option>
