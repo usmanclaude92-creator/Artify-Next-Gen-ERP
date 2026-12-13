@@ -35,7 +35,7 @@ import { StatusBadge } from './common/StatusBadge';
 import { MetricCard } from './common/MetricCard';
 import { FormModal } from './common/FormModal';
 import { GroupMaster, GroupMembership, RelationshipType, ControlType, GroupAttachment } from '../types';
-import { confirmAction } from '@/src/components/common/Feedback';
+import { confirmAction, notify } from '@/src/components/common/Feedback';
 
 export const GroupHoldingManagementView: React.FC = () => {
   const {
@@ -308,6 +308,7 @@ export const GroupHoldingManagementView: React.FC = () => {
     e.preventDefault();
     if (circularCheckResult.isCircular) {
       setBanner(circularCheckResult.message || 'Circular ownership detected. Cannot save.', 'error');
+      notify(circularCheckResult.message || 'Circular ownership detected. Cannot save.');
       return;
     }
 
@@ -321,6 +322,7 @@ export const GroupHoldingManagementView: React.FC = () => {
         setIsMemberModalOpen(false);
       } else {
         setBanner(res.error || 'Failed to update member.', 'error');
+        notify(res.error || 'Failed to update member.');
       }
     } else {
       const res = addGroupMember({
@@ -331,6 +333,7 @@ export const GroupHoldingManagementView: React.FC = () => {
         setIsMemberModalOpen(false);
       } else {
         setBanner(res.error || 'Failed to add member entity.', 'error');
+        notify(res.error || 'Failed to add member entity.');
       }
     }
   };
@@ -1258,6 +1261,12 @@ export const GroupHoldingManagementView: React.FC = () => {
         submitLabel={editingMember ? 'Update Shareholding' : 'Add Entity'}
       >
         <div className="space-y-4">
+          {!editingMember && companies.every(c => activeMemberships.some(m => m.companyId === c.id)) && (
+            <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs flex items-start gap-2.5">
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <span>Every registered legal entity already belongs to this group. Register a new legal entity in Company Master first, then induct it here.</span>
+            </div>
+          )}
           {/* Real-time Circular Reference Warning Banner */}
           {circularCheckResult.isCircular && (
             <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2.5">

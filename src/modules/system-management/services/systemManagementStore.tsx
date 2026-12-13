@@ -2049,7 +2049,7 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
       id: newId,
       createdAt: new Date().toISOString().split('T')[0]
     };
-    setUsers(prev => [...prev, newUser]);
+    setUsers(prev => [newUser, ...prev]);
     logAuditEvent({
       userId: 'usr-admin',
       userName: 'Administrator',
