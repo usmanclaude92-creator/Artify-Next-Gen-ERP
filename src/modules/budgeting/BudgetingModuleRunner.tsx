@@ -89,8 +89,8 @@ const BudgetingRunnerInner: React.FC<BudgetingModuleRunnerProps> = ({
     <div className="space-y-6 animate-fadeIn">
       {/* Module Level Header */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xl">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0 flex-1">
             <button
               onClick={() => onNavigate({ view: 'dashboard' })}
               aria-label="Back to dashboard"
@@ -103,10 +103,10 @@ const BudgetingRunnerInner: React.FC<BudgetingModuleRunnerProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 tracking-wider whitespace-nowrap">
                   MODULE 11
                 </span>
-                <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">{module.phase}</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 font-medium whitespace-nowrap">{module.phase}</span>
               </div>
               <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mt-0.5">
                 {module.name}
@@ -114,14 +114,14 @@ const BudgetingRunnerInner: React.FC<BudgetingModuleRunnerProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
             {/* Active Budget Selector dropdown */}
-            <div className="relative">
+            <div className="relative min-w-0 max-w-full">
               <select
                 value={selectedBudget.id}
                 onChange={(e) => selectBudget(e.target.value)}
                 aria-label="Select active enterprise budget"
-                className="appearance-none bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 pr-9 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer shadow-lg"
+                className="appearance-none max-w-full truncate bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 pr-9 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer shadow-lg"
               >
                 {budgets.map(b => (
                   <option key={b.id} value={b.id}>

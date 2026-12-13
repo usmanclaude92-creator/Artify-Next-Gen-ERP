@@ -90,8 +90,8 @@ const ProjectManagementRunnerInner: React.FC<ProjectManagementModuleRunnerProps>
     <div className="space-y-6 animate-fadeIn">
       {/* Module Level Header */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xl">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0 flex-1">
             <button
               onClick={() => onNavigate({ view: 'dashboard' })}
               aria-label="Back to dashboard"
@@ -111,7 +111,7 @@ const ProjectManagementRunnerInner: React.FC<ProjectManagementModuleRunnerProps>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={onToggleFavorite}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
@@ -131,7 +131,7 @@ const ProjectManagementRunnerInner: React.FC<ProjectManagementModuleRunnerProps>
                 value={selectedProject.id}
                 onChange={(e) => selectProject(e.target.value)}
                 aria-label="Select current project"
-                className="bg-transparent text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none cursor-pointer"
+                className="bg-transparent text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none cursor-pointer max-w-[16rem] sm:max-w-xs truncate"
               >
                 {projects.map(p => (
                   <option key={p.id} value={p.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">

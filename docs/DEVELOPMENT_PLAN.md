@@ -426,7 +426,7 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 - [ ] Decide what to do with the partial localStorage persistence until the API exists: make it consistent across modules with a "reset demo data" action, or remove it.
 
 ### Priority 2: UI polish
-- [ ] Projects (10) and Budgeting (11) headers wrap their titles into a narrow column.
+- [x] Projects (10) and Budgeting (11) headers wrap their titles into a narrow column.
 - [ ] Replace the logo artwork with an AFE-branded vector (SVG) source; current logos are raster and read "NEXT GEN ERP SYSTEM".
 - [ ] Screenshot tests for both themes.
 - [ ] Accessibility pass (focus, keyboard, contrast).
