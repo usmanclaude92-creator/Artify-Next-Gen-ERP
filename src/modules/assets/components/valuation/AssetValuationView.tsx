@@ -23,6 +23,7 @@ import {
   FileCheck
 } from 'lucide-react';
 import { notify } from '@/src/components/common/Feedback';
+import type { AssetRevaluationRecord } from '../../types';
 
 export const AssetValuationView: React.FC = () => {
   const {
@@ -48,7 +49,7 @@ export const AssetValuationView: React.FC = () => {
   const [revalForm, setRevalForm] = useState({
     assetId: assets[0]?.id || '',
     appraiserName: 'Savills Middle East Chartered Surveyors',
-    appraisalMethod: 'DEPRECIATED_REPLACEMENT_COST' as any,
+    appraisalMethod: 'DEPRECIATED_REPLACEMENT_COST' as AssetRevaluationRecord['appraisalMethod'],
     newAppraisedFairValue: 650000,
     newUsefulLifeMonths: 140,
     notes: 'Professional valuation conducted for audited interim financial statements.'

@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 
 export const CapaManagementView: React.FC = () => {
-  const { capas, fmeaRecords, addCapa, addFmeaItem } = useQualityStore();
+  const { capas, ncrs, fmeaRecords, addCAPA, addFmeaItem } = useQualityStore();
 
   const [activeTab, setActiveTab] = useState<'8D_WORKBENCH' | 'FIVE_WHYS' | 'FISHBONE' | 'FMEA_MATRIX'>('8D_WORKBENCH');
   const [selectedCapa, setSelectedCapa] = useState<CapaRecord | null>(capas[0] || null);
@@ -83,8 +83,9 @@ export const CapaManagementView: React.FC = () => {
   const handleCreateCapa = (e: React.FormEvent) => {
     e.preventDefault();
     if (!capaForm.title || !capaForm.problemStatement) return;
-    addCapa({
+    addCAPA({
       ...capaForm,
+      type: 'CORRECTIVE',
       currentEightDStage: 'D4_ROOT_CAUSE',
       d2ProblemStatement: capaForm.problemStatement,
       fiveWhys: [
@@ -104,6 +105,7 @@ export const CapaManagementView: React.FC = () => {
       ]
     });
     setShowAddCapaModal(false);
+    setCapaForm(prev => ({ ...prev, title: '', problemStatement: '' }));
   };
 
   const handleCreateFmea = (e: React.FormEvent) => {
@@ -521,6 +523,100 @@ export const CapaManagementView: React.FC = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: LAUNCH 8D CAPA */}
+      {showAddCapaModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Target className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                <span>Launch 8D Corrective Action (CAPA)</span>
+              </h3>
+              <button onClick={() => setShowAddCapaModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateCapa} className="space-y-4 text-xs">
+              <div>
+                <label className="text-slate-600 dark:text-slate-400 block mb-1">CAPA Title *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Recurring bore diameter drift on CNC Line 2"
+                  value={capaForm.title}
+                  onChange={e => setCapaForm({ ...capaForm, title: e.target.value })}
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-slate-600 dark:text-slate-400 block mb-1">Linked NCR</label>
+                  <select
+                    value={capaForm.linkedNcrId}
+                    onChange={e => setCapaForm({ ...capaForm, linkedNcrId: e.target.value })}
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
+                  >
+                    <option value="">— Not linked —</option>
+                    {ncrs.map(n => (
+                      <option key={n.id} value={n.id}>{n.ncrNumber} — {n.title}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-slate-600 dark:text-slate-400 block mb-1">Target Resolution Date</label>
+                  <input
+                    type="date"
+                    value={capaForm.targetResolutionDate}
+                    onChange={e => setCapaForm({ ...capaForm, targetResolutionDate: e.target.value })}
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-slate-600 dark:text-slate-400 block mb-1">CAPA Champion</label>
+                <input
+                  type="text"
+                  value={capaForm.championName}
+                  onChange={e => setCapaForm({ ...capaForm, championName: e.target.value })}
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="text-slate-600 dark:text-slate-400 block mb-1">D2 Problem Statement *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={capaForm.problemStatement}
+                  onChange={e => setCapaForm({ ...capaForm, problemStatement: e.target.value })}
+                  placeholder="What is wrong, where, when, and how big is the problem?"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setShowAddCapaModal(false)}
+                  className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl font-bold shadow-lg shadow-teal-600/30 cursor-pointer"
+                >
+                  Launch CAPA
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

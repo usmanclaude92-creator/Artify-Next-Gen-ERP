@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 
 export const NonConformanceView: React.FC = () => {
-  const { ncrs, updateNcrDisposition, addNcr } = useQualityStore();
+  const { ncrs, updateNcrDisposition, addNCR } = useQualityStore();
 
   const [activeTab, setActiveTab] = useState<'NCR_REGISTER' | 'MRB_BOARD' | 'COPQ_ANALYTICS'>('NCR_REGISTER');
   const [selectedNcr, setSelectedNcr] = useState<NonConformanceReport | null>(ncrs[0] || null);
@@ -59,14 +59,16 @@ export const NonConformanceView: React.FC = () => {
     n.ncrNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
     n.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     n.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    n.vendorOrDepartment.toLowerCase().includes(searchQuery.toLowerCase())
+    (n.vendorOrDepartment ?? n.supplierOrDepartment ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleCreateNcr = (e: React.FormEvent) => {
     e.preventDefault();
     if (!ncrForm.title || !ncrForm.itemCode) return;
-    addNcr({
+    addNCR({
       ...ncrForm,
+      status: 'OPEN',
+      dateRaised: new Date().toISOString().split('T')[0],
       mrbSignatures: {
         qualityApproved: false,
         engineeringApproved: false,
