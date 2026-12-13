@@ -417,10 +417,10 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 ## 15. Open backlog (current code)
 
 ### Priority 1: correctness
-- [ ] Verify every System Management create form end-to-end in the browser.
+- [x] Verify every System Management create form end-to-end in the browser (fixed the modal footer, group-membership feedback and user list ordering).
 - [x] Tighten store functions that accept `Partial<...>` payloads: Assets `postRevaluation` and `postImpairment`, Quality `addNcr` and `addCapa`, Manufacturing `createWorkOrder`. (Also added the missing "Launch 8D CAPA" modal.)
 - [x] Remove `any` from stores, module runners and shared types (246 → about 40 usages). Remaining: local form initial-state casts in some views and generic row handling in the BI report engine.
-- [ ] Cross-check Financial Statements (16.10) figures against the seed ledger.
+- [x] Cross-check Financial Statements (16.10) against the seed ledger: the ledger did not balance and the balance sheet, P&L opex lines and cash flow were partly hardcoded. Fixed the seed, moved statement maths into `services/financialStatements.ts` with tests.
 - [x] Central money helper (`src/utils/money.ts`); OMR shown with 3 decimals in all local formatters, every explicit "OMR …" display and the whole Financial Accounting module.
 - [ ] Convert the remaining unlabelled amount cells in other modules once each amount carries its currency (some modules hold AED/USD amounts).
 - [ ] Decide what to do with the partial localStorage persistence until the API exists: make it consistent across modules with a "reset demo data" action, or remove it.

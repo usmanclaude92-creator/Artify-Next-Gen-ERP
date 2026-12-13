@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
+import { computeFinancialStatements } from '../../services/financialStatements';
 import {
   FileSpreadsheet,
   Download,
@@ -37,50 +38,46 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
   const [activeReport, setActiveReport] = useState<ReportId>(initialReport);
   const [reportPeriod, setReportPeriod] = useState('Q1-2026');
 
-  // Calculations for Trial Balance
-  // Control accounts carry the roll-up of their children, so aggregate leaf accounts only
-  const leafAccounts = chartOfAccounts.filter(a => !chartOfAccounts.some(c => c.parentCode === a.code));
+  // Trial balance, income statement and balance sheet (shared, tested calculations)
+  const {
+    leafAccounts,
+    totalDebit,
+    totalCredit,
+    isTrialBalanceInSync,
+    totalRevenue,
+    costOfSales,
+    grossProfit,
+    operatingExpenses,
+    operatingProfit: operatingProfitEBITDA,
+    netIncome,
+    currentAssets,
+    nonCurrentAssets,
+    totalAssets,
+    currentLiabilities,
+    nonCurrentLiabilities,
+    totalLiabilities,
+    equity: equityAccounts,
+    totalEquityAndLiabilities,
+    netCashChange,
+    investingCashFlow,
+    financingCashFlow,
+    operatingCashFlow
+  } = computeFinancialStatements(chartOfAccounts);
 
-  const totalDebit = leafAccounts.reduce((sum, a) => sum + a.currentDebit, 0);
-  const totalCredit = leafAccounts.reduce((sum, a) => sum + a.currentCredit, 0);
-  const isTrialBalanceInSync = Math.abs(totalDebit - totalCredit) < 0.01;
-
-  // Income Statement aggregations
-  const totalRevenue = leafAccounts
-    .filter(a => a.accountClass === 'REVENUE')
-    .reduce((sum, a) => sum + a.currentCredit, 0);
-  const costOfSales = leafAccounts
-    .filter(a => a.accountClass === 'EXPENSE' && a.code.startsWith('5'))
-    .reduce((sum, a) => sum + a.currentDebit, 0);
-  const grossProfit = totalRevenue - costOfSales;
-
-  const operatingExpenses = leafAccounts
-    .filter(a => a.accountClass === 'EXPENSE' && a.code.startsWith('6'))
-    .reduce((sum, a) => sum + a.currentDebit, 0);
-  const operatingProfitEBITDA = grossProfit - operatingExpenses;
-  const netIncome = operatingProfitEBITDA; // simplified pre-tax
-
-  // Balance Sheet aggregations
-  const currentAssets = leafAccounts
-    .filter(a => a.accountClass === 'ASSET' && a.subClass === 'CURRENT_ASSET')
-    .reduce((sum, a) => sum + (a.currentDebit - a.currentCredit), 0);
-  const nonCurrentAssets = leafAccounts
-    .filter(a => a.accountClass === 'ASSET' && a.subClass === 'NON_CURRENT_ASSET')
-    .reduce((sum, a) => sum + (a.currentDebit - a.currentCredit), 0);
-  const totalAssets = currentAssets + nonCurrentAssets;
-
-  const currentLiabilities = leafAccounts
-    .filter(a => a.accountClass === 'LIABILITY' && a.subClass === 'CURRENT_LIABILITY')
-    .reduce((sum, a) => sum + (a.currentCredit - a.currentDebit), 0);
-  const nonCurrentLiabilities = leafAccounts
-    .filter(a => a.accountClass === 'LIABILITY' && a.subClass === 'NON_CURRENT_LIABILITY')
-    .reduce((sum, a) => sum + (a.currentCredit - a.currentDebit), 0);
-  const totalLiabilities = currentLiabilities + nonCurrentLiabilities;
-
-  const equityAccounts = leafAccounts
-    .filter(a => a.accountClass === 'EQUITY')
-    .reduce((sum, a) => sum + (a.currentCredit - a.currentDebit), 0);
-  const totalEquityAndLiabilities = totalLiabilities + equityAccounts + netIncome;
+  const accountsOf = (cls: string, pick: (a: (typeof leafAccounts)[number]) => boolean = () => true) =>
+    leafAccounts.filter(a => a.accountClass === cls && pick(a) && a.closingBalance !== 0);
+  const signed = (amount: number) => (amount < 0 ? `(${formatMoney(Math.abs(amount), currency)})` : formatMoney(amount, currency));
+  const signedFlow = (amount: number) => `${amount >= 0 ? '+' : '-'} ${formatMoney(Math.abs(amount), currency)}`;
+  const StatementRows: React.FC<{ rows: typeof leafAccounts }> = ({ rows }) => (
+    <>
+      {rows.map(a => (
+        <div key={a.code} className={`flex justify-between gap-3 ${a.closingBalance < 0 ? 'text-red-500 dark:text-red-400' : ''}`}>
+          <span>{a.name} ({a.code})</span>
+          <span className="shrink-0">{signed(a.closingBalance)}</span>
+        </div>
+      ))}
+    </>
+  );
 
   // VAT Return calculations
   const totalOutputVAT = customerInvoices.reduce((s, i) => s + i.vatAmount, 0);
@@ -205,14 +202,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
                 <span className="text-red-500 dark:text-red-400">- ({currency} {formatAmount(operatingExpenses)})</span>
               </div>
               <div className="pl-4 space-y-1 text-slate-600 dark:text-slate-400">
-                <div className="flex justify-between">
-                  <span>Staff Salaries & Benefits (6010)</span>
-                  <span>{currency} 850,000</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Depreciation & Amortization (6030)</span>
-                  <span>{currency} 125,000</span>
-                </div>
+                <StatementRows rows={accountsOf('EXPENSE', x => !x.code.startsWith('5'))} />
               </div>
             </div>
 
@@ -246,14 +236,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
               <div>
                 <span className="font-sans font-bold text-slate-700 dark:text-slate-300 block mb-1">Non-Current Assets:</span>
                 <div className="pl-3 space-y-1 text-slate-600 dark:text-slate-400">
-                  <div className="flex justify-between">
-                    <span>Property, Plant & Equipment (PPE)</span>
-                    <span>{currency} 8,500,000</span>
-                  </div>
-                  <div className="flex justify-between text-red-500 dark:text-red-400">
-                    <span>Less: Accumulated Depreciation</span>
-                    <span>- ({currency} 1,250,000)</span>
-                  </div>
+                  <StatementRows rows={accountsOf('ASSET', x => x.subClass === 'NON_CURRENT_ASSET')} />
                   <div className="flex justify-between font-bold text-slate-900 dark:text-white pt-1 border-t border-slate-100 dark:border-slate-800">
                     <span>Total Non-Current Assets</span>
                     <span>{currency} {formatAmount(nonCurrentAssets)}</span>
@@ -264,18 +247,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
               <div>
                 <span className="font-sans font-bold text-slate-700 dark:text-slate-300 block mb-1">Current Assets:</span>
                 <div className="pl-3 space-y-1 text-slate-600 dark:text-slate-400">
-                  <div className="flex justify-between">
-                    <span>Cash & Bank Balances (1010-1030)</span>
-                    <span>{currency} 7,850,000</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Trade Accounts Receivable (1210)</span>
-                    <span>{currency} 3,420,000</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Inventory & Work-in-Progress (1310)</span>
-                    <span>{currency} 1,850,000</span>
-                  </div>
+                  <StatementRows rows={accountsOf('ASSET', x => x.subClass !== 'NON_CURRENT_ASSET')} />
                   <div className="flex justify-between font-bold text-slate-900 dark:text-white pt-1 border-t border-slate-100 dark:border-slate-800">
                     <span>Total Current Assets</span>
                     <span>{currency} {formatAmount(currentAssets)}</span>
@@ -298,14 +270,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
               <div>
                 <span className="font-sans font-bold text-slate-700 dark:text-slate-300 block mb-1">Shareholders' Equity:</span>
                 <div className="pl-3 space-y-1 text-slate-600 dark:text-slate-400">
-                  <div className="flex justify-between">
-                    <span>Share Capital (3010)</span>
-                    <span>{currency} 5,000,000</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Retained Earnings & Reserves (3020)</span>
-                    <span>{currency} 3,850,000</span>
-                  </div>
+                  <StatementRows rows={accountsOf('EQUITY')} />
                   <div className="flex justify-between text-rose-600 dark:text-rose-400">
                     <span>Current Year Net Income</span>
                     <span>{currency} {formatAmount(netIncome)}</span>
@@ -316,17 +281,10 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
               <div>
                 <span className="font-sans font-bold text-slate-700 dark:text-slate-300 block mb-1">Liabilities:</span>
                 <div className="pl-3 space-y-1 text-slate-600 dark:text-slate-400">
-                  <div className="flex justify-between">
-                    <span>Trade Accounts Payable (2010)</span>
-                    <span>{currency} 2,150,000</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>VAT Payable to Tax Authority (2020)</span>
-                    <span>{currency} 410,000</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Bank Long-Term Facility (2510)</span>
-                    <span>{currency} 3,500,000</span>
+                  <StatementRows rows={accountsOf('LIABILITY')} />
+                  <div className="flex justify-between font-bold text-slate-900 dark:text-white pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <span>Total Liabilities</span>
+                    <span>{formatMoney(totalLiabilities, currency)}</span>
                   </div>
                 </div>
               </div>
@@ -459,19 +417,19 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
           <div className="space-y-3 text-xs font-mono">
             <div className="flex justify-between font-bold text-slate-900 dark:text-white py-1">
               <span>CASH FLOWS FROM OPERATING ACTIVITIES</span>
-              <span className="text-emerald-600 dark:text-emerald-400">+ {currency} 1,420,000</span>
+              <span className={operatingCashFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}>{signedFlow(operatingCashFlow)}</span>
             </div>
             <div className="flex justify-between font-bold text-slate-900 dark:text-white py-1">
               <span>CASH FLOWS FROM INVESTING ACTIVITIES (PPE & CAPEX)</span>
-              <span className="text-red-500 dark:text-red-400">- {currency} 450,000</span>
+              <span className={investingCashFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}>{signedFlow(investingCashFlow)}</span>
             </div>
             <div className="flex justify-between font-bold text-slate-900 dark:text-white py-1">
               <span>CASH FLOWS FROM FINANCING ACTIVITIES (Dividends & Loans)</span>
-              <span className="text-slate-600 dark:text-slate-400">- {currency} 120,000</span>
+              <span className="text-slate-600 dark:text-slate-400">{signedFlow(financingCashFlow)}</span>
             </div>
             <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-3 px-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl">
               <span className="font-sans">NET INCREASE IN CASH & CASH EQUIVALENTS</span>
-              <span className="text-emerald-600 dark:text-emerald-400">+{currency} 850,000</span>
+              <span className={netCashChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}>{signedFlow(netCashChange)}</span>
             </div>
           </div>
         </div>
