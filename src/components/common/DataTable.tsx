@@ -262,7 +262,7 @@ export function DataTable<T extends Record<string, any>>({
             filterOptions.map(filter => (
               <div key={filter.key} className="flex items-center gap-1.5">
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{filter.label}:</span>
-                <select
+                <select aria-label={filter.label}
                   value={selectedFilters[filter.key] || 'ALL'}
                   onChange={e => {
                     setSelectedFilters(prev => ({ ...prev, [filter.key]: e.target.value }));
@@ -282,7 +282,7 @@ export function DataTable<T extends Record<string, any>>({
 
           <div className="flex items-center gap-1.5 ml-auto text-xs text-slate-500 dark:text-slate-400">
             <span>Show:</span>
-            <select
+            <select aria-label="Page size"
               value={pageSize}
               onChange={e => {
                 setPageSize(Number(e.target.value));
@@ -306,7 +306,7 @@ export function DataTable<T extends Record<string, any>>({
             <tr className="bg-slate-50/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
               {batchActions && (
                 <th className="py-3 px-4 w-10">
-                  <input
+                  <input aria-label="Select all rows on this page"
                     type="checkbox"
                     checked={paginatedData.length > 0 && selectedIds.size === paginatedData.length}
                     onChange={toggleSelectAll}
@@ -338,7 +338,7 @@ export function DataTable<T extends Record<string, any>>({
               <tr>
                 <td colSpan={columns.length + (batchActions ? 1 : 0) + (actionRenderer ? 1 : 0)} className="py-12 text-center text-slate-500 dark:text-slate-400">
                   <div className="flex flex-col items-center justify-center">
-                    <Filter className="w-8 h-8 text-slate-400 dark:text-slate-300 mb-2 stroke-1" />
+                    <Filter className="w-8 h-8 text-slate-500 dark:text-slate-300 mb-2 stroke-1" />
                     <p className="text-sm font-medium text-slate-600 dark:text-slate-400">No matching records found</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Try refining your search query or filter options</p>
                   </div>
@@ -358,7 +358,7 @@ export function DataTable<T extends Record<string, any>>({
                   >
                     {batchActions && (
                       <td className="py-3 px-4" onClick={e => e.stopPropagation()}>
-                        <input
+                        <input aria-label="Select row"
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleSelectItem(id)}
@@ -399,7 +399,7 @@ export function DataTable<T extends Record<string, any>>({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
+          <button aria-label="Previous"
             onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
             className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-600 dark:text-slate-400 transition-colors"
@@ -411,7 +411,7 @@ export function DataTable<T extends Record<string, any>>({
             Page {currentPage} of {totalPages}
           </span>
 
-          <button
+          <button aria-label="Next"
             onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
             disabled={currentPage === totalPages}
             className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-600 dark:text-slate-400 transition-colors"

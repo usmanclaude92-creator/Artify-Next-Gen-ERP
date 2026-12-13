@@ -288,7 +288,7 @@ export const RequestForQuotationView: React.FC = () => {
             <form onSubmit={handleInviteSubmit} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 block mb-1">Select Supplier from AVL</label>
-                <select
+                <select aria-label="Select Supplier from AVL"
                   value={selectedSupplierId}
                   onChange={(e) => setSelectedSupplierId(e.target.value)}
                   className="w-full p-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
@@ -342,7 +342,7 @@ export const RequestForQuotationView: React.FC = () => {
             <form onSubmit={handleCreateSubmit} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Tender Title</label>
-                <input
+                <input aria-label="Tender Title"
                   type="text"
                   required
                   value={rfqTitle}
@@ -355,7 +355,7 @@ export const RequestForQuotationView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={rfqCategory}
                     onChange={(e) => setRfqCategory(e.target.value)}
                     className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -369,7 +369,7 @@ export const RequestForQuotationView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Bid Submission Closing Date</label>
-                  <input
+                  <input aria-label="Bid Submission Closing Date"
                     type="date"
                     required
                     value={rfqClosingDate}
@@ -382,7 +382,7 @@ export const RequestForQuotationView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Delivery Destination</label>
-                  <input
+                  <input aria-label="Delivery Destination"
                     type="text"
                     value={rfqLocation}
                     onChange={(e) => setRfqLocation(e.target.value)}
@@ -391,7 +391,7 @@ export const RequestForQuotationView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Standard Payment Terms</label>
-                  <input
+                  <input aria-label="Standard Payment Terms"
                     type="text"
                     value={rfqPaymentTerms}
                     onChange={(e) => setRfqPaymentTerms(e.target.value)}
@@ -402,7 +402,7 @@ export const RequestForQuotationView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Commercial Terms & Special Conditions</label>
-                <textarea
+                <textarea aria-label="Commercial Terms & Special Conditions"
                   rows={3}
                   value={rfqTerms}
                   onChange={(e) => setRfqTerms(e.target.value)}

@@ -186,7 +186,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold rounded-lg shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" />
             Create Work Order
@@ -258,7 +258,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                   className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
                 />
               </div>
-              <select
+              <select aria-label="Status filter"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-700 dark:text-slate-300 focus:outline-none"
@@ -286,9 +286,9 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         wo.status === 'IN_PROGRESS'
-                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                          ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
                           : wo.status === 'RELEASED'
-                          ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300'
+                          ? 'bg-cyan-500/20 text-cyan-800 dark:text-cyan-300'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                       }`}
                     >
@@ -371,7 +371,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                           <div
                             className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs ${
                               op.status === 'COMPLETED'
-                                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                                ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
                                 : op.status === 'RUNNING'
                                 ? 'bg-orange-500/20 text-orange-800 dark:text-orange-300 animate-pulse'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -411,7 +411,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                             </button>
                           )}
                           {op.status === 'COMPLETED' && (
-                            <span className="p-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            <span className="p-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                               <CheckCircle2 className="w-5 h-5" />
                             </span>
                           )}
@@ -536,7 +536,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
             </div>
             <button
               onClick={() => setShowIssueModal(true)}
-              className="px-3.5 py-2 bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold rounded-lg flex items-center gap-2"
+              className="px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-lg flex items-center gap-2"
             >
               <Plus className="w-4 h-4" /> Issue Materials
             </button>
@@ -594,7 +594,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
             <form onSubmit={handleCreateOrder} className="space-y-3 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Target Product Bill of Materials (BOM) *</label>
-                <select
+                <select aria-label="Target Product Bill of Materials (BOM)"
                   value={selectedBomId}
                   onChange={(e) => setSelectedBomId(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white"
@@ -610,7 +610,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Planned Quantity *</label>
-                  <input
+                  <input aria-label="Planned Quantity"
                     type="number"
                     min="1"
                     required
@@ -621,7 +621,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Order Priority</label>
-                  <select
+                  <select aria-label="Order Priority"
                     value={orderPriority}
                     onChange={(e) => setOrderPriority(e.target.value as WorkOrderPriority)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white"
@@ -637,7 +637,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Customer Name</label>
-                  <input
+                  <input aria-label="Customer Name"
                     type="text"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
@@ -646,7 +646,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Sales Ref / PO #</label>
-                  <input
+                  <input aria-label="Sales Ref / PO #"
                     type="text"
                     value={sourceRef}
                     onChange={(e) => setSourceRef(e.target.value)}
@@ -658,7 +658,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Scheduled Start</label>
-                  <input
+                  <input aria-label="Scheduled Start"
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
@@ -667,7 +667,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Scheduled Finish</label>
-                  <input
+                  <input aria-label="Scheduled Finish"
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
@@ -686,7 +686,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-lg"
+                  className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg"
                 >
                   Release Work Order
                 </button>
@@ -729,7 +729,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-lg"
+                  className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg"
                 >
                   Post Issue Voucher
                 </button>

@@ -70,7 +70,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
         <div className="bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm backdrop-blur-sm relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Total Inventory Asset Value</span>
-            <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+            <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-400">
               <Package className="w-5 h-5" />
             </div>
           </div>
@@ -90,7 +90,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
         <div className="bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm backdrop-blur-sm relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Warehouse Space Utilization</span>
-            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">
               <WhIcon className="w-5 h-5" />
             </div>
           </div>
@@ -137,7 +137,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
         <div className="bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm backdrop-blur-sm relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Stock Audit Accuracy Rate</span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
               <ShieldCheck className="w-5 h-5" />
             </div>
           </div>
@@ -160,7 +160,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 relative z-10">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-md bg-cyan-500/20 text-cyan-600 dark:text-cyan-400">
+              <div className="p-1.5 rounded-md bg-cyan-500/20 text-cyan-800 dark:text-cyan-400">
                 <Sparkles className="w-4 h-4" />
               </div>
               <span className="text-xs font-semibold tracking-wider uppercase text-cyan-600 dark:text-cyan-400">AI Inventory Copilot & Supply Optimization</span>
@@ -257,7 +257,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
             className="group bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 rounded-xl p-4 cursor-pointer transition-all duration-200 shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 group-hover:scale-110 transition-transform">
                 <Boxes className="w-5 h-5" />
               </div>
               <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400">07.01</span>
@@ -280,7 +280,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
             className="group bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 rounded-xl p-4 cursor-pointer transition-all duration-200 shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 group-hover:scale-110 transition-transform">
                 <Building2 className="w-5 h-5" />
               </div>
               <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">07.02</span>
@@ -303,7 +303,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
             className="group bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 rounded-xl p-4 cursor-pointer transition-all duration-200 shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 group-hover:scale-110 transition-transform">
                 <Repeat className="w-5 h-5" />
               </div>
               <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">07.03</span>
@@ -326,7 +326,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
             className="group bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-rose-500/50 rounded-xl p-4 cursor-pointer transition-all duration-200 shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 group-hover:scale-110 transition-transform">
                 <RotateCcw className="w-5 h-5" />
               </div>
               <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400">07.04</span>
@@ -372,7 +372,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
             className="group bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 rounded-xl p-4 cursor-pointer transition-all duration-200 shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 group-hover:scale-110 transition-transform">
                 <Search className="w-5 h-5" />
               </div>
               <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400">07.06</span>
@@ -395,7 +395,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
             className="group bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 rounded-xl p-4 cursor-pointer transition-all duration-200 shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 group-hover:scale-110 transition-transform">
                 <BarChart3 className="w-5 h-5" />
               </div>
               <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400">07.07</span>
@@ -417,7 +417,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Multi-Site Network</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                   All 5 Hubs Online
                 </span>
               </div>
@@ -439,7 +439,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
 
             <button
               onClick={() => onNavigate({ view: 'functional_area', moduleId: 'inventory', functionalAreaId: 'warehouse-mgmt' })}
-              className="mt-3 w-full py-1.5 text-xs font-medium text-center text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/30 hover:bg-cyan-50 dark:hover:bg-cyan-950/50 border border-cyan-800/40 rounded-lg transition-colors"
+              className="mt-3 w-full py-1.5 text-xs font-medium text-center text-cyan-700 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/30 hover:bg-cyan-50 dark:hover:bg-cyan-950/50 border border-cyan-800/40 rounded-lg transition-colors"
             >
               Open Warehouse Topography
             </button>
@@ -456,7 +456,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Physical Warehouse Utilization & Special Storage Zones</h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">Real-time pallet slots, cubic capacity, and climate/hazmat zones</p>
             </div>
-            <select
+            <select aria-label="Warehouse"
               value={selectedWarehouseId}
               onChange={(e) => setSelectedWarehouseId(e.target.value)}
               className="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500"
@@ -476,7 +476,7 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 px-1.5 py-0.5 rounded bg-cyan-50 dark:bg-cyan-950/50 border border-cyan-800/50">
+                    <span className="text-[10px] font-mono font-bold text-cyan-700 dark:text-cyan-400 px-1.5 py-0.5 rounded bg-cyan-50 dark:bg-cyan-950/50 border border-cyan-800/50">
                       {wh.code}
                     </span>
                     <h4 className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{wh.name}</h4>

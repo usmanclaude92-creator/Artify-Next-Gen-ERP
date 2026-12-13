@@ -67,7 +67,7 @@ export const ModuleLandingView: React.FC<ModuleLandingViewProps> = ({
               }`}
             >
               <Star
-                className={`w-4 h-4 ${isFavorite ? 'text-amber-500 dark:text-amber-400 fill-amber-400' : 'text-slate-400'}`}
+                className={`w-4 h-4 ${isFavorite ? 'text-amber-700 dark:text-amber-400 fill-amber-400' : 'text-slate-500'}`}
               />
               <span>{isFavorite ? 'Pinned to Favorites' : 'Pin to Favorites'}</span>
             </button>
@@ -78,7 +78,7 @@ export const ModuleLandingView: React.FC<ModuleLandingViewProps> = ({
       {/* Module KPIs Grid */}
       {module.kpiPlaceholders && module.kpiPlaceholders.length > 0 && (
         <div>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
             Module Executive KPIs & Key Metrics
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -170,7 +170,7 @@ export const ModuleLandingView: React.FC<ModuleLandingViewProps> = ({
                     <span className="font-mono text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-500/10 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 px-2 py-0.5 rounded transition-colors">
                       {fa.code}
                     </span>
-                    <span className="text-[10px] uppercase font-bold text-slate-400">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
                       {fa.phase}
                     </span>
                   </div>
@@ -187,7 +187,7 @@ export const ModuleLandingView: React.FC<ModuleLandingViewProps> = ({
                     <span>•</span>
                     <span>{totalTransactions} Screens</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-1 transition-all" />
+                  <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-1 transition-all" />
                 </div>
               </div>
             );

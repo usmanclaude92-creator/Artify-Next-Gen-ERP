@@ -434,7 +434,7 @@ export const PurchasingReceiptsView: React.FC = () => {
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="font-semibold text-emerald-700 dark:text-emerald-300 block mb-1">Accepted Qty</label>
-                  <input
+                  <input aria-label="Accepted Qty"
                     type="number"
                     min={0}
                     value={acceptedQty}
@@ -444,7 +444,7 @@ export const PurchasingReceiptsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-rose-700 dark:text-rose-300 block mb-1">Rejected Qty</label>
-                  <input
+                  <input aria-label="Rejected Qty"
                     type="number"
                     min={0}
                     value={rejectedQty}
@@ -454,7 +454,7 @@ export const PurchasingReceiptsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-amber-700 dark:text-amber-300 block mb-1">Quarantine</label>
-                  <input
+                  <input aria-label="Quarantine"
                     type="number"
                     min={0}
                     value={quarantineQty}
@@ -466,7 +466,7 @@ export const PurchasingReceiptsView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">QC Lab Inspection Summary</label>
-                <textarea
+                <textarea aria-label="QC Lab Inspection Summary"
                   rows={3}
                   value={qcNotes}
                   onChange={(e) => setQcNotes(e.target.value)}
@@ -503,7 +503,7 @@ export const PurchasingReceiptsView: React.FC = () => {
             <form onSubmit={handleCreateGrnSubmit} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select Purchase Order</label>
-                <select
+                <select aria-label="Select Purchase Order"
                   value={selectedPoId}
                   onChange={(e) => setSelectedPoId(e.target.value)}
                   className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -519,7 +519,7 @@ export const PurchasingReceiptsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Vendor Delivery Note #</label>
-                  <input
+                  <input aria-label="Vendor Delivery Note #"
                     type="text"
                     required
                     value={deliveryNoteNumber}
@@ -530,7 +530,7 @@ export const PurchasingReceiptsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Carrier / Truck Plate</label>
-                  <input
+                  <input aria-label="Carrier / Truck Plate"
                     type="text"
                     value={vehiclePlate}
                     onChange={(e) => setVehiclePlate(e.target.value)}
@@ -541,7 +541,7 @@ export const PurchasingReceiptsView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Warehouse Staging Bay</label>
-                <input
+                <input aria-label="Warehouse Staging Bay"
                   type="text"
                   value={warehouseLocation}
                   onChange={(e) => setWarehouseLocation(e.target.value)}
@@ -577,7 +577,7 @@ export const PurchasingReceiptsView: React.FC = () => {
             <form onSubmit={handleCreateSesSubmit} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Service Title / Scope</label>
-                <input
+                <input aria-label="Service Title / Scope"
                   type="text"
                   required
                   value={sesTitle}
@@ -590,7 +590,7 @@ export const PurchasingReceiptsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Service Provider</label>
-                  <input
+                  <input aria-label="Service Provider"
                     type="text"
                     value={sesVendor}
                     onChange={(e) => setSesVendor(e.target.value)}
@@ -599,7 +599,7 @@ export const PurchasingReceiptsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount Claimed (OMR)</label>
-                  <input
+                  <input aria-label="Amount Claimed (OMR)"
                     type="number"
                     required
                     value={sesAmount}
@@ -611,7 +611,7 @@ export const PurchasingReceiptsView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Verified Deliverables & Milestone</label>
-                <textarea
+                <textarea aria-label="Verified Deliverables & Milestone"
                   rows={3}
                   value={sesDeliverables}
                   onChange={(e) => setSesDeliverables(e.target.value)}

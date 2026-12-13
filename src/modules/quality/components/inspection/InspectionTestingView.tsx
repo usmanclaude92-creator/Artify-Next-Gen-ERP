@@ -242,16 +242,16 @@ export const InspectionTestingView: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                         {insp.inspectionNumber}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
                           insp.status === 'PASSED'
-                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                             : insp.status === 'CONDITIONALLY_PASSED'
                             ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
-                            : 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                            : 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800'
                         }`}
                       >
                         {insp.status}
@@ -277,7 +277,7 @@ export const InspectionTestingView: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
+                      <span className="text-xs font-mono font-bold text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
                         {selectedInspection.inspectionNumber}
                       </span>
                       <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
@@ -292,10 +292,10 @@ export const InspectionTestingView: React.FC = () => {
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-black border ${
                         selectedInspection.status === 'PASSED'
-                          ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                           : selectedInspection.status === 'CONDITIONALLY_PASSED'
                           ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
-                          : 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                          : 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800'
                       }`}
                     >
                       {selectedInspection.status}
@@ -338,7 +338,7 @@ export const InspectionTestingView: React.FC = () => {
                       <div key={idx} className="p-4 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-slate-900 dark:text-white">{m.parameter}</span>
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${m.isWithinTolerance ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'}`}>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${m.isWithinTolerance ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'}`}>
                             {m.isWithinTolerance ? 'WITHIN TOLERANCE' : 'OUT OF SPEC'}
                           </span>
                         </div>
@@ -356,7 +356,7 @@ export const InspectionTestingView: React.FC = () => {
                               className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                                 val >= m.lsl && val <= m.usl
                                   ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
-                                  : 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                                  : 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                               }`}
                             >
                               #{vIdx + 1}: {val}
@@ -411,10 +411,10 @@ export const InspectionTestingView: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                       {mtr.reportNumber}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                       {mtr.verdict}
                     </span>
                   </div>
@@ -432,7 +432,7 @@ export const InspectionTestingView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
+                    <span className="text-xs font-mono font-bold text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
                       {selectedLabTest.reportNumber}
                     </span>
                     <span className="text-xs font-mono text-slate-600 dark:text-slate-400">Heat: {selectedLabTest.heatNumber}</span>
@@ -442,7 +442,7 @@ export const InspectionTestingView: React.FC = () => {
                 </div>
 
                 <div className="text-right">
-                  <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                  <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                     {selectedLabTest.verdict}
                   </span>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-1">{selectedLabTest.testDate}</div>
@@ -502,7 +502,7 @@ export const InspectionTestingView: React.FC = () => {
                           <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{elem.minLimitPct}%</td>
                           <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{elem.maxLimitPct}%</td>
                           <td className="py-2 px-3 font-sans">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                               PASS
                             </span>
                           </td>
@@ -614,7 +614,7 @@ export const InspectionTestingView: React.FC = () => {
                 <CheckSquare className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                 <span>Log Quality Inspection Record</span>
               </h3>
-              <button onClick={() => setShowAddInspModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+              <button aria-label="Close" onClick={() => setShowAddInspModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -623,7 +623,7 @@ export const InspectionTestingView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Inspection Type *</label>
-                  <select
+                  <select aria-label="Inspection Type"
                     value={inspForm.type}
                     onChange={e => setInspForm({ ...inspForm, type: e.target.value as typeof inspForm.type })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
@@ -635,7 +635,7 @@ export const InspectionTestingView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Lot / Batch Number *</label>
-                  <input
+                  <input aria-label="Lot / Batch Number"
                     type="text"
                     required
                     placeholder="e.g. LOT-2024-998"
@@ -649,7 +649,7 @@ export const InspectionTestingView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Item Code</label>
-                  <input
+                  <input aria-label="Item Code"
                     type="text"
                     required
                     placeholder="e.g. RM-STL-316L"
@@ -660,7 +660,7 @@ export const InspectionTestingView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Item Name</label>
-                  <input
+                  <input aria-label="Item Name"
                     type="text"
                     required
                     placeholder="e.g. Stainless Steel 316L Plates"
@@ -674,7 +674,7 @@ export const InspectionTestingView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Batch Size</label>
-                  <input
+                  <input aria-label="Batch Size"
                     type="number"
                     value={inspForm.batchSize}
                     onChange={e => setInspForm({ ...inspForm, batchSize: parseInt(e.target.value) || 1 })}
@@ -683,7 +683,7 @@ export const InspectionTestingView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Sample Size</label>
-                  <input
+                  <input aria-label="Sample Size"
                     type="number"
                     value={inspForm.sampleSize}
                     onChange={e => setInspForm({ ...inspForm, sampleSize: parseInt(e.target.value) || 1 })}
@@ -692,7 +692,7 @@ export const InspectionTestingView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Verdict Status</label>
-                  <select
+                  <select aria-label="Verdict Status"
                     value={inspForm.status}
                     onChange={e => setInspForm({ ...inspForm, status: e.target.value as typeof inspForm.status })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -706,7 +706,7 @@ export const InspectionTestingView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Inspector Remarks & Findings</label>
-                <textarea
+                <textarea aria-label="Inspector Remarks & Findings"
                   rows={2}
                   value={inspForm.remarks}
                   onChange={e => setInspForm({ ...inspForm, remarks: e.target.value })}

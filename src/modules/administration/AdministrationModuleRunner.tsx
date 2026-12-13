@@ -194,7 +194,7 @@ export const AdministrationModuleRunner: React.FC<AdministrationModuleRunnerProp
                 <span>Executive Cockpit</span>
               </button>
 
-              <select
+              <select aria-label="Functional area"
                 value={functionalArea?.id || 'cockpit'}
                 onChange={(e) => {
                   if (e.target.value === 'cockpit') {

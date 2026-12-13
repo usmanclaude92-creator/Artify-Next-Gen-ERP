@@ -25,7 +25,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, onNavigate }) =
 
         return (
           <div key={`${item.label}-${idx}`} className="flex items-center space-x-1.5">
-            {!isFirst && <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-600 shrink-0 rtl:rotate-180" />}
+            {!isFirst && <ChevronRight className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 rtl:rotate-180" />}
             <button
               onClick={() => onNavigate(item.route)}
               className={`flex items-center gap-1.5 px-2 py-1 rounded-md transition-all font-medium ${
@@ -37,7 +37,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, onNavigate }) =
               {isFirst && <Home className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />}
               {item.route.view === 'ai' && <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />}
               {item.code && (
-                <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 bg-slate-200/70 dark:bg-slate-800 px-1 py-0.5 rounded">
+                <span className="font-mono text-[10px] text-slate-600 dark:text-slate-400 bg-slate-200/70 dark:bg-slate-800 px-1 py-0.5 rounded">
                   {item.code}
                 </span>
               )}

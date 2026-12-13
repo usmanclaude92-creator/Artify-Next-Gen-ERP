@@ -239,7 +239,7 @@ export const RegulatoryComplianceView: React.FC = () => {
               />
             </div>
             <div>
-              <select
+              <select aria-label="Category"
                 value={selectedCategory}
                 onChange={e => setSelectedCategory(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -252,7 +252,7 @@ export const RegulatoryComplianceView: React.FC = () => {
               </select>
             </div>
             <div>
-              <select
+              <select aria-label="Status"
                 value={selectedStatus}
                 onChange={e => setSelectedStatus(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -487,9 +487,9 @@ export const RegulatoryComplianceView: React.FC = () => {
                 </span>
                 <h3 className="font-bold text-slate-900 text-lg">{selectedReqDetail.title}</h3>
               </div>
-              <button
+              <button aria-label="Close"
                 onClick={() => setSelectedReqDetail(null)}
-                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -497,12 +497,12 @@ export const RegulatoryComplianceView: React.FC = () => {
 
             <div className="space-y-4 text-sm">
               <div>
-                <strong className="text-xs uppercase font-bold text-slate-400 block mb-1">Statutory Authority & Law</strong>
+                <strong className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block mb-1">Statutory Authority & Law</strong>
                 <p className="text-slate-800 font-medium">{selectedReqDetail.authority} ({selectedReqDetail.jurisdiction})</p>
               </div>
 
               <div>
-                <strong className="text-xs uppercase font-bold text-slate-400 block mb-1">Mandate Description</strong>
+                <strong className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block mb-1">Mandate Description</strong>
                 <p className="text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
                   {selectedReqDetail.description}
                 </p>
@@ -517,22 +517,22 @@ export const RegulatoryComplianceView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <strong className="text-xs uppercase font-bold text-slate-400 block mb-1">Assigned Lead</strong>
+                  <strong className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block mb-1">Assigned Lead</strong>
                   <p className="text-slate-800">{selectedReqDetail.complianceLead} ({selectedReqDetail.department})</p>
                 </div>
                 <div>
-                  <strong className="text-xs uppercase font-bold text-slate-400 block mb-1">Current Status</strong>
+                  <strong className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block mb-1">Current Status</strong>
                   <div>{getStatusBadge(selectedReqDetail.status)}</div>
                 </div>
               </div>
 
               <div>
-                <strong className="text-xs uppercase font-bold text-slate-400 block mb-2">Attached Statutory Evidence</strong>
+                <strong className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block mb-2">Attached Statutory Evidence</strong>
                 <div className="space-y-1.5">
                   {selectedReqDetail.evidenceDocuments.map((doc, i) => (
                     <div key={i} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                       <span className="font-mono text-slate-700 flex items-center gap-2">
-                        <FileText className="w-3.5 h-3.5 text-slate-400" /> {doc}
+                        <FileText className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> {doc}
                       </span>
                       <span className="text-emerald-600 font-semibold text-[11px] flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" /> Validated
@@ -561,7 +561,7 @@ export const RegulatoryComplianceView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-5 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Add Statutory Obligation</h3>
-              <button onClick={() => setIsAddReqOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setIsAddReqOpen(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -570,7 +570,7 @@ export const RegulatoryComplianceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Requirement Code *</label>
-                  <input
+                  <input aria-label="Requirement Code"
                     type="text"
                     required
                     placeholder="e.g. MOCIIP-GOV-05"
@@ -581,7 +581,7 @@ export const RegulatoryComplianceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={reqForm.category}
                     onChange={e => setReqForm({ ...reqForm, category: e.target.value as typeof reqForm.category })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
@@ -596,7 +596,7 @@ export const RegulatoryComplianceView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Obligation Title *</label>
-                <input
+                <input aria-label="Obligation Title"
                   type="text"
                   required
                   placeholder="e.g. Annual Anti-Money Laundering (AML) Compliance Certification"
@@ -608,7 +608,7 @@ export const RegulatoryComplianceView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Statutory Authority</label>
-                <input
+                <input aria-label="Statutory Authority"
                   type="text"
                   required
                   value={reqForm.authority}
@@ -619,7 +619,7 @@ export const RegulatoryComplianceView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Description & Scope</label>
-                <textarea
+                <textarea aria-label="Description & Scope"
                   rows={3}
                   value={reqForm.description}
                   onChange={e => setReqForm({ ...reqForm, description: e.target.value })}
@@ -631,7 +631,7 @@ export const RegulatoryComplianceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Compliance Lead *</label>
-                  <input
+                  <input aria-label="Compliance Lead"
                     type="text"
                     required
                     placeholder="e.g. Salim Al-Busaidi"
@@ -642,7 +642,7 @@ export const RegulatoryComplianceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Department</label>
-                  <input
+                  <input aria-label="Department"
                     type="text"
                     required
                     value={reqForm.department}
@@ -654,7 +654,7 @@ export const RegulatoryComplianceView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Penalty Clause for Non-Compliance</label>
-                <input
+                <input aria-label="Penalty Clause for Non-Compliance"
                   type="text"
                   placeholder="e.g. Fine up to OMR 10,000 and business license freeze"
                   value={reqForm.penaltyClause}
@@ -666,7 +666,7 @@ export const RegulatoryComplianceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Next Review Date</label>
-                  <input
+                  <input aria-label="Next Review Date"
                     type="date"
                     required
                     value={reqForm.nextReviewDate}
@@ -676,7 +676,7 @@ export const RegulatoryComplianceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Review Frequency</label>
-                  <select
+                  <select aria-label="Review Frequency"
                     value={reqForm.frequency}
                     onChange={e => setReqForm({ ...reqForm, frequency: e.target.value as typeof reqForm.frequency })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
@@ -715,7 +715,7 @@ export const RegulatoryComplianceView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Add Statutory Filing Deadline</h3>
-              <button onClick={() => setIsAddEventOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setIsAddEventOpen(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -723,7 +723,7 @@ export const RegulatoryComplianceView: React.FC = () => {
             <form onSubmit={handleAddEventSubmit} className="space-y-4 text-sm">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Filing Title *</label>
-                <input
+                <input aria-label="Filing Title"
                   type="text"
                   required
                   placeholder="e.g. Q2 Corporate Tax Provisional Filing"
@@ -735,7 +735,7 @@ export const RegulatoryComplianceView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Authority</label>
-                <input
+                <input aria-label="Authority"
                   type="text"
                   required
                   value={calForm.authority}
@@ -747,7 +747,7 @@ export const RegulatoryComplianceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Due Date *</label>
-                  <input
+                  <input aria-label="Due Date"
                     type="date"
                     required
                     value={calForm.dueDate}
@@ -757,7 +757,7 @@ export const RegulatoryComplianceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Assigned Person *</label>
-                  <input
+                  <input aria-label="Assigned Person"
                     type="text"
                     required
                     placeholder="e.g. Tariq Al-Lawati"
@@ -770,7 +770,7 @@ export const RegulatoryComplianceView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Statutory Law Reference</label>
-                <input
+                <input aria-label="Statutory Law Reference"
                   type="text"
                   placeholder="e.g. Article 48, Income Tax Law"
                   value={calForm.statutoryReference}

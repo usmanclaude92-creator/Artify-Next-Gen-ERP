@@ -147,7 +147,7 @@ export const KpiDefinitionView: React.FC = () => {
 
         <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 shadow-xs">
           <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-          <select
+          <select aria-label="Category filter"
             value={categoryFilter}
             onChange={e => setCategoryFilter(e.target.value)}
             className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer"
@@ -223,7 +223,7 @@ export const KpiDefinitionView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">KPI Code</label>
-                  <input
+                  <input aria-label="KPI Code"
                     type="text"
                     required
                     value={newKpi.code}
@@ -233,7 +233,7 @@ export const KpiDefinitionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={newKpi.category}
                     onChange={e => setNewKpi(prev => ({ ...prev, category: e.target.value as typeof prev.category }))}
                     className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:bg-white dark:focus:bg-slate-900"
@@ -249,7 +249,7 @@ export const KpiDefinitionView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">KPI Name</label>
-                <input
+                <input aria-label="KPI Name"
                   type="text"
                   required
                   placeholder="e.g. Return on Capital Employed (ROCE)"
@@ -261,7 +261,7 @@ export const KpiDefinitionView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Description & Objective</label>
-                <textarea
+                <textarea aria-label="Description & Objective"
                   rows={2}
                   placeholder="Strategic objective and business context..."
                   value={newKpi.description}
@@ -272,7 +272,7 @@ export const KpiDefinitionView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Calculation Formula / Definition</label>
-                <input
+                <input aria-label="Calculation Formula / Definition"
                   type="text"
                   required
                   placeholder="e.g. (EBIT / (Total Assets - Current Liabilities)) * 100"
@@ -285,7 +285,7 @@ export const KpiDefinitionView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Unit</label>
-                  <input
+                  <input aria-label="Unit"
                     type="text"
                     value={newKpi.unit}
                     onChange={e => setNewKpi(prev => ({ ...prev, unit: e.target.value }))}
@@ -294,7 +294,7 @@ export const KpiDefinitionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Frequency</label>
-                  <select
+                  <select aria-label="Frequency"
                     value={newKpi.frequency}
                     onChange={e => setNewKpi(prev => ({ ...prev, frequency: e.target.value as typeof prev.frequency }))}
                     className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -308,7 +308,7 @@ export const KpiDefinitionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Target Direction</label>
-                  <select
+                  <select aria-label="Target Direction"
                     value={newKpi.direction}
                     onChange={e => setNewKpi(prev => ({ ...prev, direction: e.target.value as typeof prev.direction }))}
                     className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -323,7 +323,7 @@ export const KpiDefinitionView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Current Baseline</label>
-                  <input
+                  <input aria-label="Current Baseline"
                     type="number"
                     step="any"
                     value={newKpi.currentValue}
@@ -333,7 +333,7 @@ export const KpiDefinitionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Target Value</label>
-                  <input
+                  <input aria-label="Target Value"
                     type="number"
                     step="any"
                     value={newKpi.targetValue}
@@ -343,7 +343,7 @@ export const KpiDefinitionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Assigned Owner</label>
-                  <input
+                  <input aria-label="Assigned Owner"
                     type="text"
                     value={newKpi.owner}
                     onChange={e => setNewKpi(prev => ({ ...prev, owner: e.target.value }))}

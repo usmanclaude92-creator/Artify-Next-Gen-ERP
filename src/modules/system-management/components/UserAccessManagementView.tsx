@@ -615,7 +615,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Username *</label>
-            <input
+            <input aria-label="Username"
               type="text"
               required
               value={userForm.username}
@@ -627,7 +627,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Full Name *</label>
-            <input
+            <input aria-label="Full Name"
               type="text"
               required
               value={userForm.fullName}
@@ -639,7 +639,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Work Email Address *</label>
-            <input
+            <input aria-label="Work Email Address"
               type="email"
               required
               value={userForm.email}
@@ -651,7 +651,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Assigned Role</label>
-            <select
+            <select aria-label="Assigned Role"
               value={userForm.roleName}
               onChange={e => {
                 const r = e.target.value;
@@ -674,7 +674,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Authentication Method</label>
-            <select
+            <select aria-label="Authentication Method"
               value={userForm.authMethod}
               onChange={e => setUserForm({ ...userForm, authMethod: e.target.value as typeof userForm.authMethod })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
@@ -699,7 +699,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
         <div className="space-y-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Group Code *</label>
-            <input
+            <input aria-label="Group Code"
               type="text"
               required
               value={groupForm.code}
@@ -711,7 +711,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Group Name *</label>
-            <input
+            <input aria-label="Group Name"
               type="text"
               required
               value={groupForm.name}
@@ -723,7 +723,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Description</label>
-            <textarea
+            <textarea aria-label="Description"
               rows={2}
               value={groupForm.description}
               onChange={e => setGroupForm({ ...groupForm, description: e.target.value })}
@@ -746,7 +746,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
         <div className="space-y-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Target User *</label>
-            <select
+            <select aria-label="Target User"
               value={exceptionForm.userId}
               onChange={e => {
                 const u = users.find(usr => usr.id === e.target.value);
@@ -768,7 +768,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Expiry Date *</label>
-            <input
+            <input aria-label="Expiry Date"
               type="date"
               required
               value={exceptionForm.expiresAt}
@@ -781,7 +781,7 @@ export const UserAccessManagementView: React.FC<{ activeTab?: string }> = ({ act
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
               Audit Justification & Compensating Controls *
             </label>
-            <textarea
+            <textarea aria-label="Audit Justification & Compensating Controls"
               required
               rows={3}
               value={exceptionForm.reason}

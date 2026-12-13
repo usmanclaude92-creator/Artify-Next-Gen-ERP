@@ -190,7 +190,7 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
 <BrandWatermark variant="mark" />
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center border border-indigo-400/30">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 flex items-center justify-center border border-indigo-400/30">
               <Sparkles className="w-4 h-4 text-indigo-700 dark:text-indigo-300" />
             </div>
             <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300 tracking-wider uppercase">
@@ -236,7 +236,7 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
 
         {/* Suggested Queries Grid */}
         <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
             Suggested Executive Prompts & Decision Queries
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -253,7 +253,7 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
                   <span className="font-semibold text-slate-800 dark:text-slate-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">
                     {preset.title}
                   </span>
-                  <span className="text-[10px] text-slate-400 font-mono">{preset.role}</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{preset.role}</span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{preset.query}</p>
               </button>
@@ -267,7 +267,7 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                 <Bot className="w-4 h-4" />
               </div>
               <div>
@@ -288,7 +288,7 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
           </div>
 
           {/* Core Insight Box */}
-          <div className="p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-xs text-indigo-950 leading-relaxed font-medium">
+          <div className="p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-xs text-indigo-950 dark:text-indigo-100 leading-relaxed font-medium">
             <p className="font-semibold text-indigo-900 dark:text-indigo-100 mb-1">Executive Summary & Analysis:</p>
             <p>{activeResult.insight}</p>
           </div>
@@ -325,7 +325,7 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
             <div className="flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <div>
-                <h4 className="font-bold text-xs text-emerald-950">
+                <h4 className="font-bold text-xs text-emerald-950 dark:text-emerald-100">
                   {activeResult.actionRecommendation.title}
                 </h4>
                 <p className="text-[11px] text-emerald-800 dark:text-emerald-200 mt-0.5">

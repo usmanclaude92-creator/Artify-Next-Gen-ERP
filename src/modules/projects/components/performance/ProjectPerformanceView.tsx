@@ -53,12 +53,12 @@ export const ProjectPerformanceView: React.FC = () => {
       {/* Top Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl text-slate-900 dark:text-white shadow-xl">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-800 dark:text-purple-400">
             <TrendingUp className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+              <span className="text-xs uppercase font-bold tracking-widest text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
                 10.06 — Project Performance & Earned Value (EVM)
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">
@@ -74,10 +74,10 @@ export const ProjectPerformanceView: React.FC = () => {
         <div className="flex items-center gap-3">
           <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase border ${
             evm.healthStatus === 'ON_TRACK'
-              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
               : evm.healthStatus === 'COST_OVERRUN_RISK'
               ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
-              : 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+              : 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800'
           }`}>
             EVM Index: {evm.healthStatus.replace('_', ' ')}
           </span>
@@ -135,7 +135,7 @@ export const ProjectPerformanceView: React.FC = () => {
           onClick={() => setActiveTab('EVM_METRICS')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'EVM_METRICS'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -146,7 +146,7 @@ export const ProjectPerformanceView: React.FC = () => {
           onClick={() => setActiveTab('PROJECT_PROFITABILITY')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'PROJECT_PROFITABILITY'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -157,7 +157,7 @@ export const ProjectPerformanceView: React.FC = () => {
           onClick={() => setActiveTab('PROJECT_PNL')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'PROJECT_PNL'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -168,7 +168,7 @@ export const ProjectPerformanceView: React.FC = () => {
           onClick={() => setActiveTab('PROJECT_CASHFLOW')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'PROJECT_CASHFLOW'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -179,7 +179,7 @@ export const ProjectPerformanceView: React.FC = () => {
           onClick={() => setActiveTab('COMMITMENTS')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'COMMITMENTS'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -278,7 +278,7 @@ export const ProjectPerformanceView: React.FC = () => {
               <h2 className="text-base font-bold text-slate-900 dark:text-white">Project Profitability & Margin Decomposition</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">Comparing earned contract revenue against direct cost centers</p>
             </div>
-            <span className="text-xs px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold">
+            <span className="text-xs px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold">
               Gross Margin: {pnl.grossProfitMarginPercent}%
             </span>
           </div>
@@ -448,7 +448,7 @@ export const ProjectPerformanceView: React.FC = () => {
               <h2 className="text-base font-bold text-slate-900 dark:text-white">Project Cash Inflows & Outflows Statement</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">Cash received from client vs. disbursements to suppliers and labor</p>
             </div>
-            <span className="text-xs px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold">
+            <span className="text-xs px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold">
               Net Project Liquidity: +{selectedProject.currency} {cashFlow.cumulativeProjectLiquidity.toLocaleString()}
             </span>
           </div>

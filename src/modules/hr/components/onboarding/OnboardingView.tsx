@@ -132,14 +132,14 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                         {wf.id}
                       </span>
                       <h4 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{wf.employeeName}</h4>
                       <p className="text-xs text-slate-600 dark:text-slate-400">{wf.designation} • {wf.department}</p>
                     </div>
 
-                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-500/20">
                       {wf.stage.replace('_', ' ')}
                     </span>
                   </div>
@@ -169,11 +169,11 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                           className="flex items-center justify-between p-2 rounded-xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/60 dark:border-slate-700/60 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-xs"
                         >
                           <div className="flex items-center gap-2">
-                            <input
+                            <input aria-label={task.title}
                               type="checkbox"
                               checked={task.isCompleted}
                               onChange={() => {}}
-                              className="rounded border-slate-300 dark:border-slate-700 text-rose-600 dark:text-rose-500 focus:ring-rose-500"
+                              className="rounded border-slate-300 dark:border-slate-700 text-rose-600 dark:text-rose-400 focus:ring-rose-500"
                             />
                             <span className={task.isCompleted ? 'line-through text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-200'}>
                               {task.title}
@@ -224,19 +224,19 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
               <div className="space-y-2 text-xs">
                 <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 flex items-center justify-between">
                   <span className="text-slate-800 dark:text-slate-200">1. Signed Employment Contract & IP Agreement</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">VERIFIED</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">VERIFIED</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 flex items-center justify-between">
                   <span className="text-slate-800 dark:text-slate-200">2. Attested Bachelor Degree & Transcripts</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">VERIFIED</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">VERIFIED</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 flex items-center justify-between">
                   <span className="text-slate-800 dark:text-slate-200">3. Police Good Conduct Certificate</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">VERIFIED</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">VERIFIED</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 flex items-center justify-between">
                   <span className="text-slate-800 dark:text-slate-200">4. Bank Account Verification Slip & IBAN</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">VERIFIED</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">VERIFIED</span>
                 </div>
               </div>
             </div>
@@ -257,7 +257,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-2">
-              <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">SESSION 01</span>
+              <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">SESSION 01</span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">Artify Corporate Vision & Values</h4>
               <p className="text-xs text-slate-600 dark:text-slate-400">Conducted by Dr. Rashid Al-Mansoor (COO)</p>
               <div className="pt-2 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
@@ -266,7 +266,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-2">
-              <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">SESSION 02</span>
+              <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">SESSION 02</span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">EHS & Industrial Safety Protocols</h4>
               <p className="text-xs text-slate-600 dark:text-slate-400">Conducted by Eng. Sarah Al-Harthy (QA Lead)</p>
               <div className="pt-2 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
@@ -275,7 +275,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-2">
-              <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">SESSION 03</span>
+              <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">SESSION 03</span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">IT Security, VPN & 2FA Setup</h4>
               <p className="text-xs text-slate-600 dark:text-slate-400">Conducted by Cloud NOC Team</p>
               <div className="pt-2 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
@@ -305,13 +305,13 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                 <div key={asset.id} className="p-4 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-3 flex flex-col justify-between">
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                         {asset.assetTag}
                       </span>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                         asset.status === 'ASSIGNED'
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                          : 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20'
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
+                          : 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20'
                       }`}>
                         {asset.status}
                       </span>
@@ -363,7 +363,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                 <Laptop className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 Assign {selectedAssetForAssign.assetName}
               </h3>
-              <button onClick={() => setShowAssignModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setShowAssignModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -371,7 +371,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             <div className="space-y-3 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Select Employee</label>
-                <select
+                <select aria-label="Select Employee"
                   value={assignEmpId}
                   onChange={e => setAssignEmpId(e.target.value)}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"

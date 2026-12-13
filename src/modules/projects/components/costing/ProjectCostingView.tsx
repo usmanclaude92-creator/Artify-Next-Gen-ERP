@@ -140,12 +140,12 @@ export const ProjectCostingView: React.FC = () => {
       {/* Top Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl text-slate-900 dark:text-white shadow-xl">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-800 dark:text-purple-400">
             <DollarSign className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+              <span className="text-xs uppercase font-bold tracking-widest text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
                 10.03 — Project Costing & Job Ledger
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">
@@ -239,7 +239,7 @@ export const ProjectCostingView: React.FC = () => {
           onClick={() => setActiveTab('MATERIAL_COST')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'MATERIAL_COST'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -250,7 +250,7 @@ export const ProjectCostingView: React.FC = () => {
           onClick={() => setActiveTab('LABOR_COST')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'LABOR_COST'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -261,7 +261,7 @@ export const ProjectCostingView: React.FC = () => {
           onClick={() => setActiveTab('EQUIPMENT_COST')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'EQUIPMENT_COST'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -272,7 +272,7 @@ export const ProjectCostingView: React.FC = () => {
           onClick={() => setActiveTab('COST_CODES')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'COST_CODES'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -483,7 +483,7 @@ export const ProjectCostingView: React.FC = () => {
             {costCodes.map(code => (
               <div key={code.id} className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 space-y-2 hover:border-purple-500/40 transition-all text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 rounded border border-purple-200 dark:border-purple-800">
+                  <span className="font-mono font-bold text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 rounded border border-purple-200 dark:border-purple-800">
                     {code.codeNumber}
                   </span>
                   <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 font-mono">
@@ -513,7 +513,7 @@ export const ProjectCostingView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">WBS Activity Code</label>
-                  <input
+                  <input aria-label="WBS Activity Code"
                     type="text"
                     required
                     value={materialForm.activityWbsCode}
@@ -523,7 +523,7 @@ export const ProjectCostingView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Cost Code</label>
-                  <select
+                  <select aria-label="Cost Code"
                     value={materialForm.costCodeNumber}
                     onChange={(e) => setMaterialForm({ ...materialForm, costCodeNumber: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -536,7 +536,7 @@ export const ProjectCostingView: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Item Name & Description</label>
-                <input
+                <input aria-label="Item Name & Description"
                   type="text"
                   required
                   value={materialForm.itemName}
@@ -547,7 +547,7 @@ export const ProjectCostingView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Quantity</label>
-                  <input
+                  <input aria-label="Quantity"
                     type="number"
                     required
                     value={materialForm.quantityIssued}
@@ -557,7 +557,7 @@ export const ProjectCostingView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">UOM</label>
-                  <input
+                  <input aria-label="UOM"
                     type="text"
                     value={materialForm.uom}
                     onChange={(e) => setMaterialForm({ ...materialForm, uom: e.target.value })}
@@ -566,7 +566,7 @@ export const ProjectCostingView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Unit Cost ({selectedProject.currency})</label>
-                  <input
+                  <input aria-label="Unit Cost"
                     type="number"
                     value={materialForm.unitCost}
                     onChange={(e) => setMaterialForm({ ...materialForm, unitCost: Number(e.target.value) })}
@@ -602,7 +602,7 @@ export const ProjectCostingView: React.FC = () => {
             <form onSubmit={handlePostLabor} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Crew / Employee Name</label>
-                <input
+                <input aria-label="Crew / Employee Name"
                   type="text"
                   required
                   value={laborForm.employeeName}
@@ -613,7 +613,7 @@ export const ProjectCostingView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Regular Hours</label>
-                  <input
+                  <input aria-label="Regular Hours"
                     type="number"
                     value={laborForm.regularHoursWorked}
                     onChange={(e) => setLaborForm({ ...laborForm, regularHoursWorked: Number(e.target.value) })}
@@ -622,7 +622,7 @@ export const ProjectCostingView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Overtime Hours</label>
-                  <input
+                  <input aria-label="Overtime Hours"
                     type="number"
                     value={laborForm.overtimeHoursWorked}
                     onChange={(e) => setLaborForm({ ...laborForm, overtimeHoursWorked: Number(e.target.value) })}
@@ -658,7 +658,7 @@ export const ProjectCostingView: React.FC = () => {
             <form onSubmit={handlePostEquipment} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Plant / Crane Description</label>
-                <input
+                <input aria-label="Plant / Crane Description"
                   type="text"
                   required
                   value={equipmentForm.equipmentName}
@@ -669,7 +669,7 @@ export const ProjectCostingView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Operating Run Hours</label>
-                  <input
+                  <input aria-label="Operating Run Hours"
                     type="number"
                     value={equipmentForm.operatingHours}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, operatingHours: Number(e.target.value) })}
@@ -678,7 +678,7 @@ export const ProjectCostingView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Hourly Rate ({selectedProject.currency})</label>
-                  <input
+                  <input aria-label="Hourly Rate"
                     type="number"
                     value={equipmentForm.hourlyOperatingRate}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, hourlyOperatingRate: Number(e.target.value) })}

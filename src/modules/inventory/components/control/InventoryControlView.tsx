@@ -369,7 +369,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
             <div className="space-y-3 text-xs">
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1">Annual Forecast Demand (Units / Year)</label>
-                <input
+                <input aria-label="Annual Forecast Demand (Units / Year)"
                   type="number"
                   value={annualDemand}
                   onChange={(e) => setAnnualDemand(parseFloat(e.target.value) || 0)}
@@ -379,7 +379,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1">Cost Per Order / PO Administrative Setup (OMR)</label>
-                <input
+                <input aria-label="Cost Per Order / PO Administrative Setup (OMR)"
                   type="number"
                   step="0.5"
                   value={orderCostOMR}
@@ -390,7 +390,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1">Unit Purchase Cost (OMR)</label>
-                <input
+                <input aria-label="Unit Purchase Cost (OMR)"
                   type="number"
                   step="1"
                   value={unitCostOMR}
@@ -401,7 +401,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1">Annual Inventory Holding Cost Rate (%)</label>
-                <input
+                <input aria-label="Annual Inventory Holding Cost Rate (%)"
                   type="number"
                   step="1"
                   value={holdingCostPercent}
@@ -515,7 +515,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Reservation Type</label>
-                  <select
+                  <select aria-label="Reservation Type"
                     value={reserveType}
                     onChange={(e) => setReserveType(e.target.value as typeof reserveType)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium"
@@ -526,7 +526,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Reference Order #</label>
-                  <input
+                  <input aria-label="Reference Order #"
                     type="text"
                     required
                     value={reserveRef}
@@ -538,7 +538,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Client / Project Name</label>
-                <input
+                <input aria-label="Client / Project Name"
                   type="text"
                   required
                   value={reserveTarget}
@@ -550,7 +550,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Material SKU</label>
-                  <select
+                  <select aria-label="Material SKU"
                     value={reserveSku}
                     onChange={(e) => setReserveSku(e.target.value)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -562,7 +562,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Quantity to Reserve</label>
-                  <input
+                  <input aria-label="Quantity to Reserve"
                     type="number"
                     required
                     value={reserveQty}
@@ -628,7 +628,7 @@ export const InventoryControlView: React.FC<InventoryControlViewProps> = ({
                           {l.systemQuantity} {l.uom}
                         </td>
                         <td className="py-2 px-2 text-right font-mono font-bold text-slate-900 dark:text-white">
-                          <input
+                          <input aria-label="Counted quantity"
                             type="number"
                             value={l.countedQuantity}
                             onChange={(e) => {

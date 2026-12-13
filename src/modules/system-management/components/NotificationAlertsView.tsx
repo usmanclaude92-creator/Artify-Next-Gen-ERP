@@ -306,7 +306,7 @@ export const NotificationAlertsView: React.FC<{ activeTab?: string }> = ({ activ
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Template Code *</label>
-            <input
+            <input aria-label="Template Code"
               type="text"
               required
               value={tmplForm.code}
@@ -318,7 +318,7 @@ export const NotificationAlertsView: React.FC<{ activeTab?: string }> = ({ activ
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Template Title *</label>
-            <input
+            <input aria-label="Template Title"
               type="text"
               required
               value={tmplForm.title}
@@ -330,7 +330,7 @@ export const NotificationAlertsView: React.FC<{ activeTab?: string }> = ({ activ
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Delivery Channel</label>
-            <select
+            <select aria-label="Delivery Channel"
               value={tmplForm.channel}
               onChange={e => setTmplForm({ ...tmplForm, channel: e.target.value as typeof tmplForm.channel })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
@@ -344,7 +344,7 @@ export const NotificationAlertsView: React.FC<{ activeTab?: string }> = ({ activ
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Event Trigger</label>
-            <input
+            <input aria-label="Event Trigger"
               type="text"
               value={tmplForm.eventTrigger}
               onChange={e => setTmplForm({ ...tmplForm, eventTrigger: e.target.value })}
@@ -355,7 +355,7 @@ export const NotificationAlertsView: React.FC<{ activeTab?: string }> = ({ activ
 
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Subject Line</label>
-            <input
+            <input aria-label="Subject Line"
               type="text"
               value={tmplForm.subjectTemplate}
               onChange={e => setTmplForm({ ...tmplForm, subjectTemplate: e.target.value })}
@@ -366,7 +366,7 @@ export const NotificationAlertsView: React.FC<{ activeTab?: string }> = ({ activ
 
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Message Body Template</label>
-            <textarea
+            <textarea aria-label="Message Body Template"
               rows={4}
               value={tmplForm.bodyTemplate}
               onChange={e => setTmplForm({ ...tmplForm, bodyTemplate: e.target.value })}

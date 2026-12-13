@@ -186,7 +186,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
               <div key={pkg.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                    <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                       {pkg.code}
                     </span>
                     <span className="text-xs text-slate-600 dark:text-slate-400 font-bold">{pkg.enrolledCount} Enrolled</span>
@@ -227,7 +227,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                         {loan.loanNumber}
                       </span>
                       <h4 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{loan.employeeName}</h4>
@@ -236,9 +236,9 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
 
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                       loan.status === 'ACTIVE_DISBURSED'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                         : loan.status === 'APPROVED'
-                        ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20'
+                        ? 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20'
                         : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                     }`}>
                       {loan.status}
@@ -300,7 +300,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
                 <div key={adv.id} className="p-4 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">
                         {adv.requestNumber}
                       </span>
                       <h4 className="text-sm font-bold text-slate-900 dark:text-white">{adv.employeeName} ({adv.department})</h4>
@@ -318,7 +318,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
 
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                       adv.status === 'APPROVED' || adv.status === 'DEDUCTED'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                         : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                     }`}>
                       {adv.status}
@@ -348,10 +348,10 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
               <div key={pol.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                    <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                       {pol.policyNumber}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                       {pol.status}
                     </span>
                   </div>
@@ -394,7 +394,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
                 <Coins className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 Apply for Company Loan
               </h3>
-              <button onClick={() => setShowLoanModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setShowLoanModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -402,7 +402,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
             <form onSubmit={handleLoanSubmit} className="space-y-3 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Employee</label>
-                <select
+                <select aria-label="Employee"
                   value={loanForm.employeeId}
                   onChange={e => setLoanForm({ ...loanForm, employeeId: e.target.value })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -415,7 +415,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Loan Type</label>
-                <select
+                <select aria-label="Loan Type"
                   value={loanForm.loanType}
                   onChange={e => setLoanForm({ ...loanForm, loanType: e.target.value as typeof loanForm.loanType })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -430,7 +430,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Principal Amount (AED)</label>
-                  <input
+                  <input aria-label="Principal Amount (AED)"
                     type="number"
                     min="1000"
                     value={loanForm.principalAmount}
@@ -440,7 +440,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Tenure (Months)</label>
-                  <input
+                  <input aria-label="Tenure (Months)"
                     type="number"
                     min="1"
                     max="36"
@@ -453,7 +453,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Reason / Purpose</label>
-                <textarea
+                <textarea aria-label="Reason / Purpose"
                   rows={2}
                   required
                   value={loanForm.reason}
@@ -491,7 +491,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
                 <CreditCard className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 Request Salary Advance
               </h3>
-              <button onClick={() => setShowAdvanceModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setShowAdvanceModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -499,7 +499,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
             <form onSubmit={handleAdvanceSubmit} className="space-y-3 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Employee</label>
-                <select
+                <select aria-label="Employee"
                   value={advForm.employeeId}
                   onChange={e => setAdvForm({ ...advForm, employeeId: e.target.value })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -512,7 +512,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Advance Amount (AED)</label>
-                <input
+                <input aria-label="Advance Amount (AED)"
                   type="number"
                   min="500"
                   value={advForm.amount}
@@ -523,7 +523,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Reason</label>
-                <input
+                <input aria-label="Reason"
                   type="text"
                   required
                   value={advForm.reason}

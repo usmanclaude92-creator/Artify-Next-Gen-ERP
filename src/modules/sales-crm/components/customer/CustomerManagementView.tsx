@@ -153,7 +153,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 text-xs font-semibold">
                 Functional Area 06.02
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">Customer 360 Directory & Credit Governance</span>
@@ -214,7 +214,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                 className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
-            <select
+            <select aria-label="Tier"
               value={selectedTier}
               onChange={(e) => setSelectedTier(e.target.value)}
               className="px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none"
@@ -295,8 +295,8 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                     <span
                       className={`font-semibold ${
                         cust.creditTerms.creditStatus === 'Good Standing'
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >
                       {cust.creditTerms.creditStatus}
@@ -340,7 +340,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
                 >
-                  <CreditCard className="w-4 h-4 text-blue-500 dark:text-blue-400" />
+                  <CreditCard className="w-4 h-4 text-blue-700 dark:text-blue-400" />
                   Adjust Credit Limit
                 </button>
               </div>
@@ -373,7 +373,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                   <div className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                     {formatOMR(selectedCustomer.creditTerms.availableCreditOMR)}
                   </div>
-                  <div className="text-[10px] text-emerald-500 dark:text-emerald-400 mt-0.5">Ready for Booking</div>
+                  <div className="text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5">Ready for Booking</div>
                 </div>
               </div>
 
@@ -476,7 +476,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
               </div>
               <button
                 onClick={() => setShowCreditModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -496,7 +496,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Authorized Credit Ceiling (OMR)
                 </label>
-                <input
+                <input aria-label="Authorized Credit Ceiling (OMR)"
                   type="number"
                   required
                   value={newCreditLimit}
@@ -509,7 +509,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Payment Credit Period (Days)
                 </label>
-                <select
+                <select aria-label="Payment Credit Period (Days)"
                   value={newCreditDays}
                   onChange={(e) => setNewCreditDays(Number(e.target.value))}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -555,7 +555,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
               </div>
               <button
                 onClick={() => setShowAddCustomerModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -566,7 +566,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Legal Entity Name (As per Commercial Registration) *
                 </label>
-                <input
+                <input aria-label="Legal Entity Name (As per Commercial Registration)"
                   type="text"
                   required
                   value={legalName}
@@ -581,7 +581,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Commercial Registration (CR) *
                   </label>
-                  <input
+                  <input aria-label="Commercial Registration (CR)"
                     type="text"
                     required
                     value={crNumber}
@@ -594,7 +594,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Oman VAT Identification No
                   </label>
-                  <input
+                  <input aria-label="Oman VAT Identification No"
                     type="text"
                     value={vatNumber}
                     onChange={(e) => setVatNumber(e.target.value)}
@@ -609,7 +609,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Industry Category
                   </label>
-                  <select
+                  <select aria-label="Industry Category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value as typeof category)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -625,7 +625,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Customer Tier Classification
                   </label>
-                  <select
+                  <select aria-label="Customer Tier Classification"
                     value={tier}
                     onChange={(e) => setTier(e.target.value as typeof tier)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -642,7 +642,7 @@ export const CustomerManagementView: React.FC<CustomerManagementViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Billing Office Address
                 </label>
-                <input
+                <input aria-label="Billing Office Address"
                   type="text"
                   value={billingAddr}
                   onChange={(e) => setBillingAddr(e.target.value)}

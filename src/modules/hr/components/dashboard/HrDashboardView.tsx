@@ -74,7 +74,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
                 09 — HUMAN RESOURCES
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400">Enterprise Talent & Workforce Management</span>
@@ -116,7 +116,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Total Headcount</span>
-            <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
+            <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-400 group-hover:scale-110 transition-transform">
               <Users className="w-5 h-5" />
             </div>
           </div>
@@ -137,7 +137,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Attendance Rate</span>
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 group-hover:scale-110 transition-transform">
               <Clock className="w-5 h-5" />
             </div>
           </div>
@@ -157,7 +157,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Open Positions</span>
-            <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform">
+            <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 group-hover:scale-110 transition-transform">
               <Briefcase className="w-5 h-5" />
             </div>
           </div>
@@ -200,7 +200,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 Artify HR Intelligence & Labor Compliance Agent
               </h3>
-              <span className="text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium border border-rose-500/20">
+              <span className="text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-400 font-medium border border-rose-500/20">
                 AI Powered
               </span>
             </div>
@@ -259,7 +259,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.01</span>
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.01</span>
                 <Users className="w-5 h-5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Employee Management</h4>
@@ -280,7 +280,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.02</span>
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.02</span>
                 <UserPlus className="w-5 h-5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Recruitment & ATS</h4>
@@ -301,7 +301,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.03</span>
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.03</span>
                 <UserCheck className="w-5 h-5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Employee Onboarding</h4>
@@ -322,7 +322,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.04</span>
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.04</span>
                 <Calendar className="w-5 h-5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Attendance & Leave</h4>
@@ -343,7 +343,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.05</span>
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.05</span>
                 <Heart className="w-5 h-5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Employee Benefits</h4>
@@ -364,7 +364,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.06</span>
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.06</span>
                 <Award className="w-5 h-5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Performance & Dev</h4>
@@ -385,7 +385,7 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.07</span>
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">09.07</span>
                 <Activity className="w-5 h-5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform" />
               </div>
               <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Employee Lifecycle</h4>

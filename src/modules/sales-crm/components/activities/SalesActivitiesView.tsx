@@ -103,7 +103,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 text-xs font-semibold">
                 Functional Area 06.04
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">Commercial Engagements & Follow-ups</span>
@@ -173,7 +173,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
               key={act.id}
               className={`p-4 sm:p-5 rounded-2xl border transition-all ${
                 isCompleted
-                  ? 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-80'
+                  ? 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
                   : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm hover:border-teal-400 dark:hover:border-teal-700'
               }`}
             >
@@ -183,7 +183,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                     onClick={() => updateActivityStatus(act.id, isCompleted ? 'Pending' : 'Completed')}
                     className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
                       isCompleted
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-emerald-600 text-white'
                         : 'border-2 border-slate-300 dark:border-slate-600 hover:border-teal-500'
                     }`}
                     title="Toggle Task Status"
@@ -196,7 +196,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                       <span
                         className={`text-sm font-bold ${
                           isCompleted
-                            ? 'line-through text-slate-400 dark:text-slate-500'
+                            ? 'line-through text-slate-500 dark:text-slate-400'
                             : 'text-slate-900 dark:text-white'
                         }`}
                       >
@@ -215,7 +215,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
 
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
-                        <Building2 className="w-3.5 h-3.5 text-teal-500 dark:text-teal-400" />
+                        <Building2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                         {(act.customerName ?? act.relatedToName)}
                       </span>
                       <span>•</span>
@@ -238,7 +238,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
 
                 <div className="text-right shrink-0 space-y-1">
                   <div className="flex items-center sm:justify-end gap-1.5 text-xs text-slate-600 dark:text-slate-400 font-medium">
-                    <Calendar className="w-3.5 h-3.5 text-teal-500 dark:text-teal-400" />
+                    <Calendar className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                     <span>Due: {(act.dueDate ?? act.scheduledDate)}</span>
                   </div>
                   <div className="text-[11px] text-slate-600 dark:text-slate-400">Owner: {(act.assignedToName ?? act.assignedRepName)}</div>
@@ -268,7 +268,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
               </div>
               <button
                 onClick={() => setShowNewModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -279,7 +279,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Activity Type
                 </label>
-                <select
+                <select aria-label="Activity Type"
                   value={actType}
                   onChange={(e) => setActType(e.target.value as typeof actType)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:outline-none"
@@ -296,7 +296,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Subject / Objective *
                 </label>
-                <input
+                <input aria-label="Subject / Objective"
                   type="text"
                   required
                   value={actSubject}
@@ -311,7 +311,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Customer Account *
                   </label>
-                  <select
+                  <select aria-label="Customer Account"
                     value={actCustomer}
                     onChange={(e) => setActCustomer(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:outline-none"
@@ -327,7 +327,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Contact Focal Point
                   </label>
-                  <input
+                  <input aria-label="Contact Focal Point"
                     type="text"
                     value={actContactName}
                     onChange={(e) => setActContactName(e.target.value)}
@@ -342,7 +342,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Due / Scheduled Date
                   </label>
-                  <input
+                  <input aria-label="Due / Scheduled Date"
                     type="date"
                     value={actDueDate}
                     onChange={(e) => setActDueDate(e.target.value)}
@@ -353,7 +353,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Priority Level
                   </label>
-                  <select
+                  <select aria-label="Priority Level"
                     value={actPriority}
                     onChange={(e) => setActPriority(e.target.value as typeof actPriority)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:outline-none"
@@ -370,7 +370,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Location / Meeting Link
                 </label>
-                <input
+                <input aria-label="Location / Meeting Link"
                   type="text"
                   value={actLocation}
                   onChange={(e) => setActLocation(e.target.value)}
@@ -383,7 +383,7 @@ export const SalesActivitiesView: React.FC<SalesActivitiesViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Agenda & Discussion Notes
                 </label>
-                <textarea
+                <textarea aria-label="Agenda & Discussion Notes"
                   rows={3}
                   value={actNotes}
                   onChange={(e) => setActNotes(e.target.value)}

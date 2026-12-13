@@ -96,7 +96,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-800/40">
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 border border-sky-800/40">
               07.06
             </span>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">Traceability & Expiry Management</h2>
@@ -178,7 +178,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400 px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 border border-sky-800/50">
+                    <span className="text-[10px] font-mono font-bold text-sky-700 dark:text-sky-400 px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 border border-sky-800/50">
                       {batch.batchNumber}
                     </span>
                     <h4 className="text-xs font-semibold text-slate-900 dark:text-white mt-1.5 truncate max-w-[200px]">{batch.itemName}</h4>
@@ -291,7 +291,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
               .map((b) => (
                 <div key={b.id} className="p-3.5 bg-slate-100/70 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded-lg flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                    <div className="p-2 rounded bg-sky-500/10 text-sky-700 dark:text-sky-400">
                       <Clock className="w-4 h-4" />
                     </div>
                     <div>
@@ -345,7 +345,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               {/* Step 1: Supplier Origin */}
               <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex-1 text-center space-y-2">
-                <div className="w-8 h-8 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mx-auto">
+                <div className="w-8 h-8 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 flex items-center justify-center mx-auto">
                   <Building2 className="w-4 h-4" />
                 </div>
                 <h5 className="text-xs font-bold text-slate-900 dark:text-white">1. Supplier Foundry</h5>
@@ -358,7 +358,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
 
               {/* Step 2: Port & QC Inspection */}
               <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex-1 text-center space-y-2">
-                <div className="w-8 h-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
+                <div className="w-8 h-8 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mx-auto">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <h5 className="text-xs font-bold text-slate-900 dark:text-white">2. Port Clearance & QC</h5>
@@ -371,7 +371,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
 
               {/* Step 3: Central Warehouse Hub */}
               <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex-1 text-center space-y-2">
-                <div className="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                <div className="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
                   <Boxes className="w-4 h-4" />
                 </div>
                 <h5 className="text-xs font-bold text-slate-900 dark:text-white">3. Storage Topography</h5>
@@ -403,7 +403,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                <div className="p-2 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400">
                   <Boxes className="w-5 h-5" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Register Inward Batch Lot & MTR</h3>
@@ -415,7 +415,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Batch / Lot Number</label>
-                  <input
+                  <input aria-label="Batch / Lot Number"
                     type="text"
                     required
                     placeholder="e.g. LOT-2026-N202"
@@ -426,7 +426,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Material SKU</label>
-                  <select
+                  <select aria-label="Material SKU"
                     value={batchSku}
                     onChange={(e) => setBatchSku(e.target.value)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -441,7 +441,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Supplier Heat / Cast #</label>
-                  <input
+                  <input aria-label="Supplier Heat / Cast #"
                     type="text"
                     value={heatNumber}
                     onChange={(e) => setHeatNumber(e.target.value)}
@@ -450,7 +450,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Mill Test Cert (MTR) #</label>
-                  <input
+                  <input aria-label="Mill Test Cert (MTR) #"
                     type="text"
                     value={millCert}
                     onChange={(e) => setMillCert(e.target.value)}
@@ -462,7 +462,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Quantity</label>
-                  <input
+                  <input aria-label="Quantity"
                     type="number"
                     required
                     value={batchQty}
@@ -472,7 +472,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Manufacturing Date</label>
-                  <input
+                  <input aria-label="Manufacturing Date"
                     type="date"
                     required
                     value={mfgDate}
@@ -482,7 +482,7 @@ export const TraceabilityView: React.FC<TraceabilityViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Expiration Date</label>
-                  <input
+                  <input aria-label="Expiration Date"
                     type="date"
                     value={expDate}
                     onChange={(e) => setExpDate(e.target.value)}

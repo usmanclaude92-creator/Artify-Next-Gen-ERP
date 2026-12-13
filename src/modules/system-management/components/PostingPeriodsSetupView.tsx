@@ -132,7 +132,7 @@ export const PostingPeriodsSetupView: React.FC<PostingPeriodsSetupViewProps> = (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/80 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/80 flex items-center justify-center text-purple-700 dark:text-purple-400 shrink-0">
               <Clock className="w-6 h-6" />
             </div>
             <div>
@@ -209,7 +209,7 @@ export const PostingPeriodsSetupView: React.FC<PostingPeriodsSetupViewProps> = (
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Fiscal Year:</span>
-            <select
+            <select aria-label="Fy filter"
               value={selectedFyFilter}
               onChange={e => setSelectedFyFilter(e.target.value)}
               className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 font-medium focus:outline-none"
@@ -222,7 +222,7 @@ export const PostingPeriodsSetupView: React.FC<PostingPeriodsSetupViewProps> = (
 
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Status:</span>
-            <select
+            <select aria-label="Status filter"
               value={selectedStatusFilter}
               onChange={e => setSelectedStatusFilter(e.target.value)}
               className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 font-medium focus:outline-none"
@@ -485,7 +485,7 @@ export const PostingPeriodsSetupView: React.FC<PostingPeriodsSetupViewProps> = (
                   {lockActionType === 'lock' ? 'Lock Posting Period' : 'Unlock Posting Period'}
                 </span>
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => setIsLockModalOpen(false)}
                 className="text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-400 cursor-pointer"
               >
@@ -506,7 +506,7 @@ export const PostingPeriodsSetupView: React.FC<PostingPeriodsSetupViewProps> = (
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Reason for Action (Statutory Audit Log) *
                 </label>
-                <textarea
+                <textarea aria-label="Reason for Action (Statutory Audit Log)"
                   required
                   rows={3}
                   value={lockReason}

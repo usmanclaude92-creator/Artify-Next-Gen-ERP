@@ -145,7 +145,7 @@ export const BudgetStructureView: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                 11.01 BUDGET STRUCTURE
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400">Hierarchies, Envelopes & Dimensions</span>
@@ -237,16 +237,16 @@ export const BudgetStructureView: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+                    <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
                       {b.budgetCode}
                     </span>
                     <span
                       className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                         b.status === 'Active'
-                          ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                           : b.status === 'Draft'
                           ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                          : 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
+                          : 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
                       }`}
                     >
                       {b.status}
@@ -371,7 +371,7 @@ export const BudgetStructureView: React.FC = () => {
             </div>
 
             {/* Line Items Matrix */}
-            <div className="mt-4 overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+            <div tabIndex={0} role="region" aria-label="Budget line items" className="mt-4 overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
@@ -420,10 +420,10 @@ export const BudgetStructureView: React.FC = () => {
                         <td className="p-3 text-center">
                           <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                             remaining < 0
-                              ? 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                              ? 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                               : usedPct > 85
                               ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                              : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                              : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                           }`}>
                             {remaining.toLocaleString()} ({100 - usedPct}%)
                           </span>
@@ -449,7 +449,7 @@ export const BudgetStructureView: React.FC = () => {
                     <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span className="text-xs uppercase font-bold text-slate-600 dark:text-slate-400">{dept.departmentName}</span>
                   </div>
-                  <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                  <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                     {dept.status}
                   </span>
                 </div>
@@ -542,10 +542,10 @@ export const BudgetStructureView: React.FC = () => {
                       <td className="p-3 text-center font-sans">
                         <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                           proj.health === 'On Track'
-                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                             : proj.health === 'At Risk'
                             ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                            : 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                            : 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                         }`}>
                           {proj.health}
                         </span>
@@ -566,15 +566,15 @@ export const BudgetStructureView: React.FC = () => {
             {costCenterSummaries.map(cc => (
               <div key={cc.costCenterId} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl hover:border-slate-300 dark:hover:border-slate-700 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+                  <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
                     {cc.costCenterCode}
                   </span>
                   <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                     cc.restrictionMode === 'Hard Block'
-                      ? 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                      ? 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                       : cc.restrictionMode === 'Manager Override'
                       ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                      : 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
+                      : 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
                   }`}>
                     {cc.restrictionMode}
                   </span>
@@ -623,7 +623,7 @@ export const BudgetStructureView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Budget Code</label>
-                  <input
+                  <input aria-label="Budget Code"
                     type="text"
                     required
                     placeholder="e.g. BM-2027-MAIN"
@@ -634,7 +634,7 @@ export const BudgetStructureView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Fiscal Year</label>
-                  <input
+                  <input aria-label="Fiscal Year"
                     type="number"
                     required
                     value={newFiscalYear}
@@ -646,7 +646,7 @@ export const BudgetStructureView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Budget Name</label>
-                <input
+                <input aria-label="Budget Name"
                   type="text"
                   required
                   placeholder="e.g. FY2027 Enterprise Operating Plan"
@@ -659,7 +659,7 @@ export const BudgetStructureView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Budget Type</label>
-                  <select
+                  <select aria-label="Budget Type"
                     value={newBudgetType}
                     onChange={(e) => setNewBudgetType(e.target.value as typeof newBudgetType)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
@@ -672,7 +672,7 @@ export const BudgetStructureView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Total Authorized Amount ({currency})</label>
-                  <input
+                  <input aria-label="Total Authorized Amount"
                     type="number"
                     required
                     value={newTotalAllocated}
@@ -684,7 +684,7 @@ export const BudgetStructureView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Description & Strategic Goals</label>
-                <textarea
+                <textarea aria-label="Description & Strategic Goals"
                   rows={2}
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
@@ -724,7 +724,7 @@ export const BudgetStructureView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">GL Account Code</label>
-                  <input
+                  <input aria-label="GL Account Code"
                     type="text"
                     required
                     placeholder="e.g. GL-6450"
@@ -735,7 +735,7 @@ export const BudgetStructureView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Cost Center</label>
-                  <select
+                  <select aria-label="Cost Center"
                     value={newLineCostCenter}
                     onChange={(e) => setNewLineCostCenter(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
@@ -751,7 +751,7 @@ export const BudgetStructureView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Line Item Description</label>
-                <input
+                <input aria-label="Line Item Description"
                   type="text"
                   required
                   placeholder="e.g. Plant Preventative Maintenance & Consumables"
@@ -764,7 +764,7 @@ export const BudgetStructureView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={newLineCategory}
                     onChange={(e) => setNewLineCategory(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
@@ -776,7 +776,7 @@ export const BudgetStructureView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Annual Budget Amount ({currency})</label>
-                  <input
+                  <input aria-label="Annual Budget Amount"
                     type="number"
                     required
                     value={newLineAnnual}

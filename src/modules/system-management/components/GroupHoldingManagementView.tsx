@@ -751,7 +751,7 @@ export const GroupHoldingManagementView: React.FC = () => {
                   const res = submitGroupForApproval(activeGroup.id, submitter);
                   if (!res.success) setBanner(res.error || 'Submission failed.', 'error');
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-2xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-2xs transition-colors cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Submit for Approval</span>
@@ -1123,7 +1123,7 @@ export const GroupHoldingManagementView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Group Code *</label>
-              <input
+              <input aria-label="Group Code"
                 type="text"
                 value={groupForm.code}
                 onChange={e => setGroupForm({ ...groupForm, code: e.target.value.toUpperCase() })}
@@ -1135,7 +1135,7 @@ export const GroupHoldingManagementView: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Group Structure Type</label>
-              <select
+              <select aria-label="Group Structure Type"
                 value={groupForm.groupType}
                 onChange={e => setGroupForm({ ...groupForm, groupType: e.target.value as typeof groupForm.groupType })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -1153,7 +1153,7 @@ export const GroupHoldingManagementView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full Legal Group Name *</label>
-              <input
+              <input aria-label="Full Legal Group Name"
                 type="text"
                 value={groupForm.name}
                 onChange={e => setGroupForm({ ...groupForm, name: e.target.value })}
@@ -1165,7 +1165,7 @@ export const GroupHoldingManagementView: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Short / Display Name</label>
-              <input
+              <input aria-label="Short / Display Name"
                 type="text"
                 value={groupForm.shortName}
                 onChange={e => setGroupForm({ ...groupForm, shortName: e.target.value })}
@@ -1180,7 +1180,7 @@ export const GroupHoldingManagementView: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Apex Holding Entity (Company Master) *
               </label>
-              <select
+              <select aria-label="Apex Holding Entity (Company Master)"
                 value={groupForm.parentCompanyId}
                 onChange={e => setGroupForm({ ...groupForm, parentCompanyId: e.target.value })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -1196,7 +1196,7 @@ export const GroupHoldingManagementView: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Base Consolidation Currency *</label>
-              <select
+              <select aria-label="Base Consolidation Currency"
                 value={groupForm.currency}
                 onChange={e => setGroupForm({ ...groupForm, currency: e.target.value })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold"
@@ -1214,7 +1214,7 @@ export const GroupHoldingManagementView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Consolidation Standard</label>
-              <select
+              <select aria-label="Consolidation Standard"
                 value={groupForm.consolidationMethod}
                 onChange={e => setGroupForm({ ...groupForm, consolidationMethod: e.target.value as typeof groupForm.consolidationMethod })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -1228,7 +1228,7 @@ export const GroupHoldingManagementView: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Effective Foundation Date</label>
-              <input
+              <input aria-label="Effective Foundation Date"
                 type="date"
                 value={groupForm.effectiveFrom}
                 onChange={e => setGroupForm({ ...groupForm, effectiveFrom: e.target.value })}
@@ -1239,7 +1239,7 @@ export const GroupHoldingManagementView: React.FC = () => {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Group Charter & Governance Scope</label>
-            <textarea
+            <textarea aria-label="Group Charter & Governance Scope"
               value={groupForm.description}
               onChange={e => setGroupForm({ ...groupForm, description: e.target.value })}
               rows={3}
@@ -1280,7 +1280,7 @@ export const GroupHoldingManagementView: React.FC = () => {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Legal Entity (Authoritative Master) *</label>
-            <select
+            <select aria-label="Legal Entity (Authoritative Master)"
               value={memberForm.companyId}
               onChange={e => setMemberForm({ ...memberForm, companyId: e.target.value })}
               disabled={!!editingMember}
@@ -1302,7 +1302,7 @@ export const GroupHoldingManagementView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Relationship Classification *</label>
-              <select
+              <select aria-label="Relationship Classification"
                 value={memberForm.relationshipType}
                 onChange={e => {
                   const rel = e.target.value as RelationshipType;
@@ -1346,7 +1346,7 @@ export const GroupHoldingManagementView: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Control Mechanism</label>
-              <select
+              <select aria-label="Control Mechanism"
                 value={memberForm.controlType}
                 onChange={e => setMemberForm({ ...memberForm, controlType: e.target.value as typeof memberForm.controlType })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -1366,7 +1366,7 @@ export const GroupHoldingManagementView: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Equity Ownership % (0.00 – 100.00) *
               </label>
-              <input
+              <input aria-label="Equity Ownership % (0.00 – 100.00)"
                 type="number"
                 step="0.01"
                 min="0"
@@ -1382,7 +1382,7 @@ export const GroupHoldingManagementView: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Voting Rights % (Dual-Class Stock Check) *
               </label>
-              <input
+              <input aria-label="Voting Rights % (Dual-Class Stock Check)"
                 type="number"
                 step="0.01"
                 min="0"
@@ -1398,7 +1398,7 @@ export const GroupHoldingManagementView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">IFRS Consolidation Accounting</label>
-              <select
+              <select aria-label="IFRS Consolidation Accounting"
                 value={memberForm.consolidationTreatment}
                 onChange={e => setMemberForm({ ...memberForm, consolidationTreatment: e.target.value as typeof memberForm.consolidationTreatment })}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -1412,7 +1412,7 @@ export const GroupHoldingManagementView: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Acquisition / Effective Date</label>
-              <input
+              <input aria-label="Acquisition / Effective Date"
                 type="date"
                 value={memberForm.acquisitionDate}
                 onChange={e => setMemberForm({ ...memberForm, acquisitionDate: e.target.value, effectiveFrom: e.target.value })}
@@ -1425,7 +1425,7 @@ export const GroupHoldingManagementView: React.FC = () => {
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               Shareholding Notes / Change Justification
             </label>
-            <textarea
+            <textarea aria-label="Shareholding Notes / Change Justification"
               value={memberForm.notes}
               onChange={e => setMemberForm({ ...memberForm, notes: e.target.value })}
               rows={2}
@@ -1549,7 +1549,7 @@ export const GroupHoldingManagementView: React.FC = () => {
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Document Title / File Name *</label>
-            <input
+            <input aria-label="Document Title / File Name"
               type="text"
               value={attachmentForm.name}
               onChange={e => setAttachmentForm({ ...attachmentForm, name: e.target.value })}
@@ -1561,7 +1561,7 @@ export const GroupHoldingManagementView: React.FC = () => {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Document Classification *</label>
-            <select
+            <select aria-label="Document Classification"
               value={attachmentForm.category}
               onChange={e => setAttachmentForm({ ...attachmentForm, category: e.target.value as typeof attachmentForm.category })}
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"

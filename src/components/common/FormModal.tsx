@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useId, useRef } from 'react';
+import { useDialogFocus } from '@/src/hooks/useDialogFocus';
 import { X } from 'lucide-react';
 
 interface FormModalProps {
@@ -27,6 +28,9 @@ export const FormModal: React.FC<FormModalProps> = ({
   isSubmitting = false,
   maxWidth = '2xl'
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useDialogFocus(isOpen, dialogRef, onClose);
   if (!isOpen) return null;
 
   const maxWidthClass = {
@@ -41,18 +45,23 @@ export const FormModal: React.FC<FormModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className={`bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full ${maxWidthClass} overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/60">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">{title}</h3>
+            <h3 id={titleId} className="text-base font-bold text-slate-900 dark:text-white">{title}</h3>
             {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}
           </div>
-          <button
+          <button aria-label="Close"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+            className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>

@@ -536,7 +536,7 @@ export const SupplierManagementView: React.FC = () => {
             <form onSubmit={handleAddSupplierSubmit} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Company / Legal Entity Name</label>
-                <input
+                <input aria-label="Company / Legal Entity Name"
                   type="text"
                   required
                   value={suppName}
@@ -549,7 +549,7 @@ export const SupplierManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={suppCategory}
                     onChange={(e) => setSuppCategory(e.target.value)}
                     className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -562,7 +562,7 @@ export const SupplierManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Tax ID / VAT #</label>
-                  <input
+                  <input aria-label="Tax ID / VAT #"
                     type="text"
                     required
                     value={suppTaxId}
@@ -575,7 +575,7 @@ export const SupplierManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">City / Governorate</label>
-                  <input
+                  <input aria-label="City / Governorate"
                     type="text"
                     value={suppCity}
                     onChange={(e) => setSuppCity(e.target.value)}
@@ -584,7 +584,7 @@ export const SupplierManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Primary Email</label>
-                  <input
+                  <input aria-label="Primary Email"
                     type="email"
                     required
                     value={suppEmail}
@@ -636,7 +636,7 @@ export const SupplierManagementView: React.FC = () => {
             <form onSubmit={handleScorecardSubmit} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select Supplier</label>
-                <select
+                <select aria-label="Select Supplier"
                   value={evalSupplierId}
                   onChange={(e) => setEvalSupplierId(e.target.value)}
                   className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -652,7 +652,7 @@ export const SupplierManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Quality Conformance (0-100)</label>
-                  <input
+                  <input aria-label="Quality Conformance (0-100)"
                     type="number"
                     min={0}
                     max={100}
@@ -663,7 +663,7 @@ export const SupplierManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">OTIF Delivery (0-100)</label>
-                  <input
+                  <input aria-label="OTIF Delivery (0-100)"
                     type="number"
                     min={0}
                     max={100}
@@ -702,7 +702,7 @@ export const SupplierManagementView: React.FC = () => {
             <form onSubmit={handleContractSubmit} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Contract Title</label>
-                <input
+                <input aria-label="Contract Title"
                   type="text"
                   required
                   value={contractTitle}
@@ -714,7 +714,7 @@ export const SupplierManagementView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Contractor / Vendor</label>
-                <select
+                <select aria-label="Contractor / Vendor"
                   value={contractSupplierId}
                   onChange={(e) => setContractSupplierId(e.target.value)}
                   className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -730,7 +730,7 @@ export const SupplierManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Contract Value (OMR)</label>
-                  <input
+                  <input aria-label="Contract Value (OMR)"
                     type="number"
                     required
                     value={contractVal}
@@ -740,7 +740,7 @@ export const SupplierManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Expiry Date</label>
-                  <input
+                  <input aria-label="Expiry Date"
                     type="date"
                     required
                     value={contractExpiry}

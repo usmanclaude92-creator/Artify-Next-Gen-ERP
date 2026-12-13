@@ -46,7 +46,7 @@ export const MaterialPlanningView: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 tracking-wider">
                 12.03 MATERIAL PLANNING
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Multi-Echelon MRP & Buffer Policies</span>
@@ -175,7 +175,7 @@ export const MaterialPlanningView: React.FC = () => {
                             Release PO ({row.plannedOrderReceiptQty})
                           </button>
                         ) : row.actionStatus === 'PO Generated' ? (
-                          <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold border border-emerald-200 dark:border-emerald-800">
+                          <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold border border-emerald-200 dark:border-emerald-800">
                             PO Generated
                           </span>
                         ) : (
@@ -202,7 +202,7 @@ export const MaterialPlanningView: React.FC = () => {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded border border-emerald-800/60">
+                    <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded border border-emerald-800/60">
                       {sched.scheduleRef}
                     </span>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{sched.materialName}</h3>
@@ -211,8 +211,8 @@ export const MaterialPlanningView: React.FC = () => {
                   <span
                     className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
                       sched.status === 'Confirmed By Supplier'
-                        ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
-                        : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                        ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
+                        : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                     }`}
                   >
                     {sched.status}
@@ -261,7 +261,7 @@ export const MaterialPlanningView: React.FC = () => {
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded font-black ${
                       policy.stockHealth === 'Healthy'
-                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                         : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                     }`}
                   >

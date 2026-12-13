@@ -149,7 +149,7 @@ export const ScheduledReportsView: React.FC = () => {
             <form onSubmit={handleCreateSchedule} className="space-y-3 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Report Package Title</label>
-                <input
+                <input aria-label="Report Package Title"
                   type="text"
                   required
                   value={newSchedule.reportTitle}
@@ -161,7 +161,7 @@ export const ScheduledReportsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Frequency Cadence</label>
-                  <select
+                  <select aria-label="Frequency Cadence"
                     value={newSchedule.frequency}
                     onChange={e => setNewSchedule(prev => ({ ...prev, frequency: e.target.value as typeof prev.frequency }))}
                     className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -175,7 +175,7 @@ export const ScheduledReportsView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Dispatch Time (GST)</label>
-                  <input
+                  <input aria-label="Dispatch Time (GST)"
                     type="text"
                     value={newSchedule.deliveryTime}
                     onChange={e => setNewSchedule(prev => ({ ...prev, deliveryTime: e.target.value }))}
@@ -186,7 +186,7 @@ export const ScheduledReportsView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Recipient Email List (comma-separated)</label>
-                <textarea
+                <textarea aria-label="Recipient Email List (comma-separated)"
                   rows={2}
                   required
                   placeholder="e.g. board@artify-group.com, cfo@artify-group.com"
@@ -207,7 +207,7 @@ export const ScheduledReportsView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Attachment Format</label>
-                <select
+                <select aria-label="Attachment Format"
                   value={newSchedule.format}
                   onChange={e => setNewSchedule(prev => ({ ...prev, format: e.target.value as typeof prev.format }))}
                   className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"

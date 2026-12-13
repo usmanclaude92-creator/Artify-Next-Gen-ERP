@@ -149,7 +149,7 @@ export const PurchaseRequisitionView: React.FC = () => {
             />
           </div>
 
-          <select
+          <select aria-label="Filter status"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="text-xs p-2 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 bg-white dark:bg-slate-900 font-medium text-slate-700 dark:text-slate-300 cursor-pointer"
@@ -441,7 +441,7 @@ export const PurchaseRequisitionView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Department</label>
-                  <input
+                  <input aria-label="Department"
                     type="text"
                     value={prDept}
                     onChange={(e) => setPrDept(e.target.value)}
@@ -450,7 +450,7 @@ export const PurchaseRequisitionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Cost Center Code</label>
-                  <input
+                  <input aria-label="Cost Center Code"
                     type="text"
                     value={prCostCenter}
                     onChange={(e) => setPrCostCenter(e.target.value)}
@@ -459,7 +459,7 @@ export const PurchaseRequisitionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Project Code</label>
-                  <input
+                  <input aria-label="Project Code"
                     type="text"
                     value={prProject}
                     onChange={(e) => setPrProject(e.target.value)}
@@ -472,7 +472,7 @@ export const PurchaseRequisitionView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Required Delivery Date</label>
-                  <input
+                  <input aria-label="Required Delivery Date"
                     type="date"
                     required
                     value={prRequiredDate}
@@ -482,7 +482,7 @@ export const PurchaseRequisitionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Priority Level</label>
-                  <select
+                  <select aria-label="Priority Level"
                     value={prPriority}
                     onChange={(e) => setPrPriority(e.target.value as PriorityLevel)}
                     className="w-full p-2 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -495,7 +495,7 @@ export const PurchaseRequisitionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Currency</label>
-                  <select
+                  <select aria-label="Currency"
                     value={prCurrency}
                     onChange={(e) => setPrCurrency(e.target.value as CurrencyCode)}
                     className="w-full p-2 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -509,7 +509,7 @@ export const PurchaseRequisitionView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Scope & Purpose Summary</label>
-                <input
+                <input aria-label="Scope & Purpose Summary"
                   type="text"
                   required
                   value={prPurpose}
@@ -539,10 +539,10 @@ export const PurchaseRequisitionView: React.FC = () => {
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-[11px] text-slate-700 dark:text-slate-300">Line #{idx + 1}</span>
                         {lines.length > 1 && (
-                          <button
+                          <button aria-label="Delete"
                             type="button"
                             onClick={() => removeLine(idx)}
-                            className="text-rose-500 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer"
+                            className="text-rose-700 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

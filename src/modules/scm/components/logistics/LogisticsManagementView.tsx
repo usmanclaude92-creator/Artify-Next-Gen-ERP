@@ -100,7 +100,7 @@ export const LogisticsManagementView: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800 tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 tracking-wider">
                 12.04 LOGISTICS MANAGEMENT
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Multimodal Transport & Telemetry</span>
@@ -228,7 +228,7 @@ export const LogisticsManagementView: React.FC = () => {
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <span className="font-mono text-xs font-black text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/80 px-2 py-0.5 rounded border border-sky-800/60">
+                        <span className="font-mono text-xs font-black text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/80 px-2 py-0.5 rounded border border-sky-800/60">
                           {shp.shipmentNumber}
                         </span>
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1.5">{shp.carrierName}</h4>
@@ -238,9 +238,9 @@ export const LogisticsManagementView: React.FC = () => {
                       <span
                         className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                           shp.status === 'Delivered'
-                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                             : shp.status === 'In Transit / High Seas'
-                            ? 'bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800'
+                            ? 'bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800'
                             : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                         }`}
                       >
@@ -271,7 +271,7 @@ export const LogisticsManagementView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950 px-2.5 py-0.5 rounded border border-sky-200 dark:border-sky-800">
+                    <span className="font-mono text-xs font-bold text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950 px-2.5 py-0.5 rounded border border-sky-200 dark:border-sky-800">
                       {activeShipment.mode}
                     </span>
                     <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">B/L: {activeShipment.billOfLadingOrAwb}</span>
@@ -291,7 +291,7 @@ export const LogisticsManagementView: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setActiveSubTab('network')}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/80 hover:bg-sky-900 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800 text-xs font-bold transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/80 hover:bg-sky-900 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 text-xs font-bold transition-all cursor-pointer"
                     title="View live position in full supply chain network topology"
                   >
                     <Network className="w-3.5 h-3.5" />
@@ -322,7 +322,7 @@ export const LogisticsManagementView: React.FC = () => {
                   </div>
 
                   <div className="flex-1 mx-4 flex flex-col items-center">
-                    <span className="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400 mb-1 animate-pulse">
+                    <span className="text-[10px] font-mono font-bold text-sky-700 dark:text-sky-400 mb-1">
                       {activeShipment.status}
                     </span>
                     <div className="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full relative">
@@ -381,7 +381,7 @@ export const LogisticsManagementView: React.FC = () => {
                         ) : (
                           <button
                             onClick={() => updateShipmentStatus(activeShipment.id, m.stage)}
-                            className="px-2.5 py-1 bg-sky-600/20 hover:bg-sky-600/40 text-sky-600 dark:text-sky-400 border border-sky-500/40 rounded-lg text-[10px] font-bold cursor-pointer"
+                            className="px-2.5 py-1 bg-sky-600/20 hover:bg-sky-600/40 text-sky-800 dark:text-sky-400 border border-sky-500/40 rounded-lg text-[10px] font-bold cursor-pointer"
                           >
                             Mark Completed
                           </button>
@@ -474,8 +474,8 @@ export const LogisticsManagementView: React.FC = () => {
                         <span
                           className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
                             shp.status === 'Delivered'
-                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
-                              : 'bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800'
+                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                              : 'bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800'
                           }`}
                         >
                           {shp.status}
@@ -487,7 +487,7 @@ export const LogisticsManagementView: React.FC = () => {
                             selectShipment(shp);
                             setActiveSubTab('tracking');
                           }}
-                          className="px-3 py-1 bg-sky-600/20 hover:bg-sky-600/30 text-sky-600 dark:text-sky-400 border border-sky-500/40 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                          className="px-3 py-1 bg-sky-600/20 hover:bg-sky-600/30 text-sky-800 dark:text-sky-400 border border-sky-500/40 rounded-lg text-xs font-bold transition-all cursor-pointer"
                         >
                           Track Telemetry
                         </button>
@@ -512,13 +512,13 @@ export const LogisticsManagementView: React.FC = () => {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="font-mono text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-2.5 py-0.5 rounded border border-sky-800/60">
+                    <span className="font-mono text-xs font-bold text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-2.5 py-0.5 rounded border border-sky-800/60">
                       {trip.tripCode}
                     </span>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{trip.origin} → {trip.destination}</h3>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Vehicle: {trip.vehiclePlate} ({trip.vehicleType})</p>
                   </div>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800">
                     {trip.status}
                   </span>
                 </div>
@@ -570,7 +570,7 @@ export const LogisticsManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Carrier Name</label>
-                  <input
+                  <input aria-label="Carrier Name"
                     type="text"
                     required
                     value={newShipmentForm.carrierName}
@@ -580,7 +580,7 @@ export const LogisticsManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Transport Mode</label>
-                  <select
+                  <select aria-label="Transport Mode"
                     value={newShipmentForm.mode}
                     onChange={(e) => setNewShipmentForm({ ...newShipmentForm, mode: e.target.value as TransportMode })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -596,7 +596,7 @@ export const LogisticsManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Vessel / Flight / Truck Reg</label>
-                  <input
+                  <input aria-label="Vessel / Flight / Truck Reg"
                     type="text"
                     required
                     value={newShipmentForm.vesselOrFlightNumber}
@@ -606,7 +606,7 @@ export const LogisticsManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Bill of Lading / AWB</label>
-                  <input
+                  <input aria-label="Bill of Lading / AWB"
                     type="text"
                     required
                     value={newShipmentForm.billOfLadingOrAwb}
@@ -619,7 +619,7 @@ export const LogisticsManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Origin Port</label>
-                  <input
+                  <input aria-label="Origin Port"
                     type="text"
                     required
                     value={newShipmentForm.originPort}
@@ -629,7 +629,7 @@ export const LogisticsManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Destination Port / Hub</label>
-                  <input
+                  <input aria-label="Destination Port / Hub"
                     type="text"
                     required
                     value={newShipmentForm.destinationPort}
@@ -642,7 +642,7 @@ export const LogisticsManagementView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Containers</label>
-                  <input
+                  <input aria-label="Containers"
                     type="number"
                     value={newShipmentForm.containerCount}
                     onChange={(e) => setNewShipmentForm({ ...newShipmentForm, containerCount: Number(e.target.value) })}
@@ -651,7 +651,7 @@ export const LogisticsManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Cargo Value (OMR)</label>
-                  <input
+                  <input aria-label="Cargo Value (OMR)"
                     type="number"
                     value={newShipmentForm.cargoValue}
                     onChange={(e) => setNewShipmentForm({ ...newShipmentForm, cargoValue: Number(e.target.value) })}
@@ -660,7 +660,7 @@ export const LogisticsManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Freight Fee (OMR)</label>
-                  <input
+                  <input aria-label="Freight Fee (OMR)"
                     type="number"
                     value={newShipmentForm.freightCost}
                     onChange={(e) => setNewShipmentForm({ ...newShipmentForm, freightCost: Number(e.target.value) })}

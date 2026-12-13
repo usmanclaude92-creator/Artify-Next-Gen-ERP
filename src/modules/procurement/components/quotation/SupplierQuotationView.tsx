@@ -172,7 +172,7 @@ export const SupplierQuotationView: React.FC = () => {
         {activeTab === 'comparison' && (
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Filter RFQ:</span>
-            <select
+            <select aria-label="Rfq filter"
               value={selectedRfqFilter}
               onChange={(e) => setSelectedRfqFilter(e.target.value)}
               className="text-xs p-2 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 bg-white dark:bg-slate-900 font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
@@ -307,7 +307,7 @@ export const SupplierQuotationView: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select RFQ Tender</label>
-                <select
+                <select aria-label="Select RFQ Tender"
                   value={selectedRfqId}
                   onChange={(e) => setSelectedRfqId(e.target.value)}
                   className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -321,7 +321,7 @@ export const SupplierQuotationView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Bidding Supplier</label>
-                <select
+                <select aria-label="Bidding Supplier"
                   value={selectedSupplierId}
                   onChange={(e) => setSelectedSupplierId(e.target.value)}
                   className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -338,7 +338,7 @@ export const SupplierQuotationView: React.FC = () => {
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Currency</label>
-                <select
+                <select aria-label="Currency"
                   value={quoteCurrency}
                   onChange={(e) => setQuoteCurrency(e.target.value as CurrencyCode)}
                   className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -350,7 +350,7 @@ export const SupplierQuotationView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Net Bid Subtotal</label>
-                <input
+                <input aria-label="Net Bid Subtotal"
                   type="number"
                   required
                   min={1}
@@ -361,7 +361,7 @@ export const SupplierQuotationView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Lead Time (Weeks)</label>
-                <input
+                <input aria-label="Lead Time (Weeks)"
                   type="number"
                   required
                   min={1}
@@ -375,7 +375,7 @@ export const SupplierQuotationView: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Warranty Period (Months)</label>
-                <input
+                <input aria-label="Warranty Period (Months)"
                   type="number"
                   required
                   min={0}
@@ -386,7 +386,7 @@ export const SupplierQuotationView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Technical Evaluation Score (0-100)</label>
-                <input
+                <input aria-label="Technical Evaluation Score (0-100)"
                   type="number"
                   required
                   min={0}
@@ -400,7 +400,7 @@ export const SupplierQuotationView: React.FC = () => {
 
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Technical & Evaluation Remarks</label>
-              <textarea
+              <textarea aria-label="Technical & Evaluation Remarks"
                 rows={3}
                 value={evalRemarks}
                 onChange={(e) => setEvalRemarks(e.target.value)}
@@ -478,7 +478,7 @@ export const SupplierQuotationView: React.FC = () => {
             <form onSubmit={handleAwardConfirm} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Calculated Cost Savings vs Budget (OMR)</label>
-                <input
+                <input aria-label="Calculated Cost Savings vs Budget (OMR)"
                   type="number"
                   required
                   value={savingsOMR}
@@ -489,7 +489,7 @@ export const SupplierQuotationView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Award Committee Justification</label>
-                <textarea
+                <textarea aria-label="Award Committee Justification"
                   rows={3}
                   value={justification}
                   onChange={(e) => setJustification(e.target.value)}

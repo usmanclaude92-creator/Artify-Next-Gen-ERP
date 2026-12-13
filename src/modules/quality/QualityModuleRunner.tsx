@@ -90,7 +90,7 @@ const QualityDashboardContent: React.FC<{ activeSection?: string }> = ({ activeS
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <div className="p-2.5 bg-teal-600/20 text-teal-600 dark:text-teal-400 rounded-2xl border border-teal-500/30">
+              <div className="p-2.5 bg-teal-600/20 text-teal-800 dark:text-teal-400 rounded-2xl border border-teal-500/30">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
@@ -98,7 +98,7 @@ const QualityDashboardContent: React.FC<{ activeSection?: string }> = ({ activeS
                   <span className="text-[11px] font-bold uppercase tracking-widest text-teal-600 dark:text-teal-400 font-mono">
                     MODULE 14 • TOTAL QUALITY MANAGEMENT (QMS)
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                     ISO 9001:2015 & API Q1
                   </span>
                 </div>
@@ -163,7 +163,7 @@ const QualityDashboardContent: React.FC<{ activeSection?: string }> = ({ activeS
                 <div
                   className={`p-2 rounded-xl border ${
                     isSelected
-                      ? 'bg-teal-600/20 border-teal-500 text-teal-600 dark:text-teal-400'
+                      ? 'bg-teal-600/20 border-teal-500 text-teal-800 dark:text-teal-400'
                       : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >

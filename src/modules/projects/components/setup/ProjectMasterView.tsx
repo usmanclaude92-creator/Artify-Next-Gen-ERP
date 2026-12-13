@@ -585,7 +585,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/70 px-2.5 py-0.5 rounded border border-purple-200 dark:border-purple-800">
+              <span className="font-mono text-xs font-bold text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/70 px-2.5 py-0.5 rounded border border-purple-200 dark:border-purple-800">
                 10.01.01.01
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider">
@@ -708,7 +708,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-xl pl-10 pr-4 py-2.5 focus:ring-2 focus:ring-purple-500 focus:outline-none placeholder:text-slate-500 dark:placeholder:text-slate-400 font-sans"
             />
             {searchTerm && (
-              <button
+              <button aria-label="Close"
                 onClick={() => setSearchTerm('')}
                 className="absolute right-3 top-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
@@ -768,7 +768,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
               <Building className="w-3 h-3 text-purple-600 dark:text-purple-400" />
               <span>Company / Entity</span>
             </label>
-            <select
+            <select aria-label="Company / Entity"
               value={selectedCompanyFilter}
               onChange={e => {
                 setSelectedCompanyFilter(e.target.value);
@@ -794,7 +794,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
               <Clock className="w-3 h-3 text-blue-600 dark:text-blue-400" />
               <span>Lifecycle Status</span>
             </label>
-            <select
+            <select aria-label="Lifecycle Status"
               value={selectedStatusFilter}
               onChange={e => {
                 setSelectedStatusFilter(e.target.value);
@@ -819,7 +819,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
               <MapPin className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
               <span>Regional Branch</span>
             </label>
-            <select
+            <select aria-label="Regional Branch"
               value={selectedBranchFilter}
               onChange={e => {
                 setSelectedBranchFilter(e.target.value);
@@ -842,7 +842,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
               <AlertTriangle className="w-3 h-3 text-amber-700 dark:text-amber-400" />
               <span>Priority Level</span>
             </label>
-            <select
+            <select aria-label="Priority Level"
               value={selectedPriorityFilter}
               onChange={e => {
                 setSelectedPriorityFilter(e.target.value);
@@ -864,7 +864,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
               <Tag className="w-3 h-3 text-rose-600 dark:text-rose-400" />
               <span>Sector & Type</span>
             </label>
-            <select
+            <select aria-label="Sector & Type"
               value={selectedTypeFilter}
               onChange={e => {
                 setSelectedTypeFilter(e.target.value);
@@ -949,7 +949,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
               <thead className="bg-slate-50/90 dark:bg-slate-950/90 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                 <tr>
                   <th className="py-3.5 px-4 w-10 text-center">
-                    <input
+                    <input aria-label="Select all projects on this page"
                       type="checkbox"
                       checked={
                         paginatedProjects.length > 0 &&
@@ -1059,7 +1059,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       >
                         {/* Checkbox */}
                         <td className="py-3.5 px-4 text-center">
-                          <input
+                          <input aria-label="Select project"
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => handleToggleSelectRow(project.id)}
@@ -1283,7 +1283,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                   {/* Top Bar */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/80 px-2.5 py-0.5 rounded border border-purple-200 dark:border-purple-800">
+                      <span className="font-mono text-xs font-bold text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/80 px-2.5 py-0.5 rounded border border-purple-200 dark:border-purple-800">
                         {project.projectCode}
                       </span>
                       {renderPriorityBadge(project.priority)}
@@ -1406,7 +1406,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-800 dark:text-purple-400">
                   <FolderKanban className="w-5 h-5" />
                 </div>
                 <div>
@@ -1419,7 +1419,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                 </div>
               </div>
 
-              <button
+              <button aria-label="Close"
                 onClick={() => setShowDataEntryModal(false)}
                 className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               >
@@ -1526,7 +1526,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                           </button>
                         )}
                       </div>
-                      <input
+                      <input aria-label="Project code"
                         type="text"
                         value={formData.projectCode}
                         onChange={e => setFormData(prev => ({ ...prev, projectCode: e.target.value }))}
@@ -1544,7 +1544,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Project Name / Title <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <input
+                      <input aria-label="Project Name / Title"
                         type="text"
                         placeholder="e.g. Duqm Refinery Cryogenic Nitrogen Plant Extension"
                         value={formData.projectName}
@@ -1564,7 +1564,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Project Classification Taxonomy
                       </label>
-                      <select
+                      <select aria-label="Project Classification Taxonomy"
                         value={formData.projectClassificationId}
                         onChange={e => handleClassificationChange(e.target.value)}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1581,7 +1581,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Project Sector & Type
                       </label>
-                      <select
+                      <select aria-label="Project Sector & Type"
                         value={formData.projectType}
                         onChange={e => setFormData(prev => ({ ...prev, projectType: e.target.value as ProjectType }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1600,7 +1600,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Priority Level
                       </label>
-                      <select
+                      <select aria-label="Priority Level"
                         value={formData.priority}
                         onChange={e => setFormData(prev => ({ ...prev, priority: e.target.value as ProjectPriority }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1618,7 +1618,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Lifecycle Status
                       </label>
-                      <select
+                      <select aria-label="Lifecycle Status"
                         value={formData.status}
                         onChange={e => setFormData(prev => ({ ...prev, status: e.target.value as ProjectStatus }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1638,7 +1638,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                         Custom Search Tags & Keywords
                       </label>
                       <div className="flex items-center gap-2">
-                        <input
+                        <input aria-label="Custom Search Tags & Keywords"
                           type="text"
                           placeholder="Add keyword (e.g. API 620, Turnkey)..."
                           value={customTagInput}
@@ -1696,7 +1696,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Operating Legal Entity (Company) <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <select
+                      <select aria-label="Operating Legal Entity (Company)"
                         value={formData.company}
                         onChange={e => setFormData(prev => ({ ...prev, company: e.target.value }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1713,7 +1713,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Regional Branch / Operating Center <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <select
+                      <select aria-label="Regional Branch / Operating Center"
                         value={formData.branch}
                         onChange={e => setFormData(prev => ({ ...prev, branch: e.target.value }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1732,7 +1732,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Operating Department
                       </label>
-                      <select
+                      <select aria-label="Operating Department"
                         value={formData.department}
                         onChange={e => setFormData(prev => ({ ...prev, department: e.target.value }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1749,7 +1749,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Assigned ERP Cost Center
                       </label>
-                      <select
+                      <select aria-label="Assigned ERP Cost Center"
                         value={formData.costCenter}
                         onChange={e => setFormData(prev => ({ ...prev, costCenter: e.target.value }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1773,7 +1773,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Client Principal Entity <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <select
+                      <select aria-label="Client Principal Entity"
                         value={formData.clientEntity}
                         onChange={e => setFormData(prev => ({ ...prev, clientEntity: e.target.value }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1790,7 +1790,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Contract Reference / Award Letter #
                       </label>
-                      <input
+                      <input aria-label="Contract Reference / Award Letter #"
                         type="text"
                         value={formData.contractNumber}
                         onChange={e => setFormData(prev => ({ ...prev, contractNumber: e.target.value }))}
@@ -1804,7 +1804,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Client Representative
                       </label>
-                      <input
+                      <input aria-label="Client Representative"
                         type="text"
                         value={formData.clientContactPerson}
                         onChange={e => setFormData(prev => ({ ...prev, clientContactPerson: e.target.value }))}
@@ -1816,7 +1816,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Client Email
                       </label>
-                      <input
+                      <input aria-label="Client Email"
                         type="email"
                         value={formData.clientEmail}
                         onChange={e => setFormData(prev => ({ ...prev, clientEmail: e.target.value }))}
@@ -1828,7 +1828,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Client Phone Number
                       </label>
-                      <input
+                      <input aria-label="Client Phone Number"
                         type="text"
                         value={formData.clientPhone}
                         onChange={e => setFormData(prev => ({ ...prev, clientPhone: e.target.value }))}
@@ -1842,7 +1842,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Awarded Contract Value <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <input
+                      <input aria-label="Awarded Contract Value"
                         type="number"
                         min="0"
                         step="1000"
@@ -1861,7 +1861,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Contract Currency
                       </label>
-                      <select
+                      <select aria-label="Contract Currency"
                         value={formData.currency}
                         onChange={e => setFormData(prev => ({ ...prev, currency: e.target.value }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1878,7 +1878,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Billing Method
                       </label>
-                      <select
+                      <select aria-label="Billing Method"
                         value={formData.billingMethod}
                         onChange={e => setFormData(prev => ({ ...prev, billingMethod: e.target.value as BillingMethod }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1902,7 +1902,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Assigned Project Manager (PM) <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <select
+                      <select aria-label="Assigned Project Manager (PM)"
                         value={formData.projectManager}
                         onChange={e => setFormData(prev => ({ ...prev, projectManager: e.target.value }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1919,7 +1919,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Assigned Lead Site Engineer <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <select
+                      <select aria-label="Assigned Lead Site Engineer"
                         value={formData.siteEngineer}
                         onChange={e => setFormData(prev => ({ ...prev, siteEngineer: e.target.value }))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none cursor-pointer"
@@ -1939,7 +1939,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                     </label>
                     <div className="relative">
                       <MapPin className="w-4 h-4 absolute left-3 top-2.5 text-rose-600 dark:text-rose-400" />
-                      <input
+                      <input aria-label="Physical Site Location / Berth / Coordinates"
                         type="text"
                         placeholder="e.g. Sohar Port Industrial Zone, Quay 4, Berth 12 (24.498° N, 56.634° E)"
                         value={formData.location}
@@ -1959,7 +1959,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Notice to Proceed (NTP) / Start Date <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <input
+                      <input aria-label="Notice to Proceed (NTP) / Start Date"
                         type="date"
                         value={formData.startDate}
                         onChange={e => setFormData(prev => ({ ...prev, startDate: e.target.value }))}
@@ -1976,7 +1976,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Target Contractual Completion Date <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <input
+                      <input aria-label="Target Contractual Completion Date"
                         type="date"
                         value={formData.targetCompletionDate}
                         onChange={e => setFormData(prev => ({ ...prev, targetCompletionDate: e.target.value }))}
@@ -2028,7 +2028,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Approved Total Baseline Cost Budget <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
-                      <input
+                      <input aria-label="Approved Total Baseline Cost Budget"
                         type="number"
                         min="0"
                         step="1000"
@@ -2047,7 +2047,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Standard Retention Rate Withheld (%)
                       </label>
-                      <input
+                      <input aria-label="Standard Retention Rate Withheld (%)"
                         type="number"
                         min="0"
                         max="30"
@@ -2149,7 +2149,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
               <div className="flex items-start justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/80 px-2.5 py-0.5 rounded border border-purple-200 dark:border-purple-800">
+                    <span className="font-mono text-xs font-bold text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/80 px-2.5 py-0.5 rounded border border-purple-200 dark:border-purple-800">
                       {drawerProject.projectCode}
                     </span>
                     {renderStatusBadge(drawerProject.status)}
@@ -2161,7 +2161,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                   </p>
                 </div>
 
-                <button
+                <button aria-label="Close"
                   onClick={() => setShow360Drawer(false)}
                   className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 >

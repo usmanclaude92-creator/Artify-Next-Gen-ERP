@@ -427,7 +427,7 @@ export const MasterDataManagementView: React.FC<{ activeTab?: string }> = ({ act
         <div className="space-y-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Target Entity Domain</label>
-            <select
+            <select aria-label="Target Entity Domain"
               value={dupForm.entity}
               onChange={e => setDupForm({ ...dupForm, entity: e.target.value })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
@@ -441,7 +441,7 @@ export const MasterDataManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Rule Name *</label>
-            <input
+            <input aria-label="Rule Name"
               type="text"
               required
               value={dupForm.ruleName}
@@ -453,7 +453,7 @@ export const MasterDataManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Similarity Threshold (%)</label>
-            <input
+            <input aria-label="Similarity Threshold (%)"
               type="number"
               value={dupForm.thresholdScore}
               onChange={e => setDupForm({ ...dupForm, thresholdScore: Number(e.target.value) })}
@@ -463,7 +463,7 @@ export const MasterDataManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Collision Action</label>
-            <select
+            <select aria-label="Collision Action"
               value={dupForm.action}
               onChange={e => setDupForm({ ...dupForm, action: e.target.value as typeof dupForm.action })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
@@ -488,7 +488,7 @@ export const MasterDataManagementView: React.FC<{ activeTab?: string }> = ({ act
         <div className="space-y-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Master Entity Domain</label>
-            <input
+            <input aria-label="Master Entity Domain"
               type="text"
               value={valForm.entity}
               onChange={e => setValForm({ ...valForm, entity: e.target.value })}
@@ -498,7 +498,7 @@ export const MasterDataManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Field Name *</label>
-            <input
+            <input aria-label="Field Name"
               type="text"
               required
               value={valForm.fieldName}
@@ -510,7 +510,7 @@ export const MasterDataManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Regex Expression *</label>
-            <input
+            <input aria-label="Regex Expression"
               type="text"
               required
               value={valForm.ruleExpression}
@@ -522,7 +522,7 @@ export const MasterDataManagementView: React.FC<{ activeTab?: string }> = ({ act
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Custom Error Message *</label>
-            <input
+            <input aria-label="Custom Error Message"
               type="text"
               required
               value={valForm.errorMessage}

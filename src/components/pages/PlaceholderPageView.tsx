@@ -116,7 +116,7 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
               }`}
             >
               <Star
-                className={`w-4 h-4 ${isFavorite ? 'text-amber-500 dark:text-amber-400 fill-amber-400' : 'text-slate-400'}`}
+                className={`w-4 h-4 ${isFavorite ? 'text-amber-700 dark:text-amber-400 fill-amber-400' : 'text-slate-500'}`}
               />
               <span>{isFavorite ? 'Favorited' : 'Add to Favorites'}</span>
             </button>
@@ -175,7 +175,7 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
               <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded">
                 STATUS: DRAFT (UNPOSTED)
               </span>
-              <span className="text-xs text-slate-400">Voucher Ref #ART-2026-9902</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Voucher Ref #ART-2026-9902</span>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
@@ -191,7 +191,7 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
               <button
                 disabled={!hasPermission('APPROVE')}
                 onClick={() => triggerAction('Submit for Executive Approval')}
-                className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs"
+                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Submit Approval</span>
@@ -228,14 +228,14 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
 
           {/* Form Header Fields */}
           <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-800">
               Voucher Header & Organization Scope
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
               <div>
                 <label className="block text-slate-500 dark:text-slate-400 font-medium mb-1">Company Entity</label>
-                <input
+                <input aria-label="Company Entity"
                   type="text"
                   readOnly
                   value="Artify Global Holding Co. (HOLD-01)"
@@ -245,7 +245,7 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
 
               <div>
                 <label className="block text-slate-500 dark:text-slate-400 font-medium mb-1">Operating Branch / Yard</label>
-                <input
+                <input aria-label="Operating Branch / Yard"
                   type="text"
                   readOnly
                   value="Muscat Global HQ (MCT-HQ)"
@@ -255,7 +255,7 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
 
               <div>
                 <label className="block text-slate-500 dark:text-slate-400 font-medium mb-1">Accounting / Posting Date</label>
-                <input
+                <input aria-label="Accounting / Posting Date"
                   type="date"
                   defaultValue="2026-08-20"
                   className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 font-semibold"
@@ -264,7 +264,7 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
 
               <div>
                 <label className="block text-slate-500 dark:text-slate-400 font-medium mb-1">Base Currency</label>
-                <input
+                <input aria-label="Base Currency"
                   type="text"
                   readOnly
                   value="OMR (Omani Rial) • Rate: 1.0000"
@@ -277,7 +277,7 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
           {/* Line Item Table */}
           <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xs space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Transaction Line Items & Ledger Allocation
               </h2>
               <button
@@ -303,30 +303,30 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td className="py-2.5 px-3 font-mono font-bold text-slate-400">01</td>
+                    <td className="py-2.5 px-3 font-mono font-bold text-slate-500 dark:text-slate-400">01</td>
                     <td className="py-2.5 px-3">
                       <p className="font-semibold text-slate-900 dark:text-slate-100">11040 — Trade Operations Clearing</p>
-                      <p className="text-[11px] text-slate-400">Batch delivery ref #BD-991</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Batch delivery ref #BD-991</p>
                     </td>
                     <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-400">CC-MCT-OPS</td>
                     <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-slate-100">
                       14,500.000
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-400">-</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400">-</td>
                     <td className="py-2.5 px-3 font-mono text-emerald-600 dark:text-emerald-400">VAT-5% (Standard)</td>
                   </tr>
                   <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td className="py-2.5 px-3 font-mono font-bold text-slate-400">02</td>
+                    <td className="py-2.5 px-3 font-mono font-bold text-slate-500 dark:text-slate-400">02</td>
                     <td className="py-2.5 px-3">
                       <p className="font-semibold text-slate-900 dark:text-slate-100">21010 — Accounts Payable Vendor Control</p>
-                      <p className="text-[11px] text-slate-400">Al-Maha Steel Mills LLC</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Al-Maha Steel Mills LLC</p>
                     </td>
                     <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-400">CC-CORP-FIN</td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-400">-</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400">-</td>
                     <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-slate-100">
                       14,500.000
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-slate-400">EXEMPT</td>
+                    <td className="py-2.5 px-3 font-mono text-slate-500 dark:text-slate-400">EXEMPT</td>
                   </tr>
                 </tbody>
                 <tfoot>
@@ -364,52 +364,52 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-500/30">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-500/30">
                   Step 1: Originator
                 </span>
                 <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 mt-2">Data Entry & Submission</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Initiator verifies invoices, attachments, and purchase orders.</p>
               </div>
-              <span className="text-xs text-slate-400 mt-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+              <span className="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-2 border-t border-slate-200 dark:border-slate-700">
                 Required Role: <strong>CREATE</strong>
               </span>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-500/30">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-500/30">
                   Step 2: Department Head
                 </span>
                 <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 mt-2">Operational Verification</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Confirms project delivery, receipt note, and budget availability.</p>
               </div>
-              <span className="text-xs text-slate-400 mt-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+              <span className="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-2 border-t border-slate-200 dark:border-slate-700">
                 Required Role: <strong>EDIT / APPROVE</strong>
               </span>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-500/30">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-500/30">
                   Step 3: Executive CFO
                 </span>
                 <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 mt-2">Financial Authorization</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Dual digital certificate signature required for amounts &gt;OMR 25,000.</p>
               </div>
-              <span className="text-xs text-slate-400 mt-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+              <span className="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-2 border-t border-slate-200 dark:border-slate-700">
                 Required Role: <strong>APPROVE</strong>
               </span>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-500/30">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-500/30">
                   Step 4: System GL Post
                 </span>
                 <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 mt-2">Immutable GL Commit</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Automatic journal entry posted to general ledger with cryptographic hash.</p>
               </div>
-              <span className="text-xs text-slate-400 mt-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+              <span className="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-2 border-t border-slate-200 dark:border-slate-700">
                 Required Role: <strong>POST</strong>
               </span>
             </div>

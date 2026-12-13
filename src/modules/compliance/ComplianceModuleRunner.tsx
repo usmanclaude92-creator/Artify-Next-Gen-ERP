@@ -190,7 +190,7 @@ const InnerComplianceRunner: React.FC<ComplianceModuleRunnerProps> = ({
         <div className="relative z-10 flex flex-col justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="flex items-center gap-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-500/30">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs font-semibold border border-emerald-500/30">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Module 17 • Governance, Risk & Compliance (GRC)</span>
               </div>

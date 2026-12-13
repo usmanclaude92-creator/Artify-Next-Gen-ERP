@@ -42,7 +42,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[11px] font-mono font-bold border border-indigo-400/30">
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-800 dark:text-indigo-300 text-[11px] font-mono font-bold border border-indigo-400/30">
                 ARTIFY ENTERPRISE CORE
               </span>
               <span className="text-slate-600 dark:text-slate-400 text-xs">• FY 2026 Consolidated View</span>
@@ -76,7 +76,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Group Revenue (YTD)</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
@@ -86,14 +86,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <ArrowUpRight className="w-3 h-3" /> +14.2%
             </span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">vs OMR 24.9M budget target</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">vs OMR 24.9M budget target</p>
         </div>
 
         {/* Card 2 */}
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Operating Expenses</span>
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
@@ -103,14 +103,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <ArrowDownRight className="w-3 h-3" /> -2.4%
             </span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">Operating margin: 30.3%</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Operating margin: 30.3%</p>
         </div>
 
         {/* Card 3 */}
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Liquid Treasury & Cash</span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center">
               <Building2 className="w-4 h-4" />
             </div>
           </div>
@@ -118,14 +118,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <span className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">OMR 8.63M</span>
             <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">8 Banks</span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">Automated daily balance sweep</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Automated daily balance sweep</p>
         </div>
 
         {/* Card 4 */}
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Project Backlog (EPC)</span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
               <HardHat className="w-4 h-4" />
             </div>
           </div>
@@ -133,7 +133,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <span className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">OMR 84.20M</span>
             <span className="text-xs font-bold text-amber-600 dark:text-amber-400">14 Sites</span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">Average CPI: 1.04 • SPI: 0.98</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Average CPI: 1.04 • SPI: 0.98</p>
         </div>
       </div>
 
@@ -143,7 +143,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-2xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 flex items-center justify-center">
                 <Sparkles className="w-4 h-4" />
               </div>
               <h2 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -231,7 +231,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
                 <h2 className="font-bold text-sm text-slate-900 dark:text-slate-100">Executive Action Queue</h2>
@@ -316,7 +316,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span>Signed as: <strong className="text-slate-700 dark:text-slate-300">{activeRole.title}</strong></span>
             <Clock className="w-3.5 h-3.5" />
           </div>
@@ -354,10 +354,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 group-hover:bg-indigo-600 group-hover:text-white text-indigo-600 dark:text-indigo-400 flex items-center justify-center transition-colors">
+                    <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 dark:text-indigo-400 flex items-center justify-center transition-colors">
                       <IconRenderer name={mod.icon} className="w-4 h-4" />
                     </div>
-                    <span className="font-mono text-xs font-bold text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                    <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                       {mod.code}
                     </span>
                   </div>
@@ -371,10 +371,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
 
                 <div className="mt-4 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-slate-400 font-medium">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                     {mod.functionalAreas.length} Functional Areas
                   </span>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all" />
+                  <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all" />
                 </div>
               </div>
             );

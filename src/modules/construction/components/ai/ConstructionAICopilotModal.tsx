@@ -90,13 +90,13 @@ export const ConstructionAICopilotModal: React.FC<Props> = ({ isOpen, onClose })
                   AI Active
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Context: {selectedContract?.contractNumber} • {selectedContract?.title}
               </p>
             </div>
           </div>
 
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800">
+          <button aria-label="Close" onClick={onClose} className="p-2 text-slate-500 dark:text-slate-400 hover:text-white rounded-xl hover:bg-slate-800">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -131,19 +131,19 @@ export const ConstructionAICopilotModal: React.FC<Props> = ({ isOpen, onClose })
               className={`flex gap-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               {msg.sender === 'ai' && (
-                <div className="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-700 dark:text-orange-500 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-800 dark:text-orange-500 flex items-center justify-center shrink-0 mt-0.5">
                   <Bot className="w-4 h-4" />
                 </div>
               )}
               <div
                 className={`p-4 rounded-2xl max-w-[85%] leading-relaxed ${
                   msg.sender === 'user'
-                    ? 'bg-orange-500 text-white rounded-br-none shadow-md'
+                    ? 'bg-orange-600 text-white rounded-br-none shadow-md'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-bl-none border border-slate-200 dark:border-slate-700'
                 }`}
               >
                 <div className="whitespace-pre-line">{msg.text}</div>
-                <span className={`block text-[10px] mt-2 ${msg.sender === 'user' ? 'text-orange-100' : 'text-slate-400'}`}>
+                <span className={`block text-[10px] mt-2 ${msg.sender === 'user' ? 'text-orange-100' : 'text-slate-500 dark:text-slate-400'}`}>
                   {msg.time}
                 </span>
               </div>
@@ -152,7 +152,7 @@ export const ConstructionAICopilotModal: React.FC<Props> = ({ isOpen, onClose })
 
           {isAnalyzing && (
             <div className="flex gap-3 items-center text-slate-600 dark:text-slate-400 text-xs italic">
-              <div className="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-700 dark:text-orange-500 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-800 dark:text-orange-500 flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4 animate-spin" />
               </div>
               <span>Copilot is parsing contract terms, IPC valuations & delay curves...</span>
@@ -170,10 +170,10 @@ export const ConstructionAICopilotModal: React.FC<Props> = ({ isOpen, onClose })
             onKeyDown={e => e.key === 'Enter' && handleSend()}
             className="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500"
           />
-          <button
+          <button aria-label="Send"
             onClick={() => handleSend()}
             disabled={!inputQuery.trim()}
-            className="p-3 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white rounded-2xl shadow-lg transition-all"
+            className="p-3 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white rounded-2xl shadow-lg transition-all"
           >
             <Send className="w-4 h-4" />
           </button>

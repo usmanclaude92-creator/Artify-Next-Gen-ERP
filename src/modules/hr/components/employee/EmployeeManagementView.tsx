@@ -205,7 +205,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 <Filter className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                 <span>Department:</span>
               </div>
-              <select
+              <select aria-label="Department filter"
                 value={departmentFilter}
                 onChange={e => setDepartmentFilter(e.target.value)}
                 className="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
@@ -238,7 +238,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                       <div>
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">{emp.fullName}</h4>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
+                          <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
                             {emp.employeeCode}
                           </span>
                           <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">{emp.jobGrade}</span>
@@ -248,7 +248,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
 
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                       emp.status === 'ACTIVE'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                         : emp.status === 'PROBATION'
                         ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                         : 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20'
@@ -360,10 +360,10 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                         <td className="py-3 px-3">
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                             doc.status === 'VALID'
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                               : doc.status === 'EXPIRING_SOON'
                               ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
-                              : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
+                              : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
                           }`}>
                             {doc.status}
                           </span>
@@ -507,14 +507,14 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
               <div key={ctr.id} className="p-4 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-3">
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                    <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                       {ctr.contractNumber}
                     </span>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1.5">{ctr.employeeName}</h4>
                   </div>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                     ctr.status === 'ACTIVE'
-                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                       : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                   }`}>
                     {ctr.status}
@@ -571,7 +571,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{selectedEmployee.fullName}</h2>
-                    <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                    <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
                       {selectedEmployee.employeeCode}
                     </span>
                   </div>
@@ -579,7 +579,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 </div>
               </div>
 
-              <button
+              <button aria-label="Close"
                 onClick={() => setSelectedEmployee(null)}
                 className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all"
               >
@@ -698,7 +698,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 <Users className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 Add New Employee Master Record
               </h3>
-              <button onClick={() => setShowAddModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setShowAddModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -707,7 +707,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">First Name *</label>
-                  <input
+                  <input aria-label="First Name"
                     type="text"
                     required
                     value={newEmpForm.firstName}
@@ -717,7 +717,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Last Name *</label>
-                  <input
+                  <input aria-label="Last Name"
                     type="text"
                     required
                     value={newEmpForm.lastName}
@@ -727,7 +727,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Corporate Email *</label>
-                  <input
+                  <input aria-label="Corporate Email"
                     type="email"
                     required
                     value={newEmpForm.email}
@@ -737,7 +737,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Mobile Phone *</label>
-                  <input
+                  <input aria-label="Mobile Phone"
                     type="text"
                     required
                     value={newEmpForm.phone}
@@ -747,7 +747,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Department *</label>
-                  <select
+                  <select aria-label="Department"
                     value={newEmpForm.department}
                     onChange={e => setNewEmpForm({ ...newEmpForm, department: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
@@ -764,7 +764,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Designation / Title *</label>
-                  <input
+                  <input aria-label="Designation / Title"
                     type="text"
                     required
                     placeholder="e.g. Lead Process Engineer"
@@ -775,7 +775,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Job Grade *</label>
-                  <select
+                  <select aria-label="Job Grade"
                     value={newEmpForm.jobGrade}
                     onChange={e => setNewEmpForm({ ...newEmpForm, jobGrade: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
@@ -790,7 +790,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Basic Monthly Salary (AED) *</label>
-                  <input
+                  <input aria-label="Basic Monthly Salary (AED)"
                     type="number"
                     required
                     value={newEmpForm.basicSalary}
@@ -829,7 +829,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 <Upload className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 Upload Employee Document
               </h3>
-              <button onClick={() => setShowDocModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setShowDocModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -857,7 +857,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
             >
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Select Employee</label>
-                <select className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white">
+                <select aria-label="Select Employee" className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white">
                   {employees.map(e => (
                     <option key={e.id} value={e.id}>{e.fullName} ({e.employeeCode})</option>
                   ))}
@@ -866,7 +866,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Document Category</label>
-                <select className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white">
+                <select aria-label="Document Category" className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white">
                   <option value="PASSPORT">Passport</option>
                   <option value="VISA_WORK_PERMIT">Residence Visa / Work Permit</option>
                   <option value="LABOR_CARD">National Labor Card</option>

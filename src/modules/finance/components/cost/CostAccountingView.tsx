@@ -52,7 +52,7 @@ export const CostAccountingView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-800 dark:text-teal-400 text-xs font-semibold uppercase tracking-wider">
             <PieChart className="w-3.5 h-3.5" />
             Module 16.07 — Cost & Management Accounting
           </div>
@@ -131,7 +131,7 @@ export const CostAccountingView: React.FC = () => {
                 className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:border-teal-500/50 transition-all space-y-4"
               >
                 <div className="flex justify-between items-start">
-                  <div className="p-3 rounded-2xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                  <div className="p-3 rounded-2xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                     <PieChart className="w-5 h-5" />
                   </div>
                   <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-500/30">
@@ -151,7 +151,7 @@ export const CostAccountingView: React.FC = () => {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400 font-sans">Direct Production Costs:</span>
-                    <span className="text-red-600 dark:text-red-500">- {formatMoney(pc.directCosts, currency)}</span>
+                    <span className="text-red-600 dark:text-red-400">- {formatMoney(pc.directCosts, currency)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400 font-sans">Allocated HQ Overhead:</span>

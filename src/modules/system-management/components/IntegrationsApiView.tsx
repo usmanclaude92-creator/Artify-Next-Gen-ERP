@@ -349,7 +349,7 @@ export const IntegrationsApiView: React.FC<{ activeTab?: string }> = ({ activeTa
         <div className="space-y-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Application / Client Name *</label>
-            <input
+            <input aria-label="Application / Client Name"
               type="text"
               required
               value={clientForm.name}
@@ -361,7 +361,7 @@ export const IntegrationsApiView: React.FC<{ activeTab?: string }> = ({ activeTa
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Rate Limit (Requests / Minute)</label>
-            <input
+            <input aria-label="Rate Limit (Requests / Minute)"
               type="number"
               value={clientForm.rateLimitPerMinute}
               onChange={e => setClientForm({ ...clientForm, rateLimitPerMinute: Number(e.target.value) })}

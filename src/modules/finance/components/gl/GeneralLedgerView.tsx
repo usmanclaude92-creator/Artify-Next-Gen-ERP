@@ -139,7 +139,7 @@ export const GeneralLedgerView: React.FC = () => {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative overflow-hidden isolate">
 <BrandWatermark variant="tile" />
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
             <BookOpen className="w-3.5 h-3.5" />
             Module 16.01 — General Ledger (GL)
           </div>
@@ -233,7 +233,7 @@ export const GeneralLedgerView: React.FC = () => {
               >
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-mono font-bold text-xs">
+                    <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-mono font-bold text-xs">
                       {jv.voucherNumber}
                     </div>
                     <div>
@@ -261,8 +261,8 @@ export const GeneralLedgerView: React.FC = () => {
                     <span
                       className={`text-xs font-semibold px-3 py-1 rounded-full ${
                         jv.status === 'POSTED'
-                          ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
-                          : 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                          : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
                       }`}
                     >
                       {jv.status}
@@ -407,7 +407,7 @@ export const GeneralLedgerView: React.FC = () => {
               searchable: false,
               className: 'text-right',
               accessor: acc => (
-                <span className={`font-mono font-bold ${acc.closingBalance < 0 ? 'text-red-500 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                <span className={`font-mono font-bold ${acc.closingBalance < 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                   {formatMoney(acc.closingBalance, currency)}
                 </span>
               )
@@ -429,7 +429,7 @@ export const GeneralLedgerView: React.FC = () => {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-sm text-slate-900 dark:text-white">{rj.title}</span>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
                         {rj.frequency}
                       </span>
                     </div>
@@ -468,7 +468,7 @@ export const GeneralLedgerView: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex items-center gap-3">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Select General Ledger Account:</label>
-              <select
+              <select aria-label="Select General Ledger Account"
                 value={selectedAccountId}
                 onChange={e => setSelectedAccountId(e.target.value)}
                 className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500"
@@ -543,7 +543,7 @@ export const GeneralLedgerView: React.FC = () => {
                       <td className="py-2.5 px-3 text-right text-slate-900 dark:text-white font-bold">{tx.debit > 0 ? formatAmount(tx.debit) : '-'}</td>
                       <td className="py-2.5 px-3 text-right text-slate-900 dark:text-white font-bold">{tx.credit > 0 ? formatAmount(tx.credit) : '-'}</td>
                       <td className="py-2.5 px-3 text-center font-sans">
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
                           {tx.status}
                         </span>
                       </td>
@@ -572,7 +572,7 @@ export const GeneralLedgerView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="font-semibold block mb-1">Voucher Type</label>
-                  <select
+                  <select aria-label="Voucher Type"
                     value={voucherType}
                     onChange={e => setVoucherType(e.target.value as typeof voucherType)}
                     className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
@@ -586,7 +586,7 @@ export const GeneralLedgerView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Reference Number</label>
-                  <input
+                  <input aria-label="Reference Number"
                     type="text"
                     required
                     placeholder="e.g. ADJ-MAR-2026"
@@ -597,7 +597,7 @@ export const GeneralLedgerView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Narration</label>
-                  <input
+                  <input aria-label="Narration"
                     type="text"
                     required
                     placeholder="Explain business justification..."
@@ -625,7 +625,7 @@ export const GeneralLedgerView: React.FC = () => {
                   {lines.map((line, idx) => (
                     <div key={idx} className="grid grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
                       <div className="col-span-4">
-                        <select
+                        <select aria-label="Account code"
                           value={line.accountCode}
                           onChange={e => {
                             const val = e.target.value;
@@ -678,7 +678,7 @@ export const GeneralLedgerView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleRemoveLine(idx)}
-                          className="text-red-600 dark:text-red-500 hover:text-red-700 dark:hover:text-red-300 text-sm font-bold"
+                          className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-sm font-bold"
                         >
                           ✕
                         </button>

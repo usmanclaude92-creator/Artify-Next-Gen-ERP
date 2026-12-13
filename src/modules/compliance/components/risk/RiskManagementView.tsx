@@ -240,7 +240,7 @@ export const RiskManagementView: React.FC = () => {
               />
             </div>
             <div>
-              <select
+              <select aria-label="Category"
                 value={selectedCategory}
                 onChange={e => setSelectedCategory(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500"
@@ -408,7 +408,7 @@ export const RiskManagementView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Add Enterprise Risk Assessment</h3>
-              <button onClick={() => setIsAddRiskOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setIsAddRiskOpen(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -417,7 +417,7 @@ export const RiskManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Risk Code *</label>
-                  <input
+                  <input aria-label="Risk Code"
                     type="text"
                     required
                     placeholder="e.g. RSK-FIN-05"
@@ -428,7 +428,7 @@ export const RiskManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={riskForm.category}
                     onChange={e => setRiskForm({ ...riskForm, category: e.target.value as typeof riskForm.category })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
@@ -444,7 +444,7 @@ export const RiskManagementView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Risk Title *</label>
-                <input
+                <input aria-label="Risk Title"
                   type="text"
                   required
                   placeholder="e.g. Foreign Exchange Exposure on Euro Equipment Imports"
@@ -456,7 +456,7 @@ export const RiskManagementView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Risk Description</label>
-                <textarea
+                <textarea aria-label="Risk Description"
                   rows={2}
                   value={riskForm.description}
                   onChange={e => setRiskForm({ ...riskForm, description: e.target.value })}
@@ -467,7 +467,7 @@ export const RiskManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Risk Owner *</label>
-                  <input
+                  <input aria-label="Risk Owner"
                     type="text"
                     required
                     placeholder="e.g. Zaid Al-Habsi"
@@ -478,7 +478,7 @@ export const RiskManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Estimated Financial Exposure (OMR)</label>
-                  <input
+                  <input aria-label="Estimated Financial Exposure (OMR)"
                     type="number"
                     value={riskForm.financialExposureOMR}
                     onChange={e => setRiskForm({ ...riskForm, financialExposureOMR: parseFloat(e.target.value) || 0 })}
@@ -492,8 +492,8 @@ export const RiskManagementView: React.FC = () => {
                 <strong className="text-xs font-bold text-slate-800 block">Inherent Risk (Pre-Controls)</strong>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">Likelihood (1 - 5)</label>
-                    <input
+                    <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Likelihood (1 - 5)</label>
+                    <input aria-label="Likelihood (1 - 5)"
                       type="number"
                       min="1"
                       max="5"
@@ -503,8 +503,8 @@ export const RiskManagementView: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">Impact (1 - 5)</label>
-                    <input
+                    <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Impact (1 - 5)</label>
+                    <input aria-label="Impact (1 - 5)"
                       type="number"
                       min="1"
                       max="5"
@@ -522,7 +522,7 @@ export const RiskManagementView: React.FC = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] text-emerald-700 mb-1">Residual Likelihood (1 - 5)</label>
-                    <input
+                    <input aria-label="Residual Likelihood (1 - 5)"
                       type="number"
                       min="1"
                       max="5"
@@ -533,7 +533,7 @@ export const RiskManagementView: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-[11px] text-emerald-700 mb-1">Residual Impact (1 - 5)</label>
-                    <input
+                    <input aria-label="Residual Impact (1 - 5)"
                       type="number"
                       min="1"
                       max="5"
@@ -547,7 +547,7 @@ export const RiskManagementView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Mitigation Action Plan</label>
-                <textarea
+                <textarea aria-label="Mitigation Action Plan"
                   rows={2}
                   placeholder="Specific operational steps and internal controls implemented..."
                   value={riskForm.mitigationPlanSummary}

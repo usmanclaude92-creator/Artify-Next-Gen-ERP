@@ -237,7 +237,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
       {/* Tab 1: Travel Requests */}
       {activeTab === 'travel' && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -376,7 +376,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
       {/* Tab 3: Vehicle Bookings */}
       {activeTab === 'bookings' && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -425,7 +425,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
             <form onSubmit={handleCreateTravel} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Traveler Name</label>
-                <input
+                <input aria-label="Traveler Name"
                   type="text"
                   required
                   value={travelerName}
@@ -437,7 +437,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Destination City</label>
-                  <input
+                  <input aria-label="Destination City"
                     type="text"
                     required
                     value={destinationCity}
@@ -447,7 +447,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Country</label>
-                  <input
+                  <input aria-label="Country"
                     type="text"
                     required
                     value={destinationCountry}
@@ -460,7 +460,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Departure Date</label>
-                  <input
+                  <input aria-label="Departure Date"
                     type="date"
                     required
                     value={departureDate}
@@ -470,7 +470,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Return Date</label>
-                  <input
+                  <input aria-label="Return Date"
                     type="date"
                     required
                     value={returnDate}
@@ -482,7 +482,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Purpose of Mission</label>
-                <textarea
+                <textarea aria-label="Purpose of Mission"
                   rows={2}
                   required
                   value={travelPurpose}
@@ -494,7 +494,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Flight (OMR)</label>
-                  <input
+                  <input aria-label="Flight (OMR)"
                     type="number"
                     value={flightCost}
                     onChange={e => setFlightCost(Number(e.target.value))}
@@ -503,7 +503,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Hotel (OMR)</label>
-                  <input
+                  <input aria-label="Hotel (OMR)"
                     type="number"
                     value={hotelCost}
                     onChange={e => setHotelCost(Number(e.target.value))}
@@ -512,7 +512,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Per Diem (OMR)</label>
-                  <input
+                  <input aria-label="Per Diem (OMR)"
                     type="number"
                     value={perDiem}
                     onChange={e => setPerDiem(Number(e.target.value))}
@@ -556,7 +556,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
             <form onSubmit={handleCreateBooking} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Mission Purpose</label>
-                <input
+                <input aria-label="Mission Purpose"
                   type="text"
                   required
                   value={bookingPurpose}
@@ -568,7 +568,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Select Available Fleet Vehicle</label>
-                <select
+                <select aria-label="Select Available Fleet Vehicle"
                   value={selectedVehicle}
                   onChange={e => setSelectedVehicle(e.target.value)}
                   className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -584,7 +584,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Pickup Location</label>
-                  <input
+                  <input aria-label="Pickup Location"
                     type="text"
                     required
                     value={pickupLoc}
@@ -594,7 +594,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Dropoff Location</label>
-                  <input
+                  <input aria-label="Dropoff Location"
                     type="text"
                     required
                     value={dropoffLoc}
@@ -607,7 +607,7 @@ export const TravelTransportationView: React.FC<TravelTransportationViewProps> =
               <div className="grid grid-cols-2 gap-3 items-center">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Trip Date</label>
-                  <input
+                  <input aria-label="Trip Date"
                     type="date"
                     required
                     value={tripDate}

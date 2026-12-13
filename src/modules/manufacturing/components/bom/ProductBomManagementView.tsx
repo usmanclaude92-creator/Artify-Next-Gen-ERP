@@ -147,7 +147,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold rounded-lg shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" />
             Create New BOM
@@ -239,7 +239,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                   <h4 className="text-xs font-semibold text-slate-900 dark:text-white mt-1 line-clamp-1">{bom.productName}</h4>
                   <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 mt-2">
                     <span>{bom.components.length} Components • {bom.routingSteps.length} Ops</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatOMR(bom.totalStandardCostOMR)}</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatOMR(bom.totalStandardCostOMR)}</span>
                   </div>
                 </div>
               ))}
@@ -255,7 +255,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-bold text-slate-900 dark:text-white">{selectedBom.productName}</h3>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
                         {selectedBom.status}
                       </span>
                     </div>
@@ -319,7 +319,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                               <div className="font-semibold text-slate-900 dark:text-white">{comp.itemName}</div>
                               <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">{comp.itemCode}</span>
                               {comp.isSubAssembly && (
-                                <span className="ml-2 px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-700 dark:text-purple-300 text-[9px] font-bold">
+                                <span className="ml-2 px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-800 dark:text-purple-300 text-[9px] font-bold">
                                   Sub-Assembly
                                 </span>
                               )}
@@ -401,7 +401,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                     Trim Material Upgrade to Inconel 625 Cladding for Sour Gas H2S
                   </h4>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
                   APPROVED & ACTIVE (v2.2)
                 </span>
               </div>
@@ -568,7 +568,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
             <form onSubmit={handleCreateBom} className="space-y-3 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">BOM Code *</label>
-                <input
+                <input aria-label="BOM Code"
                   type="text"
                   required
                   placeholder="e.g. BOM-FLG-WN-004"
@@ -581,7 +581,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Product SKU *</label>
-                  <input
+                  <input aria-label="Product SKU"
                     type="text"
                     required
                     placeholder="e.g. FG-FLANGE-10IN"
@@ -592,7 +592,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Version</label>
-                  <input
+                  <input aria-label="Version"
                     type="text"
                     value={newVersion}
                     onChange={(e) => setNewVersion(e.target.value)}
@@ -603,7 +603,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Product Name *</label>
-                <input
+                <input aria-label="Product Name"
                   type="text"
                   required
                   placeholder="e.g. 10in Weld Neck Flange ANSI 600"
@@ -615,7 +615,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Description</label>
-                <textarea
+                <textarea aria-label="Description"
                   rows={2}
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
@@ -633,7 +633,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-lg"
+                  className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg"
                 >
                   Save BOM Formula
                 </button>

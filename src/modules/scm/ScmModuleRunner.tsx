@@ -104,7 +104,7 @@ const ScmRunnerInner: React.FC<ScmModuleRunnerProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800 tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 tracking-wider">
                   MODULE 12
                 </span>
                 <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">{module.phase}</span>

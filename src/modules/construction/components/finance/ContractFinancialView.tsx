@@ -61,7 +61,7 @@ export const ContractFinancialView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
             <DollarSign className="w-3.5 h-3.5" />
             Module 15.05 — Contract Financial Management
           </div>
@@ -87,7 +87,7 @@ export const ContractFinancialView: React.FC = () => {
             onClick={() => setActiveTab('profitability')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'profitability'
-                ? 'bg-emerald-500 text-white shadow-md'
+                ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -97,7 +97,7 @@ export const ContractFinancialView: React.FC = () => {
             onClick={() => setActiveTab('costing-evm')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'costing-evm'
-                ? 'bg-emerald-500 text-white shadow-md'
+                ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -107,7 +107,7 @@ export const ContractFinancialView: React.FC = () => {
             onClick={() => setActiveTab('retention')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'retention'
-                ? 'bg-emerald-500 text-white shadow-md'
+                ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -117,7 +117,7 @@ export const ContractFinancialView: React.FC = () => {
             onClick={() => setActiveTab('advance-recovery')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'advance-recovery'
-                ? 'bg-emerald-500 text-white shadow-md'
+                ? 'bg-emerald-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >

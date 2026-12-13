@@ -130,7 +130,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-800/40">
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-800/40">
               07.04
             </span>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">Stock Returns & QC Inspection Workbench</h2>
@@ -297,7 +297,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                <div className="p-2 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
@@ -325,7 +325,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Lead QC Inspector</label>
-                <input
+                <input aria-label="Lead QC Inspector"
                   type="text"
                   required
                   value={qcInspector}
@@ -336,7 +336,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">QC Disposition Routing Decision</label>
-                <select
+                <select aria-label="QC Disposition Routing Decision"
                   value={qcDisposition}
                   onChange={(e) => setQcDisposition(e.target.value as ReturnDisposition)}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium"
@@ -350,7 +350,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Laboratory Findings & Inspection Notes</label>
-                <textarea
+                <textarea aria-label="Laboratory Findings & Inspection Notes"
                   rows={3}
                   required
                   value={qcNotes}
@@ -386,7 +386,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                <div className="p-2 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400">
                   <RotateCcw className="w-5 h-5" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Initiate Stock Return (RMA)</h3>
@@ -403,7 +403,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Return Class</label>
-                  <select
+                  <select aria-label="Return Class"
                     value={returnType}
                     onChange={(e) => setReturnType(e.target.value as ReturnType)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium"
@@ -414,7 +414,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Defect / Reason</label>
-                  <select
+                  <select aria-label="Defect / Reason"
                     value={returnReason}
                     onChange={(e) => setReturnReason(e.target.value as ReturnReason)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -429,7 +429,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Client / Vendor Organization</label>
-                <input
+                <input aria-label="Client / Vendor Organization"
                   type="text"
                   required
                   value={partnerName}
@@ -441,7 +441,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Reference Invoice / PO #</label>
-                  <input
+                  <input aria-label="Reference Invoice / PO #"
                     type="text"
                     required
                     value={refDocNumber}
@@ -451,7 +451,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Quarantine Receiving Facility</label>
-                  <select
+                  <select aria-label="Quarantine Receiving Facility"
                     value={warehouseId}
                     onChange={(e) => setWarehouseId(e.target.value)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -466,7 +466,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Material SKU</label>
-                  <select
+                  <select aria-label="Material SKU"
                     value={selectedSku}
                     onChange={(e) => setSelectedSku(e.target.value)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -478,7 +478,7 @@ export const StockReturnsView: React.FC<StockReturnsViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Returned Quantity</label>
-                  <input
+                  <input aria-label="Returned Quantity"
                     type="number"
                     required
                     value={returnQty}

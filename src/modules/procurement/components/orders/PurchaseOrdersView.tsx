@@ -540,7 +540,7 @@ export const PurchaseOrdersView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select Supplier</label>
-                  <select
+                  <select aria-label="Select Supplier"
                     value={selectedSupplierId}
                     onChange={(e) => setSelectedSupplierId(e.target.value)}
                     className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -554,7 +554,7 @@ export const PurchaseOrdersView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Promised Delivery Date</label>
-                  <input
+                  <input aria-label="Promised Delivery Date"
                     type="date"
                     required
                     value={poDeliveryDate}
@@ -567,7 +567,7 @@ export const PurchaseOrdersView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Incoterms</label>
-                  <input
+                  <input aria-label="Incoterms"
                     type="text"
                     value={poIncoterms}
                     onChange={(e) => setPoIncoterms(e.target.value)}
@@ -576,7 +576,7 @@ export const PurchaseOrdersView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Payment Terms</label>
-                  <input
+                  <input aria-label="Payment Terms"
                     type="text"
                     value={poPaymentTerms}
                     onChange={(e) => setPoPaymentTerms(e.target.value)}
@@ -587,7 +587,7 @@ export const PurchaseOrdersView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Delivery Destination</label>
-                <input
+                <input aria-label="Delivery Destination"
                   type="text"
                   value={poDeliveryAddr}
                   onChange={(e) => setPoDeliveryAddr(e.target.value)}
@@ -623,7 +623,7 @@ export const PurchaseOrdersView: React.FC = () => {
             <form onSubmit={handleCreateBlanketSubmit} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Agreement Title</label>
-                <input
+                <input aria-label="Agreement Title"
                   type="text"
                   required
                   value={blanketTitle}
@@ -634,7 +634,7 @@ export const PurchaseOrdersView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Contractor / Supplier</label>
-                <select
+                <select aria-label="Contractor / Supplier"
                   value={selectedSupplierId}
                   onChange={(e) => setSelectedSupplierId(e.target.value)}
                   className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -648,7 +648,7 @@ export const PurchaseOrdersView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Agreed Ceiling Limit (OMR)</label>
-                <input
+                <input aria-label="Agreed Ceiling Limit (OMR)"
                   type="number"
                   required
                   value={blanketCeiling}
@@ -691,7 +691,7 @@ export const PurchaseOrdersView: React.FC = () => {
             <form onSubmit={handleReleaseSubmit} className="space-y-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Release Amount (OMR)</label>
-                <input
+                <input aria-label="Release Amount (OMR)"
                   type="number"
                   required
                   max={targetBlanket.remainingAmount}
@@ -702,7 +702,7 @@ export const PurchaseOrdersView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Release Order Description / Lot</label>
-                <input
+                <input aria-label="Release Order Description / Lot"
                   type="text"
                   required
                   value={releaseDesc}

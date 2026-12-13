@@ -134,7 +134,7 @@ export const BOQManagementView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
             <List className="w-3.5 h-3.5" />
             Module 15.02 — BOQ Management
           </div>
@@ -165,7 +165,7 @@ export const BOQManagementView: React.FC = () => {
       {/* Summary KPI Ribbon */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
+          <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-700 dark:text-blue-400">
             <FileSpreadsheet className="w-6 h-6" />
           </div>
           <div>
@@ -177,7 +177,7 @@ export const BOQManagementView: React.FC = () => {
         </div>
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
+          <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-amber-700 dark:text-amber-400">
             <History className="w-6 h-6" />
           </div>
           <div>
@@ -189,7 +189,7 @@ export const BOQManagementView: React.FC = () => {
         </div>
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
             <TrendingUp className="w-6 h-6" />
           </div>
           <div>
@@ -208,7 +208,7 @@ export const BOQManagementView: React.FC = () => {
             onClick={() => setActiveTab('boq-items')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'boq-items'
-                ? 'bg-amber-500 text-white shadow-md'
+                ? 'bg-amber-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -218,7 +218,7 @@ export const BOQManagementView: React.FC = () => {
             onClick={() => setActiveTab('rate-analysis')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'rate-analysis'
-                ? 'bg-amber-500 text-white shadow-md'
+                ? 'bg-amber-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -228,7 +228,7 @@ export const BOQManagementView: React.FC = () => {
             onClick={() => setActiveTab('revisions')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'revisions'
-                ? 'bg-amber-500 text-white shadow-md'
+                ? 'bg-amber-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -238,7 +238,7 @@ export const BOQManagementView: React.FC = () => {
             onClick={() => setActiveTab('quantity-tracking')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'quantity-tracking'
-                ? 'bg-amber-500 text-white shadow-md'
+                ? 'bg-amber-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -247,7 +247,7 @@ export const BOQManagementView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <select
+          <select aria-label="Division"
             value={selectedDivision}
             onChange={e => setSelectedDivision(e.target.value)}
             className="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 font-medium"
@@ -274,7 +274,7 @@ export const BOQManagementView: React.FC = () => {
 
       {/* Tab 1: BOQ Items Table */}
       {activeTab === 'boq-items' && (
-        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" tabIndex={0}>
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-800">
               <tr>
@@ -347,7 +347,7 @@ export const BOQManagementView: React.FC = () => {
               </h4>
             </div>
             {selectedBoqItemForRate && (
-              <span className="text-base font-mono font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-3 py-1 rounded-xl">
+              <span className="text-base font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-3 py-1 rounded-xl">
                 {currency} {selectedBoqItemForRate.unitRate.toFixed(2)} / {selectedBoqItemForRate.unitOfMeasure}
               </span>
             )}
@@ -408,10 +408,10 @@ export const BOQManagementView: React.FC = () => {
             {boqRevisions.map(rev => (
               <div key={rev.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex justify-between items-start">
-                  <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-1 rounded">
+                  <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-1 rounded">
                     {rev.revisionCode}
                   </span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
                     {rev.status}
                   </span>
                 </div>
@@ -435,7 +435,7 @@ export const BOQManagementView: React.FC = () => {
 
       {/* Tab 4: Quantity Tracking */}
       {activeTab === 'quantity-tracking' && (
-        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" tabIndex={0}>
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-800">
               <tr>
@@ -471,11 +471,11 @@ export const BOQManagementView: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-4 text-center">
                       {isOverrun ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950 px-2 py-0.5 rounded">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950 px-2 py-0.5 rounded">
                           <AlertTriangle className="w-3 h-3" /> Overrun
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">
                           <CheckCircle2 className="w-3 h-3" /> Within Cap
                         </span>
                       )}
@@ -501,7 +501,7 @@ export const BOQManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">BOQ Item Code *</label>
-                  <input
+                  <input aria-label="BOQ Item Code"
                     type="text"
                     required
                     placeholder="e.g. 03.04.01"
@@ -512,7 +512,7 @@ export const BOQManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Division</label>
-                  <select
+                  <select aria-label="Division"
                     value={newDivision}
                     onChange={e => setNewDivision(e.target.value as BOQDivision)}
                     className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
@@ -531,7 +531,7 @@ export const BOQManagementView: React.FC = () => {
 
               <div>
                 <label className="block font-semibold mb-1">Item Description *</label>
-                <textarea
+                <textarea aria-label="Item Description"
                   rows={2}
                   required
                   placeholder="Detailed engineering specification of the work item..."
@@ -544,7 +544,7 @@ export const BOQManagementView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Unit of Measure</label>
-                  <input
+                  <input aria-label="Unit of Measure"
                     type="text"
                     value={newUnit}
                     onChange={e => setNewUnit(e.target.value)}
@@ -553,7 +553,7 @@ export const BOQManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Tender Qty</label>
-                  <input
+                  <input aria-label="Tender Qty"
                     type="number"
                     value={newTenderQty}
                     onChange={e => setNewTenderQty(Number(e.target.value))}
@@ -562,7 +562,7 @@ export const BOQManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Unit Rate ({currency})</label>
-                  <input
+                  <input aria-label="Unit Rate"
                     type="number"
                     value={newRate}
                     onChange={e => setNewRate(Number(e.target.value))}
@@ -581,7 +581,7 @@ export const BOQManagementView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold"
+                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold"
                 >
                   Save BOQ Item
                 </button>
@@ -603,7 +603,7 @@ export const BOQManagementView: React.FC = () => {
             <form onSubmit={handleCreateRevision} className="space-y-3">
               <div>
                 <label className="block font-semibold mb-1">Revision Code *</label>
-                <input
+                <input aria-label="Revision Code"
                   type="text"
                   required
                   placeholder="e.g. REV-IFC-03"
@@ -614,7 +614,7 @@ export const BOQManagementView: React.FC = () => {
               </div>
               <div>
                 <label className="block font-semibold mb-1">Addendum Title *</label>
-                <input
+                <input aria-label="Addendum Title"
                   type="text"
                   required
                   placeholder="e.g. Structural Steel Truss modifications for Atrium Roof"
@@ -626,7 +626,7 @@ export const BOQManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Revision Reason</label>
-                  <select
+                  <select aria-label="Revision Reason"
                     value={newRevReason}
                     onChange={e => setNewRevReason(e.target.value as typeof newRevReason)}
                     className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
@@ -639,7 +639,7 @@ export const BOQManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Net Financial Impact ({currency})</label>
-                  <input
+                  <input aria-label="Net Financial Impact"
                     type="number"
                     value={newRevImpact}
                     onChange={e => setNewRevImpact(Number(e.target.value))}
@@ -658,7 +658,7 @@ export const BOQManagementView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold"
+                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold"
                 >
                   Publish Addendum
                 </button>

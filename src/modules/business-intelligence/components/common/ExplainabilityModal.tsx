@@ -18,12 +18,12 @@ export const ExplainabilityModal: React.FC = () => {
             </div>
             <div>
               <h3 className="text-sm font-bold tracking-tight">AI & BI Calculation Explainability Trace</h3>
-              <p className="text-xs text-slate-400 font-mono">Trace ID: {selectedExplainabilityTrace.insightId}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Trace ID: {selectedExplainabilityTrace.insightId}</p>
             </div>
           </div>
-          <button
+          <button aria-label="Close"
             onClick={closeExplainability}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -47,7 +47,7 @@ export const ExplainabilityModal: React.FC = () => {
 
           {/* Mathematical Formula */}
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
               <Cpu className="w-3.5 h-3.5 text-indigo-600" />
               Mathematical Aggregation Formula
             </div>
@@ -59,7 +59,7 @@ export const ExplainabilityModal: React.FC = () => {
           {/* Data Sources Queried */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Database className="w-3.5 h-3.5 text-blue-600" />
                 Data Sources Ingested
               </div>
@@ -73,17 +73,17 @@ export const ExplainabilityModal: React.FC = () => {
             </div>
 
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-amber-600" />
                 Compute & Scan Telemetry
               </div>
               <div className="space-y-1 text-xs text-slate-700">
                 <div className="flex justify-between bg-white px-2 py-1 rounded border border-slate-200">
-                  <span className="text-slate-500">Query Latency:</span>
+                  <span className="text-slate-500 dark:text-slate-400">Query Latency:</span>
                   <span className="font-mono font-bold">{selectedExplainabilityTrace.computationTimeMs} ms</span>
                 </div>
                 <div className="flex justify-between bg-white px-2 py-1 rounded border border-slate-200">
-                  <span className="text-slate-500">Scanned Records:</span>
+                  <span className="text-slate-500 dark:text-slate-400">Scanned Records:</span>
                   <span className="font-mono font-bold">{selectedExplainabilityTrace.sourceRecordCount.toLocaleString()}</span>
                 </div>
               </div>
@@ -92,14 +92,14 @@ export const ExplainabilityModal: React.FC = () => {
 
           {/* Applied Filters */}
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
               <Filter className="w-3.5 h-3.5 text-slate-600" />
               Applied Multi-Tenant & Boundary Filters
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {selectedExplainabilityTrace.appliedFilters.map(f => (
                 <div key={f.field} className="bg-white border border-slate-200 p-2 rounded-lg text-xs flex justify-between">
-                  <span className="text-slate-500">{f.field}:</span>
+                  <span className="text-slate-500 dark:text-slate-400">{f.field}:</span>
                   <span className="font-semibold text-slate-800">{f.value}</span>
                 </div>
               ))}

@@ -116,7 +116,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-800/40">
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-800/40">
               07.03
             </span>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">Stock Transactions & Material Movements</h2>
@@ -289,7 +289,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                       {tx.status === 'DRAFT' && (
                         <button
                           onClick={() => approveTransaction(tx.id, 'Said Al-Rawahi')}
-                          className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-700 hover:bg-emerald-600 text-white"
+                          className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-700 hover:bg-emerald-700 text-white"
                         >
                           Approve
                         </button>
@@ -297,12 +297,12 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                       {tx.status === 'APPROVED' && (
                         <button
                           onClick={() => postTransaction(tx.id)}
-                          className="px-2 py-0.5 rounded text-[10px] font-medium bg-cyan-700 hover:bg-cyan-600 text-white"
+                          className="px-2 py-0.5 rounded text-[10px] font-medium bg-cyan-700 hover:bg-cyan-700 text-white"
                         >
                           Complete
                         </button>
                       )}
-                      <button
+                      <button aria-label="Open document"
                         onClick={() => setSelectedTxForDetail(tx)}
                         className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded"
                       >
@@ -323,7 +323,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                   <Repeat className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white">Post Stock Movement Voucher</h3>
@@ -340,7 +340,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Transaction Type</label>
-                  <select
+                  <select aria-label="Transaction Type"
                     value={txType}
                     onChange={(e) => setTxType(e.target.value as StockTransactionType)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-medium"
@@ -354,7 +354,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Reason Code</label>
-                  <select
+                  <select aria-label="Reason Code"
                     value={reasonCode}
                     onChange={(e) => setReasonCode(e.target.value as StockMovementReason)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -375,7 +375,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                 {txType !== 'GOODS_RECEIPT' && txType !== 'OPENING_STOCK' && (
                   <div>
                     <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Source Facility (Issuing)</label>
-                    <select
+                    <select aria-label="Source Facility (Issuing)"
                       value={sourceWarehouseId}
                       onChange={(e) => setSourceWarehouseId(e.target.value)}
                       className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -389,7 +389,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                 {txType !== 'GOODS_ISSUE' && (
                   <div>
                     <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Destination Facility (Receiving)</label>
-                    <select
+                    <select aria-label="Destination Facility (Receiving)"
                       value={targetWarehouseId}
                       onChange={(e) => setTargetWarehouseId(e.target.value)}
                       className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -408,7 +408,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-slate-600 dark:text-slate-400 block mb-1">Select Item / SKU</label>
-                    <select
+                    <select aria-label="Select Item / SKU"
                       value={selectedSku}
                       onChange={(e) => {
                         setSelectedSku(e.target.value);
@@ -424,7 +424,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                   </div>
                   <div>
                     <label className="text-slate-600 dark:text-slate-400 block mb-1">Batch / Lot Number</label>
-                    <input
+                    <input aria-label="Batch / Lot Number"
                       type="text"
                       placeholder="e.g. LOT-2026-N201"
                       value={lineBatch}
@@ -437,7 +437,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-slate-600 dark:text-slate-400 block mb-1">Quantity</label>
-                    <input
+                    <input aria-label="Quantity"
                       type="number"
                       required
                       value={lineQty}
@@ -447,7 +447,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
                   </div>
                   <div>
                     <label className="text-slate-600 dark:text-slate-400 block mb-1">Unit Cost (OMR)</label>
-                    <input
+                    <input aria-label="Unit Cost (OMR)"
                       type="number"
                       step="0.01"
                       value={lineCost}
@@ -465,7 +465,7 @@ export const StockTransactionsView: React.FC<StockTransactionsViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Remarks / Justification Notes</label>
-                <textarea
+                <textarea aria-label="Remarks / Justification Notes"
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}

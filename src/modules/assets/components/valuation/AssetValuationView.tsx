@@ -225,7 +225,7 @@ export const AssetValuationView: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-3 flex-wrap">
-                <select
+                <select aria-label="Period month"
                   value={selectedPeriodMonth}
                   onChange={e => setSelectedPeriodMonth(Number(e.target.value))}
                   className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
@@ -237,7 +237,7 @@ export const AssetValuationView: React.FC = () => {
                   <option value={12}>December (Period 12)</option>
                 </select>
 
-                <select
+                <select aria-label="Fiscal year"
                   value={selectedFiscalYear}
                   onChange={e => setSelectedFiscalYear(Number(e.target.value))}
                   className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
@@ -287,7 +287,7 @@ export const AssetValuationView: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-4 font-mono text-cyan-600 dark:text-cyan-400">{run.glJournalVoucherNumber}</td>
                       <td className="py-3.5 px-4 text-center">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                           {run.status}
                         </span>
                       </td>
@@ -317,7 +317,7 @@ export const AssetValuationView: React.FC = () => {
                       <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800">
                         {rev.revaluationNumber}
                       </span>
-                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
                         {rev.status}
                       </span>
                     </div>
@@ -371,7 +371,7 @@ export const AssetValuationView: React.FC = () => {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800">
+                      <span className="font-mono text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800">
                         {imp.testReference}
                       </span>
                       <span className="text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800">
@@ -482,7 +482,7 @@ export const AssetValuationView: React.FC = () => {
             <form onSubmit={handleCreateRevaluation} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Select Asset to Revalue *</label>
-                <select
+                <select aria-label="Select Asset to Revalue"
                   value={revalForm.assetId}
                   onChange={e => setRevalForm({ ...revalForm, assetId: e.target.value })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -495,7 +495,7 @@ export const AssetValuationView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Independent Valuation Firm / Appraiser *</label>
-                <input
+                <input aria-label="Independent Valuation Firm / Appraiser"
                   type="text"
                   required
                   value={revalForm.appraiserName}
@@ -507,7 +507,7 @@ export const AssetValuationView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Appraised Fair Market Value ({currency}) *</label>
-                  <input
+                  <input aria-label="Appraised Fair Market Value"
                     type="number"
                     required
                     value={revalForm.newAppraisedFairValue}
@@ -517,7 +517,7 @@ export const AssetValuationView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Remaining Useful Life (Months)</label>
-                  <input
+                  <input aria-label="Remaining Useful Life (Months)"
                     type="number"
                     value={revalForm.newUsefulLifeMonths}
                     onChange={e => setRevalForm({ ...revalForm, newUsefulLifeMonths: Number(e.target.value) })}
@@ -528,7 +528,7 @@ export const AssetValuationView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Appraisal Basis / Notes</label>
-                <textarea
+                <textarea aria-label="Appraisal Basis / Notes"
                   rows={3}
                   value={revalForm.notes}
                   onChange={e => setRevalForm({ ...revalForm, notes: e.target.value })}
@@ -573,7 +573,7 @@ export const AssetValuationView: React.FC = () => {
             <form onSubmit={handleCreateImpairment} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Select Asset to Test *</label>
-                <select
+                <select aria-label="Select Asset to Test"
                   value={impairForm.assetId}
                   onChange={e => setImpairForm({ ...impairForm, assetId: e.target.value })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -587,7 +587,7 @@ export const AssetValuationView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Fair Value less Selling Costs ({currency})</label>
-                  <input
+                  <input aria-label="Fair Value less Selling Costs"
                     type="number"
                     value={impairForm.fairValueLessCostsToSell}
                     onChange={e => setImpairForm({ ...impairForm, fairValueLessCostsToSell: Number(e.target.value) })}
@@ -596,7 +596,7 @@ export const AssetValuationView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Discounted Value in Use ({currency})</label>
-                  <input
+                  <input aria-label="Discounted Value in Use"
                     type="number"
                     value={impairForm.valueInUse}
                     onChange={e => setImpairForm({ ...impairForm, valueInUse: Number(e.target.value) })}
@@ -607,7 +607,7 @@ export const AssetValuationView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Impairment Trigger Event *</label>
-                <textarea
+                <textarea aria-label="Impairment Trigger Event"
                   rows={3}
                   required
                   value={impairForm.triggerEvent}

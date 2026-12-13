@@ -154,7 +154,7 @@ export const CompanySetupView: React.FC = () => {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/80 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/80 flex items-center justify-center text-indigo-700 dark:text-indigo-400 shrink-0">
               <Building2 className="w-6 h-6" />
             </div>
             <div>
@@ -339,7 +339,7 @@ export const CompanySetupView: React.FC = () => {
 
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Select Entity:</span>
-              <select
+              <select aria-label="Company"
                 value={selectedCompanyId}
                 onChange={e => setSelectedCompanyId(e.target.value)}
                 className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-800 dark:text-slate-200 font-semibold focus:outline-none"
@@ -495,7 +495,7 @@ export const CompanySetupView: React.FC = () => {
                 <Building2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>{editingCompany ? 'Edit Legal Entity Parameters' : 'Create New Legal Company Entity'}</span>
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => setIsCompanyModalOpen(false)}
                 className="text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
@@ -509,7 +509,7 @@ export const CompanySetupView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Company Code *
                   </label>
-                  <input
+                  <input aria-label="Company Code"
                     type="text"
                     required
                     value={companyForm.code}
@@ -522,7 +522,7 @@ export const CompanySetupView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Base Currency *
                   </label>
-                  <select
+                  <select aria-label="Base Currency"
                     value={companyForm.currency}
                     onChange={e => {
                       const dec = e.target.value === 'OMR' ? 3 : 2;
@@ -542,7 +542,7 @@ export const CompanySetupView: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Full Legal Registered Name *
                 </label>
-                <input
+                <input aria-label="Full Legal Registered Name"
                   type="text"
                   required
                   value={companyForm.legalName}
@@ -557,7 +557,7 @@ export const CompanySetupView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Commercial Registration (CR) *
                   </label>
-                  <input
+                  <input aria-label="Commercial Registration (CR)"
                     type="text"
                     required
                     value={companyForm.registrationNumber}
@@ -570,7 +570,7 @@ export const CompanySetupView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     VAT Tax Identification Number *
                   </label>
-                  <input
+                  <input aria-label="VAT Tax Identification Number"
                     type="text"
                     required
                     value={companyForm.taxNumber}
@@ -585,7 +585,7 @@ export const CompanySetupView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Authorized Signatory / MD
                   </label>
-                  <input
+                  <input aria-label="Authorized Signatory / MD"
                     type="text"
                     value={companyForm.contactPerson}
                     onChange={e => setCompanyForm({ ...companyForm, contactPerson: e.target.value })}
@@ -597,7 +597,7 @@ export const CompanySetupView: React.FC = () => {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Official Email
                   </label>
-                  <input
+                  <input aria-label="Official Email"
                     type="email"
                     value={companyForm.email}
                     onChange={e => setCompanyForm({ ...companyForm, email: e.target.value })}
@@ -610,7 +610,7 @@ export const CompanySetupView: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Registered Headquarters Address
                 </label>
-                <input
+                <input aria-label="Registered Headquarters Address"
                   type="text"
                   value={companyForm.address}
                   onChange={e => setCompanyForm({ ...companyForm, address: e.target.value })}

@@ -281,7 +281,7 @@ export const ExecutiveDashboardView: React.FC = () => {
                   <span className="font-semibold text-slate-800 dark:text-slate-200">{branch.branch}</span>
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-slate-900 dark:text-slate-100">{formatCurrency(branch.revenue)}</span>
-                    <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-1 rounded">{branch.growth}</span>
+                    <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-1 rounded">{branch.growth}</span>
                   </div>
                 </div>
                 <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
@@ -332,7 +332,7 @@ export const ExecutiveDashboardView: React.FC = () => {
 <BrandWatermark variant="mark" />
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-400/30">
+            <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 border border-indigo-400/30">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>

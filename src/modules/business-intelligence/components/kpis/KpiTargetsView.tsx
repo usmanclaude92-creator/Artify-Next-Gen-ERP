@@ -134,7 +134,7 @@ export const KpiTargetsView: React.FC = () => {
             <form onSubmit={handleCreateTarget} className="space-y-3 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Select Master KPI</label>
-                <select
+                <select aria-label="Select Master KPI"
                   value={newTarget.kpiId}
                   onChange={e => setNewTarget(prev => ({ ...prev, kpiId: e.target.value }))}
                   className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -149,7 +149,7 @@ export const KpiTargetsView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Legal Entity Scope</label>
-                <select
+                <select aria-label="Legal Entity Scope"
                   value={newTarget.companyName}
                   onChange={e => setNewTarget(prev => ({ ...prev, companyName: e.target.value }))}
                   className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg"
@@ -163,7 +163,7 @@ export const KpiTargetsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Baseline Target</label>
-                  <input
+                  <input aria-label="Baseline Target"
                     type="number"
                     step="any"
                     required
@@ -174,7 +174,7 @@ export const KpiTargetsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Stretch Target</label>
-                  <input
+                  <input aria-label="Stretch Target"
                     type="number"
                     step="any"
                     required
@@ -188,7 +188,7 @@ export const KpiTargetsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Effective Date</label>
-                  <input
+                  <input aria-label="Effective Date"
                     type="date"
                     value={newTarget.effectiveDate}
                     onChange={e => setNewTarget(prev => ({ ...prev, effectiveDate: e.target.value }))}
@@ -197,7 +197,7 @@ export const KpiTargetsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 font-semibold mb-1">Expiry Date</label>
-                  <input
+                  <input aria-label="Expiry Date"
                     type="date"
                     value={newTarget.expiryDate}
                     onChange={e => setNewTarget(prev => ({ ...prev, expiryDate: e.target.value }))}

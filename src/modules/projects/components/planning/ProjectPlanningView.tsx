@@ -102,12 +102,12 @@ export const ProjectPlanningView: React.FC = () => {
       {/* Sub-module Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl text-slate-900 dark:text-white shadow-xl">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-800 dark:text-purple-400">
             <Calendar className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+              <span className="text-xs uppercase font-bold tracking-widest text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
                 10.02 — Project Planning & Controls
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">
@@ -148,7 +148,7 @@ export const ProjectPlanningView: React.FC = () => {
           onClick={() => setActiveSubTab('SCHEDULE_GANTT')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeSubTab === 'SCHEDULE_GANTT'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -159,7 +159,7 @@ export const ProjectPlanningView: React.FC = () => {
           onClick={() => setActiveSubTab('RESOURCE_PLANNING')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeSubTab === 'RESOURCE_PLANNING'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -170,7 +170,7 @@ export const ProjectPlanningView: React.FC = () => {
           onClick={() => setActiveSubTab('PROJECT_BUDGET')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeSubTab === 'PROJECT_BUDGET'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -181,7 +181,7 @@ export const ProjectPlanningView: React.FC = () => {
           onClick={() => setActiveSubTab('CASH_FORECAST')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeSubTab === 'CASH_FORECAST'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -197,7 +197,7 @@ export const ProjectPlanningView: React.FC = () => {
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Interactive Critical Path Method (CPM) Schedule</span>
-                <span className="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[10px] font-bold uppercase">
+                <span className="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[10px] font-bold uppercase">
                   Zero-Float Critical Activities
                 </span>
               </h2>
@@ -245,7 +245,7 @@ export const ProjectPlanningView: React.FC = () => {
                             <span className="font-mono font-bold text-purple-600 dark:text-purple-400">{act.wbsCode}</span>
                             <span className="font-semibold text-slate-900 dark:text-white">{act.activityName}</span>
                             {isCrit && (
-                              <span className="px-1.5 py-0.2 rounded bg-rose-50 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[10px] font-bold">
+                              <span className="px-1.5 py-0.2 rounded bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[10px] font-bold">
                                 CPM CRITICAL
                               </span>
                             )}
@@ -254,7 +254,7 @@ export const ProjectPlanningView: React.FC = () => {
                             <span>{act.startDate} → {act.endDate}</span>
                             <span className="font-bold text-slate-900 dark:text-white">{act.durationDays} Days</span>
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                              act.status === 'COMPLETED' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400' : 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400'
+                              act.status === 'COMPLETED' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400' : 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400'
                             }`}>
                               {act.progressPercent}%
                             </span>
@@ -315,7 +315,7 @@ export const ProjectPlanningView: React.FC = () => {
                 {resourceAllocations.map(res => (
                   <tr key={res.id} className="hover:bg-slate-100/70 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-purple-600/30 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold text-[10px]">
+                      <div className="w-6 h-6 rounded-full bg-purple-600/30 text-purple-800 dark:text-purple-300 flex items-center justify-center font-bold text-[10px]">
                         {res.resourceName.charAt(0)}
                       </div>
                       {res.resourceName}
@@ -440,7 +440,7 @@ export const ProjectPlanningView: React.FC = () => {
                 Projected milestone client payment receipts vs. direct vendor/labor cash disbursements
               </p>
             </div>
-            <span className="text-xs px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold">
+            <span className="text-xs px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold">
               Project Liquidity Status: Healthy Positive Surplus
             </span>
           </div>
@@ -506,7 +506,7 @@ export const ProjectPlanningView: React.FC = () => {
             <form onSubmit={handleCreateBudget} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Cost Code</label>
-                <select
+                <select aria-label="Cost Code"
                   value={newBudgetForm.costCodeNumber}
                   onChange={(e) => setNewBudgetForm({ ...newBudgetForm, costCodeNumber: e.target.value })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -518,7 +518,7 @@ export const ProjectPlanningView: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Target Phase</label>
-                <select
+                <select aria-label="Target Phase"
                   value={newBudgetForm.phaseId}
                   onChange={(e) => setNewBudgetForm({ ...newBudgetForm, phaseId: e.target.value })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -531,7 +531,7 @@ export const ProjectPlanningView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Baseline Budget ({selectedProject.currency})</label>
-                  <input
+                  <input aria-label="Baseline Budget"
                     type="number"
                     required
                     value={newBudgetForm.baselineBudget}
@@ -541,7 +541,7 @@ export const ProjectPlanningView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Approved Revised Budget</label>
-                  <input
+                  <input aria-label="Approved Revised Budget"
                     type="number"
                     required
                     value={newBudgetForm.revisedBudget}
@@ -578,7 +578,7 @@ export const ProjectPlanningView: React.FC = () => {
             <form onSubmit={handleAllocateResource} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Resource Full Name</label>
-                <input
+                <input aria-label="Resource Full Name"
                   type="text"
                   required
                   placeholder="e.g. Lead Engineer Salim Balushi"
@@ -590,7 +590,7 @@ export const ProjectPlanningView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Specialization Role</label>
-                  <select
+                  <select aria-label="Specialization Role"
                     value={newResourceForm.resourceRole}
                     onChange={(e) => setNewResourceForm({ ...newResourceForm, resourceRole: e.target.value as typeof newResourceForm.resourceRole })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -605,7 +605,7 @@ export const ProjectPlanningView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Resource Type</label>
-                  <select
+                  <select aria-label="Resource Type"
                     value={newResourceForm.resourceType}
                     onChange={(e) => setNewResourceForm({ ...newResourceForm, resourceType: e.target.value as typeof newResourceForm.resourceType })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -619,7 +619,7 @@ export const ProjectPlanningView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Daily Hours</label>
-                  <input
+                  <input aria-label="Daily Hours"
                     type="number"
                     value={newResourceForm.allocatedDailyHours}
                     onChange={(e) => setNewResourceForm({ ...newResourceForm, allocatedDailyHours: Number(e.target.value) })}
@@ -628,7 +628,7 @@ export const ProjectPlanningView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Hourly Cost ({selectedProject.currency})</label>
-                  <input
+                  <input aria-label="Hourly Cost"
                     type="number"
                     value={newResourceForm.hourlyCostRate}
                     onChange={(e) => setNewResourceForm({ ...newResourceForm, hourlyCostRate: Number(e.target.value) })}
@@ -637,7 +637,7 @@ export const ProjectPlanningView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Billing Rate ({selectedProject.currency})</label>
-                  <input
+                  <input aria-label="Billing Rate"
                     type="number"
                     value={newResourceForm.hourlyBillingRate}
                     onChange={(e) => setNewResourceForm({ ...newResourceForm, hourlyBillingRate: Number(e.target.value) })}

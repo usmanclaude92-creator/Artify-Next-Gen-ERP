@@ -260,7 +260,7 @@ export const AssetDisposalView: React.FC = () => {
                     <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 px-2.5 py-1 rounded border border-amber-200 dark:border-amber-800">
                       {audit.auditReference}
                     </span>
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 rounded border border-emerald-200 dark:border-emerald-800">
+                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 rounded border border-emerald-200 dark:border-emerald-800">
                       {audit.reconciliationStatus}
                     </span>
                   </div>
@@ -309,10 +309,10 @@ export const AssetDisposalView: React.FC = () => {
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 rounded border border-emerald-200 dark:border-emerald-800">
+                    <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 rounded border border-emerald-200 dark:border-emerald-800">
                       {pol.policyNumber}
                     </span>
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 rounded border border-emerald-200 dark:border-emerald-800">
+                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-1 rounded border border-emerald-200 dark:border-emerald-800">
                       {pol.policyStatus}
                     </span>
                   </div>
@@ -407,7 +407,7 @@ export const AssetDisposalView: React.FC = () => {
             <form onSubmit={handleCreateDisposal} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Select Asset to Retire *</label>
-                <select
+                <select aria-label="Select Asset to Retire"
                   value={dispForm.assetId}
                   onChange={e => setDispForm({ ...dispForm, assetId: e.target.value })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -421,7 +421,7 @@ export const AssetDisposalView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Disposal Method *</label>
-                  <select
+                  <select aria-label="Disposal Method"
                     value={dispForm.disposalType}
                     onChange={e => setDispForm({ ...dispForm, disposalType: e.target.value as typeof dispForm.disposalType })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -434,7 +434,7 @@ export const AssetDisposalView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Proceeds / Salvage ({currency})</label>
-                  <input
+                  <input aria-label="Proceeds / Salvage"
                     type="number"
                     value={dispForm.proceedsAmount}
                     onChange={e => setDispForm({ ...dispForm, proceedsAmount: Number(e.target.value) })}
@@ -445,7 +445,7 @@ export const AssetDisposalView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Buyer / Salvage Contractor Name</label>
-                <input
+                <input aria-label="Buyer / Salvage Contractor Name"
                   type="text"
                   value={dispForm.buyerName}
                   onChange={e => setDispForm({ ...dispForm, buyerName: e.target.value })}
@@ -455,7 +455,7 @@ export const AssetDisposalView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Disposal Justification & Approval Ref *</label>
-                <textarea
+                <textarea aria-label="Disposal Justification & Approval Ref"
                   rows={3}
                   required
                   value={dispForm.reason}
@@ -502,7 +502,7 @@ export const AssetDisposalView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Policy Number *</label>
-                  <input
+                  <input aria-label="Policy Number"
                     type="text"
                     required
                     value={insForm.policyNumber}
@@ -512,7 +512,7 @@ export const AssetDisposalView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Insurer Name *</label>
-                  <input
+                  <input aria-label="Insurer Name"
                     type="text"
                     required
                     value={insForm.insurerName}
@@ -525,7 +525,7 @@ export const AssetDisposalView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Total Sum Insured ({currency})</label>
-                  <input
+                  <input aria-label="Total Sum Insured"
                     type="number"
                     value={insForm.sumInsured}
                     onChange={e => setInsForm({ ...insForm, sumInsured: Number(e.target.value) })}
@@ -534,7 +534,7 @@ export const AssetDisposalView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Annual Premium ({currency})</label>
-                  <input
+                  <input aria-label="Annual Premium"
                     type="number"
                     value={insForm.annualPremium}
                     onChange={e => setInsForm({ ...insForm, annualPremium: Number(e.target.value) })}

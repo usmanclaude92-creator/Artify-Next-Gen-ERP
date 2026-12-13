@@ -104,7 +104,7 @@ export const DemandPlanningView: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 tracking-wider">
                 12.01 DEMAND PLANNING
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Consensus & Statistical Modeling</span>
@@ -197,7 +197,7 @@ export const DemandPlanningView: React.FC = () => {
                 />
               </div>
 
-              <select
+              <select aria-label="Region"
                 value={selectedRegion}
                 onChange={(e) => setSelectedRegion(e.target.value)}
                 className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-blue-500 cursor-pointer"
@@ -224,12 +224,12 @@ export const DemandPlanningView: React.FC = () => {
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/80 border border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 mt-1">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/80 border border-blue-800/60 flex items-center justify-center text-blue-700 dark:text-blue-400 mt-1">
                       <TrendingUp className="w-5 h-5" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs font-black text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 rounded border border-blue-800/50">
+                        <span className="font-mono text-xs font-black text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 rounded border border-blue-800/50">
                           {item.sku}
                         </span>
                         <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">
@@ -241,7 +241,7 @@ export const DemandPlanningView: React.FC = () => {
                         <span
                           className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
                             item.status === 'Approved'
-                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                               : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                           }`}
                         >
@@ -313,7 +313,7 @@ export const DemandPlanningView: React.FC = () => {
                     {item.status === 'In Review' && (
                       <button
                         onClick={() => updateDemandForecast(item.id, { status: 'Approved' })}
-                        className="px-3 py-1 bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 hover:bg-emerald-600/30 rounded-lg font-bold transition-all cursor-pointer"
+                        className="px-3 py-1 bg-emerald-600/20 text-emerald-800 dark:text-emerald-400 border border-emerald-500/40 hover:bg-emerald-600/30 rounded-lg font-bold transition-all cursor-pointer"
                       >
                         Approve Consensus
                       </button>
@@ -389,8 +389,8 @@ export const DemandPlanningView: React.FC = () => {
                       </td>
                       <td className="py-3 px-4">
                         <span className={`px-2 py-0.5 rounded font-black text-xs ${
-                          item.abcClass === 'A' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' :
-                          item.abcClass === 'B' ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800' :
+                          item.abcClass === 'A' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' :
+                          item.abcClass === 'B' ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800' :
                           'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                         }`}>
                           Class {item.abcClass}
@@ -398,9 +398,9 @@ export const DemandPlanningView: React.FC = () => {
                       </td>
                       <td className="py-3 px-4">
                         <span className={`px-2 py-0.5 rounded font-black text-xs ${
-                          item.xyzClass === 'X' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' :
+                          item.xyzClass === 'X' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' :
                           item.xyzClass === 'Y' ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800' :
-                          'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                          'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                         }`}>
                           {item.xyzClass} ({item.xyzClass === 'X' ? 'Predictable' : item.xyzClass === 'Y' ? 'Variable' : 'Sporadic'})
                         </span>
@@ -416,9 +416,9 @@ export const DemandPlanningView: React.FC = () => {
                       </td>
                       <td className="py-3 px-4 text-center font-sans">
                         <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                          item.stockoutRisk === 'Low' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' :
+                          item.stockoutRisk === 'Low' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' :
                           item.stockoutRisk === 'Medium' ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800' :
-                          'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                          'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                         }`}>
                           {item.stockoutRisk}
                         </span>
@@ -443,7 +443,7 @@ export const DemandPlanningView: React.FC = () => {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded border border-indigo-800/60">
+                    <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded border border-indigo-800/60">
                       {batch.batchNumber}
                     </span>
                     <h3 className="text-base font-black text-slate-900 dark:text-white mt-1.5">
@@ -457,8 +457,8 @@ export const DemandPlanningView: React.FC = () => {
                   <span
                     className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
                       batch.status === 'Converted to PR'
-                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
-                        : 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800'
+                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                        : 'bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800'
                     }`}
                   >
                     {batch.status}
@@ -531,7 +531,7 @@ export const DemandPlanningView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Component SKU</label>
-                  <input
+                  <input aria-label="Component SKU"
                     type="text"
                     required
                     value={newForecastForm.sku}
@@ -541,7 +541,7 @@ export const DemandPlanningView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Target Region / Hub</label>
-                  <select
+                  <select aria-label="Target Region / Hub"
                     value={newForecastForm.region}
                     onChange={(e) => setNewForecastForm({ ...newForecastForm, region: e.target.value as DemandForecastItem['region'] })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -556,7 +556,7 @@ export const DemandPlanningView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Item Name</label>
-                <input
+                <input aria-label="Item Name"
                   type="text"
                   required
                   value={newForecastForm.itemName}
@@ -568,7 +568,7 @@ export const DemandPlanningView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Historical Run Rate</label>
-                  <input
+                  <input aria-label="Historical Run Rate"
                     type="number"
                     value={newForecastForm.historicalSalesQty}
                     onChange={(e) => setNewForecastForm({ ...newForecastForm, historicalSalesQty: Number(e.target.value) })}
@@ -577,7 +577,7 @@ export const DemandPlanningView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Seasonality Factor</label>
-                  <input
+                  <input aria-label="Seasonality Factor"
                     type="number"
                     step="0.05"
                     value={newForecastForm.seasonalityFactor}
@@ -587,7 +587,7 @@ export const DemandPlanningView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Consensus Forecast Qty</label>
-                  <input
+                  <input aria-label="Consensus Forecast Qty"
                     type="number"
                     value={newForecastForm.consensusForecastQty}
                     onChange={(e) => setNewForecastForm({ ...newForecastForm, consensusForecastQty: Number(e.target.value) })}
@@ -598,7 +598,7 @@ export const DemandPlanningView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Forecasting Method</label>
-                <select
+                <select aria-label="Forecasting Method"
                   value={newForecastForm.forecastMethod}
                   onChange={(e) => setNewForecastForm({ ...newForecastForm, forecastMethod: e.target.value as DemandForecastMethod })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -651,7 +651,7 @@ export const DemandPlanningView: React.FC = () => {
             <form onSubmit={handleCreateConsolidation} className="space-y-4 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Target Planning Period</label>
-                <select
+                <select aria-label="Target Planning Period"
                   value={consolidationPeriod}
                   onChange={(e) => setConsolidationPeriod(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"

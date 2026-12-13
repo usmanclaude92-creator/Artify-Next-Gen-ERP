@@ -207,7 +207,7 @@ export const ManagementDashboardView: React.FC = () => {
                     ))}
                     <button
                       onClick={() => removeWidgetFromManagement(widget.id)}
-                      className="p-1 text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded"
+                      className="p-1 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded"
                       title="Remove Widget"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

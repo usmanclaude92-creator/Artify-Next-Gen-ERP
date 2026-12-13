@@ -660,7 +660,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Company Code *</label>
-            <input
+            <input aria-label="Company Code"
               type="text"
               required
               value={companyForm.code}
@@ -672,7 +672,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Industry Segment</label>
-            <input
+            <input aria-label="Industry Segment"
               type="text"
               value={companyForm.industrySegment}
               onChange={e => setCompanyForm({ ...companyForm, industrySegment: e.target.value })}
@@ -683,7 +683,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Legal Entity Name *</label>
-            <input
+            <input aria-label="Legal Entity Name"
               type="text"
               required
               value={companyForm.legalName}
@@ -695,7 +695,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Jurisdiction / Country *</label>
-            <select
+            <select aria-label="Jurisdiction / Country"
               value={companyForm.country}
               onChange={e => {
                 const c = e.target.value;
@@ -720,7 +720,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Functional Currency</label>
-            <input
+            <input aria-label="Functional Currency"
               type="text"
               value={companyForm.currency}
               onChange={e => setCompanyForm({ ...companyForm, currency: e.target.value.toUpperCase() })}
@@ -731,7 +731,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Commercial Registration (CR)</label>
-            <input
+            <input aria-label="Commercial Registration (CR)"
               type="text"
               value={companyForm.registrationNumber}
               onChange={e => setCompanyForm({ ...companyForm, registrationNumber: e.target.value })}
@@ -742,7 +742,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Tax / VAT Identification Number</label>
-            <input
+            <input aria-label="Tax / VAT Identification Number"
               type="text"
               value={companyForm.taxNumber}
               onChange={e => setCompanyForm({ ...companyForm, taxNumber: e.target.value })}
@@ -753,7 +753,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Registered HQ Address</label>
-            <input
+            <input aria-label="Registered HQ Address"
               type="text"
               value={companyForm.address}
               onChange={e => setCompanyForm({ ...companyForm, address: e.target.value })}
@@ -776,7 +776,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Parent Company *</label>
-            <select
+            <select aria-label="Parent Company"
               value={branchForm.companyId}
               onChange={e => setBranchForm({ ...branchForm, companyId: e.target.value })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500"
@@ -791,7 +791,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Branch Code *</label>
-            <input
+            <input aria-label="Branch Code"
               type="text"
               required
               value={branchForm.code}
@@ -803,7 +803,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Branch Name *</label>
-            <input
+            <input aria-label="Branch Name"
               type="text"
               required
               value={branchForm.name}
@@ -815,7 +815,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Site Classification</label>
-            <select
+            <select aria-label="Site Classification"
               value={branchForm.type}
               onChange={e => setBranchForm({ ...branchForm, type: e.target.value as typeof branchForm.type })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500"
@@ -829,7 +829,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">City & Country</label>
-            <input
+            <input aria-label="City & Country"
               type="text"
               value={branchForm.city}
               onChange={e => setBranchForm({ ...branchForm, city: e.target.value })}
@@ -840,7 +840,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Branch Manager</label>
-            <input
+            <input aria-label="Branch Manager"
               type="text"
               value={branchForm.managerName}
               onChange={e => setBranchForm({ ...branchForm, managerName: e.target.value })}
@@ -851,7 +851,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Default Cost Center</label>
-            <input
+            <input aria-label="Default Cost Center"
               type="text"
               value={branchForm.costCenterCode}
               onChange={e => setBranchForm({ ...branchForm, costCenterCode: e.target.value })}
@@ -874,7 +874,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Parent Company</label>
-            <select
+            <select aria-label="Parent Company"
               value={deptForm.companyId}
               onChange={e => setDeptForm({ ...deptForm, companyId: e.target.value })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
@@ -889,7 +889,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Department Code *</label>
-            <input
+            <input aria-label="Department Code"
               type="text"
               required
               value={deptForm.code}
@@ -901,7 +901,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Department Name *</label>
-            <input
+            <input aria-label="Department Name"
               type="text"
               required
               value={deptForm.name}
@@ -913,7 +913,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Cost Center Code *</label>
-            <input
+            <input aria-label="Cost Center Code"
               type="text"
               required
               value={deptForm.costCenterCode}
@@ -925,7 +925,7 @@ export const OrganizationManagementView: React.FC<{ activeTab?: string }> = ({ a
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Head of Department</label>
-            <input
+            <input aria-label="Head of Department"
               type="text"
               value={deptForm.headOfDepartment}
               onChange={e => setDeptForm({ ...deptForm, headOfDepartment: e.target.value })}

@@ -12,7 +12,7 @@ export const ActorSimulationBar: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Left info badge */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-700 dark:text-indigo-300 font-bold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-800 dark:text-indigo-300 font-bold shrink-0">
             <UserCheck className="w-5 h-5" />
           </div>
           <div>
@@ -20,7 +20,7 @@ export const ActorSimulationBar: React.FC = () => {
               <span className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                 Workflow Identity Context (SoD Simulator)
               </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
                 SoD Enforced
               </span>
             </div>
@@ -40,7 +40,7 @@ export const ActorSimulationBar: React.FC = () => {
           <label className="text-xs text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap">
             Switch Operating Actor:
           </label>
-          <select
+          <select aria-label="Switch Operating Actor"
             value={activeActor.userId}
             onChange={(e) => {
               const actor = enterpriseActors.find(a => a.userId === e.target.value);

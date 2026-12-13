@@ -136,7 +136,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-800/40">
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-400 border border-cyan-800/40">
               07.01
             </span>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">Item Master & Product Catalog</h2>
@@ -217,7 +217,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
             </div>
 
             <div>
-              <select
+              <select aria-label="Category"
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="w-full bg-slate-100/80 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500"
@@ -230,7 +230,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
             </div>
 
             <div>
-              <select
+              <select aria-label="Type"
                 value={selectedType}
                 onChange={(e) => setSelectedType(e.target.value)}
                 className="w-full bg-slate-100/80 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500"
@@ -382,7 +382,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 px-1.5 py-0.5 rounded bg-cyan-50 dark:bg-cyan-950/50 border border-cyan-800/50">
+                  <span className="text-[10px] font-mono font-bold text-cyan-700 dark:text-cyan-400 px-1.5 py-0.5 rounded bg-cyan-50 dark:bg-cyan-950/50 border border-cyan-800/50">
                     {cat.code}
                   </span>
                   <h4 className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{cat.name}</h4>
@@ -448,7 +448,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
           {/* Interactive Conversion Calculator */}
           <div className="bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+              <div className="p-1.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400">
                 <Calculator className="w-4 h-4" />
               </div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">UOM Dynamic Converter</h3>
@@ -458,7 +458,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
             <div className="space-y-3 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Source Quantity</label>
-                <input
+                <input aria-label="Source Quantity"
                   type="number"
                   value={calcFromQty}
                   onChange={(e) => setCalcFromQty(parseFloat(e.target.value) || 0)}
@@ -469,7 +469,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">From UOM</label>
-                  <select
+                  <select aria-label="From UOM"
                     value={calcFromUom}
                     onChange={(e) => setCalcFromUom(e.target.value)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
@@ -481,7 +481,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">To Target UOM</label>
-                  <select
+                  <select aria-label="To Target UOM"
                     value={calcToUom}
                     onChange={(e) => setCalcToUom(e.target.value)}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white"
@@ -548,7 +548,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+                <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-400">
                   <Boxes className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white">Create New Master SKU</h3>
@@ -565,7 +565,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">SKU Code (e.g. SKU-VLV-99001)</label>
-                  <input
+                  <input aria-label="SKU Code (e.g. SKU-VLV-99001)"
                     type="text"
                     required
                     placeholder="Auto or Custom SKU"
@@ -576,7 +576,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Item Category</label>
-                  <select
+                  <select aria-label="Item Category"
                     value={formData.categoryId}
                     onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -590,7 +590,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Item Name / Technical Title</label>
-                <input
+                <input aria-label="Item Name / Technical Title"
                   type="text"
                   required
                   placeholder="e.g. Forged Carbon Steel Ball Valve 8 Inch CL300"
@@ -602,7 +602,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Description & Engineering Specifications</label>
-                <textarea
+                <textarea aria-label="Description & Engineering Specifications"
                   rows={2}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -614,7 +614,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Base Unit (UOM)</label>
-                  <select
+                  <select aria-label="Base Unit (UOM)"
                     value={formData.baseUom}
                     onChange={(e) => setFormData({ ...formData, baseUom: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -626,7 +626,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Valuation Method</label>
-                  <select
+                  <select aria-label="Valuation Method"
                     value={formData.valuationMethod}
                     onChange={(e) => setFormData({ ...formData, valuationMethod: e.target.value as ValuationMethod })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white font-mono"
@@ -638,7 +638,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Default Warehouse</label>
-                  <select
+                  <select aria-label="Default Warehouse"
                     value={formData.defaultWarehouseId}
                     onChange={(e) => setFormData({ ...formData, defaultWarehouseId: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white"
@@ -653,7 +653,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Unit Cost (OMR)</label>
-                  <input
+                  <input aria-label="Unit Cost (OMR)"
                     type="number"
                     step="0.01"
                     value={formData.unitCostOMR}
@@ -663,7 +663,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Selling Price (OMR)</label>
-                  <input
+                  <input aria-label="Selling Price (OMR)"
                     type="number"
                     step="0.01"
                     value={formData.sellingPriceOMR}
@@ -673,7 +673,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Initial Stock Quantity</label>
-                  <input
+                  <input aria-label="Initial Stock Quantity"
                     type="number"
                     value={formData.totalStockOnHand}
                     onChange={(e) => setFormData({ ...formData, totalStockOnHand: parseInt(e.target.value) || 0 })}
@@ -685,7 +685,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Reorder Point (ROP)</label>
-                  <input
+                  <input aria-label="Reorder Point (ROP)"
                     type="number"
                     value={formData.reorderPoint}
                     onChange={(e) => setFormData({ ...formData, reorderPoint: parseInt(e.target.value) || 0 })}
@@ -694,7 +694,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Safety Stock Buffer</label>
-                  <input
+                  <input aria-label="Safety Stock Buffer"
                     type="number"
                     value={formData.safetyStock}
                     onChange={(e) => setFormData({ ...formData, safetyStock: parseInt(e.target.value) || 0 })}
@@ -703,7 +703,7 @@ export const ItemMasterView: React.FC<ItemMasterViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-700 dark:text-slate-300 block mb-1 font-medium">Lead Time (Days)</label>
-                  <input
+                  <input aria-label="Lead Time (Days)"
                     type="number"
                     value={formData.leadTimeDays}
                     onChange={(e) => setFormData({ ...formData, leadTimeDays: parseInt(e.target.value) || 0 })}

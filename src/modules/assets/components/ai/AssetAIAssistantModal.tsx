@@ -92,7 +92,7 @@ export const AssetAIAssistantModal: React.FC<Props> = ({ isOpen, onClose }) => {
                   IAS 16 / IAS 36 / Telematics AI
                 </span>
               </div>
-              <p className="text-xs text-slate-400">Predictive maintenance, valuation revaluation models & IFRS asset disclosures</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Predictive maintenance, valuation revaluation models & IFRS asset disclosures</p>
             </div>
           </div>
 
@@ -105,9 +105,9 @@ export const AssetAIAssistantModal: React.FC<Props> = ({ isOpen, onClose }) => {
               <span>Refresh Diagnostics</span>
             </button>
 
-            <button
+            <button aria-label="Close"
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -146,7 +146,7 @@ export const AssetAIAssistantModal: React.FC<Props> = ({ isOpen, onClose }) => {
               className={`flex gap-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               {msg.sender === 'ai' && (
-                <div className="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-800 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
                   <Bot className="w-4 h-4" />
                 </div>
               )}
@@ -159,7 +159,7 @@ export const AssetAIAssistantModal: React.FC<Props> = ({ isOpen, onClose }) => {
                 }`}
               >
                 <div className="whitespace-pre-line">{msg.text}</div>
-                <div className={`text-[10px] text-right font-mono ${msg.sender === 'user' ? 'text-amber-200' : 'text-slate-500'}`}>
+                <div className={`text-[10px] text-right font-mono ${msg.sender === 'user' ? 'text-amber-200' : 'text-slate-500 dark:text-slate-400'}`}>
                   {msg.time}
                 </div>
               </div>
@@ -168,7 +168,7 @@ export const AssetAIAssistantModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
           {isThinking && (
             <div className="flex gap-3 items-center text-slate-600 dark:text-slate-400 text-xs italic">
-              <div className="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-700 dark:text-amber-400 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-800 dark:text-amber-400 flex items-center justify-center">
                 <Bot className="w-4 h-4" />
               </div>
               <div className="flex items-center gap-1">
@@ -210,7 +210,7 @@ export const AssetAIAssistantModal: React.FC<Props> = ({ isOpen, onClose }) => {
             onChange={e => setPromptInput(e.target.value)}
             className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
           />
-          <button
+          <button aria-label="Send"
             type="submit"
             disabled={!promptInput.trim()}
             className="p-2.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 disabled:opacity-40 text-white rounded-xl shadow-lg shadow-amber-600/30 transition-all cursor-pointer"

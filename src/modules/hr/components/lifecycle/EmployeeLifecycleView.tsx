@@ -269,7 +269,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                         {tr.transferNumber}
                       </span>
                       <h4 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{tr.employeeName}</h4>
@@ -277,7 +277,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
 
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                       tr.status === 'APPROVED' || tr.status === 'EFFECTIVE'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                         : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                     }`}>
                       {tr.status}
@@ -327,7 +327,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                         {pr.promotionNumber}
                       </span>
                       <h4 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{pr.employeeName}</h4>
@@ -336,7 +336,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
 
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                       pr.status === 'APPROVED' || pr.status === 'EFFECTIVE'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                         : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                     }`}>
                       {pr.status}
@@ -399,7 +399,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">
+                        <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">
                           {disc.caseNumber}
                         </span>
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white">{disc.employeeName}</h4>
@@ -409,7 +409,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                       </p>
                     </div>
 
-                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 self-start">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20 self-start">
                       {disc.warningLevel.replace(/_/g, ' ')}
                     </span>
                   </div>
@@ -457,7 +457,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                 <div key={sep.id} className="p-5 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                         {sep.separationNumber}
                       </span>
                       <h4 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{sep.employeeName}</h4>
@@ -496,7 +496,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                       <div
                         onClick={() => updateSeparationClearance(sep.id, 'it', !sep.clearanceChecklist.it)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.it ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          sep.clearanceChecklist.it ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>IT Assets</span>
@@ -506,7 +506,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                       <div
                         onClick={() => updateSeparationClearance(sep.id, 'finance', !sep.clearanceChecklist.finance)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.finance ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          sep.clearanceChecklist.finance ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>Finance / Loans</span>
@@ -516,7 +516,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                       <div
                         onClick={() => updateSeparationClearance(sep.id, 'facilities', !sep.clearanceChecklist.facilities)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.facilities ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          sep.clearanceChecklist.facilities ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>Facilities / Keys</span>
@@ -526,7 +526,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                       <div
                         onClick={() => updateSeparationClearance(sep.id, 'hrAdmin', !sep.clearanceChecklist.hrAdmin)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.hrAdmin ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          sep.clearanceChecklist.hrAdmin ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>Visa / HR Admin</span>
@@ -536,7 +536,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                       <div
                         onClick={() => updateSeparationClearance(sep.id, 'lineManager', !sep.clearanceChecklist.lineManager)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.lineManager ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          sep.clearanceChecklist.lineManager ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>Project Handover</span>
@@ -560,7 +560,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                 <UserMinus className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 Initiate Employee Separation
               </h3>
-              <button onClick={() => setShowSeparationModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setShowSeparationModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -568,7 +568,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
             <form onSubmit={handleSeparationSubmit} className="space-y-3 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Employee</label>
-                <select
+                <select aria-label="Employee"
                   value={sepForm.employeeId}
                   onChange={e => setSepForm({ ...sepForm, employeeId: e.target.value })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -581,7 +581,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Separation Type</label>
-                <select
+                <select aria-label="Separation Type"
                   value={sepForm.separationType}
                   onChange={e => setSepForm({ ...sepForm, separationType: e.target.value as typeof sepForm.separationType })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -596,7 +596,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Resignation Date</label>
-                  <input
+                  <input aria-label="Resignation Date"
                     type="date"
                     value={sepForm.resignationDate}
                     onChange={e => setSepForm({ ...sepForm, resignationDate: e.target.value })}
@@ -605,7 +605,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Last Working Day</label>
-                  <input
+                  <input aria-label="Last Working Day"
                     type="date"
                     value={sepForm.lastWorkingDay}
                     onChange={e => setSepForm({ ...sepForm, lastWorkingDay: e.target.value })}
@@ -616,7 +616,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Exit Reason</label>
-                <input
+                <input aria-label="Exit Reason"
                   type="text"
                   required
                   value={sepForm.reason}

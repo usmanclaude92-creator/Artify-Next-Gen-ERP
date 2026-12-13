@@ -136,7 +136,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 text-xs font-semibold">
                 Functional Area 06.01
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">Lead Pipeline & Qualification</span>
@@ -203,7 +203,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
           />
         </div>
 
-        <select
+        <select aria-label="Industry"
           value={selectedIndustry}
           onChange={(e) => setSelectedIndustry(e.target.value)}
           className="px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -216,7 +216,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
           <option value="Construction & Infra">Construction & Infra</option>
         </select>
 
-        <select
+        <select aria-label="Status"
           value={selectedStatus}
           onChange={(e) => setSelectedStatus(e.target.value)}
           className="px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -253,9 +253,9 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                       <span className="text-[11px] font-normal text-slate-600 dark:text-slate-400">({lead.jobTitle})</span>
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
-                      <Building2 className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
+                      <Building2 className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" />
                       <span className="font-medium text-slate-700 dark:text-slate-300">{lead.companyName}</span>
-                      <span className="text-slate-300 dark:text-slate-600">•</span>
+                      <span className="text-slate-300 dark:text-slate-400">•</span>
                       <span>{lead.leadCode}</span>
                     </div>
                   </td>
@@ -316,7 +316,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                         scoreLeadAI(lead.id);
                         setSelectedLead(lead);
                       }}
-                      className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-800 text-xs cursor-pointer"
+                      className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-800 text-xs cursor-pointer"
                       title="AI Score & Insights"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
@@ -342,12 +342,12 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   <h3 className="font-bold text-base text-slate-900 dark:text-white">
                     06.01.01 Lead Capture Intake
                   </h3>
-                  <p className="text-xs text-slate-500">Record incoming prospect inquiry into ERP database</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Record incoming prospect inquiry into ERP database</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowCaptureModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -359,7 +359,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Contact Full Name *
                   </label>
-                  <input
+                  <input aria-label="Contact Full Name"
                     type="text"
                     required
                     value={newFullName}
@@ -372,7 +372,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Designation / Job Title
                   </label>
-                  <input
+                  <input aria-label="Designation / Job Title"
                     type="text"
                     value={newJobTitle}
                     onChange={(e) => setNewJobTitle(e.target.value)}
@@ -387,7 +387,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Company / Organization *
                   </label>
-                  <input
+                  <input aria-label="Company / Organization"
                     type="text"
                     required
                     value={newCompany}
@@ -400,7 +400,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Industry Sector
                   </label>
-                  <select
+                  <select aria-label="Industry Sector"
                     value={newIndustry}
                     onChange={(e) => setNewIndustry(e.target.value as typeof newIndustry)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
@@ -420,7 +420,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Work Email *
                   </label>
-                  <input
+                  <input aria-label="Work Email"
                     type="email"
                     required
                     value={newEmail}
@@ -433,7 +433,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Phone / Mobile
                   </label>
-                  <input
+                  <input aria-label="Phone / Mobile"
                     type="text"
                     value={newPhone}
                     onChange={(e) => setNewPhone(e.target.value)}
@@ -448,7 +448,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Lead Source
                   </label>
-                  <select
+                  <select aria-label="Lead Source"
                     value={newSource}
                     onChange={(e) => setNewSource(e.target.value as typeof newSource)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
@@ -464,7 +464,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Estimated Deal Budget (OMR)
                   </label>
-                  <input
+                  <input aria-label="Estimated Deal Budget (OMR)"
                     type="number"
                     value={newEstimatedValue}
                     onChange={(e) => setNewEstimatedValue(Number(e.target.value))}
@@ -477,7 +477,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Assign to Sales Account Manager
                 </label>
-                <select
+                <select aria-label="Assign to Sales Account Manager"
                   value={assignedRepName}
                   onChange={(e) => setAssignedRepName(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
@@ -492,7 +492,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Project Scope & Technical Notes
                 </label>
-                <textarea
+                <textarea aria-label="Project Scope & Technical Notes"
                   rows={3}
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}

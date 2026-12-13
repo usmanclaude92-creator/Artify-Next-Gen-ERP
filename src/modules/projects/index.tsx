@@ -34,14 +34,14 @@ const ProjectManagementContent: React.FC = () => {
       {/* Project Switcher Bar */}
       <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-800 dark:text-purple-400">
             <Building className="w-5 h-5" />
           </div>
           <div>
             <div className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider">Active Construction Project</div>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="font-bold text-slate-900 dark:text-white text-base">{selectedProject.projectName}</span>
-              <span className="text-xs font-mono bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded border border-purple-200 dark:border-purple-800">
+              <span className="text-xs font-mono bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-400 px-2 py-0.5 rounded border border-purple-200 dark:border-purple-800">
                 {selectedProject.projectCode}
               </span>
             </div>

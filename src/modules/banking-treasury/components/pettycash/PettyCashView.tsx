@@ -310,7 +310,7 @@ export const PettyCashView: React.FC = () => {
                       <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">{acc.fundName}</h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{acc.department}</p>
                     </div>
-                    <span className="p-2 rounded-lg bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-400">
+                    <span className="p-2 rounded-lg bg-orange-50 dark:bg-orange-500/10 text-orange-700 dark:text-orange-400">
                       <Coins className="w-4 h-4" />
                     </span>
                   </div>
@@ -548,7 +548,7 @@ export const PettyCashView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Fund Code *</label>
-                  <input
+                  <input aria-label="Fund Code"
                     type="text"
                     required
                     placeholder="e.g. PC-SAL-01"
@@ -559,7 +559,7 @@ export const PettyCashView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Imprest Ceiling (OMR) *</label>
-                  <input
+                  <input aria-label="Imprest Ceiling (OMR)"
                     type="number"
                     required
                     value={newImprestLimit}
@@ -571,7 +571,7 @@ export const PettyCashView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Fund Name *</label>
-                <input
+                <input aria-label="Fund Name"
                   type="text"
                   required
                   placeholder="e.g. Salalah Regional Office Operating Petty Cash"
@@ -584,7 +584,7 @@ export const PettyCashView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Custodian Name *</label>
-                  <input
+                  <input aria-label="Custodian Name"
                     type="text"
                     required
                     placeholder="e.g. Salim Al-Ghafri"
@@ -595,7 +595,7 @@ export const PettyCashView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Location / Dept</label>
-                  <input
+                  <input aria-label="Location / Dept"
                     type="text"
                     value={newLocation}
                     onChange={(e) => setNewLocation(e.target.value)}
@@ -632,7 +632,7 @@ export const PettyCashView: React.FC = () => {
             <form onSubmit={handleIssueAdvance} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Disbursing Float *</label>
-                <select
+                <select aria-label="Disbursing Float"
                   value={advAccountId}
                   onChange={(e) => setAdvAccountId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -648,7 +648,7 @@ export const PettyCashView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Employee Name *</label>
-                  <input
+                  <input aria-label="Employee Name"
                     type="text"
                     required
                     placeholder="e.g. Tariq Al-Habsi"
@@ -659,7 +659,7 @@ export const PettyCashView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Advance Amount (OMR) *</label>
-                  <input
+                  <input aria-label="Advance Amount (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -673,7 +673,7 @@ export const PettyCashView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Department</label>
-                  <input
+                  <input aria-label="Department"
                     type="text"
                     value={advDept}
                     onChange={(e) => setAdvDept(e.target.value)}
@@ -682,7 +682,7 @@ export const PettyCashView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Settlement Deadline</label>
-                  <input
+                  <input aria-label="Settlement Deadline"
                     type="date"
                     required
                     value={advDueDate}
@@ -694,7 +694,7 @@ export const PettyCashView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Purpose of Advance</label>
-                <input
+                <input aria-label="Purpose of Advance"
                   type="text"
                   required
                   placeholder="e.g. Local transport & courier fees for legal attestation"
@@ -737,7 +737,7 @@ export const PettyCashView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Actual Expense Spent (OMR) *</label>
-                  <input
+                  <input aria-label="Actual Expense Spent (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -752,7 +752,7 @@ export const PettyCashView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Cash Returned to Float (OMR) *</label>
-                  <input
+                  <input aria-label="Cash Returned to Float (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -791,7 +791,7 @@ export const PettyCashView: React.FC = () => {
             <form onSubmit={handleSubmitExpense} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Petty Cash Float *</label>
-                <select
+                <select aria-label="Petty Cash Float"
                   value={expAccountId}
                   onChange={(e) => setExpAccountId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -807,7 +807,7 @@ export const PettyCashView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Payee / Merchant *</label>
-                  <input
+                  <input aria-label="Payee / Merchant"
                     type="text"
                     required
                     placeholder="e.g. Al-Maha Petrol Station"
@@ -818,7 +818,7 @@ export const PettyCashView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Tax Invoice #</label>
-                  <input
+                  <input aria-label="Tax Invoice #"
                     type="text"
                     placeholder="TAX-INV-99218"
                     value={expTaxInv}
@@ -831,7 +831,7 @@ export const PettyCashView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Gross Amount (OMR) *</label>
-                  <input
+                  <input aria-label="Gross Amount (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -846,7 +846,7 @@ export const PettyCashView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">VAT 5% (OMR)</label>
-                  <input
+                  <input aria-label="VAT 5% (OMR)"
                     type="number"
                     step="0.001"
                     value={expVat}
@@ -858,7 +858,7 @@ export const PettyCashView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Expense Category</label>
-                <select
+                <select aria-label="Expense Category"
                   value={expCategory}
                   onChange={(e) => setExpCategory(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -872,7 +872,7 @@ export const PettyCashView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description / Memo</label>
-                <input
+                <input aria-label="Description / Memo"
                   type="text"
                   placeholder="Monthly project client refreshments meeting"
                   value={expDesc}
@@ -909,7 +909,7 @@ export const PettyCashView: React.FC = () => {
             <form onSubmit={handleCreateReconciliationSubmit} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select Float Account *</label>
-                <select
+                <select aria-label="Select Float Account"
                   value={reconAccountId}
                   onChange={(e) => setReconAccountId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -924,7 +924,7 @@ export const PettyCashView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Physical Cash Counted in Box (OMR) *</label>
-                <input
+                <input aria-label="Physical Cash Counted in Box (OMR)"
                   type="number"
                   step="0.001"
                   required

@@ -164,7 +164,7 @@ export const ReportBuilderView: React.FC = () => {
             <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">1. Report Definition</h3>
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Report Title</label>
-              <input
+              <input aria-label="Report Title"
                 type="text"
                 value={reportTitle}
                 onChange={e => setReportTitle(e.target.value)}
@@ -173,7 +173,7 @@ export const ReportBuilderView: React.FC = () => {
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Primary Data Source</label>
-              <select
+              <select aria-label="Primary Data Source"
                 value={selectedSourceId}
                 onChange={e => handleSourceChange(e.target.value)}
                 className="w-full p-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold focus:bg-white dark:focus:bg-slate-900"
@@ -246,7 +246,7 @@ export const ReportBuilderView: React.FC = () => {
 
             {queryResult === null ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-slate-500 dark:text-slate-400">
-                <Database className="w-12 h-12 stroke-1 text-slate-400 dark:text-slate-300 mb-2" />
+                <Database className="w-12 h-12 stroke-1 text-slate-500 dark:text-slate-300 mb-2" />
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-400">No Query Executed Yet</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
                   Select your fields and click <strong className="text-indigo-600 dark:text-indigo-400">"Run Query"</strong> to compute real-time dataset outputs.

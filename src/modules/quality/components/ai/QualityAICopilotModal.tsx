@@ -82,7 +82,7 @@ export const QualityAICopilotModal: React.FC<QualityAICopilotModalProps> = ({ is
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-teal-50 dark:bg-teal-950 border border-teal-200 dark:border-teal-800 text-teal-600 dark:text-teal-400">
+            <div className="p-2 rounded-xl bg-teal-50 dark:bg-teal-950 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -96,7 +96,7 @@ export const QualityAICopilotModal: React.FC<QualityAICopilotModalProps> = ({ is
             </div>
           </div>
 
-          <button onClick={onClose} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+          <button aria-label="Close" onClick={onClose} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>

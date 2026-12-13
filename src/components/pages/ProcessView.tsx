@@ -63,7 +63,7 @@ export const ProcessView: React.FC<ProcessViewProps> = ({
               }`}
             >
               <Star
-                className={`w-4 h-4 ${isFavorite ? 'text-amber-500 dark:text-amber-400 fill-amber-400' : 'text-slate-400'}`}
+                className={`w-4 h-4 ${isFavorite ? 'text-amber-700 dark:text-amber-400 fill-amber-400' : 'text-slate-500'}`}
               />
               <span>{isFavorite ? 'Favorited' : 'Add to Favorites'}</span>
             </button>
@@ -119,7 +119,7 @@ export const ProcessView: React.FC<ProcessViewProps> = ({
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 hidden sm:inline-block">
                   {tx.phase}
                 </span>
-                <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-1 transition-all" />
+                <ChevronRight className="w-5 h-5 text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-1 transition-all" />
               </div>
             </div>
           ))}

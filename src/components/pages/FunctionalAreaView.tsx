@@ -60,7 +60,7 @@ export const FunctionalAreaView: React.FC<FunctionalAreaViewProps> = ({
               }`}
             >
               <Star
-                className={`w-4 h-4 ${isFavorite ? 'text-amber-500 dark:text-amber-400 fill-amber-400' : 'text-slate-400'}`}
+                className={`w-4 h-4 ${isFavorite ? 'text-amber-700 dark:text-amber-400 fill-amber-400' : 'text-slate-500'}`}
               />
               <span>{isFavorite ? 'Favorited' : 'Add to Favorites'}</span>
             </button>
@@ -99,7 +99,7 @@ export const FunctionalAreaView: React.FC<FunctionalAreaViewProps> = ({
                   <span className="font-mono text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-500/10 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 px-2 py-0.5 rounded transition-colors">
                     {proc.code}
                   </span>
-                  <span className="text-[10px] uppercase font-bold text-slate-400">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
                     {proc.phase}
                   </span>
                 </div>
@@ -131,7 +131,7 @@ export const FunctionalAreaView: React.FC<FunctionalAreaViewProps> = ({
                 <span className="text-slate-500 dark:text-slate-400 font-medium">
                   {proc.transactions.length} Screen Vouchers / Activities
                 </span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-1 transition-all" />
+                <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-1 transition-all" />
               </div>
             </div>
           ))}

@@ -98,7 +98,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold uppercase tracking-wider border border-indigo-500/30">
+              <span className="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 text-xs font-semibold uppercase tracking-wider border border-indigo-500/30">
                 Phase 06 • Module 06
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Oman & GCC Commercial Edition</span>
@@ -169,7 +169,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Total Sales Pipeline
             </span>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-700 dark:text-indigo-400">
               <TrendingUp className="w-5 h-5" />
             </div>
           </div>
@@ -189,7 +189,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Booked Sales Orders
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
               <ShoppingBag className="w-5 h-5" />
             </div>
           </div>
@@ -208,7 +208,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Billed AR Revenue
             </span>
-            <div className="w-10 h-10 rounded-xl bg-cyan-50 dark:bg-cyan-950/50 flex items-center justify-center text-cyan-600 dark:text-cyan-400">
+            <div className="w-10 h-10 rounded-xl bg-cyan-50 dark:bg-cyan-950/50 flex items-center justify-center text-cyan-700 dark:text-cyan-400">
               <DollarSign className="w-5 h-5" />
             </div>
           </div>
@@ -228,7 +228,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Win Rate & CSAT
             </span>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/50 flex items-center justify-center text-purple-600 dark:text-purple-400">
+            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/50 flex items-center justify-center text-purple-700 dark:text-purple-400">
               <Target className="w-5 h-5" />
             </div>
           </div>
@@ -369,9 +369,9 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
                       <td className="px-5 py-3.5">
                         <div className="font-semibold text-slate-900 dark:text-white">{opp.title}</div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
-                          <Building2 className="w-3 h-3 text-indigo-500 dark:text-indigo-400" />
+                          <Building2 className="w-3 h-3 text-indigo-700 dark:text-indigo-400" />
                           <span>{opp.customerName}</span>
-                          <span className="text-slate-300 dark:text-slate-600">•</span>
+                          <span className="text-slate-300 dark:text-slate-400">•</span>
                           <span>{opp.opportunityCode}</span>
                         </div>
                       </td>
@@ -421,7 +421,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
                               `**AI Win Predictor for ${opp.opportunityCode}:**\n- **Score:** ${res.probability}%\n- **Rationale:** ${res.rationale}\n- **Tactical Strategy:** ${res.tacticalAdvice}`
                             );
                           }}
-                          className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer"
                         >
                           AI Predict
                         </button>
@@ -441,56 +441,56 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
                 desc: `${leads.length} Inbound inquiries`,
                 icon: Users,
                 fa: 'lead-management',
-                color: 'text-indigo-500 dark:text-indigo-400'
+                color: 'text-indigo-700 dark:text-indigo-400'
               },
               {
                 title: '06.02 Customers',
                 desc: '360° Account Directory',
                 icon: Building2,
                 fa: 'customer-management',
-                color: 'text-blue-500 dark:text-blue-400'
+                color: 'text-blue-700 dark:text-blue-400'
               },
               {
                 title: '06.05 Quotations',
                 desc: `${quotations.length} CPQ Proposals`,
                 icon: FileText,
                 fa: 'sales-quotations',
-                color: 'text-emerald-500 dark:text-emerald-400'
+                color: 'text-emerald-700 dark:text-emerald-400'
               },
               {
                 title: '06.06 Sales Orders',
                 desc: `${salesOrders.length} Confirmed LPOs`,
                 icon: ShoppingBag,
                 fa: 'sales-orders',
-                color: 'text-cyan-500 dark:text-cyan-400'
+                color: 'text-cyan-700 dark:text-cyan-400'
               },
               {
                 title: '06.07 Delivery & Billing',
                 desc: 'DN & Tax Invoicing',
                 icon: Truck,
                 fa: 'delivery-billing',
-                color: 'text-amber-500 dark:text-amber-400'
+                color: 'text-amber-700 dark:text-amber-400'
               },
               {
                 title: '06.08 Customer Care',
                 desc: `${complaints.length} Service Tickets`,
                 icon: HelpCircle,
                 fa: 'customer-service',
-                color: 'text-rose-500 dark:text-rose-400'
+                color: 'text-rose-700 dark:text-rose-400'
               },
               {
                 title: '06.03 Pipeline',
                 desc: 'Kanban Stages',
                 icon: Layers,
                 fa: 'opportunity-management',
-                color: 'text-purple-500 dark:text-purple-400'
+                color: 'text-purple-700 dark:text-purple-400'
               },
               {
                 title: '06.04 Activities',
                 desc: 'Calls & Client Visits',
                 icon: Calendar,
                 fa: 'sales-activities',
-                color: 'text-teal-500 dark:text-teal-400'
+                color: 'text-teal-700 dark:text-teal-400'
               }
             ].map((card, i) => {
               const Icon = card.icon;

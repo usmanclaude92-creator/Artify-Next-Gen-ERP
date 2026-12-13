@@ -285,9 +285,9 @@ export const AssetMasterView: React.FC = () => {
                       </span>
                       <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
                         asset.status === 'IN_SERVICE'
-                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                           : asset.status === 'UNDER_MAINTENANCE'
-                          ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 animate-pulse'
+                          ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                       }`}>
                         {asset.status.replace('_', ' ')}
@@ -467,7 +467,7 @@ export const AssetMasterView: React.FC = () => {
                       <div className="text-[10px] text-slate-500 dark:text-slate-400">{a.custodianName}</div>
                     </td>
                     <td className="py-3.5 px-3 text-center">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                         {a.status}
                       </span>
                     </td>
@@ -494,7 +494,7 @@ export const AssetMasterView: React.FC = () => {
                   <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800">
                     {cls.code}
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-200 dark:border-emerald-800">
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-200 dark:border-emerald-800">
                     ACTIVE
                   </span>
                 </div>
@@ -526,7 +526,7 @@ export const AssetMasterView: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-amber-600/20 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+                <div className="p-2.5 rounded-xl bg-amber-600/20 text-amber-800 dark:text-amber-400 border border-amber-500/30">
                   <Plus className="w-5 h-5" />
                 </div>
                 <div>
@@ -546,7 +546,7 @@ export const AssetMasterView: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Asset Name / Description *</label>
-                  <input
+                  <input aria-label="Asset Name / Description"
                     type="text"
                     required
                     placeholder="e.g. Komatsu PC210LC Hydraulic Excavator"
@@ -558,7 +558,7 @@ export const AssetMasterView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Asset Category *</label>
-                  <select
+                  <select aria-label="Asset Category"
                     value={formData.categoryId}
                     onChange={e => setFormData({ ...formData, categoryId: e.target.value })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
@@ -571,7 +571,7 @@ export const AssetMasterView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Brand & Manufacturer</label>
-                  <input
+                  <input aria-label="Brand & Manufacturer"
                     type="text"
                     placeholder="e.g. Komatsu / Caterpillar / Dell"
                     value={formData.brand}
@@ -582,7 +582,7 @@ export const AssetMasterView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Serial Number / Chassis #</label>
-                  <input
+                  <input aria-label="Serial Number / Chassis #"
                     type="text"
                     placeholder="e.g. KM-99820-2024"
                     value={formData.serialNumber}
@@ -593,7 +593,7 @@ export const AssetMasterView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Original Invoice Cost ({currency}) *</label>
-                  <input
+                  <input aria-label="Original Invoice Cost"
                     type="number"
                     required
                     value={formData.originalCost}
@@ -604,7 +604,7 @@ export const AssetMasterView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Additional Freight/Duties ({currency})</label>
-                  <input
+                  <input aria-label="Additional Freight/Duties"
                     type="number"
                     value={formData.additionalCosts}
                     onChange={e => setFormData({ ...formData, additionalCosts: Number(e.target.value) })}
@@ -614,7 +614,7 @@ export const AssetMasterView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Useful Life (Months) *</label>
-                  <input
+                  <input aria-label="Useful Life (Months)"
                     type="number"
                     required
                     value={formData.usefulLifeMonths}
@@ -625,7 +625,7 @@ export const AssetMasterView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Estimated Salvage Value ({currency})</label>
-                  <input
+                  <input aria-label="Estimated Salvage Value"
                     type="number"
                     value={formData.salvageValue}
                     onChange={e => setFormData({ ...formData, salvageValue: Number(e.target.value) })}
@@ -635,7 +635,7 @@ export const AssetMasterView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Physical Location</label>
-                  <input
+                  <input aria-label="Physical Location"
                     type="text"
                     value={formData.locationName}
                     onChange={e => setFormData({ ...formData, locationName: e.target.value })}
@@ -645,7 +645,7 @@ export const AssetMasterView: React.FC = () => {
 
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Assigned Custodian</label>
-                  <input
+                  <input aria-label="Assigned Custodian"
                     type="text"
                     value={formData.custodianName}
                     onChange={e => setFormData({ ...formData, custodianName: e.target.value })}

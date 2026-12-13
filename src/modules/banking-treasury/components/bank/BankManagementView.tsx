@@ -405,7 +405,7 @@ export const BankManagementView: React.FC = () => {
                   <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{sig.signatoryName}</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">{sig.signatoryTitle}</p>
                 </div>
-                <span className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <span className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                   <ShieldCheck className="w-4 h-4" />
                 </span>
               </div>
@@ -513,7 +513,7 @@ export const BankManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Bank Code *</label>
-                  <input
+                  <input aria-label="Bank Code"
                     type="text"
                     required
                     placeholder="e.g. BK-DHOFAR"
@@ -524,7 +524,7 @@ export const BankManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">SWIFT / BIC Code *</label>
-                  <input
+                  <input aria-label="SWIFT / BIC Code"
                     type="text"
                     required
                     placeholder="e.g. DHOFOMRX"
@@ -537,7 +537,7 @@ export const BankManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Bank Name (English) *</label>
-                <input
+                <input aria-label="Bank Name (English)"
                   type="text"
                   required
                   placeholder="e.g. Bank Dhofar SAOG"
@@ -550,7 +550,7 @@ export const BankManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">RM Name</label>
-                  <input
+                  <input aria-label="RM Name"
                     type="text"
                     placeholder="e.g. Mazin Al-Hinai"
                     value={newRmName}
@@ -560,7 +560,7 @@ export const BankManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">RM Phone</label>
-                  <input
+                  <input aria-label="RM Phone"
                     type="text"
                     placeholder="+968 2400 1122"
                     value={newRmPhone}
@@ -598,7 +598,7 @@ export const BankManagementView: React.FC = () => {
             <form onSubmit={handleCreateBankAccount} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Partner Bank *</label>
-                <select
+                <select aria-label="Partner Bank"
                   value={newAccBankId}
                   onChange={(e) => setNewAccBankId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -613,7 +613,7 @@ export const BankManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Account Title / Name *</label>
-                <input
+                <input aria-label="Account Title / Name"
                   type="text"
                   required
                   placeholder="e.g. Artify Global — Salalah Operations Current"
@@ -626,7 +626,7 @@ export const BankManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Account Number *</label>
-                  <input
+                  <input aria-label="Account Number"
                     type="text"
                     required
                     placeholder="042301988271009"
@@ -637,7 +637,7 @@ export const BankManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Currency *</label>
-                  <select
+                  <select aria-label="Currency"
                     value={newAccCurrency}
                     onChange={(e) => setNewAccCurrency(e.target.value as CurrencyCode)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -653,7 +653,7 @@ export const BankManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">IBAN *</label>
-                <input
+                <input aria-label="IBAN"
                   type="text"
                   required
                   placeholder="OM44BMUS042301988271009"
@@ -666,7 +666,7 @@ export const BankManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Account Type</label>
-                  <select
+                  <select aria-label="Account Type"
                     value={newAccType}
                     onChange={(e) => setNewAccType(e.target.value as typeof newAccType)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -680,7 +680,7 @@ export const BankManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Overdraft Limit (OMR)</label>
-                  <input
+                  <input aria-label="Overdraft Limit (OMR)"
                     type="number"
                     value={newAccOverdraftLimit}
                     onChange={(e) => setNewAccOverdraftLimit(Number(e.target.value))}
@@ -717,7 +717,7 @@ export const BankManagementView: React.FC = () => {
             <form onSubmit={handleCreateSignatory} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Link to Bank Account *</label>
-                <select
+                <select aria-label="Link to Bank Account"
                   value={newSigAccountId}
                   onChange={(e) => setNewSigAccountId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -733,7 +733,7 @@ export const BankManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Signatory Name *</label>
-                  <input
+                  <input aria-label="Signatory Name"
                     type="text"
                     required
                     placeholder="e.g. Eng. Nasser Al-Hinai"
@@ -744,7 +744,7 @@ export const BankManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Designation Title *</label>
-                  <input
+                  <input aria-label="Designation Title"
                     type="text"
                     required
                     placeholder="e.g. Chief Executive Officer"
@@ -758,7 +758,7 @@ export const BankManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Mandate Tier</label>
-                  <select
+                  <select aria-label="Mandate Tier"
                     value={newSigTier}
                     onChange={(e) => setNewSigTier(e.target.value as typeof newSigTier)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -770,7 +770,7 @@ export const BankManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Limit (OMR)</label>
-                  <input
+                  <input aria-label="Limit (OMR)"
                     type="number"
                     value={newSigLimit}
                     onChange={(e) => setNewSigLimit(Number(e.target.value))}
@@ -781,7 +781,7 @@ export const BankManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Power of Attorney Reference</label>
-                <input
+                <input aria-label="Power of Attorney Reference"
                   type="text"
                   placeholder="MOCI-POA-2026-9941"
                   value={newSigPoa}

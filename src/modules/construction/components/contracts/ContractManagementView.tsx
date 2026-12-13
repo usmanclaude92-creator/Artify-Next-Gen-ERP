@@ -156,7 +156,7 @@ export const ContractManagementView: React.FC = () => {
       {/* Top Banner & Quick Selector */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 text-orange-700 dark:text-orange-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 text-orange-800 dark:text-orange-400 text-xs font-semibold uppercase tracking-wider">
             <Building className="w-3.5 h-3.5" />
             Module 15.01 — Contract Management
           </div>
@@ -167,7 +167,7 @@ export const ContractManagementView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-          <select
+          <select aria-label="Contract"
             value={selectedContractId}
             onChange={e => setSelectedContractId(e.target.value)}
             className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-sm rounded-xl px-4 py-2.5 font-medium focus:ring-2 focus:ring-orange-500"
@@ -195,13 +195,13 @@ export const ContractManagementView: React.FC = () => {
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
             <div>
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-900/50">
+                <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-900/50">
                   {selectedContract.contractNumber}
                 </span>
-                <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">
+                <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">
                   {selectedContract.contractType.replace(/_/g, ' ')}
                 </span>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400">
                   {selectedContract.status}
                 </span>
               </div>
@@ -288,7 +288,7 @@ export const ContractManagementView: React.FC = () => {
             onClick={() => setActiveTab('prime')}
             className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all ${
               activeTab === 'prime'
-                ? 'bg-orange-500 text-white shadow-md'
+                ? 'bg-orange-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -298,7 +298,7 @@ export const ContractManagementView: React.FC = () => {
             onClick={() => setActiveTab('subcontracts')}
             className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all ${
               activeTab === 'subcontracts'
-                ? 'bg-orange-500 text-white shadow-md'
+                ? 'bg-orange-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -308,7 +308,7 @@ export const ContractManagementView: React.FC = () => {
             onClick={() => setActiveTab('terms')}
             className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all ${
               activeTab === 'terms'
-                ? 'bg-orange-500 text-white shadow-md'
+                ? 'bg-orange-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -342,10 +342,10 @@ export const ContractManagementView: React.FC = () => {
               }`}
             >
               <div className="flex justify-between items-start">
-                <span className="text-xs font-mono font-bold text-orange-600 dark:text-orange-400 bg-orange-100/50 dark:bg-orange-950/60 px-2 py-0.5 rounded">
+                <span className="text-xs font-mono font-bold text-orange-700 dark:text-orange-400 bg-orange-100/50 dark:bg-orange-950/60 px-2 py-0.5 rounded">
                   {contract.contractNumber}
                 </span>
-                <span className="text-xs font-medium px-2 py-0.5 rounded bg-emerald-100/50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs font-medium px-2 py-0.5 rounded bg-emerald-100/50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400">
                   {contract.status}
                 </span>
               </div>
@@ -461,10 +461,10 @@ export const ContractManagementView: React.FC = () => {
             {filteredTerms.map(term => (
               <div key={term.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex justify-between items-start">
-                  <span className="text-xs font-mono font-bold text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/50 px-2 py-1 rounded">
+                  <span className="text-xs font-mono font-bold text-orange-700 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/50 px-2 py-1 rounded">
                     {term.clauseCode}
                   </span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400">
                     {term.complianceLevel}
                   </span>
                 </div>
@@ -496,7 +496,7 @@ export const ContractManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Contract Number *</label>
-                  <input
+                  <input aria-label="Contract Number"
                     type="text"
                     required
                     placeholder="e.g. CON-2024-OM-020"
@@ -507,7 +507,7 @@ export const ContractManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Contract Type</label>
-                  <select
+                  <select aria-label="Contract Type"
                     value={newContractType}
                     onChange={e => setNewContractType(e.target.value as ContractType)}
                     className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
@@ -523,7 +523,7 @@ export const ContractManagementView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Contract & Project Title *</label>
-                <input
+                <input aria-label="Contract & Project Title"
                   type="text"
                   required
                   placeholder="e.g. Salalah Freezone Container Logistics Hub"
@@ -536,7 +536,7 @@ export const ContractManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Client / Employer Name</label>
-                  <input
+                  <input aria-label="Client / Employer Name"
                     type="text"
                     placeholder="e.g. Salalah Freezone SAOC"
                     value={newClientName}
@@ -546,7 +546,7 @@ export const ContractManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Supervising Consultant</label>
-                  <input
+                  <input aria-label="Supervising Consultant"
                     type="text"
                     placeholder="e.g. Renardet SA & Partners"
                     value={newConsultant}
@@ -559,7 +559,7 @@ export const ContractManagementView: React.FC = () => {
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Original Contract Value ({currency})</label>
-                  <input
+                  <input aria-label="Original Contract Value"
                     type="number"
                     value={newContractValue}
                     onChange={e => setNewContractValue(Number(e.target.value))}
@@ -568,7 +568,7 @@ export const ContractManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Commencement Date</label>
-                  <input
+                  <input aria-label="Commencement Date"
                     type="date"
                     value={newStartDate}
                     onChange={e => setNewStartDate(e.target.value)}
@@ -577,7 +577,7 @@ export const ContractManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Completion Date</label>
-                  <input
+                  <input aria-label="Completion Date"
                     type="date"
                     value={newCompletionDate}
                     onChange={e => setNewCompletionDate(e.target.value)}
@@ -596,7 +596,7 @@ export const ContractManagementView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold shadow-md"
+                  className="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold shadow-md"
                 >
                   Create Contract
                 </button>
@@ -618,7 +618,7 @@ export const ContractManagementView: React.FC = () => {
             <form onSubmit={handleCreateSubcontract} className="space-y-3">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Subcontract Reference No. *</label>
-                <input
+                <input aria-label="Subcontract Reference No."
                   type="text"
                   required
                   placeholder="e.g. SUB-MCT-ELEC-04"
@@ -629,7 +629,7 @@ export const ContractManagementView: React.FC = () => {
               </div>
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Trade Package Scope *</label>
-                <input
+                <input aria-label="Trade Package Scope"
                   type="text"
                   required
                   placeholder="e.g. LV Switchgear, Transformers & Cabling"
@@ -640,7 +640,7 @@ export const ContractManagementView: React.FC = () => {
               </div>
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Subcontractor Company Name *</label>
-                <input
+                <input aria-label="Subcontractor Company Name"
                   type="text"
                   required
                   placeholder="e.g. Oman National Electrical Co."
@@ -652,7 +652,7 @@ export const ContractManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Subcontract Value ({currency})</label>
-                  <input
+                  <input aria-label="Subcontract Value"
                     type="number"
                     value={newSubValue}
                     onChange={e => setNewSubValue(Number(e.target.value))}
@@ -661,7 +661,7 @@ export const ContractManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Contact Person</label>
-                  <input
+                  <input aria-label="Contact Person"
                     type="text"
                     value={newSubContact}
                     onChange={e => setNewSubContact(e.target.value)}
@@ -680,7 +680,7 @@ export const ContractManagementView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold"
+                  className="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold"
                 >
                   Add Subcontract
                 </button>

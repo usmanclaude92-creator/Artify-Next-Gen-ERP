@@ -180,7 +180,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
                 className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
               />
             </div>
-            <select
+            <select aria-label="Category filter"
               value={categoryFilter}
               onChange={e => setCategoryFilter(e.target.value)}
               className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-900 focus:outline-none hidden md:block"
@@ -201,7 +201,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
       {/* Main Grid: Doc List + Details */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -401,7 +401,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
             <form onSubmit={handleCreateDocument} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Document Title / Policy Name</label>
-                <input
+                <input aria-label="Document Title / Policy Name"
                   type="text"
                   required
                   value={newTitle}
@@ -414,7 +414,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={newCategory}
                     onChange={e => setNewCategory(e.target.value)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -429,7 +429,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Classification Tier</label>
-                  <select
+                  <select aria-label="Classification Tier"
                     value={newClassification}
                     onChange={e => setNewClassification(e.target.value)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -445,7 +445,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Owning Department</label>
-                  <input
+                  <input aria-label="Owning Department"
                     type="text"
                     value={newDepartment}
                     onChange={e => setNewDepartment(e.target.value)}
@@ -454,7 +454,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Retention Policy (Years)</label>
-                  <select
+                  <select aria-label="Retention Policy (Years)"
                     value={newRetentionYears}
                     onChange={e => setNewRetentionYears(parseInt(e.target.value))}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -468,7 +468,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Abstract & Scope</label>
-                <textarea
+                <textarea aria-label="Abstract & Scope"
                   rows={3}
                   value={newDescription}
                   onChange={e => setNewDescription(e.target.value)}
@@ -518,7 +518,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
             <form onSubmit={handleCheckin} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">New Version Tag</label>
-                <input
+                <input aria-label="New Version Tag"
                   type="text"
                   required
                   value={checkinVersion}
@@ -529,7 +529,7 @@ export const DocumentManagementView: React.FC<DocumentManagementViewProps> = ({ 
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Changelog / Revision Notes</label>
-                <textarea
+                <textarea aria-label="Changelog / Revision Notes"
                   rows={3}
                   required
                   value={checkinSummary}

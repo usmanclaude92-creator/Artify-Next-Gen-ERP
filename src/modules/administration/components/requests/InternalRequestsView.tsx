@@ -225,7 +225,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Table (2 cols) */}
         <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -268,7 +268,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
                     </td>
                     <td className="p-3.5 font-medium">
                       <div className="flex items-center gap-1 text-[11px] text-slate-700 dark:text-slate-300">
-                        <GitBranch className="w-3 h-3 text-indigo-500 dark:text-indigo-400" />
+                        <GitBranch className="w-3 h-3 text-indigo-700 dark:text-indigo-400" />
                         <span>Tier {req.currentApprovalLevel || 1} / {req.totalApprovalLevels || 1}</span>
                       </div>
                     </td>
@@ -470,7 +470,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Request Subject</label>
-                <input
+                <input aria-label="Request Subject"
                   type="text"
                   required
                   value={newTitle}
@@ -484,7 +484,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Category</label>
                   {newType === 'Employee' ? (
-                    <select
+                    <select aria-label="New category"
                       value={newCategory}
                       onChange={e => setNewCategory(e.target.value)}
                       className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -496,7 +496,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
                       <option value="Bank Attestation">Bank Attestation</option>
                     </select>
                   ) : (
-                    <select
+                    <select aria-label="New category"
                       value={newCategory}
                       onChange={e => setNewCategory(e.target.value)}
                       className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -510,7 +510,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Priority</label>
-                  <select
+                  <select aria-label="Priority"
                     value={newPriority}
                     onChange={e => setNewPriority(e.target.value as typeof newPriority)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -526,7 +526,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Requester Name</label>
-                  <input
+                  <input aria-label="Requester Name"
                     type="text"
                     value={newEmployeeName}
                     onChange={e => setNewEmployeeName(e.target.value)}
@@ -535,7 +535,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Department</label>
-                  <input
+                  <input aria-label="Department"
                     type="text"
                     value={newDepartment}
                     onChange={e => setNewDepartment(e.target.value)}
@@ -546,7 +546,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Detailed Justification & Requirements</label>
-                <textarea
+                <textarea aria-label="Detailed Justification & Requirements"
                   rows={3}
                   value={newJustification}
                   onChange={e => setNewJustification(e.target.value)}
@@ -595,7 +595,7 @@ export const InternalRequestsView: React.FC<InternalRequestsViewProps> = ({ acti
             <form onSubmit={handleProcessApproval} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Executive Notes / Approval Comments</label>
-                <textarea
+                <textarea aria-label="Executive Notes / Approval Comments"
                   rows={3}
                   value={approvalComments}
                   onChange={e => setApprovalComments(e.target.value)}

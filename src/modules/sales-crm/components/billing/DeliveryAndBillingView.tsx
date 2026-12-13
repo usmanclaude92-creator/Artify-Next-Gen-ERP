@@ -91,7 +91,7 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 text-xs font-semibold">
                 Functional Area 06.07
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">Logistics Dispatch, Tax Invoicing & Receivables</span>
@@ -170,7 +170,7 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
                     <td className="px-5 py-3.5">
                       <div className="font-bold text-slate-900 dark:text-white">{(dn.deliveryNoteNumber ?? dn.dnNumber)}</div>
                       <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
-                        <Building2 className="w-3 h-3 text-amber-500 dark:text-amber-400" />
+                        <Building2 className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                         <span>{dn.customerName}</span>
                       </div>
                     </td>
@@ -321,7 +321,7 @@ export const DeliveryAndBillingView: React.FC<DeliveryAndBillingViewProps> = ({
                       </button>
                     )}
 
-                    <button
+                    <button aria-label="Print"
                       onClick={() => window.print()}
                       className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs cursor-pointer"
                     >

@@ -317,7 +317,7 @@ export const PurchaseInvoiceView: React.FC = () => {
           <form onSubmit={handleCreateSubmit} className="space-y-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select Purchase Order</label>
-              <select
+              <select aria-label="Select Purchase Order"
                 value={selectedPoId}
                 onChange={(e) => setSelectedPoId(e.target.value)}
                 className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -333,7 +333,7 @@ export const PurchaseInvoiceView: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Vendor Invoice #</label>
-                <input
+                <input aria-label="Vendor Invoice #"
                   type="text"
                   required
                   value={invNumber}
@@ -344,7 +344,7 @@ export const PurchaseInvoiceView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Invoice Date</label>
-                <input
+                <input aria-label="Invoice Date"
                   type="date"
                   required
                   value={invDate}
@@ -357,7 +357,7 @@ export const PurchaseInvoiceView: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Net Invoice Subtotal (OMR)</label>
-                <input
+                <input aria-label="Net Invoice Subtotal (OMR)"
                   type="number"
                   required
                   value={subtotal}
@@ -371,7 +371,7 @@ export const PurchaseInvoiceView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">VAT Amount (5% OMR)</label>
-                <input
+                <input aria-label="VAT Amount (5% OMR)"
                   type="number"
                   required
                   value={vatAmount}

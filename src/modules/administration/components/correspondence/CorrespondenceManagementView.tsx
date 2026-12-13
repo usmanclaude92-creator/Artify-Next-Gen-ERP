@@ -199,7 +199,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
       {/* Main Table View */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -398,7 +398,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Subject / Document Title</label>
-                <input
+                <input aria-label="Subject / Document Title"
                   type="text"
                   required
                   value={newSubject}
@@ -438,7 +438,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={newCategory}
                     onChange={e => setNewCategory(e.target.value)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -453,7 +453,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Priority</label>
-                  <select
+                  <select aria-label="Priority"
                     value={newPriority}
                     onChange={e => setNewPriority(e.target.value as typeof newPriority)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -468,7 +468,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Summary / OCR Key Points</label>
-                <textarea
+                <textarea aria-label="Summary / OCR Key Points"
                   rows={3}
                   value={newSummary}
                   onChange={e => setNewSummary(e.target.value)}

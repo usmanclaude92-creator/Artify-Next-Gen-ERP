@@ -702,7 +702,7 @@ export const TreasuryManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Facility Number *</label>
-                  <input
+                  <input aria-label="Facility Number"
                     type="text"
                     required
                     placeholder="e.g. FAC-BMUS-LC-2026"
@@ -713,7 +713,7 @@ export const TreasuryManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Partner Bank *</label>
-                  <input
+                  <input aria-label="Partner Bank"
                     type="text"
                     required
                     value={facBankName}
@@ -725,7 +725,7 @@ export const TreasuryManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Facility Type *</label>
-                <select
+                <select aria-label="Facility Type"
                   value={facType}
                   onChange={(e) => setFacType(e.target.value as typeof facType)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -741,7 +741,7 @@ export const TreasuryManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Sanctioned Limit (OMR) *</label>
-                  <input
+                  <input aria-label="Sanctioned Limit (OMR)"
                     type="number"
                     required
                     value={facSanctioned}
@@ -751,7 +751,7 @@ export const TreasuryManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Currently Utilized (OMR)</label>
-                  <input
+                  <input aria-label="Currently Utilized (OMR)"
                     type="number"
                     value={facUtilized}
                     onChange={(e) => setFacUtilized(Number(e.target.value))}
@@ -763,7 +763,7 @@ export const TreasuryManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Interest / Fee Rate (% p.a.)</label>
-                  <input
+                  <input aria-label="Interest / Fee Rate (% p.a.)"
                     type="number"
                     step="0.01"
                     value={facInterest}
@@ -773,7 +773,7 @@ export const TreasuryManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Sanction Expiry Date</label>
-                  <input
+                  <input aria-label="Sanction Expiry Date"
                     type="date"
                     required
                     value={facExpiry}
@@ -785,7 +785,7 @@ export const TreasuryManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Covenants / DSCR Clauses</label>
-                <input
+                <input aria-label="Covenants / DSCR Clauses"
                   type="text"
                   value={facCovenants}
                   onChange={(e) => setFacCovenants(e.target.value)}
@@ -821,7 +821,7 @@ export const TreasuryManagementView: React.FC = () => {
             <form onSubmit={handleCreateChargeAudit} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Bank Account *</label>
-                <select
+                <select aria-label="Bank Account"
                   value={auditBankAccId}
                   onChange={(e) => setAuditBankAccId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -837,7 +837,7 @@ export const TreasuryManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Bank Charged (OMR) *</label>
-                  <input
+                  <input aria-label="Bank Charged (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -848,7 +848,7 @@ export const TreasuryManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Agreed Tariff (OMR) *</label>
-                  <input
+                  <input aria-label="Agreed Tariff (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -861,7 +861,7 @@ export const TreasuryManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Charge Category</label>
-                <input
+                <input aria-label="Charge Category"
                   type="text"
                   value={auditCat}
                   onChange={(e) => setAuditCat(e.target.value)}
@@ -897,7 +897,7 @@ export const TreasuryManagementView: React.FC = () => {
             <form onSubmit={handleCreatePdc} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Direction *</label>
-                <select
+                <select aria-label="Direction"
                   value={pdcDirection}
                   onChange={(e) => setPdcDirection(e.target.value as typeof pdcDirection)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -910,7 +910,7 @@ export const TreasuryManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Cheque Number *</label>
-                  <input
+                  <input aria-label="Cheque Number"
                     type="text"
                     required
                     placeholder="994102"
@@ -921,7 +921,7 @@ export const TreasuryManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount (OMR) *</label>
-                  <input
+                  <input aria-label="Amount (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -935,7 +935,7 @@ export const TreasuryManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Drawer / Payee *</label>
-                  <input
+                  <input aria-label="Drawer / Payee"
                     type="text"
                     required
                     placeholder="e.g. Al-Madina Real Estate SAOC"
@@ -946,7 +946,7 @@ export const TreasuryManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Drawn Bank</label>
-                  <input
+                  <input aria-label="Drawn Bank"
                     type="text"
                     value={pdcBank}
                     onChange={(e) => setPdcBank(e.target.value)}
@@ -958,7 +958,7 @@ export const TreasuryManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Maturity Date *</label>
-                  <input
+                  <input aria-label="Maturity Date"
                     type="date"
                     required
                     value={pdcMaturity}
@@ -968,7 +968,7 @@ export const TreasuryManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Safe Custody Location</label>
-                  <input
+                  <input aria-label="Safe Custody Location"
                     type="text"
                     value={pdcCustody}
                     onChange={(e) => setPdcCustody(e.target.value)}

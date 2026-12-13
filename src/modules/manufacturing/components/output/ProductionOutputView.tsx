@@ -249,7 +249,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
                       {formatOMR(rec.totalInventoryValuationOMR)}
                     </td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
                         {rec.qcReleaseStatus.replace(/_/g, ' ')}
                       </span>
                     </td>
@@ -277,7 +277,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="font-mono text-xs font-bold text-orange-700 dark:text-orange-400">SWARF-SS316-01</span>
-                <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
                   RECYCLER CONTRACT ACTIVE
                 </span>
               </div>
@@ -294,7 +294,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="font-mono text-xs font-bold text-orange-700 dark:text-orange-400">OFC-A516-PLATE</span>
-                <span className="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 text-[10px] font-bold">
                   INTERNAL RE-USE
                 </span>
               </div>
@@ -338,7 +338,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-rose-600 dark:text-rose-400 text-xs">{sc.scrapVoucherNumber}</span>
-                    <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-800 dark:text-rose-300 text-[10px] font-bold">
                       {sc.disposition.replace(/_/g, ' ')}
                     </span>
                     <span className="text-xs font-bold text-slate-900 dark:text-white">{sc.productName}</span>
@@ -394,7 +394,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-mono font-bold text-orange-700 dark:text-orange-400 text-sm">WO-2026-0081 Financial Summary</span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-xs">
                 READY FOR CLOSEOUT
               </span>
             </div>
@@ -435,7 +435,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
             <form onSubmit={handlePostReceipt} className="space-y-3 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Source Work Order *</label>
-                <select
+                <select aria-label="Source Work Order"
                   value={receiptWorkOrderId}
                   onChange={(e) => setReceiptWorkOrderId(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white"
@@ -451,7 +451,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Received Quantity *</label>
-                  <input
+                  <input aria-label="Received Quantity"
                     type="number"
                     min="1"
                     required
@@ -462,7 +462,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Target Warehouse</label>
-                  <input
+                  <input aria-label="Target Warehouse"
                     type="text"
                     value={targetWarehouse}
                     onChange={(e) => setTargetWarehouse(e.target.value)}
@@ -473,7 +473,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Lead QC Inspector</label>
-                <input
+                <input aria-label="Lead QC Inspector"
                   type="text"
                   value={inspector}
                   onChange={(e) => setInspector(e.target.value)}
@@ -509,7 +509,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
             <form onSubmit={handlePostScrap} className="space-y-3 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Work Order *</label>
-                <select
+                <select aria-label="Work Order"
                   value={scrapWorkOrderId}
                   onChange={(e) => setScrapWorkOrderId(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white"
@@ -525,7 +525,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Scrap Quantity *</label>
-                  <input
+                  <input aria-label="Scrap Quantity"
                     type="number"
                     min="1"
                     required
@@ -536,7 +536,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Reason Code</label>
-                  <select
+                  <select aria-label="Reason Code"
                     value={scrapReason}
                     onChange={(e) => setScrapReason(e.target.value as ScrapReasonCode)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white"
@@ -552,7 +552,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Defect Description *</label>
-                <input
+                <input aria-label="Defect Description"
                   type="text"
                   required
                   placeholder="e.g. Wall thickness under minimum ASME requirement after CNC bore"
@@ -564,7 +564,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">5-Whys Root Cause Statement</label>
-                <textarea
+                <textarea aria-label="5-Whys Root Cause Statement"
                   rows={2}
                   placeholder="Why did this occur and what is the underlying root cause?"
                   value={fiveWhys}

@@ -342,7 +342,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
             <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">Office Service Orders Register</h3>
             <span className="text-xs text-slate-500 dark:text-slate-400">{filteredServices.length} records</span>
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -436,7 +436,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
               <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">Department Stationery Requisitions</h3>
               <span className="text-xs text-slate-500 dark:text-slate-400">{filteredStationeryReqs.length} requests</span>
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0}>
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
                 <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                   <tr>
@@ -503,7 +503,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
             <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">Facilities Maintenance Work Orders</h3>
             <span className="text-xs text-slate-500 dark:text-slate-400">{filteredFacilities.length} work orders</span>
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -571,7 +571,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
             <form onSubmit={handleCreateNotice} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Notice Headline</label>
-                <input
+                <input aria-label="Notice Headline"
                   type="text"
                   required
                   value={newNotice.title}
@@ -584,7 +584,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={newNotice.category}
                     onChange={e => setNewNotice({ ...newNotice, category: e.target.value as typeof newNotice.category })}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -598,7 +598,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Target Audience</label>
-                  <select
+                  <select aria-label="Target Audience"
                     value={newNotice.targetAudience}
                     onChange={e => setNewNotice({ ...newNotice, targetAudience: e.target.value as typeof newNotice.targetAudience })}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -614,7 +614,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Notice Content</label>
-                <textarea
+                <textarea aria-label="Notice Content"
                   rows={4}
                   required
                   value={newNotice.content}
@@ -665,7 +665,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
             <form onSubmit={handleCreateStationery} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Select Item SKU</label>
-                <select
+                <select aria-label="Select Item SKU"
                   value={newStationery.itemId}
                   onChange={e => setNewStationery({ ...newStationery, itemId: e.target.value })}
                   className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -681,7 +681,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Quantity Requested</label>
-                  <input
+                  <input aria-label="Quantity Requested"
                     type="number"
                     min={1}
                     max={50}
@@ -692,7 +692,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Department</label>
-                  <input
+                  <input aria-label="Department"
                     type="text"
                     value={newStationery.department}
                     onChange={e => setNewStationery({ ...newStationery, department: e.target.value })}
@@ -703,7 +703,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Operational Purpose</label>
-                <textarea
+                <textarea aria-label="Operational Purpose"
                   rows={2}
                   value={newStationery.purpose}
                   onChange={e => setNewStationery({ ...newStationery, purpose: e.target.value })}
@@ -740,7 +740,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
             <form onSubmit={handleCreateFacilityOrder} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Work Order Title</label>
-                <input
+                <input aria-label="Work Order Title"
                   type="text"
                   required
                   value={newFacilityOrder.title}
@@ -753,7 +753,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={newFacilityOrder.category}
                     onChange={e => setNewFacilityOrder({ ...newFacilityOrder, category: e.target.value as typeof newFacilityOrder.category })}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -768,7 +768,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Priority</label>
-                  <select
+                  <select aria-label="Priority"
                     value={newFacilityOrder.priority}
                     onChange={e => setNewFacilityOrder({ ...newFacilityOrder, priority: e.target.value as typeof newFacilityOrder.priority })}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -783,7 +783,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Facility Location</label>
-                <input
+                <input aria-label="Facility Location"
                   type="text"
                   required
                   value={newFacilityOrder.facilityLocation}
@@ -795,7 +795,7 @@ export const OfficeAdministrationView: React.FC<OfficeAdministrationViewProps> =
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Fault Description & Scope</label>
-                <textarea
+                <textarea aria-label="Fault Description & Scope"
                   rows={3}
                   value={newFacilityOrder.description}
                   onChange={e => setNewFacilityOrder({ ...newFacilityOrder, description: e.target.value })}

@@ -377,7 +377,7 @@ export const PurchasePlanningView: React.FC = () => {
             <form onSubmit={handleCreatePlan} className="space-y-3 text-xs">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Plan Title</label>
-                <input
+                <input aria-label="Plan Title"
                   type="text"
                   required
                   value={newTitle}
@@ -390,7 +390,7 @@ export const PurchasePlanningView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Department</label>
-                  <select
+                  <select aria-label="Department"
                     value={newDept}
                     onChange={(e) => setNewDept(e.target.value)}
                     className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -404,7 +404,7 @@ export const PurchasePlanningView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Estimated Budget (OMR)</label>
-                  <input
+                  <input aria-label="Estimated Budget (OMR)"
                     type="number"
                     required
                     min={1000}
@@ -417,7 +417,7 @@ export const PurchasePlanningView: React.FC = () => {
 
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Remarks & Strategic Justification</label>
-                <textarea
+                <textarea aria-label="Remarks & Strategic Justification"
                   rows={3}
                   value={newRemarks}
                   onChange={(e) => setNewRemarks(e.target.value)}

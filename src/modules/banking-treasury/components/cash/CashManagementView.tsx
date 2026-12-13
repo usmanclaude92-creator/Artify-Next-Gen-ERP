@@ -287,7 +287,7 @@ export const CashManagementView: React.FC = () => {
                       <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">{acc.accountName}</h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{acc.locationBranch}</p>
                     </div>
-                    <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                       <Lock className="w-4 h-4" />
                     </span>
                   </div>
@@ -584,7 +584,7 @@ export const CashManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Account Code *</label>
-                  <input
+                  <input aria-label="Account Code"
                     type="text"
                     required
                     placeholder="e.g. CASH-SAL-01"
@@ -595,7 +595,7 @@ export const CashManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Branch Name</label>
-                  <input
+                  <input aria-label="Branch Name"
                     type="text"
                     value={newAccBranch}
                     onChange={(e) => setNewAccBranch(e.target.value)}
@@ -606,7 +606,7 @@ export const CashManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Account Title / Register Name *</label>
-                <input
+                <input aria-label="Account Title / Register Name"
                   type="text"
                   required
                   placeholder="e.g. Salalah Branch Retail Collection Till"
@@ -619,7 +619,7 @@ export const CashManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Custodian Name *</label>
-                  <input
+                  <input aria-label="Custodian Name"
                     type="text"
                     required
                     placeholder="e.g. Mohammed Al-Maamari"
@@ -630,7 +630,7 @@ export const CashManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Max Safe Limit (OMR)</label>
-                  <input
+                  <input aria-label="Max Safe Limit (OMR)"
                     type="number"
                     value={newAccMaxLimit}
                     onChange={(e) => setNewAccMaxLimit(Number(e.target.value))}
@@ -667,7 +667,7 @@ export const CashManagementView: React.FC = () => {
             <form onSubmit={handleRecordCashReceipt} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Receiving Cash Account *</label>
-                <select
+                <select aria-label="Receiving Cash Account"
                   value={newRcptCashAccId}
                   onChange={(e) => setNewRcptCashAccId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -683,7 +683,7 @@ export const CashManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Receipt Date *</label>
-                  <input
+                  <input aria-label="Receipt Date"
                     type="date"
                     required
                     value={newRcptDate}
@@ -693,7 +693,7 @@ export const CashManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount (OMR) *</label>
-                  <input
+                  <input aria-label="Amount (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -706,7 +706,7 @@ export const CashManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Received From (Customer / Entity) *</label>
-                <input
+                <input aria-label="Received From (Customer / Entity)"
                   type="text"
                   required
                   placeholder="e.g. Al-Batinah Steel & Engineering LLC"
@@ -718,7 +718,7 @@ export const CashManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Particulars / Notes</label>
-                <textarea
+                <textarea aria-label="Particulars / Notes"
                   rows={2}
                   placeholder="Advance cash deposit for project delivery order..."
                   value={newRcptParticulars}
@@ -755,7 +755,7 @@ export const CashManagementView: React.FC = () => {
             <form onSubmit={handleRecordCashPayment} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Paying Cash Account *</label>
-                <select
+                <select aria-label="Paying Cash Account"
                   value={newPayCashAccId}
                   onChange={(e) => setNewPayCashAccId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -771,7 +771,7 @@ export const CashManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Payment Date *</label>
-                  <input
+                  <input aria-label="Payment Date"
                     type="date"
                     required
                     value={newPayDate}
@@ -781,7 +781,7 @@ export const CashManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount (OMR) *</label>
-                  <input
+                  <input aria-label="Amount (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -795,7 +795,7 @@ export const CashManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Paid To (Payee) *</label>
-                  <input
+                  <input aria-label="Paid To (Payee)"
                     type="text"
                     required
                     placeholder="e.g. Muscat Municipality Desk"
@@ -806,7 +806,7 @@ export const CashManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Civil / CR ID</label>
-                  <input
+                  <input aria-label="Civil / CR ID"
                     type="text"
                     placeholder="CR-1099238"
                     value={newPayCivilId}
@@ -818,7 +818,7 @@ export const CashManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Purpose / Description *</label>
-                <input
+                <input aria-label="Purpose / Description"
                   type="text"
                   required
                   placeholder="Government building sign renewal fee"

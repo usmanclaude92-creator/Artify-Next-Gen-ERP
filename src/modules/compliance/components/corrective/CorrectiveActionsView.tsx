@@ -145,7 +145,7 @@ export const CorrectiveActionsView: React.FC = () => {
           />
         </div>
         <div>
-          <select
+          <select aria-label="Status"
             value={selectedStatus}
             onChange={e => setSelectedStatus(e.target.value)}
             className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500"
@@ -238,7 +238,7 @@ export const CorrectiveActionsView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Create CAPA Remediation Plan</h3>
-              <button onClick={() => setIsAddCapaOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setIsAddCapaOpen(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -247,7 +247,7 @@ export const CorrectiveActionsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">CAPA Code *</label>
-                  <input
+                  <input aria-label="CAPA Code"
                     type="text"
                     required
                     placeholder="e.g. CAPA-2026-03"
@@ -258,7 +258,7 @@ export const CorrectiveActionsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Finding Reference</label>
-                  <input
+                  <input aria-label="Finding Reference"
                     type="text"
                     placeholder="e.g. AUD-2026-F02"
                     value={capaForm.sourceFindingReference}
@@ -270,7 +270,7 @@ export const CorrectiveActionsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Finding Summary *</label>
-                <input
+                <input aria-label="Finding Summary"
                   type="text"
                   required
                   placeholder="e.g. ERP Automated Two-Way Signatory Control Implementation"
@@ -282,7 +282,7 @@ export const CorrectiveActionsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Remediation Action Plan</label>
-                <textarea
+                <textarea aria-label="Remediation Action Plan"
                   rows={2}
                   value={capaForm.remediationPlan}
                   onChange={e => setCapaForm({ ...capaForm, remediationPlan: e.target.value })}
@@ -293,7 +293,7 @@ export const CorrectiveActionsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Operational Lead *</label>
-                  <input
+                  <input aria-label="Operational Lead"
                     type="text"
                     required
                     placeholder="e.g. Procurement Director"
@@ -304,7 +304,7 @@ export const CorrectiveActionsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Target Due Date</label>
-                  <input
+                  <input aria-label="Target Due Date"
                     type="date"
                     required
                     value={capaForm.targetDueDate}
@@ -340,7 +340,7 @@ export const CorrectiveActionsView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Audit Verification & Closure</h3>
-              <button onClick={() => setSelectedCapaClose(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setSelectedCapaClose(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -353,7 +353,7 @@ export const CorrectiveActionsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Auditor Verification Notes *</label>
-                <textarea
+                <textarea aria-label="Auditor Verification Notes"
                   rows={3}
                   required
                   placeholder="e.g. Conducted re-test sample of 25 transactions post-implementation. Zero exceptions noted."
@@ -365,7 +365,7 @@ export const CorrectiveActionsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Verifying Auditor Name</label>
-                <input
+                <input aria-label="Verifying Auditor Name"
                   type="text"
                   required
                   value={verifiedByInput}

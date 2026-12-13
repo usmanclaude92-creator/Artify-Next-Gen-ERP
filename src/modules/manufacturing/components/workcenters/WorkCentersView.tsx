@@ -146,7 +146,7 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-orange-700 dark:text-orange-400">{wc.code}</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                       {wc.status}
                     </span>
                   </div>
@@ -210,7 +210,7 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
                       <div key={m.machineId} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="font-mono font-bold text-orange-700 dark:text-orange-400">{m.machineCode}</span>
-                          <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">
                             {m.status}
                           </span>
                         </div>

@@ -295,7 +295,7 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
               >
                 <Star
                   className={`w-3.5 h-3.5 ${
-                    isFavorite ? 'text-amber-500 dark:text-amber-400 fill-amber-400' : 'text-slate-600 dark:text-slate-400'
+                    isFavorite ? 'text-amber-700 dark:text-amber-400 fill-amber-400' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 />
                 <span>{isFavorite ? 'Favorited' : 'Favorite'}</span>

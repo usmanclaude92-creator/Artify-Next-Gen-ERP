@@ -236,7 +236,7 @@ export const PurchaseReturnsView: React.FC = () => {
           <form onSubmit={handleCreateSubmit} className="space-y-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select GRN Warehouse Delivery</label>
-              <select
+              <select aria-label="Select GRN Warehouse Delivery"
                 value={selectedGrnId}
                 onChange={(e) => setSelectedGrnId(e.target.value)}
                 className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -252,7 +252,7 @@ export const PurchaseReturnsView: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Return Reason</label>
-                <select
+                <select aria-label="Return Reason"
                   value={returnReason}
                   onChange={(e) => setReturnReason(e.target.value as typeof returnReason)}
                   className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
@@ -265,7 +265,7 @@ export const PurchaseReturnsView: React.FC = () => {
               </div>
               <div>
                 <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Return Claim Value (OMR)</label>
-                <input
+                <input aria-label="Return Claim Value (OMR)"
                   type="number"
                   required
                   value={returnAmount}
@@ -277,7 +277,7 @@ export const PurchaseReturnsView: React.FC = () => {
 
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Reason Details & Defect Log</label>
-              <textarea
+              <textarea aria-label="Reason Details & Defect Log"
                 rows={3}
                 value={returnRemarks}
                 onChange={(e) => setReturnRemarks(e.target.value)}

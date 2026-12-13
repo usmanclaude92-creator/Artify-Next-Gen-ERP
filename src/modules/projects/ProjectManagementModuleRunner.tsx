@@ -101,7 +101,7 @@ const ProjectManagementRunnerInner: React.FC<ProjectManagementModuleRunnerProps>
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs uppercase font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+                <span className="text-xs uppercase font-bold tracking-widest text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
                   {module.code} — {module.category}
                 </span>
                 <span className="text-xs text-slate-600 dark:text-slate-400">Enterprise Edition</span>

@@ -270,7 +270,7 @@ export const SecurityManagementView: React.FC<{ activeTab?: string }> = ({ activ
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Recommended standard: 12+ characters</p>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <input
+                  <input aria-label="Minimum password length"
                     type="number"
                     value={passwordPolicy.minLength}
                     onChange={e => updatePasswordPolicy({ minLength: Number(e.target.value) })}
@@ -286,7 +286,7 @@ export const SecurityManagementView: React.FC<{ activeTab?: string }> = ({ activ
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Mandatory rotation period</p>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <input
+                  <input aria-label="Password expiry (days)"
                     type="number"
                     value={passwordPolicy.expiryDays}
                     onChange={e => updatePasswordPolicy({ expiryDays: Number(e.target.value) })}
@@ -302,7 +302,7 @@ export const SecurityManagementView: React.FC<{ activeTab?: string }> = ({ activ
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">History remembered by system</p>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <input
+                  <input aria-label="Passwords remembered"
                     type="number"
                     value={passwordPolicy.preventHistoryCount}
                     onChange={e => updatePasswordPolicy({ preventHistoryCount: Number(e.target.value) })}
@@ -320,7 +320,7 @@ export const SecurityManagementView: React.FC<{ activeTab?: string }> = ({ activ
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Automatic isolation trigger</p>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <input
+                  <input aria-label="Failed attempts before lockout"
                     type="number"
                     value={passwordPolicy.maxFailedAttempts}
                     onChange={e => updatePasswordPolicy({ maxFailedAttempts: Number(e.target.value) })}

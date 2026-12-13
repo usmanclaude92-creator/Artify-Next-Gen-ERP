@@ -160,7 +160,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
                 className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900"
               />
             </div>
-            <select
+            <select aria-label="Priority filter"
               value={priorityFilter}
               onChange={e => setPriorityFilter(e.target.value)}
               className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-900 focus:outline-none hidden md:block"
@@ -284,7 +284,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
       ) : (
         /* List Grid View */
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -402,7 +402,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
                       }}
                       className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                     >
-                      <input
+                      <input aria-label={chk.item}
                         type="checkbox"
                         checked={chk.isDone}
                         readOnly
@@ -448,7 +448,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
             <form onSubmit={handleCreateTask} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Task Title</label>
-                <input
+                <input aria-label="Task Title"
                   type="text"
                   required
                   value={newTaskTitle}
@@ -460,7 +460,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Task Scope & Objectives</label>
-                <textarea
+                <textarea aria-label="Task Scope & Objectives"
                   rows={3}
                   value={newTaskDesc}
                   onChange={e => setNewTaskDesc(e.target.value)}
@@ -472,7 +472,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Assignee</label>
-                  <input
+                  <input aria-label="Assignee"
                     type="text"
                     value={newTaskAssignee}
                     onChange={e => setNewTaskAssignee(e.target.value)}
@@ -481,7 +481,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Department</label>
-                  <select
+                  <select aria-label="Department"
                     value={newTaskDept}
                     onChange={e => setNewTaskDept(e.target.value)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -498,7 +498,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Priority</label>
-                  <select
+                  <select aria-label="Priority"
                     value={newTaskPriority}
                     onChange={e => setNewTaskPriority(e.target.value as typeof newTaskPriority)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -511,7 +511,7 @@ export const TaskActivityView: React.FC<TaskActivityViewProps> = ({ activeTab: i
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Due Date</label>
-                  <input
+                  <input aria-label="Due Date"
                     type="date"
                     value={newTaskDueDate}
                     onChange={e => setNewTaskDueDate(e.target.value)}

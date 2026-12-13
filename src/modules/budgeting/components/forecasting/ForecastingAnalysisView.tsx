@@ -84,7 +84,7 @@ export const ForecastingAnalysisView: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                 11.05 FORECASTING & ANALYSIS
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400">Budget vs Actuals, Rolling Forecasts & Stress Testing</span>
@@ -232,8 +232,8 @@ export const ForecastingAnalysisView: React.FC = () => {
                         <td className="p-3 text-center font-sans">
                           <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                             isFavorable
-                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
-                              : 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                              : 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                           }`}>
                             {isFavorable ? `+${variancePercent}% Fav` : `${variancePercent}% Unfav`}
                           </span>
@@ -364,13 +364,13 @@ export const ForecastingAnalysisView: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+                    <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
                       {sc.scenarioCode}
                     </span>
                     <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
-                      sc.covenantComplianceRisk === 'Low' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' :
+                      sc.covenantComplianceRisk === 'Low' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' :
                       sc.covenantComplianceRisk === 'Moderate' ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800' :
-                      'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                      'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                     }`}>
                       {sc.covenantComplianceRisk} Risk
                     </span>
@@ -428,7 +428,7 @@ export const ForecastingAnalysisView: React.FC = () => {
                     {revenueDelta >= 0 ? `+${revenueDelta}` : revenueDelta}%
                   </span>
                 </div>
-                <input
+                <input aria-label="Revenue change (%)"
                   type="range"
                   min="-30"
                   max="30"
@@ -446,7 +446,7 @@ export const ForecastingAnalysisView: React.FC = () => {
                   <span className="font-bold text-slate-700 dark:text-slate-300">COGS & Raw Material Inflation</span>
                   <span className="font-mono font-bold text-rose-600 dark:text-rose-400">+{cogsInflation}%</span>
                 </div>
-                <input
+                <input aria-label="COGS and raw material inflation (%)"
                   type="range"
                   min="-10"
                   max="30"
@@ -466,7 +466,7 @@ export const ForecastingAnalysisView: React.FC = () => {
                     {opexAdjustment >= 0 ? `+${opexAdjustment}` : opexAdjustment}%
                   </span>
                 </div>
-                <input
+                <input aria-label="Operating expense adjustment (%)"
                   type="range"
                   min="-20"
                   max="20"
@@ -484,7 +484,7 @@ export const ForecastingAnalysisView: React.FC = () => {
                   <span className="font-bold text-slate-700 dark:text-slate-300">CAPEX Execution Factor</span>
                   <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">{(capexFactor * 100).toFixed(0)}%</span>
                 </div>
-                <input
+                <input aria-label="CAPEX execution factor"
                   type="range"
                   min="0.5"
                   max="1.5"
@@ -504,7 +504,7 @@ export const ForecastingAnalysisView: React.FC = () => {
                     {interestShiftBps >= 0 ? `+${interestShiftBps}` : interestShiftBps} bps
                   </span>
                 </div>
-                <input
+                <input aria-label="Interest rate shift (bps)"
                   type="range"
                   min="-150"
                   max="300"
@@ -524,7 +524,7 @@ export const ForecastingAnalysisView: React.FC = () => {
                     {fxDelta >= 0 ? `+${fxDelta}` : fxDelta}%
                   </span>
                 </div>
-                <input
+                <input aria-label="FX rate change (%)"
                   type="range"
                   min="-10"
                   max="10"

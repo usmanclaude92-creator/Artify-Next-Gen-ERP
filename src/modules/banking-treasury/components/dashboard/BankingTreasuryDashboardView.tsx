@@ -79,7 +79,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
         <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Consolidated Liquidity</span>
-            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
               <Landmark className="w-5 h-5" />
             </span>
           </div>
@@ -99,7 +99,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
         <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Credit Facility Headroom</span>
-            <span className="p-2 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <span className="p-2 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400">
               <Briefcase className="w-5 h-5" />
             </span>
           </div>
@@ -118,7 +118,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
         <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Unreconciled Variance</span>
-            <span className="p-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <span className="p-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400">
               <CheckCircle className="w-5 h-5" />
             </span>
           </div>
@@ -137,7 +137,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
         <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">PDC Vault Custody</span>
-            <span className="p-2 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400">
+            <span className="p-2 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400">
               <CreditCard className="w-5 h-5" />
             </span>
           </div>
@@ -160,7 +160,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
         <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold border border-indigo-400/30">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 text-xs font-semibold border border-indigo-400/30">
               <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>AI Autonomous Treasury Engine — Active</span>
             </div>
@@ -257,7 +257,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
                       <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
                         {formatCurrency(acc.currentBookBalance, acc.currency)}
                       </p>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-500/10 px-1.5 py-0.5 rounded">
                         {acc.accountType}
                       </span>
                     </div>
@@ -381,7 +381,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+              <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400" />
               <span>Pending Payment Sign-offs ({pendingApprovalsCount})</span>
             </h3>
             <button
@@ -397,7 +397,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
               <div key={item.id} className="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] font-bold text-slate-600 dark:text-slate-400 bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">
+                    <span className="font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">
                       {item.transactionRef}
                     </span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200">
@@ -439,7 +439,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
               <div key={pdc.id} className="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] font-bold text-slate-600 dark:text-slate-400 bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">
+                    <span className="font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">
                       Chq #{pdc.chequeNumber}
                     </span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-200">

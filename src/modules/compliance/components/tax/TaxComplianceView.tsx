@@ -244,7 +244,7 @@ export const TaxComplianceView: React.FC = () => {
                 </strong>
                 <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block mt-0.5">5% Standard Rate on Supplies</span>
               </div>
-              <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                 <ArrowUpRight className="w-5 h-5" />
               </div>
             </div>
@@ -257,7 +257,7 @@ export const TaxComplianceView: React.FC = () => {
                 </strong>
                 <span className="text-[11px] text-indigo-600 dark:text-indigo-400 block mt-0.5">Deductible Tax on Invoices</span>
               </div>
-              <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 flex items-center justify-center">
                 <ArrowDownRight className="w-5 h-5" />
               </div>
             </div>
@@ -271,7 +271,7 @@ export const TaxComplianceView: React.FC = () => {
                 </strong>
                 <span className="text-[11px] text-slate-700 dark:text-slate-300 block mt-0.5">Payable to Oman Tax Authority</span>
               </div>
-              <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 flex items-center justify-center">
                 <Receipt className="w-5 h-5" />
               </div>
             </div>
@@ -290,7 +290,7 @@ export const TaxComplianceView: React.FC = () => {
               />
             </div>
             <div className="flex items-center gap-2">
-              <select
+              <select aria-label="Direction"
                 value={selectedDirection}
                 onChange={e => setSelectedDirection(e.target.value as typeof selectedDirection)}
                 className="px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500"
@@ -554,7 +554,7 @@ export const TaxComplianceView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Log Electronic Tax Invoice</h3>
-              <button onClick={() => setIsAddVatOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setIsAddVatOpen(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -563,7 +563,7 @@ export const TaxComplianceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Invoice Number *</label>
-                  <input
+                  <input aria-label="Invoice Number"
                     type="text"
                     required
                     placeholder="e.g. INV-2026-0410"
@@ -574,7 +574,7 @@ export const TaxComplianceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Direction</label>
-                  <select
+                  <select aria-label="Direction"
                     value={vatForm.direction}
                     onChange={e => setVatForm({ ...vatForm, direction: e.target.value as typeof vatForm.direction })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
@@ -587,7 +587,7 @@ export const TaxComplianceView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Counterparty Entity Name *</label>
-                <input
+                <input aria-label="Counterparty Entity Name"
                   type="text"
                   required
                   placeholder="e.g. Oman Cables Industry SAOG"
@@ -600,7 +600,7 @@ export const TaxComplianceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Party VAT TIN *</label>
-                  <input
+                  <input aria-label="Party VAT TIN"
                     type="text"
                     required
                     placeholder="e.g. OM1200984729"
@@ -611,7 +611,7 @@ export const TaxComplianceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Taxable Amount (OMR) *</label>
-                  <input
+                  <input aria-label="Taxable Amount (OMR)"
                     type="number"
                     step="0.01"
                     required
@@ -669,14 +669,14 @@ export const TaxComplianceView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Confirm Tax Settlement</h3>
-              <button onClick={() => setSelectedReturnPay(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setSelectedReturnPay(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleConfirmPayment} className="space-y-4 text-sm">
               <div>
-                <span className="text-xs uppercase font-bold text-slate-400 block mb-1">Return Period</span>
+                <span className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block mb-1">Return Period</span>
                 <p className="font-semibold text-slate-900">{selectedReturnPay.returnType} ({selectedReturnPay.period})</p>
                 <p className="text-sm font-mono font-bold text-emerald-700 mt-1">
                   Payable: {formatOMR(selectedReturnPay.netTaxPayableOMR)}
@@ -685,7 +685,7 @@ export const TaxComplianceView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Bank Payment Wire Reference No. *</label>
-                <input
+                <input aria-label="Bank Payment Wire Reference No."
                   type="text"
                   required
                   placeholder="e.g. NBO-OTA-20260420-9402"

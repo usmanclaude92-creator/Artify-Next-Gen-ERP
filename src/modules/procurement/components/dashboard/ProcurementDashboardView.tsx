@@ -110,7 +110,7 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               YTD Spend Invoiced
             </span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
@@ -127,7 +127,7 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Open PO Commitments
             </span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 flex items-center justify-center">
               <FileCheck className="w-4 h-4" />
             </div>
           </div>
@@ -144,7 +144,7 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Active Tenders & RFQs
             </span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center">
               <Send className="w-4 h-4" />
             </div>
           </div>
@@ -161,7 +161,7 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Approved Vendors (AVL)
             </span>
-            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400 flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -179,7 +179,7 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
 <BrandWatermark variant="mark" />
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-700 dark:text-indigo-300">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-800 dark:text-indigo-300">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>

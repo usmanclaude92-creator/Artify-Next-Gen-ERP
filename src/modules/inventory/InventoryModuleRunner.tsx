@@ -222,7 +222,7 @@ export const InventoryModuleRunner: React.FC<InventoryModuleRunnerProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-cyan-50 dark:bg-cyan-950/80 text-cyan-600 dark:text-cyan-400 border border-cyan-800/50">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-cyan-50 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-400 border border-cyan-800/50">
                     Module 07
                   </span>
                   <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
@@ -288,7 +288,7 @@ export const InventoryModuleRunner: React.FC<InventoryModuleRunnerProps> = ({
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
-                  <span className="font-mono text-[10px] opacity-75">{fa.code}</span>
+                  <span className="font-mono text-[10px]">{fa.code}</span>
                   <span>{fa.name}</span>
                 </button>
               );

@@ -120,7 +120,7 @@ const ConstructionDashboardContent: React.FC<{ activeSection?: string }> = ({ ac
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <div className="p-2.5 bg-orange-600/20 text-orange-700 dark:text-orange-400 rounded-2xl border border-orange-500/30">
+              <div className="p-2.5 bg-orange-600/20 text-orange-800 dark:text-orange-400 rounded-2xl border border-orange-500/30">
                 <HardHat className="w-6 h-6" />
               </div>
               <div>
@@ -142,7 +142,7 @@ const ConstructionDashboardContent: React.FC<{ activeSection?: string }> = ({ ac
 
           <div className="flex items-center gap-3 shrink-0">
             {/* Quick Contract Selector */}
-            <select
+            <select aria-label="Contract"
               value={selectedContractId}
               onChange={e => setSelectedContractId(e.target.value)}
               className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs rounded-xl px-3.5 py-2.5 font-medium focus:ring-2 focus:ring-orange-500"
@@ -212,7 +212,7 @@ const ConstructionDashboardContent: React.FC<{ activeSection?: string }> = ({ ac
                 <div
                   className={`p-2 rounded-xl border ${
                     isSelected
-                      ? 'bg-orange-600/20 border-orange-500 text-orange-700 dark:text-orange-400'
+                      ? 'bg-orange-600/20 border-orange-500 text-orange-800 dark:text-orange-400'
                       : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >

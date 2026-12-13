@@ -103,7 +103,7 @@ export const CapitalCashBudgetView: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                 11.03 CAPITAL & CASH BUDGET
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400">Asset Proposals, Cash Liquidity & Debt Obligations</span>
@@ -254,9 +254,9 @@ export const CapitalCashBudgetView: React.FC = () => {
                       <td className="p-3 text-center font-sans">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           cpx.priority === 'Critical'
-                            ? 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                            ? 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                             : cpx.priority === 'Strategic'
-                            ? 'bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800'
+                            ? 'bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-800'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                         }`}>
                           {cpx.priority}
@@ -265,7 +265,7 @@ export const CapitalCashBudgetView: React.FC = () => {
                       <td className="p-3 text-center font-sans">
                         <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                           cpx.status === 'Approved' || cpx.status === 'Procurement Initiated'
-                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                             : cpx.status === 'Under Technical Review' || cpx.status === 'Submitted'
                             ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -344,7 +344,7 @@ export const CapitalCashBudgetView: React.FC = () => {
                       <td className="p-3 text-center font-sans">
                         <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                           cf.liquiditySurplusOrDeficit > 1500000
-                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                            ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                             : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                         }`}>
                           +{cf.liquiditySurplusOrDeficit.toLocaleString()} {currency}
@@ -398,7 +398,7 @@ export const CapitalCashBudgetView: React.FC = () => {
                 <div key={fac.id} className="p-5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+                      <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
                         {fac.facilityCode}
                       </span>
                       <span className="text-xs text-slate-600 dark:text-slate-400">• {fac.facilityType}</span>
@@ -443,7 +443,7 @@ export const CapitalCashBudgetView: React.FC = () => {
             <form onSubmit={handleAddCapexSubmit} className="space-y-4 mt-5">
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Asset Title / Machinery Name</label>
-                <input
+                <input aria-label="Asset Title / Machinery Name"
                   type="text"
                   required
                   placeholder="e.g. Automated 5-Axis CNC Milling Center"
@@ -456,7 +456,7 @@ export const CapitalCashBudgetView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as typeof newCategory)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
@@ -470,7 +470,7 @@ export const CapitalCashBudgetView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Cost Center</label>
-                  <select
+                  <select aria-label="Cost Center"
                     value={newCostCenter}
                     onChange={(e) => setNewCostCenter(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
@@ -486,7 +486,7 @@ export const CapitalCashBudgetView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Estimated Cost ({currency})</label>
-                  <input
+                  <input aria-label="Estimated Cost"
                     type="number"
                     required
                     value={newEstimatedCost}
@@ -496,7 +496,7 @@ export const CapitalCashBudgetView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Contingency Buffer ({currency})</label>
-                  <input
+                  <input aria-label="Contingency Buffer"
                     type="number"
                     required
                     value={newContingency}
@@ -509,7 +509,7 @@ export const CapitalCashBudgetView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Economic Useful Life (Years)</label>
-                  <input
+                  <input aria-label="Economic Useful Life (Years)"
                     type="number"
                     required
                     value={newUsefulLife}
@@ -519,7 +519,7 @@ export const CapitalCashBudgetView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Estimated Annual Savings / Yield ({currency})</label>
-                  <input
+                  <input aria-label="Estimated Annual Savings / Yield"
                     type="number"
                     required
                     value={newAnnualSavings}
@@ -531,7 +531,7 @@ export const CapitalCashBudgetView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Business Case Justification</label>
-                <textarea
+                <textarea aria-label="Business Case Justification"
                   rows={2}
                   value={newJustification}
                   onChange={(e) => setNewJustification(e.target.value)}

@@ -207,7 +207,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
                 Functional Area 06.05
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">Configure, Price, Quote (CPQ) Engine</span>
@@ -276,7 +276,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                 className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
-            <select
+            <select aria-label="Status"
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
               className="px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none"
@@ -517,7 +517,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -529,7 +529,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Select Customer *
                   </label>
-                  <select
+                  <select aria-label="Select Customer"
                     value={quoteCustomer}
                     onChange={(e) => setQuoteCustomer(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
@@ -545,7 +545,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Quotation Validity Date
                   </label>
-                  <input
+                  <input aria-label="Quotation Validity Date"
                     type="date"
                     value={quoteValidity}
                     onChange={(e) => setQuoteValidity(e.target.value)}
@@ -569,14 +569,14 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                         <span className="font-semibold text-slate-900 dark:text-white">
                           {item.description}
                         </span>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400">
                           {item.quantity} {item.uom} × {formatOMR(item.unitPriceOMR)}
                         </div>
                       </div>
                       <span className="font-bold text-slate-900 dark:text-white">
                         {formatOMR((item.quantity * item.unitPriceOMR))}
                       </span>
-                      <button
+                      <button aria-label="Delete"
                         type="button"
                         onClick={() => handleRemoveItem(idx)}
                         className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer"
@@ -625,7 +625,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Commercial Discount (%)
                   </label>
-                  <input
+                  <input aria-label="Commercial Discount (%)"
                     type="number"
                     min="0"
                     max="30"
@@ -643,7 +643,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Delivery Lead Time
                   </label>
-                  <input
+                  <input aria-label="Delivery Lead Time"
                     type="text"
                     value={quoteDeliveryLead}
                     onChange={(e) => setQuoteDeliveryLead(e.target.value)}

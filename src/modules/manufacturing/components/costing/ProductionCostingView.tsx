@@ -159,7 +159,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">-200.00</td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">
                         FAVORABLE
                       </span>
                     </td>
@@ -178,7 +178,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">-160.00</td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">
                         FAVORABLE
                       </span>
                     </td>
@@ -197,7 +197,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">-120.00</td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">
                         FAVORABLE
                       </span>
                     </td>
@@ -286,7 +286,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Work Order Cost Roll-Up Explorer</h3>
-            <select
+            <select aria-label="Work order"
               value={selectedWoId}
               onChange={(e) => setSelectedWoId(e.target.value)}
               className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-white"

@@ -314,7 +314,7 @@ export const PaymentManagementView: React.FC = () => {
               <ShieldCheck className="w-4 h-4 text-amber-700 dark:text-amber-400" />
               <span>Workflow Approval Queue</span>
               {approvalQueue.filter((q) => q.status === 'Pending').length > 0 && (
-                <span className="bg-amber-500 text-white text-[10px] px-1.5 py-0.2 rounded-full">
+                <span className="bg-amber-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">
                   {approvalQueue.filter((q) => q.status === 'Pending').length}
                 </span>
               )}
@@ -410,7 +410,7 @@ export const PaymentManagementView: React.FC = () => {
 
           <div className="flex items-center gap-2 self-end">
             <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Status Filter:</span>
-            <select
+            <select aria-label="Status filter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none"
@@ -867,11 +867,11 @@ export const PaymentManagementView: React.FC = () => {
                 <h3 className="text-base font-bold text-slate-900 mt-1">
                   Workflow Authorization Matrix
                 </h3>
-                <p className="text-xs text-slate-500">{selectedQueueItem.requiredApprovalLevel}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{selectedQueueItem.requiredApprovalLevel}</p>
               </div>
               <button
                 onClick={() => setSelectedQueueItem(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold p-1 cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 text-sm font-bold p-1 cursor-pointer"
               >
                 ✕
               </button>
@@ -900,21 +900,21 @@ export const PaymentManagementView: React.FC = () => {
               {/* Transaction Summary Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Beneficiary</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Beneficiary</span>
                   <strong className="text-slate-900 block truncate">{selectedQueueItem.beneficiaryName}</strong>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Disbursement Total</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Disbursement Total</span>
                   <strong className="text-emerald-700 text-sm">
                     {formatCurrency(selectedQueueItem.amount, selectedQueueItem.currency)}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Prepared / Made By</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Prepared / Made By</span>
                   <strong className="text-slate-900">{selectedQueueItem.submittedBy}</strong>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Current Status</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Current Status</span>
                   <span
                     className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
                       selectedQueueItem.status === 'Approved'
@@ -937,7 +937,7 @@ export const PaymentManagementView: React.FC = () => {
                       <UserCheck className="w-4 h-4 text-indigo-600" />
                       Active Approver Identity Validation
                     </span>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
                       Acting as: <strong>{activeActor.name}</strong> ({activeActor.role})
                     </span>
                   </div>
@@ -1001,7 +1001,7 @@ export const PaymentManagementView: React.FC = () => {
                           </div>
                           <div>
                             <span className="font-bold text-slate-900 block">{stage.role}</span>
-                            <span className="text-[10px] text-slate-500">
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400">
                               Designated: {stage.approverName} • Limit: {formatOMR(stage.approvalLimitOMR)}
                             </span>
                           </div>
@@ -1020,7 +1020,7 @@ export const PaymentManagementView: React.FC = () => {
                             {stage.status}
                           </span>
                           {stage.decisionBy && (
-                            <span className="block text-[10px] text-slate-400 mt-0.5">
+                            <span className="block text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
                               by {stage.decisionBy}
                             </span>
                           )}
@@ -1037,7 +1037,7 @@ export const PaymentManagementView: React.FC = () => {
                   <label className="text-[11px] font-semibold text-slate-700 block mb-1">
                     Signatory Comments / Rejection Reason (Optional)
                   </label>
-                  <input
+                  <input aria-label="Signatory Comments / Rejection Reason (Optional)"
                     type="text"
                     placeholder="e.g. Approved as per Board resolution #41 or Reason for return..."
                     value={rejectionComment}
@@ -1093,7 +1093,7 @@ export const PaymentManagementView: React.FC = () => {
             <form onSubmit={handleCreateWire} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Debit Bank Account *</label>
-                <select
+                <select aria-label="Debit Bank Account"
                   value={wireBankAccId}
                   onChange={(e) => setWireBankAccId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -1109,7 +1109,7 @@ export const PaymentManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Beneficiary Name *</label>
-                  <input
+                  <input aria-label="Beneficiary Name"
                     type="text"
                     required
                     placeholder="e.g. Al-Tasnim Infrastructure LLC"
@@ -1120,7 +1120,7 @@ export const PaymentManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Beneficiary IBAN *</label>
-                  <input
+                  <input aria-label="Beneficiary IBAN"
                     type="text"
                     required
                     placeholder="OM44BMUS042399990001"
@@ -1134,7 +1134,7 @@ export const PaymentManagementView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount *</label>
-                  <input
+                  <input aria-label="Amount"
                     type="number"
                     step="0.001"
                     required
@@ -1145,7 +1145,7 @@ export const PaymentManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Currency</label>
-                  <select
+                  <select aria-label="Currency"
                     value={wireCurrency}
                     onChange={(e) => setWireCurrency(e.target.value as CurrencyCode)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -1160,7 +1160,7 @@ export const PaymentManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Payment Method</label>
-                <select
+                <select aria-label="Payment Method"
                   value={wireMethod}
                   onChange={(e) => setWireMethod(e.target.value as typeof wireMethod)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -1173,7 +1173,7 @@ export const PaymentManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Commercial Purpose</label>
-                <input
+                <input aria-label="Commercial Purpose"
                   type="text"
                   placeholder="Monthly subcontractor milestone certificate release"
                   value={wirePurpose}
@@ -1213,7 +1213,7 @@ export const PaymentManagementView: React.FC = () => {
             <form onSubmit={handleIssueCheque} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Drawn Bank Account *</label>
-                <select
+                <select aria-label="Drawn Bank Account"
                   value={chqBankAccId}
                   onChange={(e) => setChqBankAccId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -1229,7 +1229,7 @@ export const PaymentManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Cheque Number *</label>
-                  <input
+                  <input aria-label="Cheque Number"
                     type="text"
                     required
                     placeholder="004921"
@@ -1240,7 +1240,7 @@ export const PaymentManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Payee Name *</label>
-                  <input
+                  <input aria-label="Payee Name"
                     type="text"
                     required
                     placeholder="Muscat Electrics SAOC"
@@ -1254,7 +1254,7 @@ export const PaymentManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount (OMR) *</label>
-                  <input
+                  <input aria-label="Amount (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -1265,7 +1265,7 @@ export const PaymentManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Cheque Issue Date</label>
-                  <input
+                  <input aria-label="Cheque Issue Date"
                     type="date"
                     value={chqDate}
                     onChange={(e) => setChqDate(e.target.value)}
@@ -1279,7 +1279,7 @@ export const PaymentManagementView: React.FC = () => {
                   <span className="text-xs font-bold text-slate-900 dark:text-slate-100 block">Post-Dated Cheque (PDC)</span>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400">Matures at a future date for supplier guarantee</span>
                 </div>
-                <input
+                <input aria-label="Post-dated cheque (PDC)"
                   type="checkbox"
                   checked={chqIsPdc}
                   onChange={(e) => setChqIsPdc(e.target.checked)}
@@ -1290,7 +1290,7 @@ export const PaymentManagementView: React.FC = () => {
               {chqIsPdc && (
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">PDC Maturity / Presentation Date *</label>
-                  <input
+                  <input aria-label="PDC Maturity / Presentation Date"
                     type="date"
                     required
                     value={chqDueDate}
@@ -1302,7 +1302,7 @@ export const PaymentManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Purpose</label>
-                <input
+                <input aria-label="Purpose"
                   type="text"
                   placeholder="Security deposit for heavy machinery lease"
                   value={chqPurpose}
@@ -1342,7 +1342,7 @@ export const PaymentManagementView: React.FC = () => {
             <form onSubmit={handleCreateBatch} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Salary Bank Account *</label>
-                <select
+                <select aria-label="Salary Bank Account"
                   value={batchBankAccId}
                   onChange={(e) => setBatchBankAccId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -1358,7 +1358,7 @@ export const PaymentManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Total Employees *</label>
-                  <input
+                  <input aria-label="Total Employees"
                     type="number"
                     required
                     value={batchTotalCount}
@@ -1368,7 +1368,7 @@ export const PaymentManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Total Net Payroll (OMR) *</label>
-                  <input
+                  <input aria-label="Total Net Payroll (OMR)"
                     type="number"
                     required
                     value={batchTotalAmount}

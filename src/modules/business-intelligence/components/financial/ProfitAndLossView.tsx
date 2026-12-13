@@ -117,7 +117,7 @@ export const ProfitAndLossView: React.FC = () => {
                   <React.Fragment key={item.id}>
                     <tr
                       className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/80 transition-colors ${
-                        isMajorTotal ? 'bg-indigo-50/50 dark:bg-indigo-500/10 font-bold text-indigo-950 border-t-2 border-slate-200 dark:border-slate-700' : ''
+                        isMajorTotal ? 'bg-indigo-50/50 dark:bg-indigo-500/10 font-bold text-indigo-950 dark:text-indigo-100 border-t-2 border-slate-200 dark:border-slate-700' : ''
                       }`}
                     >
                       <td className="py-2.5 px-3">
@@ -125,6 +125,8 @@ export const ProfitAndLossView: React.FC = () => {
                           {hasChildren ? (
                             <button
                               onClick={() => toggleExpand(item.id)}
+                              aria-label={isExpanded ? 'Collapse' : 'Expand'}
+                              aria-expanded={isExpanded}
                               className="text-slate-600 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 p-0.5"
                             >
                               {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}

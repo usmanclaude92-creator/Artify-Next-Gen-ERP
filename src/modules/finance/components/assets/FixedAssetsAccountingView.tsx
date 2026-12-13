@@ -61,7 +61,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-800 dark:text-indigo-400 text-xs font-semibold uppercase tracking-wider">
             <Shield className="w-3.5 h-3.5" />
             Module 16.05 — Fixed Assets Accounting
           </div>
@@ -106,7 +106,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Accumulated Depreciation</span>
-          <p className="text-xl font-bold font-mono text-red-600 dark:text-red-500 mt-1">
+          <p className="text-xl font-bold font-mono text-red-600 dark:text-red-400 mt-1">
             - {formatMoney(totalAccumDepr, currency)}
           </p>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">Total Reserve to date</span>
@@ -168,7 +168,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
           >
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 font-mono font-bold text-xs">
+                <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 font-mono font-bold text-xs">
                   {fa.assetCode}
                 </div>
                 <div>
@@ -187,7 +187,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
                   </p>
                 </div>
 
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
                   {fa.status}
                 </span>
               </div>
@@ -205,7 +205,7 @@ export const FixedAssetsAccountingView: React.FC = () => {
               </div>
               <div>
                 <span className="text-slate-600 dark:text-slate-400 block text-[10px] font-sans">Accumulated Depreciation:</span>
-                <span className="text-red-600 dark:text-red-500 font-bold">- {currency} {formatAmount(fa.accumulatedDepreciation)}</span>
+                <span className="text-red-600 dark:text-red-400 font-bold">- {currency} {formatAmount(fa.accumulatedDepreciation)}</span>
               </div>
               <div>
                 <span className="text-slate-600 dark:text-slate-400 block text-[10px] font-sans">Monthly Depreciation Rate:</span>

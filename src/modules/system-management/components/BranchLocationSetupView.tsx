@@ -245,7 +245,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/80 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/80 flex items-center justify-center text-sky-700 dark:text-sky-400 shrink-0">
               <Building className="w-6 h-6" />
             </div>
             <div>
@@ -365,7 +365,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
         <div className="flex items-center gap-3 w-full sm:w-auto overflow-x-auto">
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Company:</span>
-            <select
+            <select aria-label="Company filter"
               value={selectedCompanyFilter}
               onChange={e => setSelectedCompanyFilter(e.target.value)}
               className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 font-medium focus:outline-none"
@@ -381,7 +381,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
 
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Status:</span>
-            <select
+            <select aria-label="Status filter"
               value={selectedStatusFilter}
               onChange={e => setSelectedStatusFilter(e.target.value)}
               className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 font-medium focus:outline-none"
@@ -729,7 +729,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                 <Building className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>{editingBranch ? 'Edit Branch' : 'Create Operational Branch'}</span>
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => setIsBranchModalOpen(false)}
                 className="text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
@@ -743,7 +743,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Branch Code *
                   </label>
-                  <input
+                  <input aria-label="Branch Code"
                     type="text"
                     required
                     value={branchForm.code}
@@ -755,7 +755,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Branch Currency *
                   </label>
-                  <select
+                  <select aria-label="Branch Currency"
                     value={branchForm.currency}
                     onChange={e => setBranchForm({ ...branchForm, currency: e.target.value })}
                     className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none"
@@ -772,7 +772,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Branch Name *
                 </label>
-                <input
+                <input aria-label="Branch Name"
                   type="text"
                   required
                   value={branchForm.name}
@@ -787,7 +787,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Legal Company *
                   </label>
-                  <select
+                  <select aria-label="Legal Company"
                     value={branchForm.companyId}
                     onChange={e => setBranchForm({ ...branchForm, companyId: e.target.value })}
                     className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none"
@@ -803,7 +803,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Primary Facility *
                   </label>
-                  <select
+                  <select aria-label="Primary Facility"
                     value={branchForm.locationId}
                     onChange={e => setBranchForm({ ...branchForm, locationId: e.target.value })}
                     className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none"
@@ -822,7 +822,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Branch Manager
                   </label>
-                  <input
+                  <input aria-label="Branch Manager"
                     type="text"
                     value={branchForm.manager}
                     onChange={e => setBranchForm({ ...branchForm, manager: e.target.value })}
@@ -834,7 +834,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Contact Phone
                   </label>
-                  <input
+                  <input aria-label="Contact Phone"
                     type="text"
                     value={branchForm.phone}
                     onChange={e => setBranchForm({ ...branchForm, phone: e.target.value })}
@@ -886,7 +886,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                 <MapPin className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                 <span>{editingLocation ? 'Edit Facility Location' : 'Create Physical Location / Site'}</span>
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => setIsLocationModalOpen(false)}
                 className="text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
@@ -900,7 +900,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Location Code *
                   </label>
-                  <input
+                  <input aria-label="Location Code"
                     type="text"
                     required
                     value={locationForm.code}
@@ -912,7 +912,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Facility Type *
                   </label>
-                  <select
+                  <select aria-label="Facility Type"
                     value={locationForm.locationType}
                     onChange={e => setLocationForm({ ...locationForm, locationType: e.target.value as typeof locationForm.locationType })}
                     className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none"
@@ -931,7 +931,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Location / Facility Name *
                 </label>
-                <input
+                <input aria-label="Location / Facility Name"
                   type="text"
                   required
                   value={locationForm.name}
@@ -946,7 +946,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     City & Region *
                   </label>
-                  <input
+                  <input aria-label="City & Region"
                     type="text"
                     required
                     value={locationForm.city}
@@ -958,7 +958,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Country *
                   </label>
-                  <input
+                  <input aria-label="Country"
                     type="text"
                     required
                     value={locationForm.country}
@@ -972,7 +972,7 @@ export const BranchLocationSetupView: React.FC<BranchLocationSetupViewProps> = (
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Physical Address
                 </label>
-                <input
+                <input aria-label="Physical Address"
                   type="text"
                   value={locationForm.address}
                   onChange={e => setLocationForm({ ...locationForm, address: e.target.value })}

@@ -26,7 +26,7 @@ export const BiFilterBar: React.FC<BiFilterBarProps> = ({
           {/* Period Selector */}
           <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
             <Calendar className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <select
+            <select aria-label="Period"
               value={filters.period}
               onChange={e => setFilters(prev => ({ ...prev, period: e.target.value as PeriodFilter }))}
               className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer"
@@ -45,7 +45,7 @@ export const BiFilterBar: React.FC<BiFilterBarProps> = ({
           {/* Company / Legal Entity */}
           <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
             <Building2 className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <select
+            <select aria-label="Company"
               value={filters.companyId}
               onChange={e => setFilters(prev => ({ ...prev, companyId: e.target.value }))}
               className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer"
@@ -60,7 +60,7 @@ export const BiFilterBar: React.FC<BiFilterBarProps> = ({
           {/* Branch / Operating Site */}
           <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
             <MapPin className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <select
+            <select aria-label="Branch"
               value={filters.branchId || 'all'}
               onChange={e => setFilters(prev => ({ ...prev, branchId: e.target.value }))}
               className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer"
@@ -76,7 +76,7 @@ export const BiFilterBar: React.FC<BiFilterBarProps> = ({
           {/* Reporting Currency */}
           <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
             <DollarSign className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <select
+            <select aria-label="Currency"
               value={filters.currency}
               onChange={e => setFilters(prev => ({ ...prev, currency: e.target.value as CurrencyCode }))}
               className="bg-transparent text-xs font-bold text-indigo-700 dark:text-indigo-300 focus:outline-hidden cursor-pointer"
@@ -94,7 +94,7 @@ export const BiFilterBar: React.FC<BiFilterBarProps> = ({
           {showComparison && (
             <div className="hidden lg:flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
               <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Compare vs:</span>
-              <select
+              <select aria-label="Compare against"
                 value={filters.comparisonPeriod || 'previous_period'}
                 onChange={e => setFilters(prev => ({ ...prev, comparisonPeriod: e.target.value as typeof prev.comparisonPeriod }))}
                 className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-pointer"

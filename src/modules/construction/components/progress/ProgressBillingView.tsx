@@ -99,7 +99,7 @@ export const ProgressBillingView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-800 dark:text-blue-400 text-xs font-semibold uppercase tracking-wider">
             <Receipt className="w-3.5 h-3.5" />
             Module 15.04 — Progress & Billing
           </div>
@@ -127,7 +127,7 @@ export const ProgressBillingView: React.FC = () => {
             onClick={() => setActiveTab('ipc-ledger')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'ipc-ledger'
-                ? 'bg-blue-500 text-white shadow-md'
+                ? 'bg-blue-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -137,7 +137,7 @@ export const ProgressBillingView: React.FC = () => {
             onClick={() => setActiveTab('tax-invoices')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'tax-invoices'
-                ? 'bg-blue-500 text-white shadow-md'
+                ? 'bg-blue-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -147,7 +147,7 @@ export const ProgressBillingView: React.FC = () => {
             onClick={() => setActiveTab('subcontractor-billing')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'subcontractor-billing'
-                ? 'bg-blue-500 text-white shadow-md'
+                ? 'bg-blue-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -175,15 +175,15 @@ export const ProgressBillingView: React.FC = () => {
                 }`}
               >
                 <div className="flex justify-between items-start">
-                  <span className="text-xs font-mono font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded">
+                  <span className="text-xs font-mono font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded">
                     {ipc.ipcNumber}
                   </span>
                   <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                     ipc.status === 'PAID'
-                      ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400'
+                      ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400'
                       : ipc.status === 'CERTIFIED'
-                      ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400'
-                      : 'bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400'
+                      ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400'
+                      : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400'
                   }`}>
                     {ipc.status}
                   </span>
@@ -212,10 +212,10 @@ export const ProgressBillingView: React.FC = () => {
                 <div className="flex justify-between items-start pb-4 border-b border-slate-100 dark:border-slate-800">
                   <div>
                     <div className="flex items-center gap-3">
-                      <span className="text-base font-mono font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 px-3 py-1 rounded-xl">
+                      <span className="text-base font-mono font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 px-3 py-1 rounded-xl">
                         {selectedIpc.ipcNumber}
                       </span>
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
                         {selectedIpc.status}
                       </span>
                     </div>
@@ -237,7 +237,7 @@ export const ProgressBillingView: React.FC = () => {
                         Certify IPC
                       </button>
                     )}
-                    <button className="p-2 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-400">
+                    <button aria-label="Print" className="p-2 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-600 dark:text-slate-400">
                       <Printer className="w-4 h-4" />
                     </button>
                   </div>
@@ -307,7 +307,7 @@ export const ProgressBillingView: React.FC = () => {
 
       {/* Tab 2: Tax Invoices */}
       {activeTab === 'tax-invoices' && (
-        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" tabIndex={0}>
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-800">
               <tr>
@@ -338,8 +338,8 @@ export const ProgressBillingView: React.FC = () => {
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                       inv.paymentStatus === 'PAID'
-                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400'
+                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400'
+                        : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400'
                     }`}>
                       {inv.paymentStatus}
                     </span>
@@ -374,7 +374,7 @@ export const ProgressBillingView: React.FC = () => {
             <form onSubmit={handleCreateIPC} className="space-y-3">
               <div>
                 <label className="block font-semibold mb-1">IPC Certificate Number *</label>
-                <input
+                <input aria-label="IPC Certificate Number"
                   type="text"
                   required
                   value={newIpcNumber}
@@ -386,7 +386,7 @@ export const ProgressBillingView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Valuation Period Start</label>
-                  <input
+                  <input aria-label="Valuation Period Start"
                     type="date"
                     value={newPeriodStart}
                     onChange={e => setNewPeriodStart(e.target.value)}
@@ -395,7 +395,7 @@ export const ProgressBillingView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Valuation Period End</label>
-                  <input
+                  <input aria-label="Valuation Period End"
                     type="date"
                     value={newPeriodEnd}
                     onChange={e => setNewPeriodEnd(e.target.value)}
@@ -406,7 +406,7 @@ export const ProgressBillingView: React.FC = () => {
 
               <div>
                 <label className="block font-semibold mb-1">Gross Work Executed This Month ({currency})</label>
-                <input
+                <input aria-label="Gross Work Executed This Month"
                   type="number"
                   value={newGrossWork}
                   onChange={e => setNewGrossWork(Number(e.target.value))}
@@ -417,7 +417,7 @@ export const ProgressBillingView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Materials on Site (MOS)</label>
-                  <input
+                  <input aria-label="Materials on Site (MOS)"
                     type="number"
                     value={newMos}
                     onChange={e => setNewMos(Number(e.target.value))}
@@ -426,7 +426,7 @@ export const ProgressBillingView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Variations Certified</label>
-                  <input
+                  <input aria-label="Variations Certified"
                     type="number"
                     value={newVos}
                     onChange={e => setNewVos(Number(e.target.value))}
@@ -445,7 +445,7 @@ export const ProgressBillingView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-semibold"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold"
                 >
                   Submit IPC for Certification
                 </button>

@@ -2,9 +2,43 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/* WCAG AA text contrast (plan A8). Tailwind's default 600 shades of these hues sit
+   below 4.5:1 on white and on their own 50 tint, and slate-500 sits below 4.5:1 on
+   slate-100. These are darkened just enough to pass, so existing classes such as
+   text-emerald-600 or bg-amber-600 + text-white meet AA without per-screen edits.
+   Amber and orange 700 move down too, so hover shades stay visibly darker. */
+@theme {
+  --color-emerald-600: oklch(53% 0.125 165.015);
+  --color-teal-600: oklch(53.7% 0.102 185.902);
+  --color-cyan-600: oklch(54.2% 0.11 222.777);
+  --color-sky-600: oklch(54% 0.145 242.389);
+  --color-amber-600: oklch(56.8% 0.165 50.116);
+  --color-amber-700: oklch(51.4% 0.15 47.6);
+  --color-orange-600: oklch(56.9% 0.2 38.863);
+  --color-orange-700: oklch(51.2% 0.176 37.85);
+  --color-rose-600: oklch(55.7% 0.241 17.325);
+  --color-red-600: oklch(56.3% 0.239 27.362);
+  --color-slate-500: oklch(54% 0.046 257.399);
+}
+
 @layer base {
   html {
     transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Visible keyboard focus everywhere (plan A8). Mouse clicks don't show it. */
+  :where(a, button, [role="tab"], [role="button"], [tabindex], summary, input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"]):focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 

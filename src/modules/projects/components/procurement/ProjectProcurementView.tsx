@@ -90,12 +90,12 @@ export const ProjectProcurementView: React.FC = () => {
       {/* Top Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl text-slate-900 dark:text-white shadow-xl">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-800 dark:text-purple-400">
             <Truck className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+              <span className="text-xs uppercase font-bold tracking-widest text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
                 10.04 — Project Procurement & Subcontracts
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">
@@ -136,7 +136,7 @@ export const ProjectProcurementView: React.FC = () => {
           onClick={() => setActiveTab('REQUISITIONS')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'REQUISITIONS'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -147,7 +147,7 @@ export const ProjectProcurementView: React.FC = () => {
           onClick={() => setActiveTab('PURCHASE_ORDERS')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'PURCHASE_ORDERS'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -158,7 +158,7 @@ export const ProjectProcurementView: React.FC = () => {
           onClick={() => setActiveTab('SITE_MATERIALS')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'SITE_MATERIALS'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -169,7 +169,7 @@ export const ProjectProcurementView: React.FC = () => {
           onClick={() => setActiveTab('SUBCONTRACTOR_COST')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'SUBCONTRACTOR_COST'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -185,7 +185,7 @@ export const ProjectProcurementView: React.FC = () => {
             <div key={pr.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-lg">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono font-bold text-sm text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg border border-purple-200 dark:border-purple-800">
+                  <span className="font-mono font-bold text-sm text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg border border-purple-200 dark:border-purple-800">
                     {pr.prNumber}
                   </span>
                   <div>
@@ -196,7 +196,7 @@ export const ProjectProcurementView: React.FC = () => {
                 <div className="flex items-center gap-3 text-xs">
                   <span className={`px-2.5 py-1 rounded-full font-bold uppercase ${
                     pr.status === 'APPROVED_READY_FOR_PO' || pr.status === 'PO_GENERATED'
-                      ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                      ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                       : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                   }`}>
                     {pr.status}
@@ -247,7 +247,7 @@ export const ProjectProcurementView: React.FC = () => {
                         <td className="py-2.5 px-3 text-right text-slate-700 dark:text-slate-300">{pr.currency} {item.estimatedUnitPrice.toLocaleString()}</td>
                         <td className="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-extrabold">{pr.currency} {item.estimatedTotal.toLocaleString()}</td>
                         <td className="py-2.5 px-3 font-sans">
-                          <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold">
                             PASSED BOQ
                           </span>
                         </td>
@@ -377,7 +377,7 @@ export const ProjectProcurementView: React.FC = () => {
                       {inv.siteStorageLocation}
                     </td>
                     <td className="py-3.5 px-4 font-sans">
-                      <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold">
                         {inv.inspectionCertRef}
                       </span>
                     </td>
@@ -396,7 +396,7 @@ export const ProjectProcurementView: React.FC = () => {
             <div key={sub.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-lg">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono font-bold text-sm text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg border border-purple-200 dark:border-purple-800">
+                  <span className="font-mono font-bold text-sm text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg border border-purple-200 dark:border-purple-800">
                     {sub.subcontractNumber}
                   </span>
                   <div>
@@ -405,7 +405,7 @@ export const ProjectProcurementView: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 text-xs">
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold uppercase">
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold uppercase">
                     {sub.status}
                   </span>
                 </div>
@@ -460,7 +460,7 @@ export const ProjectProcurementView: React.FC = () => {
             <form onSubmit={handleCreatePr} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Department / Package</label>
-                <input
+                <input aria-label="Department / Package"
                   type="text"
                   required
                   value={newPrForm.department}
@@ -470,7 +470,7 @@ export const ProjectProcurementView: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Engineering Justification</label>
-                <textarea
+                <textarea aria-label="Engineering Justification"
                   required
                   rows={2}
                   value={newPrForm.justification}
@@ -481,7 +481,7 @@ export const ProjectProcurementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Item Description</label>
-                  <input
+                  <input aria-label="Item Description"
                     type="text"
                     required
                     value={newPrForm.items[0].itemDescription}
@@ -495,7 +495,7 @@ export const ProjectProcurementView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Estimated Total ({selectedProject.currency})</label>
-                  <input
+                  <input aria-label="Estimated Total"
                     type="number"
                     required
                     value={newPrForm.items[0].estimatedTotal}
@@ -536,7 +536,7 @@ export const ProjectProcurementView: React.FC = () => {
             <form onSubmit={handleCreateSub} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Subcontractor Firm Name</label>
-                <input
+                <input aria-label="Subcontractor Firm Name"
                   type="text"
                   required
                   placeholder="e.g. Al-Turki Marine Construction Co."
@@ -547,7 +547,7 @@ export const ProjectProcurementView: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Scope of Work</label>
-                <textarea
+                <textarea aria-label="Scope of Work"
                   required
                   rows={2}
                   placeholder="Detail subcontracted execution milestones..."
@@ -559,7 +559,7 @@ export const ProjectProcurementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Total Package Value ({selectedProject.currency})</label>
-                  <input
+                  <input aria-label="Total Package Value"
                     type="number"
                     required
                     value={newSubForm.contractTotalValue}
@@ -569,7 +569,7 @@ export const ProjectProcurementView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Mobilization Advance</label>
-                  <input
+                  <input aria-label="Mobilization Advance"
                     type="number"
                     value={newSubForm.advancePaid}
                     onChange={(e) => setNewSubForm({ ...newSubForm, advancePaid: Number(e.target.value) })}

@@ -58,7 +58,7 @@ export const CashBankView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
             <Landmark className="w-3.5 h-3.5" />
             Module 16.04 — Cash & Bank Accounting
           </div>
@@ -122,7 +122,7 @@ export const CashBankView: React.FC = () => {
               className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:border-emerald-500/50 transition-all space-y-4 relative overflow-hidden"
             >
               <div className="flex justify-between items-start">
-                <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono">
@@ -172,7 +172,7 @@ export const CashBankView: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div className="flex items-center gap-3">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Bank Account:</label>
-              <select
+              <select aria-label="Bank Account"
                 value={selectedAccountId}
                 onChange={e => setSelectedAccountId(e.target.value)}
                 className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs rounded-xl px-3 py-1.5"
@@ -223,18 +223,18 @@ export const CashBankView: React.FC = () => {
                       <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">
                         {tx.amount > 0 ? `${formatMoney(tx.amount, tx.currency)}` : '-'}
                       </td>
-                      <td className="py-3 px-4 text-right text-red-600 dark:text-red-500 font-bold">
+                      <td className="py-3 px-4 text-right text-red-600 dark:text-red-400 font-bold">
                         {tx.amount < 0 ? `${formatMoney(Math.abs(tx.amount), tx.currency)}` : '-'}
                       </td>
                       <td className="py-3 px-4 text-center font-sans">
                         {tx.isReconciled ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
                             <CheckCheck className="w-3 h-3" /> Reconciled
                           </span>
                         ) : (
                           <button
                             onClick={() => reconcileBankTransaction(tx.id)}
-                            className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/20 cursor-pointer"
+                            className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/20 cursor-pointer"
                           >
                             Reconcile Now
                           </button>
@@ -280,7 +280,7 @@ export const CashBankView: React.FC = () => {
                 <span className="font-sans text-slate-600 dark:text-slate-400">Plus: Deposits in Transit:</span>
                 <span>+ {currency} 0</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-200 dark:border-slate-700 text-red-600 dark:text-red-500">
+              <div className="flex justify-between py-1.5 border-b border-slate-200 dark:border-slate-700 text-red-600 dark:text-red-400">
                 <span className="font-sans text-slate-600 dark:text-slate-400">Less: Unpresented Outflow Cheques:</span>
                 <span>- {currency} 0</span>
               </div>
@@ -296,7 +296,7 @@ export const CashBankView: React.FC = () => {
                 <span className="font-sans">General Ledger Book Balance:</span>
                 <span>{currency} {formatAmount(selectedAccount.currentBookBalance)}</span>
               </div>
-              <div className="flex justify-between py-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
+              <div className="flex justify-between py-2 text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
                 <span className="font-sans">Reconciled Net Difference:</span>
                 <span>✓ 0.00 (PERFECT RECONCILIATION)</span>
               </div>

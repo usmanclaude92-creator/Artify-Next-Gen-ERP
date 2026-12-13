@@ -255,7 +255,7 @@ export const InternalAuditView: React.FC = () => {
               />
             </div>
             <div>
-              <select
+              <select aria-label="Severity"
                 value={selectedSeverity}
                 onChange={e => setSelectedSeverity(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500"
@@ -376,7 +376,7 @@ export const InternalAuditView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Create Audit Engagement</h3>
-              <button onClick={() => setIsAddEngOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setIsAddEngOpen(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -385,7 +385,7 @@ export const InternalAuditView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Audit Code *</label>
-                  <input
+                  <input aria-label="Audit Code"
                     type="text"
                     required
                     placeholder="e.g. AUD-2026-03"
@@ -396,7 +396,7 @@ export const InternalAuditView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Planned Quarter</label>
-                  <select
+                  <select aria-label="Planned Quarter"
                     value={engForm.plannedQuarter}
                     onChange={e => setEngForm({ ...engForm, plannedQuarter: e.target.value as typeof engForm.plannedQuarter })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
@@ -411,7 +411,7 @@ export const InternalAuditView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Engagement Title *</label>
-                <input
+                <input aria-label="Engagement Title"
                   type="text"
                   required
                   placeholder="e.g. Fixed Assets & Capex Capitalization Audit"
@@ -424,7 +424,7 @@ export const InternalAuditView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Audit Lead *</label>
-                  <input
+                  <input aria-label="Audit Lead"
                     type="text"
                     required
                     placeholder="e.g. Nasser Al-Harthy"
@@ -435,7 +435,7 @@ export const InternalAuditView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Budget Days</label>
-                  <input
+                  <input aria-label="Budget Days"
                     type="number"
                     value={engForm.budgetDays}
                     onChange={e => setEngForm({ ...engForm, budgetDays: Number(e.target.value) })}
@@ -470,7 +470,7 @@ export const InternalAuditView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Raise Formal 5C Audit Finding</h3>
-              <button onClick={() => setIsAddFindingOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setIsAddFindingOpen(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -479,7 +479,7 @@ export const InternalAuditView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Finding Code *</label>
-                  <input
+                  <input aria-label="Finding Code"
                     type="text"
                     required
                     placeholder="e.g. AUD-2026-F03"
@@ -490,7 +490,7 @@ export const InternalAuditView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Severity</label>
-                  <select
+                  <select aria-label="Severity"
                     value={findForm.severity}
                     onChange={e => setFindForm({ ...findForm, severity: e.target.value as typeof findForm.severity })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
@@ -505,7 +505,7 @@ export const InternalAuditView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Finding Title *</label>
-                <input
+                <input aria-label="Finding Title"
                   type="text"
                   required
                   placeholder="e.g. Missing Purchase Order 3-Way Matching for Subcontractor Invoices"
@@ -517,7 +517,7 @@ export const InternalAuditView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Condition (What was found)</label>
-                <textarea
+                <textarea aria-label="Condition (What was found)"
                   rows={2}
                   value={findForm.condition}
                   onChange={e => setFindForm({ ...findForm, condition: e.target.value })}
@@ -527,7 +527,7 @@ export const InternalAuditView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Criteria (Policy / Rule)</label>
-                <input
+                <input aria-label="Criteria (Policy / Rule)"
                   type="text"
                   value={findForm.criteria}
                   onChange={e => setFindForm({ ...findForm, criteria: e.target.value })}
@@ -537,7 +537,7 @@ export const InternalAuditView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Cause (Root cause)</label>
-                <input
+                <input aria-label="Cause (Root cause)"
                   type="text"
                   value={findForm.cause}
                   onChange={e => setFindForm({ ...findForm, cause: e.target.value })}
@@ -547,7 +547,7 @@ export const InternalAuditView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Consequence (Risk / Financial Impact)</label>
-                <input
+                <input aria-label="Consequence (Risk / Financial Impact)"
                   type="text"
                   value={findForm.consequence}
                   onChange={e => setFindForm({ ...findForm, consequence: e.target.value })}
@@ -557,7 +557,7 @@ export const InternalAuditView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Auditor Recommendation</label>
-                <textarea
+                <textarea aria-label="Auditor Recommendation"
                   rows={2}
                   value={findForm.recommendation}
                   onChange={e => setFindForm({ ...findForm, recommendation: e.target.value })}
@@ -568,7 +568,7 @@ export const InternalAuditView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Action Owner *</label>
-                  <input
+                  <input aria-label="Action Owner"
                     type="text"
                     required
                     placeholder="e.g. Procurement Lead"
@@ -579,7 +579,7 @@ export const InternalAuditView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Agreed Target Date</label>
-                  <input
+                  <input aria-label="Agreed Target Date"
                     type="date"
                     required
                     value={findForm.targetClosureDate}
@@ -620,7 +620,7 @@ export const InternalAuditView: React.FC = () => {
                 </span>
                 {getSeverityBadge(selectedFindingDetail.severity)}
               </div>
-              <button onClick={() => setSelectedFindingDetail(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setSelectedFindingDetail(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -630,17 +630,17 @@ export const InternalAuditView: React.FC = () => {
             {/* 5C Structure Breakdown */}
             <div className="space-y-3 text-xs">
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="font-bold uppercase text-slate-500 block mb-1">1. Condition (What was observed)</span>
+                <span className="font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">1. Condition (What was observed)</span>
                 <p className="text-slate-800">{selectedFindingDetail.condition}</p>
               </div>
 
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="font-bold uppercase text-slate-500 block mb-1">2. Criteria (What should be)</span>
+                <span className="font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">2. Criteria (What should be)</span>
                 <p className="text-slate-800">{selectedFindingDetail.criteria}</p>
               </div>
 
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="font-bold uppercase text-slate-500 block mb-1">3. Cause (Root cause analysis)</span>
+                <span className="font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">3. Cause (Root cause analysis)</span>
                 <p className="text-slate-800">{selectedFindingDetail.cause}</p>
               </div>
 

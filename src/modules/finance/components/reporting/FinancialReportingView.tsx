@@ -71,7 +71,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
   const StatementRows: React.FC<{ rows: typeof leafAccounts }> = ({ rows }) => (
     <>
       {rows.map(a => (
-        <div key={a.code} className={`flex justify-between gap-3 ${a.closingBalance < 0 ? 'text-red-500 dark:text-red-400' : ''}`}>
+        <div key={a.code} className={`flex justify-between gap-3 ${a.closingBalance < 0 ? 'text-red-700 dark:text-red-400' : ''}`}>
           <span>{a.name} ({a.code})</span>
           <span className="shrink-0">{signed(a.closingBalance)}</span>
         </div>
@@ -89,7 +89,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-800 dark:text-rose-400 text-xs font-semibold uppercase tracking-wider">
             <FileSpreadsheet className="w-3.5 h-3.5" />
             Module 16.08 — Financial Reporting & Statutory Statements
           </div>
@@ -137,7 +137,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
 
         <div className="flex items-center gap-2 text-xs">
           <Calendar className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-          <select
+          <select aria-label="Report period"
             value={reportPeriod}
             onChange={e => setReportPeriod(e.target.value)}
             className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1 text-xs"
@@ -179,7 +179,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
               <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-1">
                 <span>COST OF SALES & SITE DIRECT EXPENSES</span>
-                <span className="text-red-500 dark:text-red-400">- ({formatMoney(costOfSales, currency)})</span>
+                <span className="text-red-700 dark:text-red-400">- ({formatMoney(costOfSales, currency)})</span>
               </div>
               <div className="pl-4 space-y-1 text-slate-600 dark:text-slate-400">
                 <div className="flex justify-between">
@@ -199,7 +199,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
             <div className="pt-2">
               <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-1">
                 <span>OPERATING & ADMINISTRATIVE EXPENSES</span>
-                <span className="text-red-500 dark:text-red-400">- ({currency} {formatAmount(operatingExpenses)})</span>
+                <span className="text-red-700 dark:text-red-400">- ({currency} {formatAmount(operatingExpenses)})</span>
               </div>
               <div className="pl-4 space-y-1 text-slate-600 dark:text-slate-400">
                 <StatementRows rows={accountsOf('EXPENSE', x => !x.code.startsWith('5'))} />
@@ -307,7 +307,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
               <p className="text-xs text-slate-500 dark:text-slate-400">Opening balances, period movements, and balanced closing positions</p>
             </div>
             {isTrialBalanceInSync && (
-              <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 rounded-full">
+              <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 rounded-full">
                 <CheckCircle2 className="w-4 h-4" /> Perfect Zero-Variance Proof
               </span>
             )}
@@ -417,11 +417,11 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
           <div className="space-y-3 text-xs font-mono">
             <div className="flex justify-between font-bold text-slate-900 dark:text-white py-1">
               <span>CASH FLOWS FROM OPERATING ACTIVITIES</span>
-              <span className={operatingCashFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}>{signedFlow(operatingCashFlow)}</span>
+              <span className={operatingCashFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}>{signedFlow(operatingCashFlow)}</span>
             </div>
             <div className="flex justify-between font-bold text-slate-900 dark:text-white py-1">
               <span>CASH FLOWS FROM INVESTING ACTIVITIES (PPE & CAPEX)</span>
-              <span className={investingCashFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}>{signedFlow(investingCashFlow)}</span>
+              <span className={investingCashFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}>{signedFlow(investingCashFlow)}</span>
             </div>
             <div className="flex justify-between font-bold text-slate-900 dark:text-white py-1">
               <span>CASH FLOWS FROM FINANCING ACTIVITIES (Dividends & Loans)</span>
@@ -429,7 +429,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
             </div>
             <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-white py-3 px-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl">
               <span className="font-sans">NET INCREASE IN CASH & CASH EQUIVALENTS</span>
-              <span className={netCashChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}>{signedFlow(netCashChange)}</span>
+              <span className={netCashChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}>{signedFlow(netCashChange)}</span>
             </div>
           </div>
         </div>

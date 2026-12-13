@@ -108,7 +108,7 @@ export const BankReconciliationView: React.FC = () => {
             <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
               Active Reconciliation Target
             </label>
-            <select
+            <select aria-label="Active Reconciliation Target"
               value={selectedAccountId}
               onChange={(e) => setSelectedAccountId(e.target.value)}
               className="text-sm font-bold text-slate-900 dark:text-slate-100 bg-transparent border-none focus:outline-none cursor-pointer"
@@ -413,7 +413,7 @@ export const BankReconciliationView: React.FC = () => {
             <form onSubmit={handleImportStatement} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Target Bank Account *</label>
-                <select
+                <select aria-label="Target Bank Account"
                   value={selectedAccountId}
                   onChange={(e) => setSelectedAccountId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -429,7 +429,7 @@ export const BankReconciliationView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Statement Format *</label>
-                  <select
+                  <select aria-label="Statement Format"
                     value={importFormat}
                     onChange={(e) => setImportFormat(e.target.value as typeof importFormat)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -442,7 +442,7 @@ export const BankReconciliationView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Estimated Line Entries</label>
-                  <input
+                  <input aria-label="Estimated Line Entries"
                     type="number"
                     value={importLinesCount}
                     onChange={(e) => setImportLinesCount(Number(e.target.value))}
@@ -453,7 +453,7 @@ export const BankReconciliationView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Filename / Electronic Ref</label>
-                <input
+                <input aria-label="Filename / Electronic Ref"
                   type="text"
                   required
                   value={importFilename}
@@ -490,7 +490,7 @@ export const BankReconciliationView: React.FC = () => {
             <form onSubmit={handleCreateAdjustment} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Adjustment Category *</label>
-                <select
+                <select aria-label="Adjustment Category"
                   value={adjType}
                   onChange={(e) => setAdjType(e.target.value as typeof adjType)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -506,7 +506,7 @@ export const BankReconciliationView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount (OMR) *</label>
-                  <input
+                  <input aria-label="Amount (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -517,7 +517,7 @@ export const BankReconciliationView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">GL Debit Expense Account</label>
-                  <input
+                  <input aria-label="GL Debit Expense Account"
                     type="text"
                     value={adjGlDebit}
                     onChange={(e) => setAdjGlDebit(e.target.value)}
@@ -528,7 +528,7 @@ export const BankReconciliationView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Description / Memo</label>
-                <input
+                <input aria-label="Description / Memo"
                   type="text"
                   required
                   placeholder="Monthly banking service fees"

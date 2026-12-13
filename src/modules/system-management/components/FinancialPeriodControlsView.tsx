@@ -227,7 +227,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
 
             <button
               onClick={() => setIsUnlockModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-semibold shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold shadow-xs cursor-pointer"
             >
               <Unlock className="w-3.5 h-3.5" />
               <span>Request Period Unlock</span>
@@ -384,7 +384,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
                   <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
                     <span className="text-slate-600 dark:text-slate-400 font-medium">Tolerance Window:</span>
                     <div className="flex items-center gap-2">
-                      <input
+                      <input aria-label="Back-dating tolerance (days)"
                         type="number"
                         value={postingControls.allowedBackdatedDays}
                         onChange={e =>
@@ -543,7 +543,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Series Code *</label>
-            <input
+            <input aria-label="Series Code"
               type="text"
               required
               value={seqForm.code}
@@ -555,7 +555,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Document Type *</label>
-            <input
+            <input aria-label="Document Type"
               type="text"
               required
               value={seqForm.documentTypeName}
@@ -567,7 +567,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Prefix Template</label>
-            <input
+            <input aria-label="Prefix Template"
               type="text"
               value={seqForm.prefix}
               onChange={e => setSeqForm({ ...seqForm, prefix: e.target.value })}
@@ -578,7 +578,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Starting Serial Number</label>
-            <input
+            <input aria-label="Starting Serial Number"
               type="number"
               value={seqForm.nextNumber}
               onChange={e => setSeqForm({ ...seqForm, nextNumber: Number(e.target.value) })}
@@ -588,7 +588,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Zero-Padding Digits</label>
-            <input
+            <input aria-label="Zero-Padding Digits"
               type="number"
               value={seqForm.paddingDigits}
               onChange={e => setSeqForm({ ...seqForm, paddingDigits: Number(e.target.value) })}
@@ -598,7 +598,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Reset Rule</label>
-            <select
+            <select aria-label="Reset Rule"
               value={seqForm.resetFrequency}
               onChange={e => setSeqForm({ ...seqForm, resetFrequency: e.target.value as typeof seqForm.resetFrequency })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
@@ -623,7 +623,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
         <div className="space-y-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Target Closed Period *</label>
-            <select
+            <select aria-label="Target Closed Period"
               value={selectedPeriodForUnlock}
               onChange={e => setSelectedPeriodForUnlock(e.target.value)}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
@@ -642,7 +642,7 @@ export const FinancialPeriodControlsView: React.FC<{ activeTab?: string }> = ({ 
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
               Audit Justification & Statutory Reason *
             </label>
-            <textarea
+            <textarea aria-label="Audit Justification & Statutory Reason"
               required
               rows={3}
               value={unlockReason}

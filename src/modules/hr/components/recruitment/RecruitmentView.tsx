@@ -218,12 +218,12 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                    <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                       {req.reqNumber}
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                       req.status === 'PUBLISHED'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                         : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                     }`}>
                       {req.status}
@@ -316,7 +316,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
                         >
                           <div className="flex items-start justify-between">
                             <h5 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">{cand.fullName}</h5>
-                            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1">
                               <Sparkles className="w-2.5 h-2.5" />
                               {cand.aiMatchScore}%
                             </span>
@@ -333,7 +333,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
 
                           {/* Quick Stage Change buttons */}
                           <div className="pt-1 flex items-center justify-end gap-1">
-                            <select
+                            <select aria-label="Stage"
                               value={cand.stage}
                               onClick={e => e.stopPropagation()}
                               onChange={e => updateCandidateStage(cand.id, e.target.value as CandidateStage)}
@@ -406,8 +406,8 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
 
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border self-start ${
                       int.status === 'COMPLETED'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                        : 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
+                        : 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20'
                     }`}>
                       {int.status}
                     </span>
@@ -497,7 +497,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
                 <div key={offer.id} className="p-5 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                         {offer.offerNumber}
                       </span>
                       <h4 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{offer.candidateName}</h4>
@@ -506,7 +506,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
 
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                       offer.status === 'ACCEPTED' || offer.status === 'ONBOARDING_INITIATED'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                         : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                     }`}>
                       {offer.status}
@@ -581,7 +581,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white">{selectedCandidate.fullName}</h3>
-                  <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                  <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
                     <Sparkles className="w-3 h-3" />
                     AI Match: {selectedCandidate.aiMatchScore}%
                   </span>
@@ -589,7 +589,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Applying for: <strong className="text-rose-600 dark:text-rose-400">{selectedCandidate.jobTitle}</strong></p>
               </div>
 
-              <button onClick={() => setSelectedCandidate(null)} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setSelectedCandidate(null)} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -652,7 +652,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
                 <Briefcase className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 Submit Job Requisition
               </h3>
-              <button onClick={() => setShowNewReqModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setShowNewReqModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -660,7 +660,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
             <form onSubmit={handleCreateReq} className="space-y-3 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Job Title *</label>
-                <input
+                <input aria-label="Job Title"
                   type="text"
                   required
                   placeholder="e.g. Senior Welding Metallurgy Engineer"
@@ -673,7 +673,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Department</label>
-                  <select
+                  <select aria-label="Department"
                     value={newReq.department}
                     onChange={e => setNewReq({ ...newReq, department: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -688,7 +688,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Headcount Needed</label>
-                  <input
+                  <input aria-label="Headcount Needed"
                     type="number"
                     min="1"
                     value={newReq.headcount}
@@ -700,7 +700,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Job Description</label>
-                <textarea
+                <textarea aria-label="Job Description"
                   rows={3}
                   value={newReq.jobDescription}
                   onChange={e => setNewReq({ ...newReq, jobDescription: e.target.value })}

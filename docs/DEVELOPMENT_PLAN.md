@@ -90,6 +90,7 @@ Module size (lines / views / store functions), used to size the rollout waves:
 - Brand assets in `public/brand/` (mark, light/dark lockups and wordmarks, app-icon tiles, favicons, social image).
 - English/Arabic switch in the top bar (`src/i18n/`): the shell (sidebar, top bar, breadcrumbs, loading and error panels) and all 17 module names are translated; Arabic flips the page to right to left and is remembered (`artify_erp_locale`). Module screens are still English and stay left to right until each is translated.
 - Top bar no longer squeezes the search box to nothing at 1280px (user name, AI label and shortcut hint show from 1536px).
+- Accessibility pass: an axe scan of the dashboard, the AI page and every module page in both themes went from 731 critical/serious findings to none; across all 124 functional-area pages there are no critical findings and about 15 serious contrast edge cases left. About 1,200 form controls got accessible names from their visible labels, icon-only buttons got names, light-mode text colours were darkened to meet WCAG AA (palette tokens in `src/index.css`), keyboard focus is always visible, shared dialogs trap focus and close on Escape, top-bar menus close on Escape or an outside click, and animations respect reduced-motion settings.
 
 ## 3. Guiding principles
 
@@ -191,7 +192,7 @@ Built in Phase B, before any business module goes live.
 | A5 ✅ (kit + pilots) | Shared form and table kit | react-hook-form + zod form components; one data-table component with sorting, filtering, pagination and virtualised rows | New and refactored screens use the kit |
 | A6 | Money and dates | Central formatting helpers; OMR with 3 decimals; fix screens that show OMR with 2 decimals | Lint rule or test catches raw `toFixed` on money |
 | A7 ✅ (shell) | Arabic and RTL groundwork | i18n library, string extraction for the shell and navigation, `dir="rtl"` layout check | Shell and sidebar render correctly in Arabic |
-| A8 | Accessibility pass | Focus rings, keyboard navigation for tabs, menus and modals, contrast check in both themes | No critical issues in an automated axe scan of every module |
+| A8 ✅ | Accessibility pass | Focus rings, keyboard navigation for tabs, menus and modals, contrast check in both themes | No critical issues in an automated axe scan of every module |
 | A9 | Performance budget | Split the largest chunks, measure bundle per module | Initial JS under an agreed budget; no build size warnings |
 | A10 | Test expansion | Playwright end-to-end for navigation and key flows; screenshot tests in both themes | Runs in CI on every pull request |
 | A11 ✅ | CI pipeline | GitHub Actions: lint, unit tests, build, Playwright; Vercel preview per pull request | `main` protected; merge needs green checks and a review |
@@ -431,7 +432,8 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 - [x] Projects (10) and Budgeting (11) headers wrap their titles into a narrow column.
 - [ ] Replace the logo artwork with an AFE-branded vector (SVG) source; current logos are raster and read "NEXT GEN ERP SYSTEM".
 - [ ] Screenshot tests for both themes.
-- [ ] Accessibility pass (focus, keyboard, contrast).
+- [x] Accessibility pass (focus, keyboard, contrast).
+- [ ] Give the module-specific modals (not built on `FormModal`) the same Escape and focus handling via `useDialogFocus`; fix the remaining axe findings (about 15 contrast edge cases on tinted rows, heading order, missing page `h1` in Manufacturing).
 
 ### Priority 3: maintainability
 - [x] Module registry to shrink `App.tsx` (Phase A, task A2): 1,857 → about 400 lines.

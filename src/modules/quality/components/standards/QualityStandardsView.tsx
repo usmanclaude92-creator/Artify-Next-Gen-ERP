@@ -277,7 +277,7 @@ export const QualityStandardsView: React.FC = () => {
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                           {std.code}
                         </span>
                         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
@@ -293,10 +293,10 @@ export const QualityStandardsView: React.FC = () => {
                       <span
                         className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${
                           std.status === 'COMPLIANT'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                             : std.status === 'NEEDS_REVIEW'
                             ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
-                            : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                            : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800'
                         }`}
                       >
                         {std.status}
@@ -317,7 +317,7 @@ export const QualityStandardsView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-6 self-start shadow-xl">
               <div className="border-b border-slate-200 dark:border-slate-800 pb-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-black bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-black bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                     {selectedStandard.code}
                   </span>
                   <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -392,12 +392,12 @@ export const QualityStandardsView: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                     {policy.code}
                   </span>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">{policy.title}</h3>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                   {policy.status}
                 </span>
               </div>
@@ -443,7 +443,7 @@ export const QualityStandardsView: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                       {spec.code}
                     </span>
                     <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 font-bold">{spec.revision}</span>
@@ -465,7 +465,7 @@ export const QualityStandardsView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2 py-0.5 rounded border border-teal-200 dark:border-teal-800">
+                    <span className="text-xs font-mono font-bold text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2 py-0.5 rounded border border-teal-200 dark:border-teal-800">
                       {selectedSpec.code}
                     </span>
                     <span className="text-xs font-mono text-slate-600 dark:text-slate-400 font-semibold">{selectedSpec.revision}</span>
@@ -514,7 +514,7 @@ export const QualityStandardsView: React.FC = () => {
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${
                                 param.criticality === 'CRITICAL_TO_QUALITY'
-                                  ? 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                                  ? 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                               }`}
                             >
@@ -550,7 +550,7 @@ export const QualityStandardsView: React.FC = () => {
                 <BookOpen className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                 <span>Register New Quality Standard</span>
               </h3>
-              <button onClick={() => setShowAddStdModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+              <button aria-label="Close" onClick={() => setShowAddStdModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -559,7 +559,7 @@ export const QualityStandardsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Standard Code *</label>
-                  <input
+                  <input aria-label="Standard Code"
                     type="text"
                     required
                     placeholder="e.g. ISO-45001:2018"
@@ -570,7 +570,7 @@ export const QualityStandardsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={stdForm.category}
                     onChange={e => setStdForm({ ...stdForm, category: e.target.value as typeof stdForm.category })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
@@ -586,7 +586,7 @@ export const QualityStandardsView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Standard Full Name *</label>
-                <input
+                <input aria-label="Standard Full Name"
                   type="text"
                   required
                   placeholder="e.g. Occupational Health & Safety Management Systems"
@@ -599,7 +599,7 @@ export const QualityStandardsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Edition / Revision</label>
-                  <input
+                  <input aria-label="Edition / Revision"
                     type="text"
                     value={stdForm.version}
                     onChange={e => setStdForm({ ...stdForm, version: e.target.value })}
@@ -608,7 +608,7 @@ export const QualityStandardsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Owner Department</label>
-                  <input
+                  <input aria-label="Owner Department"
                     type="text"
                     value={stdForm.ownerDepartment}
                     onChange={e => setStdForm({ ...stdForm, ownerDepartment: e.target.value })}
@@ -619,7 +619,7 @@ export const QualityStandardsView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Scope & Description</label>
-                <textarea
+                <textarea aria-label="Scope & Description"
                   rows={3}
                   value={stdForm.description}
                   onChange={e => setStdForm({ ...stdForm, description: e.target.value })}
@@ -657,7 +657,7 @@ export const QualityStandardsView: React.FC = () => {
                 <Sliders className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                 <span>Create Quality Specification</span>
               </h3>
-              <button onClick={() => setShowAddSpecModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+              <button aria-label="Close" onClick={() => setShowAddSpecModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -666,7 +666,7 @@ export const QualityStandardsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Spec Code *</label>
-                  <input
+                  <input aria-label="Spec Code"
                     type="text"
                     required
                     placeholder="e.g. SPEC-PIPE-API-5L"
@@ -677,7 +677,7 @@ export const QualityStandardsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Item Category</label>
-                  <select
+                  <select aria-label="Item Category"
                     value={specForm.category}
                     onChange={e => setSpecForm({ ...specForm, category: e.target.value as typeof specForm.category })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
@@ -693,7 +693,7 @@ export const QualityStandardsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Item Code</label>
-                  <input
+                  <input aria-label="Item Code"
                     type="text"
                     required
                     placeholder="e.g. RM-PIPE-API5L-X65"
@@ -704,7 +704,7 @@ export const QualityStandardsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Item Name</label>
-                  <input
+                  <input aria-label="Item Name"
                     type="text"
                     required
                     placeholder="e.g. API 5L Grade X65 Seamless Line Pipe"
@@ -720,7 +720,7 @@ export const QualityStandardsView: React.FC = () => {
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="text-slate-500 dark:text-slate-400 block mb-1 text-[10px]">Parameter Name</label>
-                    <input
+                    <input aria-label="Parameter Name"
                       type="text"
                       value={specForm.paramName}
                       onChange={e => setSpecForm({ ...specForm, paramName: e.target.value })}
@@ -729,7 +729,7 @@ export const QualityStandardsView: React.FC = () => {
                   </div>
                   <div>
                     <label className="text-slate-500 dark:text-slate-400 block mb-1 text-[10px]">Unit</label>
-                    <input
+                    <input aria-label="Unit"
                       type="text"
                       value={specForm.paramUnit}
                       onChange={e => setSpecForm({ ...specForm, paramUnit: e.target.value })}
@@ -738,7 +738,7 @@ export const QualityStandardsView: React.FC = () => {
                   </div>
                   <div>
                     <label className="text-slate-500 dark:text-slate-400 block mb-1 text-[10px]">Nominal Target</label>
-                    <input
+                    <input aria-label="Nominal Target"
                       type="number"
                       value={specForm.paramNominal}
                       onChange={e => setSpecForm({ ...specForm, paramNominal: Number(e.target.value) })}
@@ -750,7 +750,7 @@ export const QualityStandardsView: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="text-slate-500 dark:text-slate-400 block mb-1 text-[10px]">Lower Limit (LSL)</label>
-                    <input
+                    <input aria-label="Lower Limit (LSL)"
                       type="number"
                       value={specForm.paramLsl}
                       onChange={e => setSpecForm({ ...specForm, paramLsl: Number(e.target.value) })}
@@ -759,7 +759,7 @@ export const QualityStandardsView: React.FC = () => {
                   </div>
                   <div>
                     <label className="text-slate-500 dark:text-slate-400 block mb-1 text-[10px]">Upper Limit (USL)</label>
-                    <input
+                    <input aria-label="Upper Limit (USL)"
                       type="number"
                       value={specForm.paramUsl}
                       onChange={e => setSpecForm({ ...specForm, paramUsl: Number(e.target.value) })}

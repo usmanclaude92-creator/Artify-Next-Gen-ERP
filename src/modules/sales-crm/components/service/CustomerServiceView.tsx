@@ -105,7 +105,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 text-xs font-semibold">
                 Functional Area 06.08
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">Post-Sales Support, Field Service & CRM Analytics</span>
@@ -166,7 +166,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
           <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
             {stats.customerSatisfactionIndex}%
           </div>
-          <div className="text-[11px] text-emerald-500 dark:text-emerald-400 mt-0.5">94% Positive Feedback</div>
+          <div className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5">94% Positive Feedback</div>
         </div>
 
         <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
@@ -174,7 +174,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
           <div className="text-xl font-bold text-purple-600 dark:text-purple-400 mt-1">
             +68 NPS
           </div>
-          <div className="text-[11px] text-purple-500 dark:text-purple-400 mt-0.5">Top-quartile in Oman EPC</div>
+          <div className="text-[11px] text-purple-700 dark:text-purple-400 mt-0.5">Top-quartile in Oman EPC</div>
         </div>
 
         <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
@@ -182,7 +182,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
           <div className="text-xl font-bold text-blue-600 dark:text-blue-400 mt-1">
             89.4%
           </div>
-          <div className="text-[11px] text-blue-500 dark:text-blue-400 mt-0.5">Field tech response</div>
+          <div className="text-[11px] text-blue-700 dark:text-blue-400 mt-0.5">Field tech response</div>
         </div>
       </div>
 
@@ -374,7 +374,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
               </div>
               <button
                 onClick={() => setShowNewTicketModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -385,7 +385,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Customer Account *
                 </label>
-                <select
+                <select aria-label="Customer Account"
                   value={ticketCustomer}
                   onChange={(e) => setTicketCustomer(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
@@ -402,7 +402,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Ticket Subject / Issue Summary *
                 </label>
-                <input
+                <input aria-label="Ticket Subject / Issue Summary"
                   type="text"
                   required
                   value={ticketSubject}
@@ -417,7 +417,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Issue Category
                   </label>
-                  <select
+                  <select aria-label="Issue Category"
                     value={ticketCategory}
                     onChange={(e) => setTicketCategory(e.target.value as typeof ticketCategory)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
@@ -432,7 +432,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     SLA Urgency Level
                   </label>
-                  <select
+                  <select aria-label="SLA Urgency Level"
                     value={ticketUrgency}
                     onChange={(e) => setTicketUrgency(e.target.value as typeof ticketUrgency)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
@@ -449,7 +449,7 @@ export const CustomerServiceView: React.FC<CustomerServiceViewProps> = ({
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Detailed Fault Description & Serial No
                 </label>
-                <textarea
+                <textarea aria-label="Detailed Fault Description & Serial No"
                   rows={3}
                   value={ticketDesc}
                   onChange={(e) => setTicketDesc(e.target.value)}

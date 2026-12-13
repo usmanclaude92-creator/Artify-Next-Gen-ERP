@@ -212,7 +212,7 @@ export const AssetMaintenanceView: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded uppercase tracking-wider ${
                     wo.priority === 'CRITICAL' || wo.priority === 'HIGH'
-                      ? 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 animate-pulse'
+                      ? 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 animate-pulse'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}>
                     {wo.priority} PRIORITY
@@ -220,7 +220,7 @@ export const AssetMaintenanceView: React.FC = () => {
 
                   <span className={`text-[10px] font-bold px-2.5 py-1 rounded border ${
                     wo.status === 'COMPLETED'
-                      ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                      ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                       : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                   }`}>
                     {wo.status.replace(/_/g, ' ')}
@@ -317,7 +317,7 @@ export const AssetMaintenanceView: React.FC = () => {
                     <td className="py-3.5 px-4 font-mono text-cyan-600 dark:text-cyan-400 font-bold">{pm.nextDueDate}</td>
                     <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">{pm.assignedTechnician}</td>
                     <td className="py-3.5 px-4 text-center">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                         {pm.status}
                       </span>
                     </td>
@@ -384,7 +384,7 @@ export const AssetMaintenanceView: React.FC = () => {
             <form onSubmit={handleCreateWO} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Target Asset *</label>
-                <select
+                <select aria-label="Target Asset"
                   value={woForm.assetId}
                   onChange={e => setWoForm({ ...woForm, assetId: e.target.value })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -397,7 +397,7 @@ export const AssetMaintenanceView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Work Order Title *</label>
-                <input
+                <input aria-label="Work Order Title"
                   type="text"
                   required
                   placeholder="e.g. Hydraulic Pump Overhaul & Filter Replacement"
@@ -410,7 +410,7 @@ export const AssetMaintenanceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Work Order Type</label>
-                  <select
+                  <select aria-label="Work Order Type"
                     value={woForm.type}
                     onChange={e => setWoForm({ ...woForm, type: e.target.value as typeof woForm.type })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -423,7 +423,7 @@ export const AssetMaintenanceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Priority</label>
-                  <select
+                  <select aria-label="Priority"
                     value={woForm.priority}
                     onChange={e => setWoForm({ ...woForm, priority: e.target.value as typeof woForm.priority })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -439,7 +439,7 @@ export const AssetMaintenanceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Lead Technician</label>
-                  <input
+                  <input aria-label="Lead Technician"
                     type="text"
                     value={woForm.technicianName}
                     onChange={e => setWoForm({ ...woForm, technicianName: e.target.value })}
@@ -448,7 +448,7 @@ export const AssetMaintenanceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Estimated Spares Cost ({currency})</label>
-                  <input
+                  <input aria-label="Estimated Spares Cost"
                     type="number"
                     value={woForm.sparePartsCost}
                     onChange={e => setWoForm({ ...woForm, sparePartsCost: Number(e.target.value) })}
@@ -459,7 +459,7 @@ export const AssetMaintenanceView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Defect Description / Scope of Work</label>
-                <textarea
+                <textarea aria-label="Defect Description / Scope of Work"
                   rows={3}
                   value={woForm.description}
                   onChange={e => setWoForm({ ...woForm, description: e.target.value })}
@@ -504,7 +504,7 @@ export const AssetMaintenanceView: React.FC = () => {
             <form onSubmit={handleCreatePM} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Target Asset *</label>
-                <select
+                <select aria-label="Target Asset"
                   value={pmForm.assetId}
                   onChange={e => setPmForm({ ...pmForm, assetId: e.target.value })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -517,7 +517,7 @@ export const AssetMaintenanceView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">PM Title / Service Plan *</label>
-                <input
+                <input aria-label="PM Title / Service Plan"
                   type="text"
                   required
                   placeholder="e.g. 500-Hour Fluid & Filter Comprehensive Service"
@@ -530,7 +530,7 @@ export const AssetMaintenanceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Frequency</label>
-                  <select
+                  <select aria-label="Frequency"
                     value={pmForm.frequency}
                     onChange={e => setPmForm({ ...pmForm, frequency: e.target.value as typeof pmForm.frequency })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -543,7 +543,7 @@ export const AssetMaintenanceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Interval Hours</label>
-                  <input
+                  <input aria-label="Interval Hours"
                     type="number"
                     value={pmForm.serviceIntervalHours}
                     onChange={e => setPmForm({ ...pmForm, serviceIntervalHours: Number(e.target.value) })}

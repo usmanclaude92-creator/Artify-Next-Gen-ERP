@@ -107,7 +107,7 @@ export const FiscalYearSetupView: React.FC<FiscalYearSetupViewProps> = ({
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
               <Calendar className="w-6 h-6" />
             </div>
             <div>
@@ -195,7 +195,7 @@ export const FiscalYearSetupView: React.FC<FiscalYearSetupViewProps> = ({
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Filter Company:</span>
-          <select
+          <select aria-label="Company filter"
             value={selectedCompanyFilter}
             onChange={e => setSelectedCompanyFilter(e.target.value)}
             className="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-slate-800 dark:text-slate-200 font-medium shadow-xs focus:outline-none"
@@ -437,7 +437,7 @@ export const FiscalYearSetupView: React.FC<FiscalYearSetupViewProps> = ({
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Retained Earnings Account (Equity Rollover) *
                 </label>
-                <input
+                <input aria-label="Retained Earnings Account (Equity Rollover)"
                   type="text"
                   value={yeConfig.retainedEarningsAccount}
                   onChange={e => setYeConfig({ ...yeConfig, retainedEarningsAccount: e.target.value })}
@@ -449,7 +449,7 @@ export const FiscalYearSetupView: React.FC<FiscalYearSetupViewProps> = ({
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Current Year Net Surplus/Loss Account *
                 </label>
-                <input
+                <input aria-label="Current Year Net Surplus/Loss Account"
                   type="text"
                   value={yeConfig.currentYearEarningsAccount}
                   onChange={e => setYeConfig({ ...yeConfig, currentYearEarningsAccount: e.target.value })}
@@ -508,7 +508,7 @@ export const FiscalYearSetupView: React.FC<FiscalYearSetupViewProps> = ({
                 <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <span>Create Statutory Fiscal Year</span>
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => setIsNewFyModalOpen(false)}
                 className="text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
@@ -522,7 +522,7 @@ export const FiscalYearSetupView: React.FC<FiscalYearSetupViewProps> = ({
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Fiscal Year Code *
                   </label>
-                  <input
+                  <input aria-label="Fiscal Year Code"
                     type="text"
                     required
                     value={fyForm.yearCode}
@@ -535,7 +535,7 @@ export const FiscalYearSetupView: React.FC<FiscalYearSetupViewProps> = ({
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Legal Company *
                   </label>
-                  <select
+                  <select aria-label="Legal Company"
                     value={fyForm.companyId}
                     onChange={e => setFyForm({ ...fyForm, companyId: e.target.value })}
                     className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none"
@@ -554,7 +554,7 @@ export const FiscalYearSetupView: React.FC<FiscalYearSetupViewProps> = ({
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Start Date *
                   </label>
-                  <input
+                  <input aria-label="Start Date"
                     type="date"
                     required
                     value={fyForm.startDate}
@@ -566,7 +566,7 @@ export const FiscalYearSetupView: React.FC<FiscalYearSetupViewProps> = ({
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     End Date *
                   </label>
-                  <input
+                  <input aria-label="End Date"
                     type="date"
                     required
                     value={fyForm.endDate}

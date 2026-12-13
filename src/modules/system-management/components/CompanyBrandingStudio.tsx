@@ -267,7 +267,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <Building2 className="w-10 h-10 text-slate-400 dark:text-slate-300" />
+                  <Building2 className="w-10 h-10 text-slate-500 dark:text-slate-300" />
                 )}
                 {logo && (
                   <button
@@ -283,7 +283,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
 
               <div className="space-y-2 flex-1 w-full">
                 <div className="flex flex-wrap items-center gap-2">
-                  <input
+                  <input aria-label="Upload logo"
                     type="file"
                     ref={fileInputRef}
                     onChange={handleFileUpload}
@@ -304,7 +304,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     Or Direct Image URL / Preset:
                   </label>
-                  <input
+                  <input aria-label="Or Direct Image URL / Preset"
                     type="text"
                     value={logo}
                     onChange={e => setLogo(e.target.value)}
@@ -345,13 +345,13 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                     />
                   </div>
                   <div className="flex items-center gap-2">
-                    <input
+                    <input aria-label="Primary brand colour"
                       type="color"
                       value={brandColor}
                       onChange={e => setBrandColor(e.target.value)}
                       className="w-8 h-8 rounded border border-slate-300 dark:border-slate-600 cursor-pointer shrink-0"
                     />
-                    <input
+                    <input aria-label="Primary brand colour (hex)"
                       type="text"
                       value={brandColor}
                       onChange={e => setBrandColor(e.target.value)}
@@ -370,13 +370,13 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                     />
                   </div>
                   <div className="flex items-center gap-2">
-                    <input
+                    <input aria-label="Secondary brand colour"
                       type="color"
                       value={brandSecondaryColor}
                       onChange={e => setBrandSecondaryColor(e.target.value)}
                       className="w-8 h-8 rounded border border-slate-300 dark:border-slate-600 cursor-pointer shrink-0"
                     />
-                    <input
+                    <input aria-label="Secondary brand colour (hex)"
                       type="text"
                       value={brandSecondaryColor}
                       onChange={e => setBrandSecondaryColor(e.target.value)}
@@ -419,7 +419,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                   <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
                     Arabic Legal Entity Name
                   </label>
-                  <input
+                  <input aria-label="Arabic Legal Entity Name"
                     type="text"
                     dir="rtl"
                     value={arabicLegalName}
@@ -432,7 +432,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                   <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
                     Arabic Registered Address
                   </label>
-                  <input
+                  <input aria-label="Arabic Registered Address"
                     type="text"
                     dir="rtl"
                     value={arabicAddress}
@@ -469,7 +469,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Watermark Security Text
                 </label>
-                <input
+                <input aria-label="Watermark Security Text"
                   type="text"
                   value={watermarkText}
                   onChange={e => setWatermarkText(e.target.value)}
@@ -506,7 +506,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                     <span>Watermark Opacity:</span>
                     <span className="font-mono font-bold">{watermarkOpacity}%</span>
                   </div>
-                  <input
+                  <input aria-label="Watermark opacity"
                     type="range"
                     min={5}
                     max={45}
@@ -523,7 +523,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                     <span>Watermark Angle:</span>
                     <span className="font-mono font-bold">{watermarkAngle}°</span>
                   </div>
-                  <input
+                  <input aria-label="Watermark angle"
                     type="range"
                     min={-60}
                     max={60}
@@ -545,7 +545,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     Header Template
                   </label>
-                  <select
+                  <select aria-label="Header Template"
                     value={letterheadTemplate}
                     onChange={e => setLetterheadTemplate(e.target.value as typeof letterheadTemplate)}
                     className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-900 font-medium"
@@ -562,7 +562,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                   <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     Corporate Tagline / Subtitle
                   </label>
-                  <input
+                  <input aria-label="Corporate Tagline / Subtitle"
                     type="text"
                     value={headerTagline}
                     onChange={e => setHeaderTagline(e.target.value)}
@@ -576,7 +576,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                 <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   Footer Bank & Wire Instructions
                 </label>
-                <input
+                <input aria-label="Footer Bank & Wire Instructions"
                   type="text"
                   value={footerBankDetails}
                   onChange={e => setFooterBankDetails(e.target.value)}
@@ -608,7 +608,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                       <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-0.5">
                         Officer Name
                       </label>
-                      <input
+                      <input aria-label="Officer Name"
                         type="text"
                         value={signatureOfficerName}
                         onChange={e => setSignatureOfficerName(e.target.value)}
@@ -619,7 +619,7 @@ export const CompanyBrandingStudio: React.FC<CompanyBrandingStudioProps> = ({ co
                       <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-0.5">
                         Official Title
                       </label>
-                      <input
+                      <input aria-label="Official Title"
                         type="text"
                         value={signatureOfficerTitle}
                         onChange={e => setSignatureOfficerTitle(e.target.value)}

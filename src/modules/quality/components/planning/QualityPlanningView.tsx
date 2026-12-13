@@ -248,10 +248,10 @@ export const QualityPlanningView: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                       {qp.code}
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                       {qp.approvalStatus}
                     </span>
                   </div>
@@ -271,7 +271,7 @@ export const QualityPlanningView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
+                    <span className="text-xs font-mono font-bold text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
                       {selectedPlan.code}
                     </span>
                     <span className="text-xs font-mono text-slate-600 dark:text-slate-400">{selectedPlan.version}</span>
@@ -349,12 +349,12 @@ export const QualityPlanningView: React.FC = () => {
             <div key={ip.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
               <div className="flex items-start justify-between">
                 <div className="space-y-1">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                     {ip.code}
                   </span>
                   <h4 className="text-base font-bold text-slate-900 dark:text-white">{ip.title}</h4>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                   {ip.inspectionType}
                 </span>
               </div>
@@ -394,7 +394,7 @@ export const QualityPlanningView: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2 py-0.5 rounded border border-teal-200 dark:border-teal-800">
+                <span className="text-xs font-mono font-bold text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2 py-0.5 rounded border border-teal-200 dark:border-teal-800">
                   {selectedChecklist.code}
                 </span>
                 <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">{selectedChecklist.revision}</span>
@@ -437,7 +437,7 @@ export const QualityPlanningView: React.FC = () => {
                     {item.measurementType === 'NUMERIC_VALUE' && (
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-slate-600 dark:text-slate-400">Measured:</span>
-                        <input
+                        <input aria-label="Measured value"
                           type="number"
                           step="0.01"
                           value={item.actualValue || ''}
@@ -511,7 +511,7 @@ export const QualityPlanningView: React.FC = () => {
             <div className="space-y-4 text-xs">
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-semibold">Total Batch Lot Size (N)</label>
-                <input
+                <input aria-label="Total Batch Lot Size (N)"
                   type="number"
                   min="1"
                   max="500000"
@@ -543,7 +543,7 @@ export const QualityPlanningView: React.FC = () => {
 
               <div>
                 <label className="text-slate-700 dark:text-slate-300 block mb-1 font-semibold">Acceptable Quality Limit (AQL %)</label>
-                <select
+                <select aria-label="Acceptable Quality Limit (AQL %)"
                   value={calcAqlPercent}
                   onChange={e => setCalcAqlPercent(parseFloat(e.target.value))}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white font-bold focus:border-teal-500"
@@ -566,7 +566,7 @@ export const QualityPlanningView: React.FC = () => {
                   <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <span>Computed Statistical Sampling Plan</span>
                 </h4>
-                <span className="px-3 py-0.5 rounded-full text-xs font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                <span className="px-3 py-0.5 rounded-full text-xs font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                   ISO 2859-1 / Normal Single
                 </span>
               </div>
@@ -625,7 +625,7 @@ export const QualityPlanningView: React.FC = () => {
                 <Calendar className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                 <span>Create Quality Control Plan (ITP)</span>
               </h3>
-              <button onClick={() => setShowAddQpModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+              <button aria-label="Close" onClick={() => setShowAddQpModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -634,7 +634,7 @@ export const QualityPlanningView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Plan Reference Code *</label>
-                  <input
+                  <input aria-label="Plan Reference Code"
                     type="text"
                     required
                     placeholder="e.g. QP-VALVE-API6D-2024"
@@ -645,7 +645,7 @@ export const QualityPlanningView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Plan Type</label>
-                  <select
+                  <select aria-label="Plan Type"
                     value={qpForm.controlPlanType}
                     onChange={e => setQpForm({ ...qpForm, controlPlanType: e.target.value as typeof qpForm.controlPlanType })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
@@ -660,7 +660,7 @@ export const QualityPlanningView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Project or Target Product *</label>
-                <input
+                <input aria-label="Project or Target Product"
                   type="text"
                   required
                   placeholder="e.g. Duqm Refinery Offshore Piping Package B"
@@ -673,7 +673,7 @@ export const QualityPlanningView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Lead Quality Engineer</label>
-                  <input
+                  <input aria-label="Lead Quality Engineer"
                     type="text"
                     value={qpForm.leadQualityEngineer}
                     onChange={e => setQpForm({ ...qpForm, leadQualityEngineer: e.target.value })}
@@ -682,7 +682,7 @@ export const QualityPlanningView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Hold Points Count</label>
-                  <input
+                  <input aria-label="Hold Points Count"
                     type="number"
                     value={qpForm.holdPointsCount}
                     onChange={e => setQpForm({ ...qpForm, holdPointsCount: parseInt(e.target.value) || 0 })}

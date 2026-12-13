@@ -226,7 +226,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           mps.priority === 'EMERGENCY_RUSH'
-                            ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
+                            ? 'bg-rose-500/20 text-rose-800 dark:text-rose-300'
                             : mps.priority === 'HIGH'
                             ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -236,7 +236,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                       </span>
                     </td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
                         {mps.status}
                       </span>
                     </td>
@@ -270,7 +270,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                       </div>
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          isOverloaded ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300' : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                          isOverloaded ? 'bg-rose-500/20 text-rose-800 dark:text-rose-300' : 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
                         }`}
                       >
                         {utilPct}% Load
@@ -381,7 +381,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                         <td className="p-2.5 text-center font-mono font-bold text-slate-900 dark:text-white">{line.grossRequirement}</td>
                         <td className="p-2.5 text-center font-mono">
                           {line.netRequirement > 0 ? (
-                            <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 font-bold">
+                            <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-800 dark:text-rose-300 font-bold">
                               -{line.netRequirement} {line.uom}
                             </span>
                           ) : (
@@ -395,11 +395,11 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                               Generate PO Req ({line.recommendedOrderQuantity} {line.uom})
                             </span>
                           ) : line.suggestedAction === 'GENERATE_SUB_WORK_ORDER' ? (
-                            <span className="px-2 py-1 rounded bg-purple-500/20 text-purple-700 dark:text-purple-300 font-bold text-[10px] border border-purple-500/30">
+                            <span className="px-2 py-1 rounded bg-purple-500/20 text-purple-800 dark:text-purple-300 font-bold text-[10px] border border-purple-500/30">
                               Release Sub-WO ({line.recommendedOrderQuantity} {line.uom})
                             </span>
                           ) : (
-                            <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium text-[10px]">
+                            <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium text-[10px]">
                               Stock Sufficient
                             </span>
                           )}

@@ -139,7 +139,7 @@ export const AccountsReceivableView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-800 dark:text-blue-400 text-xs font-semibold uppercase tracking-wider">
             <ArrowUpRight className="w-3.5 h-3.5" />
             Module 16.03 — Accounts Receivable (AR)
           </div>
@@ -190,7 +190,7 @@ export const AccountsReceivableView: React.FC = () => {
           <p className="text-xl font-bold font-mono text-red-600 dark:text-red-400 mt-1">
             {formatMoney(overdueReceivables, currency)}
           </p>
-          <span className="text-[11px] text-red-600 dark:text-red-500 font-semibold">Dunning Level 2 Reminder Issued</span>
+          <span className="text-[11px] text-red-600 dark:text-red-400 font-semibold">Dunning Level 2 Reminder Issued</span>
         </div>
       </div>
 
@@ -240,7 +240,7 @@ export const AccountsReceivableView: React.FC = () => {
             >
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 font-mono font-bold text-xs">
+                  <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 font-mono font-bold text-xs">
                     {inv.invoiceNumber}
                   </div>
                   <div>
@@ -253,7 +253,7 @@ export const AccountsReceivableView: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Issue Date: <strong>{inv.invoiceDate}</strong> • Due: <strong className={inv.status === 'OVERDUE' ? 'text-red-600 dark:text-red-500 font-bold' : ''}>{inv.dueDate}</strong>
+                      Issue Date: <strong>{inv.invoiceDate}</strong> • Due: <strong className={inv.status === 'OVERDUE' ? 'text-red-600 dark:text-red-400 font-bold' : ''}>{inv.dueDate}</strong>
                     </p>
                   </div>
                 </div>
@@ -272,20 +272,20 @@ export const AccountsReceivableView: React.FC = () => {
                   <span
                     className={`text-xs font-semibold px-3 py-1 rounded-full ${
                       inv.status === 'PAID'
-                        ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
                         : inv.status === 'OVERDUE'
-                        ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/30'
-                        : 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30'
+                        ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/30'
+                        : 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30'
                     }`}
                   >
                     {inv.status}
                   </span>
 
                   <div className="flex items-center gap-1.5">
-                    <button className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all">
+                    <button aria-label="Print" className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all">
                       <Printer className="w-4 h-4" />
                     </button>
-                    <button className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all">
+                    <button aria-label="Download" className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all">
                       <Download className="w-4 h-4" />
                     </button>
                   </div>
@@ -314,7 +314,7 @@ export const AccountsReceivableView: React.FC = () => {
             >
               <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-mono font-bold text-xs">
+                  <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-mono font-bold text-xs">
                     {rec.receiptNumber}
                   </div>
                   <div>
@@ -425,7 +425,7 @@ export const AccountsReceivableView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="font-semibold block mb-1">Customer / Client Name</label>
-                  <input
+                  <input aria-label="Customer / Client Name"
                     type="text"
                     required
                     placeholder="e.g. Muscat Metro & Infrastructure"
@@ -436,7 +436,7 @@ export const AccountsReceivableView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Customer VAT Number</label>
-                  <input
+                  <input aria-label="Customer VAT Number"
                     type="text"
                     required
                     value={customerVatNo}
@@ -449,7 +449,7 @@ export const AccountsReceivableView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="font-semibold block mb-1">Issue Date</label>
-                  <input
+                  <input aria-label="Issue Date"
                     type="date"
                     value={invoiceDate}
                     onChange={e => setInvoiceDate(e.target.value)}
@@ -458,7 +458,7 @@ export const AccountsReceivableView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Payment Due Date</label>
-                  <input
+                  <input aria-label="Payment Due Date"
                     type="date"
                     value={dueDate}
                     onChange={e => setDueDate(e.target.value)}
@@ -469,7 +469,7 @@ export const AccountsReceivableView: React.FC = () => {
 
               <div>
                 <label className="font-semibold block mb-1">Service / Progress Billing Description</label>
-                <input
+                <input aria-label="Service / Progress Billing Description"
                   type="text"
                   required
                   value={description}
@@ -480,7 +480,7 @@ export const AccountsReceivableView: React.FC = () => {
 
               <div>
                 <label className="font-semibold block mb-1">Taxable Base Amount ({currency})</label>
-                <input
+                <input aria-label="Taxable Base Amount"
                   type="number"
                   required
                   value={subTotal}
@@ -539,7 +539,7 @@ export const AccountsReceivableView: React.FC = () => {
             <form onSubmit={handleCreateReceipt} className="p-6 space-y-4 text-xs">
               <div>
                 <label className="font-semibold block mb-1">Select Open Customer Invoice to Settle</label>
-                <select
+                <select aria-label="Select Open Customer Invoice to Settle"
                   value={selectedInvoiceForAlloc}
                   onChange={e => setSelectedInvoiceForAlloc(e.target.value)}
                   className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-medium"
@@ -555,7 +555,7 @@ export const AccountsReceivableView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="font-semibold block mb-1">Receipt Amount ({currency})</label>
-                  <input
+                  <input aria-label="Receipt Amount"
                     type="number"
                     required
                     value={receiptAmount}
@@ -565,7 +565,7 @@ export const AccountsReceivableView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Payment Method</label>
-                  <select
+                  <select aria-label="Payment Method"
                     value={paymentMethod}
                     onChange={e => setPaymentMethod(e.target.value as typeof paymentMethod)}
                     className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
@@ -580,7 +580,7 @@ export const AccountsReceivableView: React.FC = () => {
 
               <div>
                 <label className="font-semibold block mb-1">Bank Reference / Swift Tracking #</label>
-                <input
+                <input aria-label="Bank Reference / Swift Tracking #"
                   type="text"
                   required
                   value={referenceNumber}

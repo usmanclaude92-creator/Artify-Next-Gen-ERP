@@ -99,7 +99,7 @@ export const BudgetControlView: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                 11.04 BUDGET CONTROL
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400">Spending Restrictions, Virements & Approvals</span>
@@ -190,12 +190,12 @@ export const BudgetControlView: React.FC = () => {
                 <div key={trn.id} className="p-5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+                      <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
                         {trn.transferCode}
                       </span>
                       <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                         trn.status === 'Approved'
-                          ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                           : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                       }`}>
                         {trn.status}
@@ -204,11 +204,11 @@ export const BudgetControlView: React.FC = () => {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
-                      <span className="font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-900/60">
+                      <span className="font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-900/60">
                         From: {trn.fromCostCenter} ({trn.fromAccountName})
                       </span>
                       <ArrowRightLeft className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-900/60">
+                      <span className="font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-900/60">
                         To: {trn.toCostCenter} ({trn.toAccountName})
                       </span>
                     </div>
@@ -249,10 +249,10 @@ export const BudgetControlView: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+                      <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
                         {wf.workflowCode}
                       </span>
-                      <span className="text-xs px-2 py-0.5 rounded font-bold bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800">
+                      <span className="text-xs px-2 py-0.5 rounded font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-800">
                         {wf.priority} Priority
                       </span>
                       <span className="text-xs text-slate-600 dark:text-slate-400">Submitted by {wf.submittedBy} on {wf.submissionDate}</span>
@@ -346,7 +346,7 @@ export const BudgetControlView: React.FC = () => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+                          <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
                             {cc.costCenterCode}
                           </span>
                           <span className="text-sm font-bold text-slate-900 dark:text-white">{cc.costCenterName}</span>
@@ -415,7 +415,7 @@ export const BudgetControlView: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Target Cost Center</label>
-                <select
+                <select aria-label="Target Cost Center"
                   value={simCostCenter}
                   onChange={(e) => setSimCostCenter(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
@@ -430,7 +430,7 @@ export const BudgetControlView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Expense Category</label>
-                <input
+                <input aria-label="Expense Category"
                   type="text"
                   value={simCategory}
                   onChange={(e) => setSimCategory(e.target.value)}
@@ -441,7 +441,7 @@ export const BudgetControlView: React.FC = () => {
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Proposed Commitment Amount ({currency})</label>
                 <div className="flex gap-2 mt-1">
-                  <input
+                  <input aria-label="Proposed Commitment Amount"
                     type="number"
                     value={simAmount}
                     onChange={(e) => setSimAmount(Number(e.target.value))}
@@ -533,10 +533,10 @@ export const BudgetControlView: React.FC = () => {
                       <td className="p-3 font-sans">
                         <span className={`px-2.5 py-0.5 rounded text-[11px] font-bold ${
                           rul.controlMode === 'Hard Block'
-                            ? 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                            ? 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
                             : rul.controlMode === 'Manager Override'
                             ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                            : 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
+                            : 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
                         }`}>
                           {rul.controlMode}
                         </span>
@@ -565,7 +565,7 @@ export const BudgetControlView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Source Cost Center</label>
-                  <select
+                  <select aria-label="Source Cost Center"
                     value={vFromCc}
                     onChange={(e) => setVFromCc(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
@@ -578,7 +578,7 @@ export const BudgetControlView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Destination Cost Center</label>
-                  <select
+                  <select aria-label="Destination Cost Center"
                     value={vToCc}
                     onChange={(e) => setVToCc(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white mt-1 focus:border-emerald-500 focus:outline-none"
@@ -593,7 +593,7 @@ export const BudgetControlView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Transfer Amount ({currency})</label>
-                <input
+                <input aria-label="Transfer Amount"
                   type="number"
                   required
                   value={vAmount}
@@ -604,7 +604,7 @@ export const BudgetControlView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Business Reason</label>
-                <textarea
+                <textarea aria-label="Business Reason"
                   rows={2}
                   required
                   value={vReason}

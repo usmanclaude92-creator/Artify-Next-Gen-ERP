@@ -198,7 +198,7 @@ export const OrganizationalStructureView: React.FC<OrganizationalStructureViewPr
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
               <Layers className="w-6 h-6" />
             </div>
             <div>
@@ -308,7 +308,7 @@ export const OrganizationalStructureView: React.FC<OrganizationalStructureViewPr
 
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Filter Entity:</span>
-          <select
+          <select aria-label="Company filter"
             value={selectedCompanyFilter}
             onChange={e => setSelectedCompanyFilter(e.target.value)}
             className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 font-medium focus:outline-none"
@@ -396,7 +396,7 @@ export const OrganizationalStructureView: React.FC<OrganizationalStructureViewPr
                       </span>
                     </td>
                     <td className="px-4 py-3.5 text-right">
-                      <button
+                      <button aria-label="Edit"
                         onClick={() => handleEditDept(dept)}
                         className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
                       >
@@ -597,7 +597,7 @@ export const OrganizationalStructureView: React.FC<OrganizationalStructureViewPr
                 <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>{editingDept ? 'Edit Cost Center Department' : 'Create Department'}</span>
               </h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => setIsDeptModalOpen(false)}
                 className="text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
@@ -611,7 +611,7 @@ export const OrganizationalStructureView: React.FC<OrganizationalStructureViewPr
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Department Code *
                   </label>
-                  <input
+                  <input aria-label="Department Code"
                     type="text"
                     required
                     value={deptForm.code}
@@ -623,7 +623,7 @@ export const OrganizationalStructureView: React.FC<OrganizationalStructureViewPr
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Cost Center Code *
                   </label>
-                  <input
+                  <input aria-label="Cost Center Code"
                     type="text"
                     required
                     value={deptForm.costCenterCode}
@@ -637,7 +637,7 @@ export const OrganizationalStructureView: React.FC<OrganizationalStructureViewPr
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Department Name *
                 </label>
-                <input
+                <input aria-label="Department Name"
                   type="text"
                   required
                   value={deptForm.name}
@@ -652,7 +652,7 @@ export const OrganizationalStructureView: React.FC<OrganizationalStructureViewPr
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Legal Company *
                   </label>
-                  <select
+                  <select aria-label="Legal Company"
                     value={deptForm.companyId}
                     onChange={e => setDeptForm({ ...deptForm, companyId: e.target.value })}
                     className="w-full text-xs px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none"
@@ -668,7 +668,7 @@ export const OrganizationalStructureView: React.FC<OrganizationalStructureViewPr
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Head of Department
                   </label>
-                  <input
+                  <input aria-label="Head of Department"
                     type="text"
                     value={deptForm.departmentHead}
                     onChange={e => setDeptForm({ ...deptForm, departmentHead: e.target.value })}

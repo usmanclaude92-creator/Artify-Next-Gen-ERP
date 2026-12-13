@@ -125,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white">ARTIFY</span>
-                <span className="text-[10px] font-mono font-bold bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 px-1 py-0.2 rounded border border-indigo-400/30">
+                <span className="text-[10px] font-mono font-bold bg-indigo-500/30 text-indigo-800 dark:text-indigo-300 px-1 py-0.2 rounded border border-indigo-400/30">
                   AFE
                 </span>
               </div>
@@ -162,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!isCollapsed && (
           <div className="p-3 pb-2 border-b border-slate-200/50 dark:border-slate-800/50">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute start-2.5 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute start-2.5 top-2.5" />
               <input
                 type="text"
                 placeholder={t('nav.filterModules')}
@@ -201,7 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!isCollapsed && (
               <div className="flex items-center justify-between w-full">
                 <span>{t('nav.ai')}</span>
-                <span className="text-[9px] font-bold bg-indigo-500/30 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-400/30">
+                <span className="text-[9px] font-bold bg-indigo-100 text-indigo-700 border-indigo-300 dark:bg-indigo-500/30 dark:text-white dark:border-indigo-400/30 px-1.5 py-0.5 rounded border">
                   PROMPT
                 </span>
               </div>
@@ -232,7 +232,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => setActiveSection(activeSection === 'recents' ? 'all' : 'recents')}
                 className={`flex-1 flex items-center justify-between px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                   activeSection === 'recents'
-                    ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+                    ? 'bg-blue-500/20 text-blue-800 dark:text-blue-300 border border-blue-500/30'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/60 dark:hover:bg-slate-800/60 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -302,7 +302,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {activeSection === 'favorites' && !isCollapsed && (
           <div className="space-y-1 animate-in fade-in">
             {favorites.length === 0 ? (
-              <p className="text-xs text-slate-500 px-2 py-4 text-center italic">
+              <p className="text-xs text-slate-500 dark:text-slate-400 px-2 py-4 text-center italic">
                 {t('nav.noFavorites')}
               </p>
             ) : (
@@ -329,7 +329,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {activeSection === 'recents' && !isCollapsed && (
           <div className="space-y-1 animate-in fade-in">
             {recents.length === 0 ? (
-              <p className="text-xs text-slate-500 px-2 py-4 text-center italic">
+              <p className="text-xs text-slate-500 dark:text-slate-400 px-2 py-4 text-center italic">
                 {t('nav.noRecents')}
               </p>
             ) : (
@@ -345,7 +345,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </p>
                     <p className="text-[10px] text-slate-600 dark:text-slate-400 truncate" dir="auto">{rec.subtitle}</p>
                   </div>
-                  <Clock className="w-3 h-3 text-slate-500 shrink-0" />
+                  <Clock className="w-3 h-3 text-slate-500 dark:text-slate-400 shrink-0" />
                 </button>
               ))
             )}
@@ -420,7 +420,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }}
                       aria-label={t('nav.toggleModule', { name: moduleName(mod.id, mod.shortName) })}
                       aria-expanded={isExpanded}
-                      className="p-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 rounded shrink-0 cursor-pointer"
+                      className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 rounded shrink-0 cursor-pointer"
                     >
                       {isExpanded ? (
                         <ChevronDown className="w-3.5 h-3.5" />
@@ -449,15 +449,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             }
                             className={`w-full text-start px-2 py-1.5 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer ${
                               isFaActive
-                                ? 'bg-indigo-600/30 text-indigo-800 dark:text-indigo-200 font-semibold border border-indigo-500/30'
+                                ? 'bg-indigo-100 dark:bg-indigo-600/30 text-indigo-800 dark:text-indigo-200 font-semibold border border-indigo-300 dark:border-indigo-500/30'
                                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 hover:text-slate-800 dark:hover:text-slate-200'
                             }`}
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <span className="font-mono text-[9px] text-slate-500">{fa.code}</span>
+                              <span className="font-mono text-[9px] text-slate-600 dark:text-slate-400">{fa.code}</span>
                               <span dir="auto" className="truncate">{fa.name}</span>
                             </div>
-                            <span className="font-mono text-[9px] text-slate-500 bg-white dark:bg-slate-900 px-1 rounded">
+                            <span className="font-mono text-[9px] text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-1 rounded">
                               {fa.processes.length}
                             </span>
                           </button>
@@ -488,7 +488,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {t('nav.permissionActions', { count: 11 })}
               </span>
             </button>
-            <div className="flex items-center justify-between text-[10px] text-slate-500 px-1">
+            <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 px-1">
               <span>{t('nav.frameworkVersion')}</span>
               <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>

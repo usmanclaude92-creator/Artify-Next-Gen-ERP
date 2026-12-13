@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useDialogFocus } from '@/src/hooks/useDialogFocus';
 import { CheckCircle2, X } from 'lucide-react';
 
 type Toast = { id: number; message: string };
@@ -44,6 +45,8 @@ export const FeedbackHost: React.FC = () => {
     pending?.resolve(ok);
     setPending(null);
   };
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(!!pending, dialogRef, () => answer(false));
 
   return (
     <>
@@ -57,7 +60,7 @@ export const FeedbackHost: React.FC = () => {
             <span className="flex-1">{t.message}</span>
             <button
               onClick={() => setToasts(list => list.filter(x => x.id !== t.id))}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               aria-label="Dismiss"
             >
               <X className="w-4 h-4" />
@@ -66,8 +69,8 @@ export const FeedbackHost: React.FC = () => {
         ))}
       </div>
       {pending && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/40 p-4" role="alertdialog" aria-modal="true">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-xl">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/40 p-4" role="alertdialog" aria-modal="true" aria-label="Confirm action">
+          <div ref={dialogRef} tabIndex={-1} className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-xl">
             <p className="text-sm text-slate-800 dark:text-slate-100">{pending.message}</p>
             <div className="mt-5 flex justify-end gap-2">
               <button

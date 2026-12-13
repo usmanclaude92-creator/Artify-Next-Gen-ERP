@@ -1498,9 +1498,9 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Company Code <span className="text-rose-500 dark:text-rose-400">*</span>
+                    Company Code <span className="text-rose-700 dark:text-rose-400">*</span>
                   </label>
-                  <input
+                  <input aria-label="Company Code"
                     type="text"
                     value={formData.code}
                     onChange={e => handleCodeChange(e.target.value)}
@@ -1512,9 +1512,9 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Legal Entity Name <span className="text-rose-500 dark:text-rose-400">*</span>
+                    Legal Entity Name <span className="text-rose-700 dark:text-rose-400">*</span>
                   </label>
-                  <input
+                  <input aria-label="Legal Entity Name"
                     type="text"
                     value={formData.legalName}
                     onChange={e => {
@@ -1537,7 +1537,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Trading Name</label>
-                  <input
+                  <input aria-label="Trading Name"
                     type="text"
                     value={formData.tradingName}
                     onChange={e => setFormData(prev => ({ ...prev, tradingName: e.target.value }))}
@@ -1548,7 +1548,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Legal Structure</label>
-                  <select
+                  <select aria-label="Legal Structure"
                     value={formData.legalStructure}
                     onChange={e => setFormData(prev => ({ ...prev, legalStructure: e.target.value as typeof prev.legalStructure }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900"
@@ -1566,7 +1566,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Entity Role</label>
-                  <select
+                  <select aria-label="Entity Role"
                     value={formData.companyType}
                     onChange={e => setFormData(prev => ({ ...prev, companyType: e.target.value as typeof prev.companyType }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900"
@@ -1581,7 +1581,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Industry Segment</label>
-                  <input
+                  <input aria-label="Industry Segment"
                     type="text"
                     value={formData.industrySegment}
                     onChange={e => setFormData(prev => ({ ...prev, industrySegment: e.target.value }))}
@@ -1601,7 +1601,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Commercial Registration (CR) Number
                   </label>
-                  <input
+                  <input aria-label="Commercial Registration (CR) Number"
                     type="text"
                     value={formData.registrationNumber}
                     onChange={e => handleCrChange(e.target.value)}
@@ -1615,7 +1615,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     VAT Tax Identification Number (TRN)
                   </label>
-                  <input
+                  <input aria-label="VAT Tax Identification Number (TRN)"
                     type="text"
                     value={formData.taxNumber}
                     onChange={e => handleTaxChange(e.target.value)}
@@ -1629,7 +1629,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tax Authority</label>
-                  <input
+                  <input aria-label="Tax Authority"
                     type="text"
                     value={formData.taxAuthority}
                     onChange={e => setFormData(prev => ({ ...prev, taxAuthority: e.target.value }))}
@@ -1638,7 +1638,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Registration Date</label>
-                  <input
+                  <input aria-label="Registration Date"
                     type="date"
                     value={formData.registrationDate}
                     onChange={e => setFormData(prev => ({ ...prev, registrationDate: e.target.value }))}
@@ -1647,7 +1647,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">License Expiry Date</label>
-                  <input
+                  <input aria-label="License Expiry Date"
                     type="date"
                     value={formData.registrationExpiryDate}
                     onChange={e => setFormData(prev => ({ ...prev, registrationExpiryDate: e.target.value }))}
@@ -1659,7 +1659,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Chamber of Commerce #</label>
-                  <input
+                  <input aria-label="Chamber of Commerce #"
                     type="text"
                     value={formData.chamberOfCommerceNumber}
                     onChange={e => setFormData(prev => ({ ...prev, chamberOfCommerceNumber: e.target.value }))}
@@ -1670,7 +1670,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Municipal License #</label>
-                  <input
+                  <input aria-label="Municipal License #"
                     type="text"
                     value={formData.municipalLicenseNumber}
                     onChange={e => setFormData(prev => ({ ...prev, municipalLicenseNumber: e.target.value }))}
@@ -1688,7 +1688,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Authorized Capital</label>
-                  <input
+                  <input aria-label="Authorized Capital"
                     type="number"
                     value={formData.capitalAuthorized}
                     onChange={e => setFormData(prev => ({ ...prev, capitalAuthorized: Number(e.target.value) }))}
@@ -1698,7 +1698,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Paid-Up Capital</label>
-                  <input
+                  <input aria-label="Paid-Up Capital"
                     type="number"
                     value={formData.capitalPaidUp}
                     onChange={e => setFormData(prev => ({ ...prev, capitalPaidUp: Number(e.target.value) }))}
@@ -1710,7 +1710,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Base Currency</label>
-                  <select
+                  <select aria-label="Base Currency"
                     value={formData.currency}
                     onChange={e => setFormData(prev => ({ ...prev, currency: e.target.value }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900 font-bold"
@@ -1725,7 +1725,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Secondary Currency</label>
-                  <select
+                  <select aria-label="Secondary Currency"
                     value={formData.secondaryCurrency}
                     onChange={e => setFormData(prev => ({ ...prev, secondaryCurrency: e.target.value }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900"
@@ -1738,7 +1738,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Fiscal Year Start</label>
-                  <select
+                  <select aria-label="Fiscal Year Start"
                     value={formData.fiscalYearStartMonth}
                     onChange={e => setFormData(prev => ({ ...prev, fiscalYearStartMonth: Number(e.target.value) }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900"
@@ -1754,7 +1754,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tax Regime</label>
-                  <select
+                  <select aria-label="Tax Regime"
                     value={formData.taxScheme}
                     onChange={e => setFormData(prev => ({ ...prev, taxScheme: e.target.value as typeof prev.taxScheme }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900"
@@ -1768,7 +1768,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Corporate Tax Rate (%)</label>
-                  <input
+                  <input aria-label="Corporate Tax Rate (%)"
                     type="number"
                     value={formData.corporateTaxRate}
                     onChange={e => setFormData(prev => ({ ...prev, corporateTaxRate: Number(e.target.value) }))}
@@ -1785,7 +1785,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Country</label>
-                  <select
+                  <select aria-label="Country"
                     value={formData.country}
                     onChange={e => setFormData(prev => ({ ...prev, country: e.target.value }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900"
@@ -1799,7 +1799,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">City</label>
-                  <input
+                  <input aria-label="City"
                     type="text"
                     value={formData.city}
                     onChange={e => setFormData(prev => ({ ...prev, city: e.target.value }))}
@@ -1810,7 +1810,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Governorate / State</label>
-                  <input
+                  <input aria-label="Governorate / State"
                     type="text"
                     value={formData.state}
                     onChange={e => setFormData(prev => ({ ...prev, state: e.target.value }))}
@@ -1822,7 +1822,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Physical Street Address</label>
-                <input
+                <input aria-label="Physical Street Address"
                   type="text"
                   value={formData.address}
                   onChange={e => setFormData(prev => ({ ...prev, address: e.target.value }))}
@@ -1834,7 +1834,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Managing Director / CEO</label>
-                  <input
+                  <input aria-label="Managing Director / CEO"
                     type="text"
                     value={formData.managingDirectorName}
                     onChange={e => setFormData(prev => ({ ...prev, managingDirectorName: e.target.value }))}
@@ -1845,7 +1845,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Chief Financial Officer (CFO)</label>
-                  <input
+                  <input aria-label="Chief Financial Officer (CFO)"
                     type="text"
                     value={formData.cfoName}
                     onChange={e => setFormData(prev => ({ ...prev, cfoName: e.target.value }))}
@@ -1856,7 +1856,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Statutory Auditor</label>
-                  <input
+                  <input aria-label="Statutory Auditor"
                     type="text"
                     value={formData.statutoryAuditor}
                     onChange={e => setFormData(prev => ({ ...prev, statutoryAuditor: e.target.value }))}
@@ -1869,7 +1869,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Official Email</label>
-                  <input
+                  <input aria-label="Official Email"
                     type="email"
                     value={formData.email}
                     onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
@@ -1879,7 +1879,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Official Phone</label>
-                  <input
+                  <input aria-label="Official Phone"
                     type="text"
                     value={formData.phone}
                     onChange={e => setFormData(prev => ({ ...prev, phone: e.target.value }))}
@@ -1896,7 +1896,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Company Logo URL / Preset</label>
-                  <input
+                  <input aria-label="Company Logo URL / Preset"
                     type="text"
                     value={formData.logo}
                     onChange={e => setFormData(prev => ({ ...prev, logo: e.target.value }))}
@@ -1934,13 +1934,13 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Primary Brand Accent Color</label>
                   <div className="flex items-center gap-2">
-                    <input
+                    <input aria-label="Primary brand accent colour"
                       type="color"
                       value={formData.brandColor || '#4f46e5'}
                       onChange={e => setFormData(prev => ({ ...prev, brandColor: e.target.value }))}
                       className="w-10 h-8 rounded border cursor-pointer shrink-0"
                     />
-                    <input
+                    <input aria-label="Primary brand accent colour (hex)"
                       type="text"
                       value={formData.brandColor}
                       onChange={e => setFormData(prev => ({ ...prev, brandColor: e.target.value }))}
@@ -1953,7 +1953,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Watermark Security Text</label>
-                  <input
+                  <input aria-label="Watermark Security Text"
                     type="text"
                     value={formData.watermarkText}
                     onChange={e => setFormData(prev => ({ ...prev, watermarkText: e.target.value }))}
@@ -1964,7 +1964,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Header Layout Template</label>
-                  <select
+                  <select aria-label="Header Layout Template"
                     value={formData.letterheadTemplate || 'Default Standard'}
                     onChange={e => setFormData(prev => ({ ...prev, letterheadTemplate: e.target.value as typeof prev.letterheadTemplate }))}
                     className="w-full px-3 py-2 border rounded-lg text-xs bg-white dark:bg-slate-900 font-medium"
@@ -1981,7 +1981,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Letterhead Header Tagline</label>
-                  <input
+                  <input aria-label="Letterhead Header Tagline"
                     type="text"
                     value={formData.headerTagline}
                     onChange={e => setFormData(prev => ({ ...prev, headerTagline: e.target.value }))}
@@ -1992,7 +1992,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Arabic Legal Entity Name</label>
-                  <input
+                  <input aria-label="Arabic Legal Entity Name"
                     type="text"
                     dir="rtl"
                     value={formData.arabicLegalName}
@@ -2005,7 +2005,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Footer Bank & Wire Instructions</label>
-                <input
+                <input aria-label="Footer Bank & Wire Instructions"
                   type="text"
                   value={formData.footerBankDetails}
                   onChange={e => setFormData(prev => ({ ...prev, footerBankDetails: e.target.value }))}
@@ -2074,7 +2074,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Legal Entity Name</label>
-              <input
+              <input aria-label="Legal Entity Name"
                 type="text"
                 value={formData.legalName}
                 onChange={e => setFormData(prev => ({ ...prev, legalName: e.target.value }))}
@@ -2084,7 +2084,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Trading Name</label>
-              <input
+              <input aria-label="Trading Name"
                 type="text"
                 value={formData.tradingName}
                 onChange={e => setFormData(prev => ({ ...prev, tradingName: e.target.value }))}
@@ -2096,7 +2096,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">CR Number</label>
-              <input
+              <input aria-label="CR Number"
                 type="text"
                 value={formData.registrationNumber}
                 onChange={e => handleCrChange(e.target.value)}
@@ -2106,7 +2106,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tax Number (VAT TRN)</label>
-              <input
+              <input aria-label="Tax Number (VAT TRN)"
                 type="text"
                 value={formData.taxNumber}
                 onChange={e => handleTaxChange(e.target.value)}
@@ -2124,7 +2124,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Logo URL</label>
-                <input
+                <input aria-label="Logo URL"
                   type="text"
                   value={formData.logo}
                   onChange={e => setFormData(prev => ({ ...prev, logo: e.target.value }))}
@@ -2136,13 +2136,13 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Primary Brand Accent Color</label>
                 <div className="flex items-center gap-2">
-                  <input
+                  <input aria-label="Primary brand accent colour"
                     type="color"
                     value={formData.brandColor || '#4f46e5'}
                     onChange={e => setFormData(prev => ({ ...prev, brandColor: e.target.value }))}
                     className="w-8 h-8 rounded border cursor-pointer shrink-0"
                   />
-                  <input
+                  <input aria-label="Primary brand accent colour (hex)"
                     type="text"
                     value={formData.brandColor}
                     onChange={e => setFormData(prev => ({ ...prev, brandColor: e.target.value }))}
@@ -2155,7 +2155,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Watermark Security Text</label>
-                <input
+                <input aria-label="Watermark Security Text"
                   type="text"
                   value={formData.watermarkText}
                   onChange={e => setFormData(prev => ({ ...prev, watermarkText: e.target.value }))}
@@ -2166,7 +2166,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Letterhead Layout Template</label>
-                <select
+                <select aria-label="Letterhead Layout Template"
                   value={formData.letterheadTemplate || 'Default Standard'}
                   onChange={e => setFormData(prev => ({ ...prev, letterheadTemplate: e.target.value as typeof prev.letterheadTemplate }))}
                   className="w-full px-2.5 py-1.5 border rounded-lg text-xs bg-white dark:bg-slate-900 font-medium"
@@ -2183,7 +2183,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Header Tagline</label>
-                <input
+                <input aria-label="Header Tagline"
                   type="text"
                   value={formData.headerTagline}
                   onChange={e => setFormData(prev => ({ ...prev, headerTagline: e.target.value }))}
@@ -2194,7 +2194,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Footer Bank / Wire Details</label>
-                <input
+                <input aria-label="Footer Bank / Wire Details"
                   type="text"
                   value={formData.footerBankDetails}
                   onChange={e => setFormData(prev => ({ ...prev, footerBankDetails: e.target.value }))}
@@ -2208,7 +2208,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Paid-up Capital</label>
-              <input
+              <input aria-label="Paid-up Capital"
                 type="number"
                 value={formData.capitalPaidUp}
                 onChange={e => setFormData(prev => ({ ...prev, capitalPaidUp: Number(e.target.value) }))}
@@ -2218,7 +2218,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Managing Director</label>
-              <input
+              <input aria-label="Managing Director"
                 type="text"
                 value={formData.managingDirectorName}
                 onChange={e => setFormData(prev => ({ ...prev, managingDirectorName: e.target.value }))}
@@ -2229,9 +2229,9 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Change Reason / Resolution Reference <span className="text-rose-500 dark:text-rose-400">*</span>
+              Change Reason / Resolution Reference <span className="text-rose-700 dark:text-rose-400">*</span>
             </label>
-            <input
+            <input aria-label="Change Reason / Resolution Reference"
               type="text"
               value={editReason}
               onChange={e => setEditReason(e.target.value)}
@@ -2278,7 +2278,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Approval Comments</label>
-            <textarea
+            <textarea aria-label="Approval Comments"
               rows={3}
               value={approvalComments}
               onChange={e => setApprovalComments(e.target.value)}
@@ -2327,9 +2327,9 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
         <div className="space-y-4 text-xs">
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Rejection / Feedback Reason <span className="text-rose-500 dark:text-rose-400">*</span>
+              Rejection / Feedback Reason <span className="text-rose-700 dark:text-rose-400">*</span>
             </label>
-            <textarea
+            <textarea aria-label="Rejection / Feedback Reason"
               rows={3}
               value={rejectionReason}
               onChange={e => setRejectionReason(e.target.value)}
@@ -2377,7 +2377,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
         <form onSubmit={handleAddAttachment} className="space-y-4 text-xs">
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Document Name / File</label>
-            <input
+            <input aria-label="Document Name / File"
               type="text"
               required
               value={attachmentForm.name}
@@ -2390,7 +2390,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
-              <select
+              <select aria-label="Category"
                 value={attachmentForm.category}
                 onChange={e => setAttachmentForm(prev => ({ ...prev, category: e.target.value as typeof prev.category }))}
                 className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-slate-900"
@@ -2407,7 +2407,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
 
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Document / Serial #</label>
-              <input
+              <input aria-label="Document / Serial #"
                 type="text"
                 value={attachmentForm.documentNumber}
                 onChange={e => setAttachmentForm(prev => ({ ...prev, documentNumber: e.target.value }))}
@@ -2459,7 +2459,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                       Group & Holding Multi-Tier Hierarchy Studio
                     </h3>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Configure apex holding groups, equity holdings, consolidation rules, and multi-entity organograms
                   </p>
                 </div>

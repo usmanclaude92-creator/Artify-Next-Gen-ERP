@@ -19,7 +19,7 @@ npm test         # vitest run (jsdom + Testing Library)
 npm run clean    # rm -rf dist server.js
 ```
 
-Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; `i18n.test.tsx` covers the English/Arabic switch; plus unit tests for money formatting, the error boundary and the seeded RNG. The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, after a frozen `bun install`, on every push to `main` and every pull request.
+Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; `i18n.test.tsx` covers the English/Arabic switch; `a11y.test.tsx` covers dialog and menu keyboard behaviour; plus unit tests for money formatting, the error boundary and the seeded RNG. The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, after a frozen `bun install`, on every push to `main` and every pull request.
 
 ## Architecture
 
@@ -56,9 +56,12 @@ New modules or features should follow this same shape rather than introducing a 
 - `FormField.tsx` — `TextField`, `SelectField`, `TextAreaField` (label, required marker, hint, error, aria wiring) and `requiredErrors()` for simple required-field validation.
 - `ErrorBoundary.tsx` — wraps the routed view in `App.tsx`; a crashing view shows a recovery panel and resets on navigation.
 - `useMediaQuery.ts` — drives the responsive shell (drawer sidebar below 1024px).
+- `useDialogFocus.ts` — `useDialogFocus(isOpen, ref, onClose)` for any modal: Escape closes, focus moves in and is trapped, focus returns to the opener. `FormModal`, `PermissionsModal` and the confirm dialog use it.
 - `src/i18n/` — `LocaleProvider` / `useLocale()` (`t(key, vars)`, `moduleName(id, fallback)`, `dir`). English and Arabic strings live in `messages.ts` (Arabic must have every English key; a test checks). Locale is stored as `artify_erp_locale` and sets `<html lang dir>`. Only the shell is translated; `<main>` is forced `dir="ltr"` until module screens are translated. In shell code use logical classes (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `border-s`/`border-e`, `text-start`) instead of left/right, flip directional icons with `rtl:rotate-180` or `rtl:-scale-x-100`, and give English data shown inside Arabic UI `dir="auto"`.
 
 **Theming:** class-based dark mode via `@variant dark` in `src/index.css`. Every colour class needs a light value and a `dark:` twin. Light theme uses light panels (no dark cards, no `bg-slate-900/10`-style grey tints); primary buttons are `bg-indigo-600 hover:bg-indigo-700 text-white` in both themes; secondary buttons are white/outlined in light and `dark:bg-slate-800` in dark. Recharts grid lines, axes and tooltips are themed by CSS variables in `src/index.css` (`--chart-*`); don't hardcode grid/axis/tooltip colours in charts, and pick series colours that are visible on both backgrounds.
+
+**Accessibility:** every `input`/`select`/`textarea` needs an accessible name (a wrapping `<label>`, `htmlFor`/`id`, or `aria-label` matching the visible label); icon-only buttons need `aria-label`; dialogs need `role="dialog"`, `aria-modal` and a label. Text colours must pass WCAG AA (4.5:1): on light tinted backgrounds (`bg-*-50`, `bg-*-100`, `bg-*-500/10`) use `text-*-700` (`text-*-800` on `/20` tints); don't put plain `text-slate-400` on light backgrounds (use `text-slate-500 dark:text-slate-400`). Several 600 shades and slate-500 are darkened in the `@theme` block of `src/index.css` to make this hold; don't remove it.
 
 **Path alias:** `@/*` resolves to the repo root (configured in both `tsconfig.json` and `vite.config.ts`) — prefer it for cross-module imports.
 

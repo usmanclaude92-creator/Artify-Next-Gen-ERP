@@ -197,7 +197,7 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
                 onClick={onToggleFavorite}
                 className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
                   isFavorite
-                    ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-600 dark:text-amber-400'
+                    ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400'
                     : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-400'
                 }`}
                 title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -247,7 +247,7 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
                       : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <span className="font-mono opacity-70 mr-1.5">{fa.code}</span>
+                  <span className="font-mono me-1.5">{fa.code}</span>
                   {fa.name}
                 </button>
               );

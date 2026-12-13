@@ -77,7 +77,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
                   functionalAreaId: 'production-orders'
                 })
               }
-              className="inline-flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white font-medium rounded-xl shadow-lg shadow-orange-600/20 transition-all text-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-medium rounded-xl shadow-lg shadow-orange-600/20 transition-all text-sm"
             >
               <ClipboardList className="w-4 h-4" />
               Dispatch Work Order
@@ -133,7 +133,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
         <div className="bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 rounded-xl p-4 transition-all shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Plant OEE Efficiency</span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
               <Cpu className="w-4 h-4" />
             </div>
           </div>
@@ -159,7 +159,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
         <div className="bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/40 rounded-xl p-4 transition-all shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Active WIP Valuation</span>
-            <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+            <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-400">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
@@ -181,7 +181,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
         <div className="bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-rose-500/40 rounded-xl p-4 transition-all shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Scrap Defect Rate</span>
-            <div className="p-2 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400">
+            <div className="p-2 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400">
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
@@ -284,7 +284,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
                             <span
                               className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
                                 wo.priority === 'EMERGENCY_RUSH'
-                                  ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                                  ? 'bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-500/30'
                                   : wo.priority === 'HIGH'
                                   ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30'
                                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -424,7 +424,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1.5">{wc.name}</h4>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{wc.plantLocation}</p>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
                   {wc.status}
                 </span>
               </div>

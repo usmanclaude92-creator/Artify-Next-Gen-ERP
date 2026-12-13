@@ -131,7 +131,7 @@ export const VariationsClaimsView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-800 dark:text-rose-400 text-xs font-semibold uppercase tracking-wider">
             <GitPullRequest className="w-3.5 h-3.5" />
             Module 15.07 — Variations & Claims
           </div>
@@ -193,7 +193,7 @@ export const VariationsClaimsView: React.FC = () => {
             onClick={() => setActiveTab('variations')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'variations'
-                ? 'bg-rose-500 text-white shadow-md'
+                ? 'bg-rose-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -203,7 +203,7 @@ export const VariationsClaimsView: React.FC = () => {
             onClick={() => setActiveTab('claims')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'claims'
-                ? 'bg-rose-500 text-white shadow-md'
+                ? 'bg-rose-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -213,7 +213,7 @@ export const VariationsClaimsView: React.FC = () => {
             onClick={() => setActiveTab('eot')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'eot'
-                ? 'bg-rose-500 text-white shadow-md'
+                ? 'bg-rose-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -223,7 +223,7 @@ export const VariationsClaimsView: React.FC = () => {
             onClick={() => setActiveTab('ld-calculator')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'ld-calculator'
-                ? 'bg-rose-500 text-white shadow-md'
+                ? 'bg-rose-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -235,7 +235,7 @@ export const VariationsClaimsView: React.FC = () => {
       {/* Tab 1: Variation Orders */}
       {activeTab === 'variations' && (
         <div className="space-y-4">
-          <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" tabIndex={0}>
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-800">
                 <tr>
@@ -265,7 +265,7 @@ export const VariationsClaimsView: React.FC = () => {
                     <td className="py-3.5 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">{currency} {vo.finalAgreedAmount.toLocaleString()}</td>
                     <td className="py-3.5 px-4 text-center font-bold font-mono">+{vo.extensionOfTimeDaysGranted} d</td>
                     <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
                         {vo.status}
                       </span>
                     </td>
@@ -284,10 +284,10 @@ export const VariationsClaimsView: React.FC = () => {
             {contractClaims.map(claim => (
               <div key={claim.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex justify-between items-start">
-                  <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 px-2 py-1 rounded">
+                  <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 px-2 py-1 rounded">
                     {claim.claimNumber}
                   </span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400">
                     {claim.status}
                   </span>
                 </div>
@@ -336,7 +336,7 @@ export const VariationsClaimsView: React.FC = () => {
 
       {/* Tab 3: EOT Log */}
       {activeTab === 'eot' && (
-        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" tabIndex={0}>
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-800">
               <tr>
@@ -359,7 +359,7 @@ export const VariationsClaimsView: React.FC = () => {
                   <td className="py-3.5 px-4 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">+{eot.delayDaysApprovedByEmployer} d</td>
                   <td className="py-3.5 px-4 font-mono font-semibold text-slate-900 dark:text-white">{eot.revisedContractualCompletionDate}</td>
                   <td className="py-3.5 px-4">
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
                       {eot.status}
                     </span>
                   </td>
@@ -415,7 +415,7 @@ export const VariationsClaimsView: React.FC = () => {
             <form onSubmit={handleCreateVO} className="space-y-3">
               <div>
                 <label className="block font-semibold mb-1">VO Number *</label>
-                <input
+                <input aria-label="VO Number"
                   type="text"
                   required
                   placeholder="e.g. VO-04"
@@ -426,7 +426,7 @@ export const VariationsClaimsView: React.FC = () => {
               </div>
               <div>
                 <label className="block font-semibold mb-1">Variation Title *</label>
-                <input
+                <input aria-label="Variation Title"
                   type="text"
                   required
                   placeholder="e.g. Additional Smart BMS Sensors & Control Panels"
@@ -438,7 +438,7 @@ export const VariationsClaimsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Proposed Value ({currency})</label>
-                  <input
+                  <input aria-label="Proposed Value"
                     type="number"
                     value={newVoProposed}
                     onChange={e => setNewVoProposed(Number(e.target.value))}
@@ -447,7 +447,7 @@ export const VariationsClaimsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Schedule Impact (Days)</label>
-                  <input
+                  <input aria-label="Schedule Impact (Days)"
                     type="number"
                     value={newVoDays}
                     onChange={e => setNewVoDays(Number(e.target.value))}
@@ -466,7 +466,7 @@ export const VariationsClaimsView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold"
+                  className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold"
                 >
                   Create Variation
                 </button>
@@ -488,7 +488,7 @@ export const VariationsClaimsView: React.FC = () => {
             <form onSubmit={handleCreateClaim} className="space-y-3">
               <div>
                 <label className="block font-semibold mb-1">Claim Ref *</label>
-                <input
+                <input aria-label="Claim Ref"
                   type="text"
                   required
                   placeholder="e.g. CLM-2024-02"
@@ -499,7 +499,7 @@ export const VariationsClaimsView: React.FC = () => {
               </div>
               <div>
                 <label className="block font-semibold mb-1">Claim Title / Event *</label>
-                <input
+                <input aria-label="Claim Title / Event"
                   type="text"
                   required
                   placeholder="e.g. Unforeseen High Underground Water Table at Basements"
@@ -511,7 +511,7 @@ export const VariationsClaimsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Claimed Cost ({currency})</label>
-                  <input
+                  <input aria-label="Claimed Cost"
                     type="number"
                     value={newClaimCost}
                     onChange={e => setNewClaimCost(Number(e.target.value))}
@@ -520,7 +520,7 @@ export const VariationsClaimsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Claimed EOT (Days)</label>
-                  <input
+                  <input aria-label="Claimed EOT (Days)"
                     type="number"
                     value={newClaimEot}
                     onChange={e => setNewClaimEot(Number(e.target.value))}
@@ -539,7 +539,7 @@ export const VariationsClaimsView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold"
+                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold"
                 >
                   Submit Notice & Claim
                 </button>

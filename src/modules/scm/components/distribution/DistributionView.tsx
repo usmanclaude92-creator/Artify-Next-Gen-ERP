@@ -79,7 +79,7 @@ export const DistributionView: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 tracking-wider">
                 12.06 DISTRIBUTION & ANALYTICS
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Hubs, Replenishment & Last-Mile ePOD</span>
@@ -168,7 +168,7 @@ export const DistributionView: React.FC = () => {
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                    <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-800/60 flex items-center justify-center text-indigo-700 dark:text-indigo-400">
                       <Building2 className="w-5 h-5" />
                     </div>
                     <div>
@@ -232,7 +232,7 @@ export const DistributionView: React.FC = () => {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded border border-indigo-800/60">
+                    <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded border border-indigo-800/60">
                       {order.replenishmentOrderNumber}
                     </span>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-1.5">{order.sourceHub}</h3>
@@ -245,9 +245,9 @@ export const DistributionView: React.FC = () => {
                   <span
                     className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
                       order.status === 'In Transit'
-                        ? 'bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800'
+                        ? 'bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800'
                         : order.status === 'Received & Stored'
-                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                         : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                     }`}
                   >
@@ -340,8 +340,8 @@ export const DistributionView: React.FC = () => {
                         <span
                           className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
                             del.status === 'Delivered'
-                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
-                              : 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800'
+                              ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                              : 'bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800'
                           }`}
                         >
                           {del.status}
@@ -361,7 +361,7 @@ export const DistributionView: React.FC = () => {
                         {!del.epodSignatureCaptured && (
                           <button
                             onClick={() => setSigningDeliveryId(del.id)}
-                            className="px-3 py-1 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                            className="px-3 py-1 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-800 dark:text-indigo-400 border border-indigo-500/40 rounded-lg text-xs font-bold transition-all cursor-pointer"
                           >
                             Capture ePOD
                           </button>
@@ -474,7 +474,7 @@ export const DistributionView: React.FC = () => {
             <form onSubmit={handleCreateReplenishment} className="space-y-4 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Source Hub</label>
-                <select
+                <select aria-label="Source Hub"
                   value={newReplenishmentForm.sourceHub}
                   onChange={(e) => setNewReplenishmentForm({ ...newReplenishmentForm, sourceHub: e.target.value })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -488,7 +488,7 @@ export const DistributionView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Destination Depot</label>
-                <select
+                <select aria-label="Destination Depot"
                   value={newReplenishmentForm.destinationDepot}
                   onChange={(e) => setNewReplenishmentForm({ ...newReplenishmentForm, destinationDepot: e.target.value })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -503,7 +503,7 @@ export const DistributionView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Pallet Count</label>
-                  <input
+                  <input aria-label="Pallet Count"
                     type="number"
                     value={newReplenishmentForm.totalPallets}
                     onChange={(e) => setNewReplenishmentForm({ ...newReplenishmentForm, totalPallets: Number(e.target.value) })}
@@ -512,7 +512,7 @@ export const DistributionView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Priority</label>
-                  <select
+                  <select aria-label="Priority"
                     value={newReplenishmentForm.priority}
                     onChange={(e) => setNewReplenishmentForm({ ...newReplenishmentForm, priority: e.target.value as DistributionReplenishmentOrder['priority'] })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -564,7 +564,7 @@ export const DistributionView: React.FC = () => {
             <form onSubmit={handleConfirmEpod} className="space-y-4 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Recipient Name & Title</label>
-                <input
+                <input aria-label="Recipient Name & Title"
                   type="text"
                   required
                   placeholder="e.g. Eng. Khalid Al-Amri (Site Receiver)"
@@ -583,7 +583,7 @@ export const DistributionView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Delivery Notes / Seal Verification</label>
-                <textarea
+                <textarea aria-label="Delivery Notes / Seal Verification"
                   rows={2}
                   placeholder="e.g. Container seals inspected and verified intact."
                   value={epodNotes}

@@ -166,7 +166,7 @@ export const ExternalAuditView: React.FC = () => {
               />
             </div>
             <div>
-              <select
+              <select aria-label="Status"
                 value={selectedStatus}
                 onChange={e => setSelectedStatus(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500"
@@ -301,7 +301,7 @@ export const ExternalAuditView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Fulfill PBC Evidence Request</h3>
-              <button onClick={() => setSelectedPbcUpload(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setSelectedPbcUpload(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -314,7 +314,7 @@ export const ExternalAuditView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Evidence Document Name / Reference *</label>
-                <input
+                <input aria-label="Evidence Document Name / Reference"
                   type="text"
                   required
                   placeholder="e.g. FY2025_Bank_Confirmation_NBO_Signed.pdf"

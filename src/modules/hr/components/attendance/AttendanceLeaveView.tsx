@@ -234,7 +234,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
                     <td className="py-3 px-3 text-slate-600 dark:text-slate-400">{rec.shiftName}</td>
                     <td className="py-3 px-3 text-slate-600 dark:text-slate-400">{rec.location}</td>
                     <td className="py-3 px-3">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                         {rec.status}
                       </span>
                     </td>
@@ -255,7 +255,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                         {leave.requestNumber}
                       </span>
                       <h4 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{leave.employeeName}</h4>
@@ -264,10 +264,10 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
 
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                       leave.status === 'APPROVED'
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                         : leave.status === 'PENDING_APPROVAL'
                         ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
-                        : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
+                        : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
                     }`}>
                       {leave.status}
                     </span>
@@ -338,7 +338,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
             {publicHolidays.map(hol => (
               <div key={hol.id} className="p-4 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">
                     {hol.holidayType}
                   </span>
                   <span className="text-xs text-slate-700 dark:text-slate-300 font-bold">{hol.totalDays} Days</span>
@@ -372,7 +372,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
               <div key={ot.id} className="p-4 rounded-2xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/80 dark:border-slate-700/80 space-y-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">
                       {ot.claimNumber}
                     </span>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white">{ot.employeeName} ({ot.department})</h4>
@@ -390,7 +390,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
 
                   <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                     ot.status === 'HR_POSTED'
-                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                       : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                   }`}>
                     {ot.status}
@@ -420,7 +420,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
                 <Calendar className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 Submit Leave Application
               </h3>
-              <button onClick={() => setShowLeaveModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setShowLeaveModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -428,7 +428,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
             <form onSubmit={handleLeaveSubmit} className="space-y-3 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Employee</label>
-                <select
+                <select aria-label="Employee"
                   value={leaveForm.employeeId}
                   onChange={e => setLeaveForm({ ...leaveForm, employeeId: e.target.value })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -441,7 +441,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Leave Type</label>
-                <select
+                <select aria-label="Leave Type"
                   value={leaveForm.leaveType}
                   onChange={e => setLeaveForm({ ...leaveForm, leaveType: e.target.value as LeaveType })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -457,7 +457,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Start Date</label>
-                  <input
+                  <input aria-label="Start Date"
                     type="date"
                     required
                     value={leaveForm.startDate}
@@ -467,7 +467,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">End Date</label>
-                  <input
+                  <input aria-label="End Date"
                     type="date"
                     required
                     value={leaveForm.endDate}
@@ -479,7 +479,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Total Days</label>
-                <input
+                <input aria-label="Total Days"
                   type="number"
                   min="1"
                   value={leaveForm.totalDays}
@@ -490,7 +490,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Reason</label>
-                <textarea
+                <textarea aria-label="Reason"
                   rows={2}
                   required
                   placeholder="State justification..."
@@ -529,7 +529,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
                 <DollarSign className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 Submit Overtime Claim
               </h3>
-              <button onClick={() => setShowOvertimeModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              <button aria-label="Close" onClick={() => setShowOvertimeModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -537,7 +537,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
             <form onSubmit={handleOtSubmit} className="space-y-3 text-xs">
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Employee</label>
-                <select
+                <select aria-label="Employee"
                   value={otForm.employeeId}
                   onChange={e => setOtForm({ ...otForm, employeeId: e.target.value })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -551,7 +551,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Overtime Type</label>
-                  <select
+                  <select aria-label="Overtime Type"
                     value={otForm.overtimeType}
                     onChange={e => {
                       const t = e.target.value as any;
@@ -567,7 +567,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Total OT Hours</label>
-                  <input
+                  <input aria-label="Total OT Hours"
                     type="number"
                     step="0.5"
                     min="0.5"
@@ -580,7 +580,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Operational Justification</label>
-                <input
+                <input aria-label="Operational Justification"
                   type="text"
                   required
                   placeholder="e.g. Critical valve machining turnaround"

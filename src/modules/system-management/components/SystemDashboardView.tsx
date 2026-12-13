@@ -89,7 +89,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
 <BrandWatermark variant="mark" />
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-800 dark:text-indigo-300 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>Artify GenAI System Administrator Agent</span>
             </div>
@@ -218,7 +218,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <Building2 className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.01 Organization Setup</div>
@@ -238,7 +238,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <Users className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.02 User & Access (RBAC)</div>
@@ -258,7 +258,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <GitCommit className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.03 Workflow & Approval</div>
@@ -278,7 +278,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <Calendar className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.04 Financial Controls</div>
@@ -298,7 +298,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <Database className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.05 Master Data (MDM)</div>
@@ -318,7 +318,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <Bell className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.06 Notifications & Alerts</div>
@@ -338,7 +338,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <History className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.07 Audit Trail & SIEM</div>
@@ -358,7 +358,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <Globe2 className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.08 Integrations & APIs</div>
@@ -378,7 +378,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <HardDrive className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.09 Backup & DR</div>
@@ -398,7 +398,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
             className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
-              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 <ShieldCheck className="w-4.5 h-4.5" />
               </div>
               <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">01.10 Security Policies</div>

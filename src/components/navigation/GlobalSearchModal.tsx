@@ -109,16 +109,16 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
             className="w-full text-slate-800 placeholder-slate-400 text-base focus:outline-none bg-transparent"
           />
           {query && (
-            <button
+            <button aria-label="Close"
               onClick={() => setQuery('')}
-              className="p-1 text-slate-400 hover:text-slate-600 rounded-md"
+              className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-600 rounded-md"
             >
               <X className="w-4 h-4" />
             </button>
           )}
           <button
             onClick={onClose}
-            className="px-2 py-1 text-xs font-medium text-slate-500 bg-slate-100 hover:bg-slate-200 rounded-md shrink-0"
+            className="px-2 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 hover:bg-slate-200 rounded-md shrink-0"
           >
             ESC
           </button>
@@ -126,7 +126,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
 
         {/* Category Filters */}
         <div className="px-4 py-2 border-b border-slate-100 bg-slate-50/70 flex items-center gap-2 overflow-x-auto text-xs scrollbar-none">
-          <span className="text-slate-400 font-medium text-[11px] uppercase tracking-wider shrink-0">Filter:</span>
+          <span className="text-slate-500 dark:text-slate-400 font-medium text-[11px] uppercase tracking-wider shrink-0">Filter:</span>
           {(
             [
               { key: 'all', label: 'All Hierarchy' },
@@ -153,10 +153,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
         {/* Results List */}
         <div className="overflow-y-auto p-2 divide-y divide-slate-50">
           {filteredResults.length === 0 ? (
-            <div className="py-12 text-center text-slate-400">
+            <div className="py-12 text-center text-slate-500 dark:text-slate-400">
               <Layers className="w-10 h-10 mx-auto mb-2 text-slate-300 stroke-1" />
               <p className="text-sm font-medium text-slate-600">No matching AFE navigation items found</p>
-              <p className="text-xs text-slate-400 mt-1">Try searching by module code, process name, or keyword</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Try searching by module code, process name, or keyword</p>
             </div>
           ) : (
             filteredResults.map((item, idx) => {
@@ -194,12 +194,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
                           {item.type.replace('_', ' ')}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 truncate mt-0.5">{item.subtitle}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{item.subtitle}</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0 text-slate-400">
-                    <span className="text-[11px] hidden sm:inline-block text-slate-400">{item.phase}</span>
+                  <div className="flex items-center gap-2 shrink-0 text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] hidden sm:inline-block text-slate-500 dark:text-slate-400">{item.phase}</span>
                     <ArrowRight className={`w-4 h-4 ${isSelected ? 'text-indigo-600 translate-x-0.5' : ''} transition-transform`} />
                   </div>
                 </div>
@@ -209,7 +209,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
         </div>
 
         {/* Footer info */}
-        <div className="p-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+        <div className="p-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-mono">↑</kbd>

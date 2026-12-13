@@ -95,7 +95,7 @@ const AssetDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSec
 <BrandWatermark variant="mark" />
         <div className="space-y-2 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 rounded-2xl">
+            <div className="p-3 bg-amber-500/20 text-amber-800 dark:text-amber-400 border border-amber-500/30 rounded-2xl">
               <Building2 className="w-6 h-6" />
             </div>
             <div>
@@ -208,7 +208,7 @@ const AssetDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSec
               </div>
               <div className="font-extrabold text-xs text-slate-900 dark:text-white line-clamp-1">{sec.title}</div>
               <div className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-1 mt-0.5">{sec.subtitle}</div>
-              <div className="text-[10px] font-mono font-semibold text-amber-700/80 dark:text-amber-400/80 mt-2">{sec.count}</div>
+              <div className="text-[10px] font-mono font-semibold text-amber-700 dark:text-amber-400/80 mt-2">{sec.count}</div>
             </button>
           );
         })}

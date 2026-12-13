@@ -317,12 +317,12 @@ export const ProjectSetupView: React.FC = () => {
       {/* Top Banner & Context Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl text-slate-900 dark:text-white shadow-xl">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-800 dark:text-purple-400">
             <FolderPlus className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+              <span className="text-xs uppercase font-bold tracking-widest text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
                 10.01 — Project Setup
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">
@@ -341,7 +341,7 @@ export const ProjectSetupView: React.FC = () => {
         {/* Action Buttons & Project Switcher Dropdown */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
-            <select
+            <select aria-label="Id"
               value={selectedProject?.id}
               onChange={(e) => {
                 const found = projects.find(p => p.id === e.target.value);
@@ -417,7 +417,7 @@ export const ProjectSetupView: React.FC = () => {
           onClick={() => setActiveTab('PROJECT_MASTER')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'PROJECT_MASTER'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -428,7 +428,7 @@ export const ProjectSetupView: React.FC = () => {
           onClick={() => setActiveTab('CLASSIFICATION')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'CLASSIFICATION'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -439,7 +439,7 @@ export const ProjectSetupView: React.FC = () => {
           onClick={() => setActiveTab('PHASES')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'PHASES'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -450,7 +450,7 @@ export const ProjectSetupView: React.FC = () => {
           onClick={() => setActiveTab('WBS_ACTIVITIES')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'WBS_ACTIVITIES'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -461,7 +461,7 @@ export const ProjectSetupView: React.FC = () => {
           onClick={() => setActiveTab('DB_SCHEMA')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
             activeTab === 'DB_SCHEMA'
-              ? 'bg-purple-600/20 text-purple-600 dark:text-purple-400 border border-purple-500/30'
+              ? 'bg-purple-600/20 text-purple-800 dark:text-purple-400 border border-purple-500/30'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
           }`}
         >
@@ -513,7 +513,7 @@ export const ProjectSetupView: React.FC = () => {
               <div key={c.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 hover:border-purple-500/40 transition-all flex flex-col justify-between shadow-lg">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg border border-purple-200 dark:border-purple-800">
+                    <span className="font-mono text-xs font-bold text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg border border-purple-200 dark:border-purple-800">
                       {c.code}
                     </span>
                     <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
@@ -582,7 +582,7 @@ export const ProjectSetupView: React.FC = () => {
               <div key={phase.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-lg hover:border-slate-300 dark:hover:border-slate-700 transition-all">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-sm">
+                    <div className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-800 dark:text-purple-400 flex items-center justify-center font-bold text-sm">
                       {phase.phaseSequence}
                     </div>
                     <div>
@@ -817,7 +817,7 @@ export const ProjectSetupView: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xl">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-800 dark:text-emerald-400">
                   <Database className="w-6 h-6" />
                 </div>
                 <div>
@@ -911,7 +911,7 @@ export const ProjectSetupView: React.FC = () => {
                 >
                   <Database className="w-3.5 h-3.5" />
                   <span>{table.tableName}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded ${isSelected ? 'bg-purple-800 text-purple-200' : 'bg-slate-800 text-slate-400'}`}>
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded ${isSelected ? 'bg-purple-800 text-purple-200' : 'bg-slate-800 text-slate-500 dark:text-slate-400'}`}>
                     {table.columns.length} cols
                   </span>
                 </button>
@@ -1073,7 +1073,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1 sm:col-span-2">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Project Title / Scope Name *</label>
-                  <input
+                  <input aria-label="Project Title / Scope Name"
                     type="text"
                     required
                     placeholder="e.g. Duqm Heavy Refinery — Hydrocracker Flare Gas Unit Phase 3"
@@ -1085,7 +1085,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Client Principal Entity *</label>
-                  <select
+                  <select aria-label="Client Principal Entity"
                     value={newProjectForm.clientEntity}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, clientEntity: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1098,7 +1098,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Operating Company Entity *</label>
-                  <select
+                  <select aria-label="Operating Company Entity"
                     value={newProjectForm.company}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, company: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1111,7 +1111,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Regional Branch Office *</label>
-                  <select
+                  <select aria-label="Regional Branch Office"
                     value={newProjectForm.branch}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, branch: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1124,7 +1124,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Cost Center Allocation *</label>
-                  <select
+                  <select aria-label="Cost Center Allocation"
                     value={newProjectForm.costCenter}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, costCenter: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1140,7 +1140,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Contract Number Ref *</label>
-                  <input
+                  <input aria-label="Contract Number Ref"
                     type="text"
                     required
                     value={newProjectForm.contractNumber}
@@ -1151,7 +1151,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Contract Value *</label>
-                  <input
+                  <input aria-label="Contract Value"
                     type="number"
                     required
                     value={newProjectForm.contractValue}
@@ -1162,7 +1162,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Currency *</label>
-                  <select
+                  <select aria-label="Currency"
                     value={newProjectForm.currency}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, currency: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono"
@@ -1178,7 +1178,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Project Classification</label>
-                  <select
+                  <select aria-label="Project Classification"
                     value={newProjectForm.projectClassificationId}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, projectClassificationId: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1191,7 +1191,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Project Type</label>
-                  <select
+                  <select aria-label="Project Type"
                     value={newProjectForm.projectType}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, projectType: e.target.value as ProjectType })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1207,7 +1207,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Billing Method</label>
-                  <select
+                  <select aria-label="Billing Method"
                     value={newProjectForm.billingMethod}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, billingMethod: e.target.value as BillingMethod })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1224,7 +1224,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Project Manager *</label>
-                  <select
+                  <select aria-label="Project Manager"
                     value={newProjectForm.projectManager}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, projectManager: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1237,7 +1237,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Site Engineer *</label>
-                  <select
+                  <select aria-label="Site Engineer"
                     value={newProjectForm.siteEngineer}
                     onChange={(e) => setNewProjectForm({ ...newProjectForm, siteEngineer: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1250,7 +1250,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Site Physical Location *</label>
-                  <input
+                  <input aria-label="Site Physical Location"
                     type="text"
                     required
                     value={newProjectForm.location}
@@ -1264,7 +1264,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Commencement Date *</label>
-                  <input
+                  <input aria-label="Commencement Date"
                     type="date"
                     required
                     value={newProjectForm.startDate}
@@ -1275,7 +1275,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Target Handover Date *</label>
-                  <input
+                  <input aria-label="Target Handover Date"
                     type="date"
                     required
                     value={newProjectForm.targetCompletionDate}
@@ -1286,7 +1286,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Baseline Budget Cost *</label>
-                  <input
+                  <input aria-label="Baseline Budget Cost"
                     type="number"
                     required
                     value={newProjectForm.totalBudget}
@@ -1332,7 +1332,7 @@ export const ProjectSetupView: React.FC = () => {
             <form onSubmit={handleSaveEditProject} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Project Title</label>
-                <input
+                <input aria-label="Project Title"
                   type="text"
                   required
                   value={editProjectForm.projectName || ''}
@@ -1344,7 +1344,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Contract Value</label>
-                  <input
+                  <input aria-label="Contract Value"
                     type="number"
                     value={editProjectForm.contractValue || 0}
                     onChange={(e) => setEditProjectForm({ ...editProjectForm, contractValue: Number(e.target.value) })}
@@ -1354,7 +1354,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Status</label>
-                  <select
+                  <select aria-label="Status"
                     value={editProjectForm.status}
                     onChange={(e) => setEditProjectForm({ ...editProjectForm, status: e.target.value as ProjectMaster['status'] })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1370,7 +1370,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Priority</label>
-                  <select
+                  <select aria-label="Priority"
                     value={editProjectForm.priority}
                     onChange={(e) => setEditProjectForm({ ...editProjectForm, priority: e.target.value as ProjectPriority })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1386,7 +1386,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Project Manager</label>
-                  <select
+                  <select aria-label="Project Manager"
                     value={editProjectForm.projectManager}
                     onChange={(e) => setEditProjectForm({ ...editProjectForm, projectManager: e.target.value })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1399,7 +1399,7 @@ export const ProjectSetupView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Site Location</label>
-                  <input
+                  <input aria-label="Site Location"
                     type="text"
                     value={editProjectForm.location || ''}
                     onChange={(e) => setEditProjectForm({ ...editProjectForm, location: e.target.value })}
@@ -1443,7 +1443,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Classification Code</label>
-                  <input
+                  <input aria-label="Classification Code"
                     type="text"
                     required
                     value={newClassificationForm.code}
@@ -1453,7 +1453,7 @@ export const ProjectSetupView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Sector Category</label>
-                  <select
+                  <select aria-label="Sector Category"
                     value={newClassificationForm.sector}
                     onChange={(e) => setNewClassificationForm({ ...newClassificationForm, sector: e.target.value as ProjectClassification['sector'] })}
                     className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1469,7 +1469,7 @@ export const ProjectSetupView: React.FC = () => {
 
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Classification Name</label>
-                <input
+                <input aria-label="Classification Name"
                   type="text"
                   required
                   value={newClassificationForm.name}
@@ -1480,7 +1480,7 @@ export const ProjectSetupView: React.FC = () => {
 
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Description</label>
-                <textarea
+                <textarea aria-label="Description"
                   rows={2}
                   value={newClassificationForm.description}
                   onChange={(e) => setNewClassificationForm({ ...newClassificationForm, description: e.target.value })}
@@ -1491,7 +1491,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-3 gap-2">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Overhead %</label>
-                  <input
+                  <input aria-label="Overhead %"
                     type="number"
                     value={newClassificationForm.standardOverheadMarkupPercent}
                     onChange={(e) => setNewClassificationForm({ ...newClassificationForm, standardOverheadMarkupPercent: Number(e.target.value) })}
@@ -1500,7 +1500,7 @@ export const ProjectSetupView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Retention %</label>
-                  <input
+                  <input aria-label="Retention %"
                     type="number"
                     value={newClassificationForm.standardRetentionRatePercent}
                     onChange={(e) => setNewClassificationForm({ ...newClassificationForm, standardRetentionRatePercent: Number(e.target.value) })}
@@ -1509,7 +1509,7 @@ export const ProjectSetupView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Advance Rec %</label>
-                  <input
+                  <input aria-label="Advance Rec %"
                     type="number"
                     value={newClassificationForm.standardAdvanceRecoveryPercent}
                     onChange={(e) => setNewClassificationForm({ ...newClassificationForm, standardAdvanceRecoveryPercent: Number(e.target.value) })}
@@ -1549,7 +1549,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Sequence No.</label>
-                  <input
+                  <input aria-label="Sequence No."
                     type="number"
                     required
                     value={newPhaseForm.phaseSequence}
@@ -1559,7 +1559,7 @@ export const ProjectSetupView: React.FC = () => {
                 </div>
                 <div className="space-y-1 col-span-2">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Phase Title</label>
-                  <input
+                  <input aria-label="Phase Title"
                     type="text"
                     required
                     placeholder="e.g. Phase 3: Piping & E&I Hookup"
@@ -1571,7 +1571,7 @@ export const ProjectSetupView: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Description</label>
-                <textarea
+                <textarea aria-label="Description"
                   rows={2}
                   value={newPhaseForm.description}
                   onChange={(e) => setNewPhaseForm({ ...newPhaseForm, description: e.target.value })}
@@ -1581,7 +1581,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Allocated Budget ({selectedProject.currency})</label>
-                  <input
+                  <input aria-label="Allocated Budget"
                     type="number"
                     required
                     value={newPhaseForm.budgetAllocated}
@@ -1591,7 +1591,7 @@ export const ProjectSetupView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Weightage % (Overall Project)</label>
-                  <input
+                  <input aria-label="Weightage % (Overall Project)"
                     type="number"
                     required
                     value={newPhaseForm.weightagePercent}
@@ -1630,7 +1630,7 @@ export const ProjectSetupView: React.FC = () => {
             <form onSubmit={handleSaveEditPhase} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Phase Title</label>
-                <input
+                <input aria-label="Phase Title"
                   type="text"
                   required
                   value={selectedPhaseForEdit.phaseName}
@@ -1641,7 +1641,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Allocated Budget ({selectedProject?.currency})</label>
-                  <input
+                  <input aria-label="Allocated Budget"
                     type="number"
                     value={selectedPhaseForEdit.budgetAllocated}
                     onChange={(e) => setSelectedPhaseForEdit({ ...selectedPhaseForEdit, budgetAllocated: Number(e.target.value) })}
@@ -1650,7 +1650,7 @@ export const ProjectSetupView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Weightage %</label>
-                  <input
+                  <input aria-label="Weightage %"
                     type="number"
                     value={selectedPhaseForEdit.weightagePercent}
                     onChange={(e) => setSelectedPhaseForEdit({ ...selectedPhaseForEdit, weightagePercent: Number(e.target.value) })}
@@ -1660,7 +1660,7 @@ export const ProjectSetupView: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Phase Status</label>
-                <select
+                <select aria-label="Phase Status"
                   value={selectedPhaseForEdit.status}
                   onChange={(e) => setSelectedPhaseForEdit({ ...selectedPhaseForEdit, status: e.target.value as ProjectPhase['status'] })}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1701,7 +1701,7 @@ export const ProjectSetupView: React.FC = () => {
             <form onSubmit={handleAddActivity} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Select Parent Phase</label>
-                <select
+                <select aria-label="Select Parent Phase"
                   value={selectedPhaseIdForActivity}
                   onChange={(e) => setSelectedPhaseIdForActivity(e.target.value)}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -1714,7 +1714,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">WBS Code</label>
-                  <input
+                  <input aria-label="WBS Code"
                     type="text"
                     required
                     value={newActivityForm.wbsCode}
@@ -1724,7 +1724,7 @@ export const ProjectSetupView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Duration (Days)</label>
-                  <input
+                  <input aria-label="Duration (Days)"
                     type="number"
                     required
                     value={newActivityForm.durationDays}
@@ -1735,7 +1735,7 @@ export const ProjectSetupView: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Activity Title</label>
-                <input
+                <input aria-label="Activity Title"
                   type="text"
                   required
                   placeholder="e.g. Ultrasonic Weld NDT Testing"
@@ -1747,7 +1747,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Planned Budget Cost ({selectedProject.currency})</label>
-                  <input
+                  <input aria-label="Planned Budget Cost"
                     type="number"
                     value={newActivityForm.plannedCost}
                     onChange={(e) => setNewActivityForm({ ...newActivityForm, plannedCost: Number(e.target.value) })}
@@ -1756,7 +1756,7 @@ export const ProjectSetupView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Lead Supervisor</label>
-                  <input
+                  <input aria-label="Lead Supervisor"
                     type="text"
                     value={newActivityForm.assignedTeamLeader}
                     onChange={(e) => setNewActivityForm({ ...newActivityForm, assignedTeamLeader: e.target.value })}
@@ -1806,7 +1806,7 @@ export const ProjectSetupView: React.FC = () => {
             <form onSubmit={handleSaveEditActivity} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Activity Title</label>
-                <input
+                <input aria-label="Activity Title"
                   type="text"
                   required
                   value={selectedActivityForEdit.activity.activityName}
@@ -1820,7 +1820,7 @@ export const ProjectSetupView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Planned Cost</label>
-                  <input
+                  <input aria-label="Planned Cost"
                     type="number"
                     value={selectedActivityForEdit.activity.plannedCost}
                     onChange={(e) => setSelectedActivityForEdit({
@@ -1832,7 +1832,7 @@ export const ProjectSetupView: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-slate-700 dark:text-slate-300 font-semibold">Duration (Days)</label>
-                  <input
+                  <input aria-label="Duration (Days)"
                     type="number"
                     value={selectedActivityForEdit.activity.durationDays}
                     onChange={(e) => setSelectedActivityForEdit({
@@ -1845,7 +1845,7 @@ export const ProjectSetupView: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Assigned Team Leader</label>
-                <input
+                <input aria-label="Assigned Team Leader"
                   type="text"
                   value={selectedActivityForEdit.activity.assignedTeamLeader}
                   onChange={(e) => setSelectedActivityForEdit({
@@ -1897,7 +1897,7 @@ export const ProjectSetupView: React.FC = () => {
                   <label className="text-slate-600 dark:text-slate-400 font-semibold">Progress Percentage</label>
                   <span className="text-lg font-bold font-mono text-purple-600 dark:text-purple-400">{newProgressValue}%</span>
                 </div>
-                <input
+                <input aria-label="Progress percentage"
                   type="range"
                   min="0"
                   max="100"
@@ -1916,7 +1916,7 @@ export const ProjectSetupView: React.FC = () => {
 
               <div className="space-y-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">Activity Status</label>
-                <select
+                <select aria-label="Activity Status"
                   value={newStatusValue}
                   onChange={(e) => setNewStatusValue(e.target.value as ProjectActivity['status'])}
                   className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white"

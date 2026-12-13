@@ -57,7 +57,7 @@ export const WarehouseManagementView: React.FC<WarehouseManagementViewProps> = (
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-800/40">
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border border-indigo-800/40">
               07.02
             </span>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">Warehouse Management & Topography</h2>
@@ -131,7 +131,7 @@ export const WarehouseManagementView: React.FC<WarehouseManagementViewProps> = (
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400 px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-800/50">
+                  <span className="text-[10px] font-mono font-bold text-indigo-700 dark:text-indigo-400 px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-800/50">
                     {wh.code}
                   </span>
                   <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">{wh.name}</h3>
@@ -219,7 +219,7 @@ export const WarehouseManagementView: React.FC<WarehouseManagementViewProps> = (
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white/60 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-3">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Active Warehouse:</label>
-              <select
+              <select aria-label="Active Warehouse"
                 value={selectedWarehouseId}
                 onChange={(e) => setSelectedWarehouseId(e.target.value)}
                 className="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500 font-semibold"
@@ -308,7 +308,7 @@ export const WarehouseManagementView: React.FC<WarehouseManagementViewProps> = (
           <div className="flex items-center justify-between bg-white/60 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-3">
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">Select Warehouse:</label>
-              <select
+              <select aria-label="Select Warehouse"
                 value={selectedWarehouseId}
                 onChange={(e) => setSelectedWarehouseId(e.target.value)}
                 className="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200"
@@ -329,7 +329,7 @@ export const WarehouseManagementView: React.FC<WarehouseManagementViewProps> = (
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                    <div className="p-2.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">
                       {zone.zoneType === 'COLD_STORAGE' ? (
                         <Snowflake className="w-5 h-5 text-sky-600 dark:text-sky-400" />
                       ) : zone.zoneType === 'HAZMAT_BUNKER' ? (

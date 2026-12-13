@@ -222,7 +222,7 @@ export const HrModuleRunner: React.FC<HrModuleRunnerProps> = ({
                 <ArrowLeft className="w-5 h-5" />
               </button>
 
-              <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400 font-bold shadow-inner">
+              <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-700 dark:text-rose-400 font-bold shadow-inner">
                 <Users className="w-6 h-6" />
               </div>
 
@@ -231,7 +231,7 @@ export const HrModuleRunner: React.FC<HrModuleRunnerProps> = ({
                   <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                     {module.code} — {module.name}
                   </h1>
-                  <button
+                  <button aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'} aria-pressed={isFavorite}
                     onClick={onToggleFavorite}
                     className={`p-1.5 rounded-xl transition-all ${
                       isFavorite

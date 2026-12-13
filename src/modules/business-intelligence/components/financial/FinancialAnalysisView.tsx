@@ -32,7 +32,7 @@ export const FinancialAnalysisView: React.FC = () => {
             </span>
             <h3 className="text-base font-bold text-slate-900 dark:text-white mt-0.5">DuPont Model ROE Breakdown (14.0% Return on Equity)</h3>
           </div>
-          <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+          <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
             ROE Target: 12.0% (Exceeding +200 bps)
           </span>
         </div>

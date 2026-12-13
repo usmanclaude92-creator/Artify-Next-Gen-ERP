@@ -224,7 +224,7 @@ export const InternalControlsView: React.FC = () => {
               />
             </div>
             <div>
-              <select
+              <select aria-label="Process area"
                 value={selectedProcessArea}
                 onChange={e => setSelectedProcessArea(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500"
@@ -509,7 +509,7 @@ export const InternalControlsView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Define Key Internal Control</h3>
-              <button onClick={() => setIsAddCtrlOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setIsAddCtrlOpen(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -518,7 +518,7 @@ export const InternalControlsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Control Code *</label>
-                  <input
+                  <input aria-label="Control Code"
                     type="text"
                     required
                     placeholder="e.g. CTRL-TRE-05"
@@ -529,7 +529,7 @@ export const InternalControlsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Process Area</label>
-                  <select
+                  <select aria-label="Process Area"
                     value={ctrlForm.processArea}
                     onChange={e => setCtrlForm({ ...ctrlForm, processArea: e.target.value as typeof ctrlForm.processArea })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
@@ -545,7 +545,7 @@ export const InternalControlsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Control Name *</label>
-                <input
+                <input aria-label="Control Name"
                   type="text"
                   required
                   placeholder="e.g. Bank Master Account Signatory Verification"
@@ -557,7 +557,7 @@ export const InternalControlsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Control Objective</label>
-                <textarea
+                <textarea aria-label="Control Objective"
                   rows={2}
                   value={ctrlForm.controlObjective}
                   onChange={e => setCtrlForm({ ...ctrlForm, controlObjective: e.target.value })}
@@ -568,7 +568,7 @@ export const InternalControlsView: React.FC = () => {
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Type</label>
-                  <select
+                  <select aria-label="Type"
                     value={ctrlForm.controlType}
                     onChange={e => setCtrlForm({ ...ctrlForm, controlType: e.target.value as typeof ctrlForm.controlType })}
                     className="w-full px-2 py-2 border border-slate-200 rounded-lg text-xs"
@@ -580,7 +580,7 @@ export const InternalControlsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Execution</label>
-                  <select
+                  <select aria-label="Execution"
                     value={ctrlForm.automatedOrManual}
                     onChange={e => setCtrlForm({ ...ctrlForm, automatedOrManual: e.target.value as typeof ctrlForm.automatedOrManual })}
                     className="w-full px-2 py-2 border border-slate-200 rounded-lg text-xs"
@@ -592,7 +592,7 @@ export const InternalControlsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Frequency</label>
-                  <select
+                  <select aria-label="Frequency"
                     value={ctrlForm.frequency}
                     onChange={e => setCtrlForm({ ...ctrlForm, frequency: e.target.value as typeof ctrlForm.frequency })}
                     className="w-full px-2 py-2 border border-slate-200 rounded-lg text-xs"
@@ -608,7 +608,7 @@ export const InternalControlsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Assigned Owner Role *</label>
-                <input
+                <input aria-label="Assigned Owner Role"
                   type="text"
                   required
                   placeholder="e.g. Treasury Operations Lead"
@@ -644,7 +644,7 @@ export const InternalControlsView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">Record Control Walkthrough Test</h3>
-              <button onClick={() => setIsRecordTestOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setIsRecordTestOpen(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -652,7 +652,7 @@ export const InternalControlsView: React.FC = () => {
             <form onSubmit={handleRecordTestSubmit} className="space-y-4 text-sm">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Target Control</label>
-                <select
+                <select aria-label="Target Control"
                   value={testForm.controlCode}
                   onChange={e => setTestForm({ ...testForm, controlCode: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-mono"
@@ -668,7 +668,7 @@ export const InternalControlsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Sample Size Tested</label>
-                  <input
+                  <input aria-label="Sample Size Tested"
                     type="number"
                     min="1"
                     value={testForm.sampleSize}
@@ -678,7 +678,7 @@ export const InternalControlsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Exceptions Identified</label>
-                  <input
+                  <input aria-label="Exceptions Identified"
                     type="number"
                     min="0"
                     value={testForm.exceptionsIdentified}
@@ -690,7 +690,7 @@ export const InternalControlsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Test Conclusion</label>
-                <select
+                <select aria-label="Test Conclusion"
                   value={testForm.testConclusion}
                   onChange={e => setTestForm({ ...testForm, testConclusion: e.target.value as typeof testForm.testConclusion })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
@@ -703,7 +703,7 @@ export const InternalControlsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Walkthrough Notes & Observations *</label>
-                <textarea
+                <textarea aria-label="Walkthrough Notes & Observations"
                   rows={3}
                   required
                   placeholder="Detailed testing results and sample transaction voucher numbers..."
@@ -739,7 +739,7 @@ export const InternalControlsView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="font-bold text-slate-900 text-lg">SoD Exception Mitigating Control</h3>
-              <button onClick={() => setSelectedSodConflict(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button aria-label="Close" onClick={() => setSelectedSodConflict(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -751,7 +751,7 @@ export const InternalControlsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Compensating / Mitigating Control *</label>
-                <textarea
+                <textarea aria-label="Compensating / Mitigating Control"
                   rows={3}
                   required
                   placeholder="e.g. Monthly independent inventory audit and CFO journal review"
@@ -763,7 +763,7 @@ export const InternalControlsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Executive Waiver Approver</label>
-                <input
+                <input aria-label="Executive Waiver Approver"
                   type="text"
                   required
                   value={approvedByInput}

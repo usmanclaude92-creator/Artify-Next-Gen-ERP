@@ -103,7 +103,7 @@ const BudgetingRunnerInner: React.FC<BudgetingModuleRunnerProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 tracking-wider whitespace-nowrap">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 tracking-wider whitespace-nowrap">
                   MODULE 11
                 </span>
                 <span className="text-xs text-slate-600 dark:text-slate-400 font-medium whitespace-nowrap">{module.phase}</span>

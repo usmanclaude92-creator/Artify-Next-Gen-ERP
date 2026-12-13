@@ -347,7 +347,7 @@ export const MeetingManagementView: React.FC = () => {
             <form onSubmit={handleScheduleSubmit} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Meeting Title</label>
-                <input
+                <input aria-label="Meeting Title"
                   type="text"
                   required
                   value={newTitle}
@@ -360,7 +360,7 @@ export const MeetingManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Meeting Type</label>
-                  <select
+                  <select aria-label="Meeting Type"
                     value={newType}
                     onChange={e => setNewType(e.target.value as typeof newType)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -374,7 +374,7 @@ export const MeetingManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Organizer</label>
-                  <input
+                  <input aria-label="Organizer"
                     type="text"
                     value={newOrganizer}
                     onChange={e => setNewOrganizer(e.target.value)}
@@ -386,7 +386,7 @@ export const MeetingManagementView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Date</label>
-                  <input
+                  <input aria-label="Date"
                     type="date"
                     value={newDate}
                     onChange={e => setNewDate(e.target.value)}
@@ -395,7 +395,7 @@ export const MeetingManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Start Time</label>
-                  <input
+                  <input aria-label="Start Time"
                     type="text"
                     value={newStartTime}
                     onChange={e => setNewStartTime(e.target.value)}
@@ -404,7 +404,7 @@ export const MeetingManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">End Time</label>
-                  <input
+                  <input aria-label="End Time"
                     type="text"
                     value={newEndTime}
                     onChange={e => setNewEndTime(e.target.value)}
@@ -415,7 +415,7 @@ export const MeetingManagementView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Room / Facility Location</label>
-                <input
+                <input aria-label="Room / Facility Location"
                   type="text"
                   value={newRoom}
                   onChange={e => setNewRoom(e.target.value)}
@@ -454,7 +454,7 @@ export const MeetingManagementView: React.FC = () => {
             <form onSubmit={handleSaveMoM} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Minutes Summary & Key Discussion Notes</label>
-                <textarea
+                <textarea aria-label="Minutes Summary & Key Discussion Notes"
                   rows={4}
                   value={momText}
                   onChange={e => setMomText(e.target.value)}
@@ -466,7 +466,7 @@ export const MeetingManagementView: React.FC = () => {
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Formal Resolutions & Decisions</label>
                 <div className="flex gap-2 mb-2">
-                  <input
+                  <input aria-label="Formal Resolutions & Decisions"
                     type="text"
                     value={newDecisionInput}
                     onChange={e => setNewDecisionInput(e.target.value)}

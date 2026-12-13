@@ -198,7 +198,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
       {/* Tab 1: General Services */}
       {activeTab === 'services' && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -259,7 +259,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
                   <span className="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
                     Code: {ven.vendorCode}
                   </span>
-                  <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 text-xs font-bold">
+                  <div className="flex items-center gap-1 text-amber-700 dark:text-amber-400 text-xs font-bold">
                     <Star className="w-3.5 h-3.5 fill-amber-400" />
                     <span>{ven.serviceRating} / 5.0</span>
                   </div>
@@ -296,7 +296,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
       {/* Tab 3: Office Assets */}
       {activeTab === 'assets' && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 uppercase font-semibold text-[10px] tracking-wider">
                 <tr>
@@ -342,7 +342,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
             <form onSubmit={handleCreateService} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Service Title</label>
-                <input
+                <input aria-label="Service Title"
                   type="text"
                   required
                   value={newTitle}
@@ -355,7 +355,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Category</label>
-                  <select
+                  <select aria-label="Category"
                     value={newCategory}
                     onChange={e => setNewCategory(e.target.value as typeof newCategory)}
                     className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none"
@@ -369,7 +369,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Location</label>
-                  <input
+                  <input aria-label="Location"
                     type="text"
                     value={newLocation}
                     onChange={e => setNewLocation(e.target.value)}
@@ -380,7 +380,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Estimated Budget (OMR)</label>
-                <input
+                <input aria-label="Estimated Budget (OMR)"
                   type="number"
                   value={newBudget}
                   onChange={e => setNewBudget(parseFloat(e.target.value) || 0)}
@@ -390,7 +390,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Scope of Work</label>
-                <textarea
+                <textarea aria-label="Scope of Work"
                   rows={3}
                   value={newScope}
                   onChange={e => setNewScope(e.target.value)}
@@ -427,7 +427,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
             <form onSubmit={handleCreateAsset} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Asset / Furnishing Name</label>
-                <input
+                <input aria-label="Asset / Furnishing Name"
                   type="text"
                   required
                   value={assetName}
@@ -440,7 +440,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Location / Room</label>
-                  <input
+                  <input aria-label="Location / Room"
                     type="text"
                     value={assetRoom}
                     onChange={e => setAssetRoom(e.target.value)}
@@ -449,7 +449,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Value (OMR)</label>
-                  <input
+                  <input aria-label="Value (OMR)"
                     type="number"
                     value={assetValue}
                     onChange={e => setAssetValue(parseFloat(e.target.value) || 0)}
@@ -460,7 +460,7 @@ export const GeneralBusinessServicesView: React.FC<GeneralBusinessServicesViewPr
 
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Custodian Employee</label>
-                <input
+                <input aria-label="Custodian Employee"
                   type="text"
                   value={assetCustodian}
                   onChange={e => setAssetCustodian(e.target.value)}

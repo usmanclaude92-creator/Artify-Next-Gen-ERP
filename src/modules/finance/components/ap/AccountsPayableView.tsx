@@ -119,7 +119,7 @@ export const AccountsPayableView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
             <ArrowDownRight className="w-3.5 h-3.5" />
             Module 16.02 — Accounts Payable (AP)
           </div>
@@ -206,7 +206,7 @@ export const AccountsPayableView: React.FC = () => {
           >
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800 font-mono font-bold text-xs">
+                <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 font-mono font-bold text-xs">
                   {inv.systemRef}
                 </div>
                 <div>
@@ -218,7 +218,7 @@ export const AccountsPayableView: React.FC = () => {
                       (Inv #{inv.invoiceNumber})
                     </span>
                     {inv.is3WayMatched && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
                         <ShieldCheck className="w-3 h-3" /> 3-Way Matched
                       </span>
                     )}
@@ -243,10 +243,10 @@ export const AccountsPayableView: React.FC = () => {
                 <span
                   className={`text-xs font-semibold px-3 py-1 rounded-full ${
                     inv.status === 'POSTED'
-                      ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                       : inv.status === 'APPROVED'
-                      ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30'
-                      : 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
+                      ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30'
+                      : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
                   }`}
                 >
                   {inv.status}
@@ -271,7 +271,7 @@ export const AccountsPayableView: React.FC = () => {
                     </button>
                   )}
                   {inv.status === 'POSTED' && inv.glVoucherId && (
-                    <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-500/30">
+                    <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-500/30">
                       GL Voucher Linked
                     </span>
                   )}
@@ -320,7 +320,7 @@ export const AccountsPayableView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="font-semibold block mb-1">Supplier / Vendor Name</label>
-                  <input
+                  <input aria-label="Supplier / Vendor Name"
                     type="text"
                     required
                     placeholder="e.g. Oman Readymix Building Materials"
@@ -331,7 +331,7 @@ export const AccountsPayableView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Vendor VAT Reg #</label>
-                  <input
+                  <input aria-label="Vendor VAT Reg #"
                     type="text"
                     required
                     value={vendorVatNo}
@@ -344,7 +344,7 @@ export const AccountsPayableView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="font-semibold block mb-1">Vendor Invoice #</label>
-                  <input
+                  <input aria-label="Vendor Invoice #"
                     type="text"
                     required
                     placeholder="INV-9982"
@@ -355,7 +355,7 @@ export const AccountsPayableView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Linked PO Number</label>
-                  <input
+                  <input aria-label="Linked PO Number"
                     type="text"
                     placeholder="PO-2026-881"
                     value={poNumber}
@@ -365,7 +365,7 @@ export const AccountsPayableView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Linked GRN #</label>
-                  <input
+                  <input aria-label="Linked GRN #"
                     type="text"
                     placeholder="GRN-2026-1044"
                     value={grnNumber}
@@ -378,7 +378,7 @@ export const AccountsPayableView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="font-semibold block mb-1">Invoice Date</label>
-                  <input
+                  <input aria-label="Invoice Date"
                     type="date"
                     value={invoiceDate}
                     onChange={e => setInvoiceDate(e.target.value)}
@@ -387,7 +387,7 @@ export const AccountsPayableView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Due Date</label>
-                  <input
+                  <input aria-label="Due Date"
                     type="date"
                     value={dueDate}
                     onChange={e => setDueDate(e.target.value)}
@@ -396,7 +396,7 @@ export const AccountsPayableView: React.FC = () => {
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Payment Terms</label>
-                  <select
+                  <select aria-label="Payment Terms"
                     value={paymentTerms}
                     onChange={e => setPaymentTerms(e.target.value)}
                     className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
@@ -411,7 +411,7 @@ export const AccountsPayableView: React.FC = () => {
 
               <div>
                 <label className="font-semibold block mb-1">Item / Expense Description</label>
-                <input
+                <input aria-label="Item / Expense Description"
                   type="text"
                   required
                   value={description}
@@ -422,7 +422,7 @@ export const AccountsPayableView: React.FC = () => {
 
               <div>
                 <label className="font-semibold block mb-1">Net Taxable Amount ({currency})</label>
-                <input
+                <input aria-label="Net Taxable Amount"
                   type="number"
                   required
                   value={subTotal}

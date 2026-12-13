@@ -91,7 +91,7 @@ export const BondsGuaranteesView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-800 dark:text-indigo-400 text-xs font-semibold uppercase tracking-wider">
             <Shield className="w-3.5 h-3.5" />
             Module 15.06 — Bank Guarantees & Bonds
           </div>
@@ -146,7 +146,7 @@ export const BondsGuaranteesView: React.FC = () => {
             onClick={() => setActiveTab('all-bonds')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'all-bonds'
-                ? 'bg-indigo-500 text-white shadow-md'
+                ? 'bg-indigo-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -156,7 +156,7 @@ export const BondsGuaranteesView: React.FC = () => {
             onClick={() => setActiveTab('collateral-margin')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'collateral-margin'
-                ? 'bg-indigo-500 text-white shadow-md'
+                ? 'bg-indigo-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -174,10 +174,10 @@ export const BondsGuaranteesView: React.FC = () => {
               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4"
             >
               <div className="flex justify-between items-start">
-                <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded">
+                <span className="text-xs font-mono font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded">
                   {bond.instrumentNumber}
                 </span>
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
                   {bond.status}
                 </span>
               </div>
@@ -218,7 +218,7 @@ export const BondsGuaranteesView: React.FC = () => {
 
       {/* Tab 2: Collateral Margin */}
       {activeTab === 'collateral-margin' && (
-        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" tabIndex={0}>
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-800">
               <tr>
@@ -241,7 +241,7 @@ export const BondsGuaranteesView: React.FC = () => {
                   <td className="py-3.5 px-4 text-right font-mono text-indigo-600 dark:text-indigo-400 font-semibold">{currency} {b.marginCashCollateralHeld.toLocaleString()}</td>
                   <td className="py-3.5 px-4 text-right font-mono font-semibold">{currency} {(b.instrumentValue * 0.0125).toLocaleString()}</td>
                   <td className="py-3.5 px-4">
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
                       {b.status}
                     </span>
                   </td>
@@ -265,7 +265,7 @@ export const BondsGuaranteesView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Guarantee Bond Number *</label>
-                  <input
+                  <input aria-label="Guarantee Bond Number"
                     type="text"
                     required
                     placeholder="e.g. BG-2024-BM-09"
@@ -276,7 +276,7 @@ export const BondsGuaranteesView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Bond Type</label>
-                  <select
+                  <select aria-label="Bond Type"
                     value={newBondType}
                     onChange={e => setNewBondType(e.target.value as BondType)}
                     className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
@@ -292,7 +292,7 @@ export const BondsGuaranteesView: React.FC = () => {
 
               <div>
                 <label className="block font-semibold mb-1">Issuing Bank</label>
-                <input
+                <input aria-label="Issuing Bank"
                   type="text"
                   value={newIssuingBank}
                   onChange={e => setNewIssuingBank(e.target.value)}
@@ -302,7 +302,7 @@ export const BondsGuaranteesView: React.FC = () => {
 
               <div>
                 <label className="block font-semibold mb-1">Beneficiary Employer</label>
-                <input
+                <input aria-label="Beneficiary Employer"
                   type="text"
                   value={newBeneficiary}
                   onChange={e => setNewBeneficiary(e.target.value)}
@@ -313,7 +313,7 @@ export const BondsGuaranteesView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Face Value ({currency})</label>
-                  <input
+                  <input aria-label="Face Value"
                     type="number"
                     value={newBondAmount}
                     onChange={e => setNewBondAmount(Number(e.target.value))}
@@ -322,7 +322,7 @@ export const BondsGuaranteesView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Issue Date</label>
-                  <input
+                  <input aria-label="Issue Date"
                     type="date"
                     value={newIssueDate}
                     onChange={e => setNewIssueDate(e.target.value)}
@@ -331,7 +331,7 @@ export const BondsGuaranteesView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Expiry Date</label>
-                  <input
+                  <input aria-label="Expiry Date"
                     type="date"
                     value={newExpiryDate}
                     onChange={e => setNewExpiryDate(e.target.value)}
@@ -350,7 +350,7 @@ export const BondsGuaranteesView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-semibold"
+                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
                 >
                   Register Guarantee
                 </button>

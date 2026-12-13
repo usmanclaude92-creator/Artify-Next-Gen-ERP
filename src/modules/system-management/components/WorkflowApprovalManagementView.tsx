@@ -503,7 +503,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Workflow Code *</label>
-            <input
+            <input aria-label="Workflow Code"
               type="text"
               required
               value={wfForm.code}
@@ -515,7 +515,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Pipeline Name *</label>
-            <input
+            <input aria-label="Pipeline Name"
               type="text"
               required
               value={wfForm.name}
@@ -527,7 +527,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Target ERP Module</label>
-            <select
+            <select aria-label="Target ERP Module"
               value={wfForm.module}
               onChange={e => setWfForm({ ...wfForm, module: e.target.value })}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-xs"
@@ -542,7 +542,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Document Type</label>
-            <input
+            <input aria-label="Document Type"
               type="text"
               value={wfForm.documentType}
               onChange={e => setWfForm({ ...wfForm, documentType: e.target.value })}
@@ -555,7 +555,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
               Dual Sign-Off Threshold (OMR)
             </label>
-            <input
+            <input aria-label="Dual Sign-Off Threshold (OMR)"
               type="number"
               value={wfForm.requiresDualApprovalAboveOMR}
               onChange={e => setWfForm({ ...wfForm, requiresDualApprovalAboveOMR: Number(e.target.value) })}
@@ -577,7 +577,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Primary Delegator *</label>
-            <input
+            <input aria-label="Primary Delegator"
               type="text"
               disabled
               value={`${delegationForm.delegatorName} (${delegationForm.delegatorId})`}
@@ -587,7 +587,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Proxy Delegate *</label>
-            <input
+            <input aria-label="Proxy Delegate"
               type="text"
               value={delegationForm.delegateName}
               onChange={e => setDelegationForm({ ...delegationForm, delegateName: e.target.value })}
@@ -597,7 +597,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Start Date *</label>
-            <input
+            <input aria-label="Start Date"
               type="date"
               required
               value={delegationForm.startDate}
@@ -608,7 +608,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">End Date *</label>
-            <input
+            <input aria-label="End Date"
               type="date"
               required
               value={delegationForm.endDate}
@@ -619,7 +619,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Maximum Financial Cap (OMR) *</label>
-            <input
+            <input aria-label="Maximum Financial Cap (OMR)"
               type="number"
               required
               value={delegationForm.maxApprovalLimitOMR}
@@ -630,7 +630,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Delegation Justification *</label>
-            <textarea
+            <textarea aria-label="Delegation Justification"
               rows={2}
               required
               value={delegationForm.reason}
@@ -654,7 +654,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Target Module</label>
-            <input
+            <input aria-label="Target Module"
               type="text"
               value={matrixForm.module}
               onChange={e => setMatrixForm({ ...matrixForm, module: e.target.value })}
@@ -664,7 +664,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Document Type</label>
-            <input
+            <input aria-label="Document Type"
               type="text"
               value={matrixForm.documentType}
               onChange={e => setMatrixForm({ ...matrixForm, documentType: e.target.value })}
@@ -674,7 +674,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Min Threshold (OMR)</label>
-            <input
+            <input aria-label="Min Threshold (OMR)"
               type="number"
               value={matrixForm.minAmountOMR}
               onChange={e => setMatrixForm({ ...matrixForm, minAmountOMR: Number(e.target.value) })}
@@ -684,7 +684,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div>
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Max Threshold (OMR)</label>
-            <input
+            <input aria-label="Max Threshold (OMR)"
               type="number"
               value={matrixForm.maxAmountOMR || ''}
               onChange={e => setMatrixForm({ ...matrixForm, maxAmountOMR: Number(e.target.value) || null })}
@@ -695,7 +695,7 @@ export const WorkflowApprovalManagementView: React.FC<{ activeTab?: string }> = 
 
           <div className="sm:col-span-2">
             <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">Required Authority Role</label>
-            <input
+            <input aria-label="Required Authority Role"
               type="text"
               value={matrixForm.requiredRole}
               onChange={e => setMatrixForm({ ...matrixForm, requiredRole: e.target.value })}

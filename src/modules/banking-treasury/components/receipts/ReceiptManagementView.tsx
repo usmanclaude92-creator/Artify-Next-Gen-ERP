@@ -501,7 +501,7 @@ export const ReceiptManagementView: React.FC = () => {
             <form onSubmit={handleCreateCustomerReceipt} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Deposited Bank Account *</label>
-                <select
+                <select aria-label="Deposited Bank Account"
                   value={rcptBankAccId}
                   onChange={(e) => setRcptBankAccId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -517,7 +517,7 @@ export const ReceiptManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Receipt Date *</label>
-                  <input
+                  <input aria-label="Receipt Date"
                     type="date"
                     required
                     value={rcptDate}
@@ -527,7 +527,7 @@ export const ReceiptManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount Received *</label>
-                  <input
+                  <input aria-label="Amount Received"
                     type="number"
                     step="0.001"
                     required
@@ -540,7 +540,7 @@ export const ReceiptManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Customer / Client Name *</label>
-                <input
+                <input aria-label="Customer / Client Name"
                   type="text"
                   required
                   placeholder="e.g. Petroleum Development Oman (PDO) LLC"
@@ -553,7 +553,7 @@ export const ReceiptManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Payment Mode</label>
-                  <select
+                  <select aria-label="Payment Mode"
                     value={rcptInstrument}
                     onChange={(e) => setRcptInstrument(e.target.value as typeof rcptInstrument)}
                     className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -567,7 +567,7 @@ export const ReceiptManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Instrument Ref / TXN #</label>
-                  <input
+                  <input aria-label="Instrument Ref / TXN #"
                     type="text"
                     placeholder="ACH-CBO-991288"
                     value={rcptInstrumentRef}
@@ -618,7 +618,7 @@ export const ReceiptManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Invoice Number *</label>
-                  <input
+                  <input aria-label="Invoice Number"
                     type="text"
                     required
                     value={allocInvoiceNo}
@@ -628,7 +628,7 @@ export const ReceiptManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Invoice Total (OMR)</label>
-                  <input
+                  <input aria-label="Invoice Total (OMR)"
                     type="number"
                     value={allocInvTotal}
                     onChange={(e) => setAllocInvTotal(Number(e.target.value))}
@@ -639,7 +639,7 @@ export const ReceiptManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount to Allocate (OMR) *</label>
-                <input
+                <input aria-label="Amount to Allocate (OMR)"
                   type="number"
                   step="0.001"
                   max={selectedReceiptForAllocation.unallocatedAmount}
@@ -678,7 +678,7 @@ export const ReceiptManagementView: React.FC = () => {
             <form onSubmit={handleCreateOtherReceipt} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Deposited Bank Account *</label>
-                <select
+                <select aria-label="Deposited Bank Account"
                   value={otherBankAccId}
                   onChange={(e) => setOtherBankAccId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -694,7 +694,7 @@ export const ReceiptManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Receipt Date *</label>
-                  <input
+                  <input aria-label="Receipt Date"
                     type="date"
                     required
                     value={otherDate}
@@ -704,7 +704,7 @@ export const ReceiptManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Amount (OMR) *</label>
-                  <input
+                  <input aria-label="Amount (OMR)"
                     type="number"
                     step="0.001"
                     required
@@ -717,7 +717,7 @@ export const ReceiptManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Remitter / Source Entity *</label>
-                <input
+                <input aria-label="Remitter / Source Entity"
                   type="text"
                   required
                   placeholder="e.g. Dhofar Insurance SAOG"
@@ -729,7 +729,7 @@ export const ReceiptManagementView: React.FC = () => {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Income Category</label>
-                <select
+                <select aria-label="Income Category"
                   value={otherCategory}
                   onChange={(e) => setOtherCategory(e.target.value as typeof otherCategory)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -771,7 +771,7 @@ export const ReceiptManagementView: React.FC = () => {
             <form onSubmit={handleCreateDepositSlip} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Target Bank Account *</label>
-                <select
+                <select aria-label="Target Bank Account"
                   value={depBankAccId}
                   onChange={(e) => setDepBankAccId(e.target.value)}
                   className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-slate-200 dark:focus:ring-slate-900 focus:outline-none"
@@ -787,7 +787,7 @@ export const ReceiptManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Cash to Deposit (OMR)</label>
-                  <input
+                  <input aria-label="Cash to Deposit (OMR)"
                     type="number"
                     value={depCashAmt}
                     onChange={(e) => setDepCashAmt(Number(e.target.value))}
@@ -796,7 +796,7 @@ export const ReceiptManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Cheques Amount (OMR)</label>
-                  <input
+                  <input aria-label="Cheques Amount (OMR)"
                     type="number"
                     value={depChequeAmt}
                     onChange={(e) => setDepChequeAmt(Number(e.target.value))}
@@ -808,7 +808,7 @@ export const ReceiptManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Number of Cheques</label>
-                  <input
+                  <input aria-label="Number of Cheques"
                     type="number"
                     value={depChequeCount}
                     onChange={(e) => setDepChequeCount(Number(e.target.value))}
@@ -817,7 +817,7 @@ export const ReceiptManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Bank Branch</label>
-                  <input
+                  <input aria-label="Bank Branch"
                     type="text"
                     value={depBranch}
                     onChange={(e) => setDepBranch(e.target.value)}

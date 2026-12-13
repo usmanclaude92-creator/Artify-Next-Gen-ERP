@@ -47,7 +47,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           <p className="text-sm text-slate-600 dark:text-slate-400">
             {t('error.body')}
           </p>
-          <p className="text-xs font-mono text-slate-500 dark:text-slate-500 break-words">{this.state.error.message}</p>
+          <p className="text-xs font-mono text-slate-500 dark:text-slate-400 break-words">{this.state.error.message}</p>
         </div>
         <div className="flex items-center justify-center gap-3">
           <button

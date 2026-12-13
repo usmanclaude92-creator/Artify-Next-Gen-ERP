@@ -146,7 +146,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
                   <Star className={`w-4 h-4 ${isFavorite ? 'fill-amber-400 text-amber-700 dark:text-amber-400' : ''}`} />
                 </button>
                 {pendingApprovalsCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-200 animate-pulse">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-200">
                     {pendingApprovalsCount} Approvals Pending
                   </span>
                 )}
@@ -171,7 +171,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
               <span>Executive Dashboard</span>
             </button>
 
-            <select
+            <select aria-label="Functional area"
               value={functionalArea?.id || 'dashboard'}
               onChange={(e) => {
                 if (e.target.value === 'dashboard') {
@@ -200,7 +200,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Left: Active Simulated Actor */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600/30 border border-indigo-400/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600/30 border border-indigo-400/40 text-indigo-800 dark:text-indigo-300 flex items-center justify-center font-bold text-xs shrink-0">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
@@ -308,13 +308,13 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
                   <ShieldCheck className="w-5 h-5 text-indigo-600" />
                   Banking & Treasury Governance & SoD Rules
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Mandatory Segregation of Duties and Delegation of Authority (DoA) limits
                 </p>
               </div>
               <button
                 onClick={() => setShowPolicyModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold p-1"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 text-sm font-bold p-1"
               >
                 ✕
               </button>
@@ -338,19 +338,19 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
                 </h4>
                 <div className="grid grid-cols-2 gap-2 mt-2 font-mono text-[11px]">
                   <div className="p-2 bg-white rounded border border-slate-200">
-                    <span className="text-slate-400 block text-[10px]">Tier 1 (≤ OMR 2,500)</span>
+                    <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Tier 1 (≤ OMR 2,500)</span>
                     <strong className="text-slate-900">Treasury Specialist</strong> (Hilal Al-Kharusi)
                   </div>
                   <div className="p-2 bg-white rounded border border-slate-200">
-                    <span className="text-slate-400 block text-[10px]">Tier 2 (≤ OMR 25,000)</span>
+                    <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Tier 2 (≤ OMR 25,000)</span>
                     <strong className="text-slate-900">Head of Treasury</strong> (Dr. Tariq Al-Habsi)
                   </div>
                   <div className="p-2 bg-white rounded border border-slate-200">
-                    <span className="text-slate-400 block text-[10px]">Tier 3 (≤ OMR 100,000)</span>
+                    <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Tier 3 (≤ OMR 100,000)</span>
                     <strong className="text-slate-900">Group CFO (Cat A)</strong> (Sarah Jenkins)
                   </div>
                   <div className="p-2 bg-white rounded border border-slate-200">
-                    <span className="text-slate-400 block text-[10px]">Tier 4 (&gt; OMR 100,000)</span>
+                    <span className="text-slate-500 dark:text-slate-400 block text-[10px]">Tier 4 (&gt; OMR 100,000)</span>
                     <strong className="text-slate-900">Group CEO (Cat A)</strong> (Eng. Salim Al-Rawahi)
                   </div>
                 </div>

@@ -111,7 +111,7 @@ export const NonConformanceView: React.FC = () => {
             <div className="text-2xl font-black font-mono text-rose-600 dark:text-rose-400">${totalScrapCost.toLocaleString()} USD</div>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">Includes material write-off</span>
           </div>
-          <div className="p-3 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 rounded-xl">
+          <div className="p-3 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 rounded-xl">
             <DollarSign className="w-6 h-6" />
           </div>
         </div>
@@ -122,7 +122,7 @@ export const NonConformanceView: React.FC = () => {
             <div className="text-2xl font-black font-mono text-teal-600 dark:text-teal-400">{totalReworkHours} Shop Hours</div>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">Corrective machining required</span>
           </div>
-          <div className="p-3 bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800 rounded-xl">
+          <div className="p-3 bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800 rounded-xl">
             <RotateCcw className="w-6 h-6" />
           </div>
         </div>
@@ -196,13 +196,13 @@ export const NonConformanceView: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
                       {ncr.ncrNumber}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
                         ncr.severity === 'CRITICAL'
-                          ? 'bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                          ? 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800'
                           : ncr.severity === 'MAJOR'
                           ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -232,7 +232,7 @@ export const NonConformanceView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950 px-2.5 py-0.5 rounded border border-rose-200 dark:border-rose-800">
+                    <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950 px-2.5 py-0.5 rounded border border-rose-200 dark:border-rose-800">
                       {selectedNcr.ncrNumber}
                     </span>
                     <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
@@ -244,7 +244,7 @@ export const NonConformanceView: React.FC = () => {
                 </div>
 
                 <div className="text-right">
-                  <span className="px-3 py-1 rounded-full text-xs font-black bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 inline-flex items-center gap-1.5">
+                  <span className="px-3 py-1 rounded-full text-xs font-black bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 inline-flex items-center gap-1.5">
                     <Tag className="w-3.5 h-3.5" />
                     <span>RED QUARANTINE TAG</span>
                   </span>
@@ -268,7 +268,7 @@ export const NonConformanceView: React.FC = () => {
                     <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span>Material Review Board (MRB) Decision</span>
                   </h4>
-                  <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                  <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                     Current: {selectedNcr.disposition}
                   </span>
                 </div>
@@ -390,10 +390,10 @@ export const NonConformanceView: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-500" />
+                <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 <span>Issue Non-Conformance Report (NCR)</span>
               </h3>
-              <button onClick={() => setShowAddNcrModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+              <button aria-label="Close" onClick={() => setShowAddNcrModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -402,7 +402,7 @@ export const NonConformanceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Origin *</label>
-                  <select
+                  <select aria-label="Origin"
                     value={ncrForm.origin}
                     onChange={e => setNcrForm({ ...ncrForm, origin: e.target.value as typeof ncrForm.origin })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-rose-500"
@@ -416,7 +416,7 @@ export const NonConformanceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Severity *</label>
-                  <select
+                  <select aria-label="Severity"
                     value={ncrForm.severity}
                     onChange={e => setNcrForm({ ...ncrForm, severity: e.target.value as typeof ncrForm.severity })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-rose-500"
@@ -430,7 +430,7 @@ export const NonConformanceView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">NCR Title / Non-Conformance Description *</label>
-                <input
+                <input aria-label="NCR Title / Non-Conformance Description"
                   type="text"
                   required
                   placeholder="e.g. Wall Thickness Below Minimum Tolerance on Flange Neck"
@@ -443,7 +443,7 @@ export const NonConformanceView: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Item Code</label>
-                  <input
+                  <input aria-label="Item Code"
                     type="text"
                     required
                     placeholder="e.g. FG-VALVE-01"
@@ -454,7 +454,7 @@ export const NonConformanceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Lot / Batch Number</label>
-                  <input
+                  <input aria-label="Lot / Batch Number"
                     type="text"
                     required
                     placeholder="e.g. LOT-449"
@@ -465,7 +465,7 @@ export const NonConformanceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Quantity Affected</label>
-                  <input
+                  <input aria-label="Quantity Affected"
                     type="number"
                     value={ncrForm.quantityAffected}
                     onChange={e => setNcrForm({ ...ncrForm, quantityAffected: parseInt(e.target.value) || 1 })}
@@ -477,7 +477,7 @@ export const NonConformanceView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Quarantine Physical Location</label>
-                  <input
+                  <input aria-label="Quarantine Physical Location"
                     type="text"
                     value={ncrForm.quarantineLocation}
                     onChange={e => setNcrForm({ ...ncrForm, quarantineLocation: e.target.value })}
@@ -486,7 +486,7 @@ export const NonConformanceView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Estimated Scrap Cost ($ USD)</label>
-                  <input
+                  <input aria-label="Estimated Scrap Cost ($ USD)"
                     type="number"
                     value={ncrForm.scrapCostEstimated}
                     onChange={e => setNcrForm({ ...ncrForm, scrapCostEstimated: parseFloat(e.target.value) || 0 })}
@@ -497,7 +497,7 @@ export const NonConformanceView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Detailed Defect Investigation Notes</label>
-                <textarea
+                <textarea aria-label="Detailed Defect Investigation Notes"
                   rows={2}
                   value={ncrForm.defectDescription}
                   onChange={e => setNcrForm({ ...ncrForm, defectDescription: e.target.value })}

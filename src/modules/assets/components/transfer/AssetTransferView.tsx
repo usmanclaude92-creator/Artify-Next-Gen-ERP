@@ -244,7 +244,7 @@ export const AssetTransferView: React.FC = () => {
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-center">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                         <CheckCircle className="w-3 h-3" /> VERIFIED
                       </span>
                     </td>
@@ -281,7 +281,7 @@ export const AssetTransferView: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                    <span className="text-xs font-bold px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                       {trf.status}
                     </span>
                     <button
@@ -377,7 +377,7 @@ export const AssetTransferView: React.FC = () => {
 
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                     cust.clearanceStatus === 'CLEARED'
-                      ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                      ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                       : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                   }`}>
                     {cust.clearanceStatus.replace(/_/g, ' ')}
@@ -417,7 +417,7 @@ export const AssetTransferView: React.FC = () => {
             <form onSubmit={handleCreateAssignment} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Select Asset *</label>
-                <select
+                <select aria-label="Select Asset"
                   value={assignForm.assetId}
                   onChange={e => setAssignForm({ ...assignForm, assetId: e.target.value })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -431,7 +431,7 @@ export const AssetTransferView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Employee Name *</label>
-                  <input
+                  <input aria-label="Employee Name"
                     type="text"
                     required
                     value={assignForm.employeeName}
@@ -441,7 +441,7 @@ export const AssetTransferView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Department</label>
-                  <input
+                  <input aria-label="Department"
                     type="text"
                     value={assignForm.employeeDepartment}
                     onChange={e => setAssignForm({ ...assignForm, employeeDepartment: e.target.value })}
@@ -452,7 +452,7 @@ export const AssetTransferView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Handover & Acknowledgement Notes</label>
-                <textarea
+                <textarea aria-label="Handover & Acknowledgement Notes"
                   rows={3}
                   value={assignForm.acknowledgementNotes}
                   onChange={e => setAssignForm({ ...assignForm, acknowledgementNotes: e.target.value })}
@@ -497,7 +497,7 @@ export const AssetTransferView: React.FC = () => {
             <form onSubmit={handleCreateTransfer} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Asset To Relocate *</label>
-                <select
+                <select aria-label="Asset To Relocate"
                   value={trfForm.assetId}
                   onChange={e => setTrfForm({ ...trfForm, assetId: e.target.value })}
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
@@ -511,7 +511,7 @@ export const AssetTransferView: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Destination Branch *</label>
-                  <input
+                  <input aria-label="Destination Branch"
                     type="text"
                     required
                     value={trfForm.toBranch}
@@ -521,7 +521,7 @@ export const AssetTransferView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-600 dark:text-slate-400 mb-1">Destination Cost Center *</label>
-                  <input
+                  <input aria-label="Destination Cost Center"
                     type="text"
                     required
                     value={trfForm.toCostCenter}
@@ -533,7 +533,7 @@ export const AssetTransferView: React.FC = () => {
 
               <div>
                 <label className="block text-slate-600 dark:text-slate-400 mb-1">Transfer Reason / Project Justification</label>
-                <textarea
+                <textarea aria-label="Transfer Reason / Project Justification"
                   rows={2}
                   value={trfForm.transferReason}
                   onChange={e => setTrfForm({ ...trfForm, transferReason: e.target.value })}

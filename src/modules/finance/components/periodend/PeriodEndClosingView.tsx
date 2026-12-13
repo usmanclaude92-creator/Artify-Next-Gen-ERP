@@ -49,7 +49,7 @@ export const PeriodEndClosingView: React.FC = () => {
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-800 dark:text-purple-400 text-xs font-semibold uppercase tracking-wider">
             <CalendarCheck className="w-3.5 h-3.5" />
             Module 16.06 — Period-End Accounting
           </div>
@@ -155,28 +155,28 @@ export const PeriodEndClosingView: React.FC = () => {
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                          p.apStatus === 'HARD_CLOSED' ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/30' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                          p.apStatus === 'HARD_CLOSED' ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/30' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
                         }`}>
                           {p.apStatus === 'HARD_CLOSED' ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />} {p.apStatus}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                          p.arStatus === 'HARD_CLOSED' ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/30' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                          p.arStatus === 'HARD_CLOSED' ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/30' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
                         }`}>
                           {p.arStatus === 'HARD_CLOSED' ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />} {p.arStatus}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                          p.glStatus === 'HARD_CLOSED' ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/30' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                          p.glStatus === 'HARD_CLOSED' ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/30' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
                         }`}>
                           {p.glStatus === 'HARD_CLOSED' ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />} {p.glStatus}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                          p.inventoryStatus === 'HARD_CLOSED' ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/30' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+                          p.inventoryStatus === 'HARD_CLOSED' ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/30' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
                         }`}>
                           {p.inventoryStatus === 'HARD_CLOSED' ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />} {p.inventoryStatus}
                         </span>
@@ -216,7 +216,7 @@ export const PeriodEndClosingView: React.FC = () => {
               className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4"
             >
               <div className="flex justify-between items-start">
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-500/30">
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-500/30">
                   {item.type}
                 </span>
                 <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">
@@ -290,7 +290,7 @@ export const PeriodEndClosingView: React.FC = () => {
           <div className="flex items-center gap-4">
             <div className="flex-1">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Select Fiscal Year to Close:</label>
-              <select
+              <select aria-label="Select Fiscal Year to Close"
                 value={selectedFiscalYear}
                 onChange={e => setSelectedFiscalYear(e.target.value)}
                 className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs rounded-xl font-mono"

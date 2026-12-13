@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useDialogFocus } from '@/src/hooks/useDialogFocus';
 import { X, ShieldCheck, Check, Lock, ShieldAlert, UserCheck, KeyRound } from 'lucide-react';
 import { ERPUserRole, ERPPermissionAction } from '../../types/erp';
 import { MOCK_USER_ROLES } from '../../navigation/erpHierarchy';
@@ -30,11 +31,13 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
   activeRole,
   onSelectRole
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, dialogRef, onClose);
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Enterprise permissions" tabIndex={-1} className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
         <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <div className="flex items-center gap-2.5">
@@ -45,14 +48,14 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
               <h2 className="text-base font-bold text-slate-900">
                 Enterprise Role-Based Access Control (RBAC) Matrix
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 11 Granular Action Permissions across Executive Roles & Segregation of Duties (SoD)
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Close"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
+            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
@@ -60,7 +63,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
 
         {/* Role Selector Tabs */}
         <div className="px-4 py-2 border-b border-slate-100 bg-slate-50 flex items-center gap-2 overflow-x-auto text-xs scrollbar-none">
-          <span className="text-[11px] uppercase font-bold text-slate-400 shrink-0">Persona:</span>
+          <span className="text-[11px] uppercase font-bold text-slate-500 dark:text-slate-400 shrink-0">Persona:</span>
           {MOCK_USER_ROLES.map(role => {
             const isSelected = role.id === activeRole.id;
             return (
@@ -121,7 +124,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
                 {ALL_PERMISSIONS.map(perm => {
                   const hasPerm = activeRole.permissions.includes(perm.action);
                   return (
-                    <tr key={perm.action} className={hasPerm ? 'bg-white' : 'bg-slate-50/40 text-slate-400'}>
+                    <tr key={perm.action} className={hasPerm ? 'bg-white' : 'bg-slate-50/40 text-slate-500 dark:text-slate-400'}>
                       <td className="py-2.5 px-3 font-mono font-bold text-slate-800">
                         <span className="bg-slate-100 px-1.5 py-0.5 rounded text-xs">
                           {perm.action}
@@ -129,7 +132,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
                       </td>
                       <td className="py-2.5 px-3">
                         <p className="font-semibold text-slate-800">{perm.label}</p>
-                        <p className="text-[11px] text-slate-500">{perm.description}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{perm.description}</p>
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         {hasPerm ? (
@@ -137,7 +140,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
                             <Check className="w-3 h-3" /> Granted
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                             <Lock className="w-3 h-3" /> Restricted
                           </span>
                         )}
@@ -151,7 +154,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+        <div className="p-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>Compliant with IFRS, VAT, ISO 27001, and Sarbanes-Oxley SoD governance standards</span>

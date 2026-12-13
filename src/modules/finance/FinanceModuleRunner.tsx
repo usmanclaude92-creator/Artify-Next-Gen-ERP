@@ -157,7 +157,7 @@ const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
                 <Calculator className="w-3.5 h-3.5" />
                 Artify Enterprise ERP — Module 16
               </span>
@@ -204,7 +204,7 @@ const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
                 </div>
                 <div>
                   <h4 className="text-xs font-bold leading-tight truncate">{sec.title}</h4>
-                  <span className={`text-[10px] block truncate mt-0.5 ${isSelected ? 'text-emerald-100' : 'text-slate-500 dark:text-slate-400'}`}>
+                  <span className={`text-[10px] block truncate mt-0.5 ${isSelected ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`}>
                     {sec.count}
                   </span>
                 </div>

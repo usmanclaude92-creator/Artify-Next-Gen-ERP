@@ -187,10 +187,10 @@ export const QualityAuditView: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                       {audit.auditNumber}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                       {audit.status}
                     </span>
                   </div>
@@ -215,7 +215,7 @@ export const QualityAuditView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
+                    <span className="text-xs font-mono font-bold text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950 px-2.5 py-0.5 rounded border border-teal-200 dark:border-teal-800">
                       {selectedAudit.auditNumber}
                     </span>
                     <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
@@ -227,7 +227,7 @@ export const QualityAuditView: React.FC = () => {
                 </div>
 
                 <div className="text-right">
-                  <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                  <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                     {selectedAudit.status}
                   </span>
                   <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">Conducted: {selectedAudit.auditDate}</div>
@@ -292,7 +292,7 @@ export const QualityAuditView: React.FC = () => {
               <div key={vendor.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
                       {vendor.vendorCode}
                     </span>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">{vendor.vendorName}</h3>
@@ -302,9 +302,9 @@ export const QualityAuditView: React.FC = () => {
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-black border ${
                       vendor.qualificationStatus === 'CERTIFIED_PREFERRED'
-                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                        ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                         : vendor.qualificationStatus === 'QUALIFIED'
-                        ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800'
+                        ? 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800'
                         : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                     }`}
                   >
@@ -349,7 +349,7 @@ export const QualityAuditView: React.FC = () => {
               <p className="text-xs text-slate-600 dark:text-slate-400">Archived compliance documents, calibration stickers, and ISO certificates</p>
             </div>
 
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
               {certificates.length} Active Records
             </span>
           </div>
@@ -378,7 +378,7 @@ export const QualityAuditView: React.FC = () => {
                     <td className="py-3 px-3 font-mono text-slate-600 dark:text-slate-400">{cert.issuedDate}</td>
                     <td className="py-3 px-3 font-mono text-amber-700 dark:text-amber-400 font-bold">{cert.expiryDate}</td>
                     <td className="py-3 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                         {cert.status}
                       </span>
                     </td>
@@ -454,7 +454,7 @@ export const QualityAuditView: React.FC = () => {
                 Real-time automated gating across all ERP work centers guarantees no non-conforming lot is issued to manufacturing without MRB signoff.
               </p>
             </div>
-            <span className="px-3.5 py-1.5 bg-teal-600/20 border border-teal-500/40 text-teal-700 dark:text-teal-300 font-mono font-bold text-xs rounded-xl shrink-0">
+            <span className="px-3.5 py-1.5 bg-teal-600/20 border border-teal-500/40 text-teal-800 dark:text-teal-300 font-mono font-bold text-xs rounded-xl shrink-0">
               Audit Status: 100% ISO Compliant
             </span>
           </div>
@@ -470,7 +470,7 @@ export const QualityAuditView: React.FC = () => {
                 <FileSpreadsheet className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                 <span>Schedule Quality Audit</span>
               </h3>
-              <button onClick={() => setShowAddAuditModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+              <button aria-label="Close" onClick={() => setShowAddAuditModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -479,7 +479,7 @@ export const QualityAuditView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Audit Plan Number *</label>
-                  <input
+                  <input aria-label="Audit Plan Number"
                     type="text"
                     required
                     placeholder="e.g. AUD-2024-ISO-03"
@@ -490,7 +490,7 @@ export const QualityAuditView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Audit Type</label>
-                  <select
+                  <select aria-label="Audit Type"
                     value={auditForm.auditType}
                     onChange={e => setAuditForm({ ...auditForm, auditType: e.target.value as typeof auditForm.auditType })}
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:border-teal-500"
@@ -505,7 +505,7 @@ export const QualityAuditView: React.FC = () => {
 
               <div>
                 <label className="text-slate-600 dark:text-slate-400 block mb-1">Audit Scope / Standard Reference *</label>
-                <input
+                <input aria-label="Audit Scope / Standard Reference"
                   type="text"
                   required
                   placeholder="e.g. ISO 9001:2015 Clause 8.5 (Production & Service Provision)"
@@ -518,7 +518,7 @@ export const QualityAuditView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Target Department / Auditee</label>
-                  <input
+                  <input aria-label="Target Department / Auditee"
                     type="text"
                     required
                     placeholder="e.g. Inbound Receiving & Warehouse"
@@ -529,7 +529,7 @@ export const QualityAuditView: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-slate-600 dark:text-slate-400 block mb-1">Lead Auditor</label>
-                  <input
+                  <input aria-label="Lead Auditor"
                     type="text"
                     value={auditForm.leadAuditor}
                     onChange={e => setAuditForm({ ...auditForm, leadAuditor: e.target.value })}
