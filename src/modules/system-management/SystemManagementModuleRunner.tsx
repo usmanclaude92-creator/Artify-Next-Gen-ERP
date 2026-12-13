@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   ERPModule,
   ERPFunctionalArea,
@@ -8,25 +8,27 @@ import {
   ERPUserRole
 } from '../../types/erp';
 import { SystemManagementProvider } from './services/systemManagementStore';
-import { SystemDashboardView } from './components/SystemDashboardView';
-import { CompanyOrganizationLandingView } from './components/CompanyOrganizationLandingView';
-import { CompanySetupManagementView } from './components/CompanySetupManagementView';
-import { BranchLocationSetupView } from './components/BranchLocationSetupView';
-import { OrganizationalStructureView } from './components/OrganizationalStructureView';
-import { FiscalYearSetupView } from './components/FiscalYearSetupView';
-import { PostingPeriodsSetupView } from './components/PostingPeriodsSetupView';
-import { GroupHoldingManagementView } from './components/GroupHoldingManagementView';
-import { OrganizationManagementView } from './components/OrganizationManagementView';
-import { UserAccessManagementView } from './components/UserAccessManagementView';
-import { WorkflowApprovalManagementView } from './components/WorkflowApprovalManagementView';
-import { FinancialPeriodControlsView } from './components/FinancialPeriodControlsView';
-import { MasterDataManagementView } from './components/MasterDataManagementView';
-import { NotificationAlertsView } from './components/NotificationAlertsView';
-import { AuditTrailMonitoringView } from './components/AuditTrailMonitoringView';
-import { IntegrationsApiView } from './components/IntegrationsApiView';
-import { BackupRecoveryView } from './components/BackupRecoveryView';
-import { SecurityManagementView } from './components/SecurityManagementView';
 import { ArrowLeft, Sparkles, Star, LayoutDashboard, Layers, ChevronRight } from 'lucide-react';
+
+// Each screen loads on demand so the module's first paint doesn't pull in all 18 views.
+const SystemDashboardView = lazy(() => import('./components/SystemDashboardView').then(m => ({ default: m.SystemDashboardView })));
+const CompanyOrganizationLandingView = lazy(() => import('./components/CompanyOrganizationLandingView').then(m => ({ default: m.CompanyOrganizationLandingView })));
+const CompanySetupManagementView = lazy(() => import('./components/CompanySetupManagementView').then(m => ({ default: m.CompanySetupManagementView })));
+const BranchLocationSetupView = lazy(() => import('./components/BranchLocationSetupView').then(m => ({ default: m.BranchLocationSetupView })));
+const OrganizationalStructureView = lazy(() => import('./components/OrganizationalStructureView').then(m => ({ default: m.OrganizationalStructureView })));
+const FiscalYearSetupView = lazy(() => import('./components/FiscalYearSetupView').then(m => ({ default: m.FiscalYearSetupView })));
+const PostingPeriodsSetupView = lazy(() => import('./components/PostingPeriodsSetupView').then(m => ({ default: m.PostingPeriodsSetupView })));
+const GroupHoldingManagementView = lazy(() => import('./components/GroupHoldingManagementView').then(m => ({ default: m.GroupHoldingManagementView })));
+const OrganizationManagementView = lazy(() => import('./components/OrganizationManagementView').then(m => ({ default: m.OrganizationManagementView })));
+const UserAccessManagementView = lazy(() => import('./components/UserAccessManagementView').then(m => ({ default: m.UserAccessManagementView })));
+const WorkflowApprovalManagementView = lazy(() => import('./components/WorkflowApprovalManagementView').then(m => ({ default: m.WorkflowApprovalManagementView })));
+const FinancialPeriodControlsView = lazy(() => import('./components/FinancialPeriodControlsView').then(m => ({ default: m.FinancialPeriodControlsView })));
+const MasterDataManagementView = lazy(() => import('./components/MasterDataManagementView').then(m => ({ default: m.MasterDataManagementView })));
+const NotificationAlertsView = lazy(() => import('./components/NotificationAlertsView').then(m => ({ default: m.NotificationAlertsView })));
+const AuditTrailMonitoringView = lazy(() => import('./components/AuditTrailMonitoringView').then(m => ({ default: m.AuditTrailMonitoringView })));
+const IntegrationsApiView = lazy(() => import('./components/IntegrationsApiView').then(m => ({ default: m.IntegrationsApiView })));
+const BackupRecoveryView = lazy(() => import('./components/BackupRecoveryView').then(m => ({ default: m.BackupRecoveryView })));
+const SecurityManagementView = lazy(() => import('./components/SecurityManagementView').then(m => ({ default: m.SecurityManagementView })));
 
 interface SystemManagementModuleRunnerProps {
   module: ERPModule;
@@ -305,7 +307,9 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
         )}
 
         {/* Dynamic sub-view */}
-        {renderActiveSubView()}
+        <Suspense fallback={<div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">Loading…</div>}>
+          {renderActiveSubView()}
+        </Suspense>
       </div>
     </SystemManagementProvider>
   );

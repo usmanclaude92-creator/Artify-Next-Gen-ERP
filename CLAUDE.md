@@ -15,11 +15,12 @@ npm run dev      # vite dev server on port 3000
 npm run build    # vite production build
 npm run preview  # preview a production build
 npm run lint     # tsc --noEmit (typecheck; React types are installed, so it checks JSX and store hooks)
+npm run size     # performance budget check on dist/ (run after build)
 npm test         # vitest run (jsdom + Testing Library)
 npm run clean    # rm -rf dist server.js
 ```
 
-Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; `i18n.test.tsx` covers the English/Arabic switch; `a11y.test.tsx` covers dialog and menu keyboard behaviour; plus unit tests for money formatting, the error boundary and the seeded RNG. The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, after a frozen `bun install`, on every push to `main` and every pull request.
+Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; `i18n.test.tsx` covers the English/Arabic switch; `a11y.test.tsx` covers dialog and menu keyboard behaviour; plus unit tests for money formatting, the error boundary and the seeded RNG. The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, then `npm run size`, after a frozen `bun install`, on every push to `main` and every pull request.
 
 ## Architecture
 
@@ -43,7 +44,9 @@ New modules or features should follow this same shape rather than introducing a 
 
 **Data access (repositories):** a module's store gets its data from a repository (`services/<module>Repository.ts`) rather than importing seed data directly. The repository interface has a `mock` implementation (fictional seed data from the module's `data/` folder) and an `http` implementation; `src/services/dataSource.ts` picks one from `VITE_DATA_SOURCE` / `VITE_API_BASE_URL` (default `mock`). In mock mode the store starts with the seed synchronously (no UI change); in http mode it starts empty, loads a snapshot and exposes `dataStatus` (`ready` / `loading` / `error`). Finance is the pilot (`financeRepository.ts`, `data/initialFinanceData.ts`); move other modules to the same pattern when they get an API. Views keep calling `use<Module>Store()` only.
 
-**Icons:** referenced by lucide-react export name as a plain string in data (`icon: 'BookOpen'`) and rendered via `IconRenderer` (`src/components/common/IconRenderer.tsx`), which looks up `Icons[name]` at runtime with a `Folder`/`FileText` fallback. When adding an `icon` field, use the exact lucide-react component name.
+**Icons:** referenced by lucide-react export name as a plain string in navigation data (`icon: 'BookOpen'`) and rendered via `IconRenderer` (`src/components/common/IconRenderer.tsx`), which looks the name up in `NAV_ICONS` (`navIcons.ts`, explicit imports so the icon library stays tree-shaken) with a `Folder` fallback. When adding an `icon` field, use the exact lucide-react component name and add it to `navIcons.ts`; `src/test/navIcons.test.ts` fails otherwise. Never `import * as Icons from 'lucide-react'`.
+
+**Bundle size:** `vite.config.ts` splits `react-vendor` and `charts` (recharts/d3) chunks; module runners are lazy. `scripts/check-bundle-size.mjs` (`npm run size`) enforces the budget; if a module chunk grows past it, lazy-load its heavy views (see `SystemManagementModuleRunner.tsx`).
 
 **Shared helpers** (`src/components/common/`, `src/utils/`, `src/hooks/`):
 - `Feedback.tsx` — `notify(...)` toasts and `await confirmAction(...)` dialogs. Use these, never `alert`/`confirm`.

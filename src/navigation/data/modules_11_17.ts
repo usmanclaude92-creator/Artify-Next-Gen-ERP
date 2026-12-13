@@ -423,7 +423,7 @@ export const MODULES_11_17: ERPModule[] = [
         code: '13.05',
         name: 'Asset Maintenance',
         description: 'Plant maintenance schedules, equipment breakdown tickets, spare part consumption, and maintenance costing.',
-        icon: 'Tool',
+        icon: 'Wrench',
         phase: 'Phase 14 — Asset Management',
         processes: [
           {
