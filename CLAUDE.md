@@ -41,6 +41,8 @@ Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner 
 
 New modules or features should follow this same shape rather than introducing a new state-management approach.
 
+**Data access (repositories):** a module's store gets its data from a repository (`services/<module>Repository.ts`) rather than importing seed data directly. The repository interface has a `mock` implementation (fictional seed data from the module's `data/` folder) and an `http` implementation; `src/services/dataSource.ts` picks one from `VITE_DATA_SOURCE` / `VITE_API_BASE_URL` (default `mock`). In mock mode the store starts with the seed synchronously (no UI change); in http mode it starts empty, loads a snapshot and exposes `dataStatus` (`ready` / `loading` / `error`). Finance is the pilot (`financeRepository.ts`, `data/initialFinanceData.ts`); move other modules to the same pattern when they get an API. Views keep calling `use<Module>Store()` only.
+
 **Icons:** referenced by lucide-react export name as a plain string in data (`icon: 'BookOpen'`) and rendered via `IconRenderer` (`src/components/common/IconRenderer.tsx`), which looks up `Icons[name]` at runtime with a `Folder`/`FileText` fallback. When adding an `icon` field, use the exact lucide-react component name.
 
 **Shared helpers** (`src/components/common/`, `src/utils/`, `src/hooks/`):

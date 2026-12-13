@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialChartOfAccounts } from '@/src/modules/finance/services/financeStore';
+import { initialChartOfAccounts } from '@/src/modules/finance/data/initialFinanceData';
 import { computeFinancialStatements } from '@/src/modules/finance/services/financialStatements';
 import type { ChartOfAccount } from '@/src/modules/finance/types/financeTypes';
 

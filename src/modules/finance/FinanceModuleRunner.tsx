@@ -43,6 +43,7 @@ const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
   onNavigate
 }) => {
   const {
+    dataStatus,
     currency,
     chartOfAccounts,
     supplierInvoices,
@@ -136,6 +137,20 @@ const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
 
   return (
     <div className="space-y-6">
+      {dataStatus !== 'ready' && (
+        <div
+          role="status"
+          className={`px-4 py-3 rounded-2xl border text-sm ${
+            dataStatus === 'error'
+              ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
+              : 'bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200'
+          }`}
+        >
+          {dataStatus === 'error'
+            ? 'Financial data could not be loaded from the server. Check the connection and reload the page.'
+            : 'Loading financial data…'}
+        </div>
+      )}
       {/* Enterprise Module Header Strip */}
       <div className="bg-gradient-to-r from-slate-50 dark:from-slate-900 via-slate-100 dark:via-slate-800 to-slate-50 dark:to-slate-900 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl border border-slate-300/50 dark:border-slate-700/50 relative overflow-hidden isolate">
 <BrandWatermark variant="mark" />
