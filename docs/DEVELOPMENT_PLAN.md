@@ -1,0 +1,458 @@
+# AFE Development Plan
+
+Artify Financial Ecosystem (AFE): where the product stands, and the detailed plan for taking it from a front-end demo to a production ERP.
+
+- **Live demo:** https://erp.artifysols.com (Vercel project `afe`, auto-deploys from `main`)
+- **Status as of:** 2026-12-13, `main` at `69f012a`
+- **Today:** a front-end prototype. All data is fictional seed data held in memory. There is no backend, database, authentication or persistence; only the theme choice survives a reload.
+
+Effort figures in this plan are planning estimates for sequencing and budgeting, not commitments. They assume the team in section 12 and should be re-estimated at the start of each phase.
+
+---
+
+## Contents
+
+1. Current state
+2. Completed work
+3. Guiding principles
+4. Target architecture
+5. Core platform (shared by every module)
+6. Phase A: front-end hardening
+7. Phase B: platform foundation
+8. Phase C: module rollout waves
+9. Phase D: AI features
+10. Phase E: integrations and Oman compliance
+11. Phase F: production readiness and go-live
+12. Team, timeline and milestones
+13. Engineering practices
+14. Risks
+15. Open backlog (current code)
+16. Decisions needed from the owner
+17. Conventions to keep
+
+---
+
+## 1. Current state
+
+| Area | State |
+| --- | --- |
+| Size | 17 modules, about 154k lines of TypeScript/TSX, 145 view components, about 550 store functions |
+| Modules | Each has a `ModuleRunner`, a context store (`services/<module>Store.tsx`), types, views and seed data |
+| Navigation | Module → Functional Area → Process → Transaction, held in React state; no URL routing; Ctrl/Cmd+K search |
+| Loading | Module runners are lazy-loaded with a branded loading state |
+| Layout | Responsive shell: drawer sidebar below 1024px, collapsible sidebar on desktop |
+| Theme | Paired light and dark styling everywhere; theme-aware chart chrome |
+| Branding | Logo set rebuilt from the supplied sheet; `BrandLogo` and `BrandWatermark` components |
+| Type safety | Real React types; `tsc --noEmit` passes |
+| Tests | Vitest smoke tests render every module runner and open every tab (37 tests) |
+| Deploy | Vercel, bun lockfile, production build passes |
+
+Module size (lines / views / store functions), used to size the rollout waves:
+
+| Module | Lines | Views | Store fns |
+| --- | --- | --- | --- |
+| 01 System Management | 22.5k | 19 | 83 |
+| 02 BI & Reporting | 7.4k | 27 | 17 |
+| 03 Administration | 9.4k | 9 | 47 |
+| 04 Banking & Treasury | 11.7k | 8 | 35 |
+| 05 Procurement | 8.6k | 10 | 36 |
+| 06 Sales & CRM | 7.8k | 9 | 37 |
+| 07 Inventory & Warehouse | 7.2k | 8 | 25 |
+| 08 Manufacturing | 6.5k | 7 | 16 |
+| 09 HR | 8.2k | 8 | 45 |
+| 10 Projects & Job Costing | 10.3k | 7 | 36 |
+| 11 Budgeting | 5.7k | 5 | 18 |
+| 12 Supply Chain | 6.8k | 6 | 19 |
+| 13 Assets | 6.3k | 6 | 21 |
+| 14 Quality | 6.4k | 6 | 20 |
+| 15 Construction & Contracts | 6.4k | 8 | 15 |
+| 16 Financial Accounting | 5.5k | 9 | 16 |
+| 17 Compliance, Risk & Audit | 7.2k | 8 | 25 |
+
+## 2. Completed work
+
+### Foundation and quality
+- Merged the audit branch into `main`; renamed the product to AFE.
+- Lazy-loaded all module runners; removed unused dependencies.
+- Shared toast and confirm dialogs (`src/components/common/Feedback.tsx`) replace browser `alert`/`confirm`.
+- Seeded random generator (`src/utils/mockRandom.ts`) gives stable mock IDs.
+- Vitest + jsdom + Testing Library smoke tests (`src/test/`).
+- React type definitions installed and every resulting type error fixed. This exposed and fixed real bugs: financial statements using the wrong account classes and double-counting control accounts, and views reading fields or store functions that did not exist.
+- Fixed runtime crashes in Procurement, Sales, Manufacturing, HR, Banking, Inventory, Assets, Quality, Construction and Projects.
+- System Management create forms send complete, typed payloads.
+
+### Layout, theme and branding
+- Responsive shell with mobile drawer navigation.
+- Light and dark styling for every module, page, modal and the sidebar.
+- No grey panels in light theme; brand-indigo primary buttons; light outlined secondary buttons.
+- Chart grid, axes and tooltips follow the theme (CSS variables in `src/index.css`).
+- Brand assets in `public/brand/` (mark, light/dark lockups and wordmarks, app-icon tiles, favicons, social image).
+
+## 3. Guiding principles
+
+1. **The general ledger is the spine.** Every module that moves money or value posts through one posting engine into one ledger. No module keeps its own private financial totals.
+2. **Server is the source of truth.** Validation, approval limits, segregation of duties, period locks and numbering run on the server. The UI only reflects them.
+3. **Posted means immutable.** Posted documents are never edited or deleted; corrections are reversals with an audit trail.
+4. **Multi-entity from day one.** Group → company → branch, with every record scoped to a company. Retrofitting tenancy later is expensive.
+5. **Ship in thin vertical slices.** Each wave delivers a module that works end-to-end (UI → API → database → reports), not a layer at a time.
+6. **Keep the demo alive.** The current mock data becomes a seeded "demo tenant", so erp.artifysols.com keeps working throughout.
+7. **Oman first, configurable later.** OMR, 5% VAT, Arabic, WPS and local rules are first-class, but rates, calendars and formats live in configuration.
+
+## 4. Target architecture
+
+### 4.1 Recommended stack (decision needed, see section 16)
+
+| Layer | Recommendation | Why |
+| --- | --- | --- |
+| Web app | Existing React 19 + Vite + Tailwind 4 app | Keep the 154k lines already built |
+| Routing | React Router (data routers) | URLs for every module, area, process and record |
+| Forms and validation | react-hook-form + zod | Same zod schemas validate on client and server |
+| Server state | TanStack Query | Caching, retries, optimistic updates; replaces in-memory stores gradually |
+| API | TypeScript service (Fastify or NestJS) | ERP posting and approval logic needs real transactions and a service layer |
+| Database | PostgreSQL 16 | Transactions, constraints, row-level security, JSONB for flexible fields |
+| ORM / migrations | Drizzle or Prisma | Typed queries, versioned migrations |
+| Auth | Managed OIDC provider (for example Supabase Auth, Auth0 or Keycloak) | MFA, SSO, password policies without building them |
+| Files | S3-compatible object storage | Attachments, archived documents, exports |
+| Background jobs | Postgres-backed queue (for example pg-boss or BullMQ with Redis) | Bank imports, report generation, notifications, recurring journals |
+| Hosting | Web on Vercel; API and workers on a container host; managed Postgres | Long-running transactions and jobs do not fit serverless limits |
+| Observability | Sentry + structured logs + OpenTelemetry traces | Errors, performance and audit of failures |
+
+An alternative is a Supabase-centric build (Postgres + Auth + Storage + row-level security, with edge functions for logic). It is faster to start but harder to keep complex posting and approval rules in one place. The recommendation is a dedicated API, with Postgres and Auth possibly hosted on Supabase.
+
+### 4.2 Repository layout
+
+Move to a workspace monorepo so web, API and shared domain code version together:
+
+```
+apps/
+  web/            # current React app (moved from repo root)
+  api/            # HTTP API
+  worker/         # background jobs
+packages/
+  domain/         # zod schemas, shared types, posting rules, money and date helpers
+  db/             # schema, migrations, seeds (demo tenant from current mock data)
+  ui/             # shared components (tables, forms, BrandLogo, Feedback)
+docs/
+  adr/            # architecture decision records
+```
+
+### 4.3 Request flow
+
+```
+Browser (React) ──HTTPS/JSON──▶ API ──▶ service layer ──▶ posting engine ──▶ PostgreSQL
+      ▲                         │            │
+      │                         │            └──▶ outbox ──▶ worker (emails, imports, reports)
+      └──── TanStack Query ◀────┘ (auth via OIDC token, company scope from session)
+```
+
+### 4.4 Front-end data-access migration
+
+Today each view calls `use<Module>Store()`. To swap mock data for the API one module at a time without rewriting views:
+
+1. Keep each store hook's public shape.
+2. Inside the store, route reads and writes through a module data adapter with two implementations: `mock` (current seed data) and `http` (API).
+3. Switch a module to `http` when its API is ready; the demo tenant keeps `mock` available behind a flag.
+4. Over time, replace store state with TanStack Query hooks per resource.
+
+## 5. Core platform (shared by every module)
+
+Built in Phase B, before any business module goes live.
+
+| Capability | What it includes |
+| --- | --- |
+| Tenancy | Group, company, branch, cost centre; every row carries `company_id`; row-level security as a second safety net |
+| Identity and access | Users, roles, permissions, approval limits, segregation-of-duties rules enforced in the API |
+| Fiscal calendar | Fiscal years and periods; open/close/lock per period and per subledger |
+| Currency | Currencies, daily FX rates, functional and reporting currency; **OMR held with 3 decimals (baisa)** |
+| Chart of accounts | Account hierarchy, account classes, control accounts, dimensions (branch, cost centre, project) |
+| Posting engine | Balanced double-entry journals, posting rules per document type, reversal, recurring journals |
+| Document numbering | Configurable number series per company, document type and year |
+| Workflow engine | Configurable approval chains, delegation, escalation and SLA timers |
+| Audit log | Append-only record of create, update, approve, post and login events with before/after values |
+| Attachments | Upload, version, link to any record, retention rules |
+| Notifications | In-app, email; templates per event |
+| Master data | Customers, suppliers, items, employees as shared masters with duplicate checks |
+| Localisation | English and Arabic with right-to-left layout; date, number and currency formats |
+
+## 6. Phase A: front-end hardening
+
+**Goal:** a stable, routable, testable front end ready to plug into an API. No backend needed.
+**Estimate:** about 4 weeks.
+
+| # | Task | Details | Done when |
+| --- | --- | --- | --- |
+| A1 | URL routing | Map the 4-level hierarchy to `/m/:module/:area?/:process?/:txn?`; deep links, back/forward, open in new tab | Every page has a shareable URL; refresh keeps the page |
+| A2 | Module registry | Replace the repeated per-module branches in `App.tsx` (about 1,850 lines) with a registry of lazy runners | `App.tsx` under 400 lines; adding a module is one registry entry |
+| A3 | Error boundaries | One per module runner, with a friendly fallback and error reporting hook | A thrown error in one view does not blank the app |
+| A4 | Data adapter seam | Add the `mock`/`http` adapter pattern (section 4.4) to two pilot stores (System Management, Finance) | Pilot stores read through the adapter with no UI change |
+| A5 | Shared form and table kit | react-hook-form + zod form components; one data-table component with sorting, filtering, pagination and virtualised rows | New and refactored screens use the kit |
+| A6 | Money and dates | Central formatting helpers; OMR with 3 decimals; fix screens that show OMR with 2 decimals | Lint rule or test catches raw `toFixed` on money |
+| A7 | Arabic and RTL groundwork | i18n library, string extraction for the shell and navigation, `dir="rtl"` layout check | Shell and sidebar render correctly in Arabic |
+| A8 | Accessibility pass | Focus rings, keyboard navigation for tabs, menus and modals, contrast check in both themes | No critical issues in an automated axe scan of every module |
+| A9 | Performance budget | Split the largest chunks, measure bundle per module | Initial JS under an agreed budget; no build size warnings |
+| A10 | Test expansion | Playwright end-to-end for navigation and key flows; screenshot tests in both themes | Runs in CI on every pull request |
+| A11 | CI pipeline | GitHub Actions: lint, unit tests, build, Playwright; Vercel preview per pull request | `main` protected; merge needs green checks and a review |
+| A12 | Backlog clean-up | Close the Priority 1 items in section 15 | Items checked off |
+
+## 7. Phase B: platform foundation
+
+**Goal:** the backend platform from section 5, with System Management as the first module running on real data.
+**Estimate:** about 6–8 weeks. Depends on the stack decisions in section 16.
+
+| # | Task | Details | Done when |
+| --- | --- | --- | --- |
+| B1 | Monorepo and environments | Workspace layout (section 4.2); dev, staging and production environments; secrets management | One command starts web, API, worker and a local Postgres |
+| B2 | Database baseline | Migrations for tenancy, identity, calendar, currency, numbering, audit, attachments | Migrations run in CI against a fresh database |
+| B3 | Authentication | OIDC sign-in, sessions, MFA enrolment, password policy, company switcher bound to the session | Users sign in with MFA; the session decides which companies they see |
+| B4 | Authorisation | Roles, permissions, approval limits and SoD checks in the API; policy tests | A user cannot approve their own document or exceed their limit, even by calling the API directly |
+| B5 | Audit log | Append-only table, written by the service layer for every state change | Every create, update, approve and post has an audit row with before/after values |
+| B6 | Workflow engine | Approval chain definitions, delegation, escalation timers in the worker | Configurable chains replace the hard-coded demo approvals |
+| B7 | API conventions | REST resource style, pagination, filtering, error format, idempotency keys for posting calls, OpenAPI document | Generated API docs; typed client used by the web app |
+| B8 | Demo tenant seeds | Convert current mock data into database seeds for a "Demo Holding" tenant | erp.artifysols.com can run on the database with the same demo content |
+| B9 | System Management on real data | Companies, branches, users, roles, SoD rules, fiscal periods, number series, notifications, integrations, audit viewer | Module 01 runs on the API with no mock data |
+| B10 | Observability and backups | Sentry, logs, traces, uptime checks; automated daily backups with a tested restore | A restore drill succeeds on staging |
+
+## 8. Phase C: module rollout waves
+
+Each wave delivers working modules end-to-end: database schema, API, posting rules, UI switched to the `http` adapter, reports, tests and demo seeds.
+
+**Definition of done for every module**
+- All store functions for the module are backed by API endpoints; no mock data in the `http` path.
+- Every financial document posts through the posting engine and balances.
+- Approval, SoD and period-lock rules are enforced on the server.
+- Unit tests for domain rules, API integration tests against Postgres, Playwright tests for the main flows.
+- Works in both themes and in Arabic RTL.
+- Audit rows are written for every state change.
+- Demo tenant seeds updated.
+
+### Wave 1: Financial Accounting core (module 16)
+**Estimate:** about 6 weeks. **Depends on:** Phase B.
+- Chart of accounts with dimensions; opening balances import.
+- Journal vouchers: draft, approve, post, reverse; recurring journals.
+- Period close checklist and period locks per subledger.
+- Trial balance, general ledger inquiry, account statements.
+- IFRS financial statements (balance sheet, P&L, cash flow) generated from the ledger.
+- Intercompany transactions and FX revaluation.
+- **Acceptance:** trial balance always balances; financial statements reconcile to the ledger to the baisa; a posted journal cannot be changed, only reversed.
+
+### Wave 2: Procure-to-Pay (modules 05 Procurement + 16 AP + 07 receipts)
+**Estimate:** about 6 weeks. **Depends on:** Wave 1.
+- Suppliers (master data with duplicate checks), purchase requisitions, RFQs, quotations and comparison, purchase orders.
+- Goods receipt notes and service entry sheets.
+- Supplier invoices with 3-way match (PO, receipt, invoice) and tolerance rules.
+- Input VAT capture; AP aging; payment proposals handed to Treasury.
+- Purchase returns and debit notes.
+- **Acceptance:** an invoice that fails 3-way match cannot be posted without an authorised override; AP subledger reconciles to the AP control account.
+
+### Wave 3: Order-to-Cash (modules 06 Sales & CRM + 16 AR)
+**Estimate:** about 5 weeks. **Depends on:** Wave 1.
+- Leads, customers, opportunities, activities.
+- Quotations with pricing and approval, sales orders, delivery notes.
+- Customer invoices with 5% output VAT, credit notes, credit limits and holds.
+- Receipts allocation, AR aging, dunning.
+- **Acceptance:** AR subledger reconciles to the AR control account; credit-limit holds are enforced on the server.
+
+### Wave 4: Banking & Treasury (module 04)
+**Estimate:** about 5 weeks. **Depends on:** Waves 2 and 3.
+- Bank and cash accounts, payments (single and batch), receipts, petty cash with imprest.
+- Bank statement import (MT940/CSV) and rule-based reconciliation.
+- Post-dated cheque register with maturity alerts.
+- Credit facilities, guarantees and letters of credit.
+- 13-week cash-flow forecast built from AP, AR, payroll and project schedules.
+- **Acceptance:** a bank statement imports and auto-matches; unmatched items are listed; reconciled balances match the ledger.
+
+**Milestone M3 (MVP):** after Wave 4 the core finance suite (GL, P2P, O2C, Treasury) runs on real data and is ready for a pilot customer.
+
+### Wave 5: Inventory, Warehouse & Supply Chain (modules 07 + 12)
+**Estimate:** about 6 weeks. **Depends on:** Wave 2.
+- Item master, units of measure and conversions, warehouses and bins.
+- Stock movements (receipts, issues, transfers, adjustments), batches, serials, expiry (FEFO).
+- Valuation (FIFO and moving average) posting to inventory and COGS accounts.
+- Cycle counts, reorder points, reservations.
+- Demand and supply planning, logistics and import/export documents.
+- **Acceptance:** stock valuation report reconciles to inventory control accounts.
+
+### Wave 6: Projects & Construction (modules 10 + 15)
+**Estimate:** about 8 weeks. **Depends on:** Waves 1–5.
+- Project master, WBS phases and activities, budgets and baselines.
+- Job costing from AP, inventory issues, timesheets and journals.
+- BOQ management, rate analysis, site diaries.
+- FIDIC contract administration: interim payment certificates, retention, advances and recovery, variations and claims, bonds and guarantees, contract closeout.
+- Earned value (CPI, SPI) and project profitability.
+- **Acceptance:** project cost reports reconcile to ledger postings by project dimension; IPC amounts, retention and VAT calculate correctly for sample contracts.
+
+### Wave 7: Assets & Budgeting (modules 13 + 11)
+**Estimate:** about 5 weeks. **Depends on:** Wave 1.
+- Fixed asset register, capitalisation from AP and CWIP projects, transfers.
+- Depreciation runs (IAS 16), revaluation, impairment (IAS 36), disposals.
+- Budget structures, operating and capital budgets, versions, budget control on commitments.
+- **Acceptance:** depreciation posts to the ledger per period; purchase orders over budget are blocked or routed for approval per policy.
+
+### Wave 8: Human Resources & Payroll (module 09)
+**Estimate:** about 8 weeks. **Depends on:** Phase B, Wave 1.
+- Employee master and documents, recruitment, onboarding, attendance and leave.
+- Payroll with allowances, deductions, loans and advances.
+- Oman-specific rules (validate with a local advisor): Wage Protection System (WPS) salary file, social insurance contributions, end-of-service benefits, Omanisation reporting.
+- Payroll journal posting; payslips.
+- **Acceptance:** a payroll run produces a valid WPS file and balanced payroll journals; personal data access is restricted by role.
+
+### Wave 9: Manufacturing & Quality (modules 08 + 14)
+**Estimate:** about 6 weeks. **Depends on:** Wave 5.
+- Bills of materials, routings, work centres, MPS/MRP.
+- Work orders, material issues, production receipts, scrap, WIP and variance posting.
+- Quality standards, inspection plans and results, non-conformance and CAPA, supplier quality scores.
+- **Acceptance:** a work order consumes stock, produces finished goods and posts WIP and variances correctly.
+
+### Wave 10: Compliance, BI & Administration (modules 17 + 02 + 03)
+**Estimate:** about 6 weeks. **Depends on:** all earlier waves for data.
+- Compliance: regulatory obligations register, VAT return workpapers from the ledger, internal controls testing, risk register and heatmap, internal and external audit workpapers, fraud analytics (for example Benford's law on journal amounts).
+- BI: KPI definitions on real data, dashboards, saved reports, scheduled exports. Consider a read replica or reporting views so analytics do not load the transactional database.
+- Administration: correspondence, document management with check-in/check-out and versions, meetings, tasks, travel and fleet.
+- **Acceptance:** dashboards show live figures that match the source modules; a VAT return draft ties to output and input VAT accounts.
+
+### Wave order rationale
+Finance first because every other module posts into it. Procure-to-Pay and Order-to-Cash next because they generate most transactions and test the posting engine hardest. Treasury closes the cash loop and completes an MVP that can be sold. Inventory unlocks Projects, Manufacturing and accurate costing. Reporting-heavy modules come last because they need data from everything else.
+
+## 9. Phase D: AI features
+
+**Runs alongside Phase C once a module has real data. Estimate:** about 1–2 weeks per feature.
+
+| Step | Feature | Notes |
+| --- | --- | --- |
+| D1 | AI gateway in the API | All Gemini calls go through the server; `GEMINI_API_KEY` never reaches the browser; per-user rate limits and logging |
+| D2 | Read-only assistant | AI Command Center answers questions over the user's permitted data (respecting company and role scope) |
+| D3 | Explain and summarise | "Explain this variance", "summarise this contract", "why did this invoice fail matching" |
+| D4 | Drafting | Draft journal vouchers, purchase requisitions or emails for the user to review; never post automatically |
+| D5 | Anomaly detection | Duplicate invoices, unusual journal entries, Benford's law checks, early-payment discounts |
+| D6 | Module copilots | Replace the current copilot UI shells module by module |
+
+Guardrails: every AI action is logged in the audit trail; AI can draft but a human approves; no customer data is used to train models; prompts and outputs are reviewed for data leakage between companies.
+
+## 10. Phase E: integrations and Oman compliance
+
+| Integration | Scope | Notes |
+| --- | --- | --- |
+| Banks | MT940 statement import, payment file export (bank-specific formats) | Start with the pilot customer's banks |
+| VAT | Return workpapers and export in the format the Oman Tax Authority accepts | Validate with a tax advisor; follow any e-invoicing requirements as they come into force |
+| Payroll | WPS salary file, social insurance reporting | Validate formats with the pilot customer's bank and advisor |
+| Email and messaging | SMTP or a transactional email provider; optional SMS | Notification templates from Phase B |
+| Documents | Object storage, virus scanning, retention rules | Linked to the attachments service |
+| Identity | SSO with the customer's identity provider (Azure AD / Entra ID, Google Workspace) | Through the OIDC provider |
+| Data import/export | CSV and Excel templates for masters and opening balances | Needed for every customer onboarding |
+| Public API and webhooks | Documented API for customer integrations | After the internal API is stable |
+
+Data protection: design for Oman's Personal Data Protection Law (Royal Decree 6/2022), including consent, access requests and data residency. Confirm hosting region requirements with the first customers.
+
+## 11. Phase F: production readiness and go-live
+
+**Estimate:** about 4 weeks before the first customer go-live, then ongoing.
+
+| Area | Tasks |
+| --- | --- |
+| Security | Threat model; OWASP ASVS level 2 review; dependency and container scanning; penetration test by a third party; tenant-isolation tests |
+| Performance | Load test with realistic volumes (for example 1M journal lines, 200 concurrent users); database indexes; query budgets |
+| Reliability | Backups with tested restores; recovery time and recovery point targets agreed and tested; incident runbooks |
+| Operations | Staging mirrors production; database migrations run automatically on deploy with rollback plans; feature flags |
+| Support | In-app help, admin guide, user guides per module, onboarding checklist, support channel and SLA |
+| Data migration | Import tools and a rehearsed cut-over for the pilot customer: masters, opening balances, open documents |
+| Go-live | Parallel run for one period; sign-off on trial balance and subledger reconciliations |
+
+## 12. Team, timeline and milestones
+
+### Suggested team
+| Role | Count | Focus |
+| --- | --- | --- |
+| Tech lead / architect | 1 | Architecture, posting engine, code review |
+| Backend engineers | 2–3 | API, database, workers, integrations |
+| Frontend engineers | 2 | Routing, data adapters, forms, module screens |
+| QA / test automation | 1 | Playwright, integration tests, release testing |
+| Product owner with accounting knowledge | 1 | Requirements, acceptance, Oman rules |
+| DevOps (part-time) | 0.5 | Environments, CI/CD, observability |
+| UI/UX designer (part-time) | 0.5 | Forms, Arabic RTL, accessibility |
+
+### Timeline (planning estimate)
+With the team above and some waves running in parallel after Wave 4:
+
+| Milestone | Contents | Indicative timing |
+| --- | --- | --- |
+| M0 | Decisions in section 16 made; Phase A started | Month 0 |
+| M1 | Phase A complete: routed, tested, CI in place | End of month 1 |
+| M2 | Phase B complete: platform and System Management on real data | Month 3 |
+| M3 | **MVP**: Waves 1–4 (Finance, P2P, O2C, Treasury) | Month 6–7 |
+| M4 | Pilot customer live on MVP (Phases E and F for the pilot scope) | Month 8 |
+| M5 | Waves 5–7 (Inventory/SCM, Projects/Construction, Assets/Budgeting) | Month 11–12 |
+| M6 | Waves 8–9 (HR/Payroll, Manufacturing/Quality) | Month 14–15 |
+| M7 | Wave 10 (Compliance, BI, Administration) and AI copilots across modules | Month 16–18 |
+
+The full suite is roughly 12–18 months of work for this team; the MVP is roughly 6–8 months. A smaller team stretches these figures proportionally.
+
+## 13. Engineering practices
+
+| Practice | Standard |
+| --- | --- |
+| Branching | `main` protected; short-lived feature branches; pull requests with at least one review and green CI |
+| Commits | Conventional commit messages (`feat:`, `fix:`, `chore:`, `docs:`) |
+| Decisions | Architecture decision records in `docs/adr/` for every significant choice |
+| Testing | Domain rules: unit tests with high coverage. API: integration tests against a real Postgres. UI: Playwright for main flows and screenshot tests in both themes |
+| Code quality | TypeScript strict; ESLint and Prettier; no `any` in new code |
+| Releases | Versioned releases with changelog; staging sign-off before production |
+| Environments | Local, preview (per pull request), staging, production; production data never copied to lower environments without masking |
+| Secrets | Stored in the hosting platform's secret manager; never in the repo or client bundle |
+| Documentation | `CLAUDE.md` for working in the codebase, this plan for direction, API reference generated from OpenAPI |
+
+## 14. Risks
+
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| Scope: 17 modules is a very large surface | Delays, thin quality everywhere | Sell and launch the MVP (Waves 1–4) first; keep later modules as demo-only until their wave |
+| Accounting correctness | Wrong financial statements erode trust | Posting engine built and tested first; reconciliation tests per subledger; accountant sign-off per wave |
+| Oman regulatory detail (VAT, WPS, social insurance, PDPL) | Non-compliance | Local tax and legal advisor review; keep rules configurable; follow regulator updates |
+| Front-end built against mock shapes | API mismatch, rework | Shared zod schemas in `packages/domain`; data adapter seam; module-by-module switch |
+| Performance with real volumes | Slow screens | Server-side pagination, indexes, virtualised tables, reporting views or replica for BI |
+| Multi-tenant data leakage | Severe security incident | Company scope enforced in the service layer and by row-level security; automated isolation tests |
+| AI features leaking data or acting wrongly | Security and trust issues | Server-side gateway, scoped data access, human approval for any write |
+| Key-person dependency | Stalls | ADRs, code review, pairing on the posting engine and workflow engine |
+
+## 15. Open backlog (current code)
+
+### Priority 1: correctness
+- [ ] Verify every System Management create form end-to-end in the browser.
+- [ ] Tighten store functions that accept `Partial<...>` payloads: Assets `postRevaluation` and `postImpairment` (and Asset Valuation view payloads), Quality `addNcr` and `addCapa`, Manufacturing `createWorkOrder`.
+- [ ] Remove remaining `: any` usages, starting with `hrStore.tsx` and the Finance, Quality, Construction and Assets module runners.
+- [ ] Cross-check Financial Statements (16.10) figures against the seed ledger.
+- [ ] Show OMR amounts with 3 decimals consistently.
+
+### Priority 2: UI polish
+- [ ] Projects (10) and Budgeting (11) headers wrap their titles into a narrow column.
+- [ ] Replace the logo artwork with an AFE-branded vector (SVG) source; current logos are raster and read "NEXT GEN ERP SYSTEM".
+- [ ] Screenshot tests for both themes.
+- [ ] Accessibility pass (focus, keyboard, contrast).
+
+### Priority 3: maintainability
+- [ ] Module registry to shrink `App.tsx` (Phase A, task A2).
+- [ ] Move remaining seed data out of store files into `data/`.
+- [ ] Interaction tests for create, approve and post flows.
+
+## 16. Decisions needed from the owner
+
+| # | Decision | Recommendation |
+| --- | --- | --- |
+| 1 | Backend approach | Dedicated TypeScript API with PostgreSQL (section 4.1) |
+| 2 | Database and hosting provider, and data region | Managed Postgres in a region that meets customer and PDPL requirements |
+| 3 | Authentication provider | Managed OIDC provider with MFA and SSO |
+| 4 | MVP scope and pilot customer | Waves 1–4 (Finance, P2P, O2C, Treasury) with one pilot customer |
+| 5 | Team size and budget | Section 12 team, or adjust the timeline |
+| 6 | Arabic and RTL timing | Groundwork in Phase A; full translation before the first customer go-live |
+| 7 | Branding | Provide an AFE vector logo; decide whether primary buttons stay brand indigo or follow each module's accent colour |
+| 8 | Demo site | Keep erp.artifysols.com as a public demo on seeded data, separate from customer environments |
+
+## 17. Conventions to keep
+
+- Per-module structure: `ModuleRunner` + `services/<module>Store.tsx` + `types/` + `components/<area>/` + `data/`.
+- Until the registry (A2) lands, wire new runners into all four route levels in `App.tsx`.
+- Every colour class has a light and a dark variant; check both themes before pushing.
+- Use `BrandLogo` and `BrandWatermark` for branding; never repeat a watermark artwork on one page.
+- Use `notify` and `confirmAction` from `Feedback.tsx` for user feedback.
+- Use `mockRandom` instead of `Math.random` in seed data.
+- Seed data stays fictional; never commit real customer, employee or financial data, or secrets.
+- Quality gate before every push: `npm run lint`, `npm test`, `npm run build`.
