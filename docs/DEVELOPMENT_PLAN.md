@@ -192,7 +192,7 @@ Built in Phase B, before any business module goes live.
 | A3 ✅ | Error boundaries | One per module runner, with a friendly fallback and error reporting hook | A thrown error in one view does not blank the app |
 | A4 ✅ (Finance pilot) | Data adapter seam | Add the `mock`/`http` adapter pattern (section 4.4) to two pilot stores (System Management, Finance) | Pilot stores read through the adapter with no UI change |
 | A5 ✅ (kit + pilots) | Shared form and table kit | react-hook-form + zod form components; one data-table component with sorting, filtering, pagination and virtualised rows | New and refactored screens use the kit |
-| A6 | Money and dates | Central formatting helpers; OMR with 3 decimals; fix screens that show OMR with 2 decimals | Lint rule or test catches raw `toFixed` on money |
+| A6 ✅ (money) | Money and dates | Central formatting helpers; OMR with 3 decimals; fix screens that show OMR with 2 decimals | Lint rule or test catches raw `toFixed` on money |
 | A7 ✅ (shell) | Arabic and RTL groundwork | i18n library, string extraction for the shell and navigation, `dir="rtl"` layout check | Shell and sidebar render correctly in Arabic |
 | A8 ✅ | Accessibility pass | Focus rings, keyboard navigation for tabs, menus and modals, contrast check in both themes | No critical issues in an automated axe scan of every module |
 | A9 ✅ | Performance budget | Split the largest chunks, measure bundle per module | Initial JS under an agreed budget; no build size warnings |
@@ -427,6 +427,7 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 - [x] Remove `any` from stores, module runners and shared types (246 → about 40 usages). Remaining: local form initial-state casts in some views and generic row handling in the BI report engine.
 - [x] Cross-check Financial Statements (16.10) against the seed ledger: the ledger did not balance and the balance sheet, P&L opex lines and cash flow were partly hardcoded. Fixed the seed, moved statement maths into `services/financialStatements.ts` with tests.
 - [x] Central money helper (`src/utils/money.ts`); OMR shown with 3 decimals in all local formatters, every explicit "OMR …" display and the whole Financial Accounting module.
+- [x] Guard test (`src/test/moneyFormatting.test.ts`) fails on raw `toFixed`/`toLocaleString` on any `*OMR` field; the last 12 were converted.
 - [ ] Convert the remaining unlabelled amount cells in other modules once each amount carries its currency (some modules hold AED/USD amounts).
 - [ ] Decide what to do with the partial localStorage persistence until the API exists: make it consistent across modules with a "reset demo data" action, or remove it.
 

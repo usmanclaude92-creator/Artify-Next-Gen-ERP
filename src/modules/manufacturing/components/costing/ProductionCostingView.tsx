@@ -21,7 +21,7 @@ import {
   CheckCircle2,
   AlertTriangle
 } from 'lucide-react';
-import { formatOMR } from '@/src/utils/money';
+import { formatOMR, formatAmount } from '@/src/utils/money';
 
 interface ProductionCostingViewProps {
   initialTab?: 'costing' | 'variance' | 'rollup';
@@ -152,10 +152,10 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                       Direct Raw Materials Cost
                     </td>
                     <td className="p-3 text-right font-mono">
-                      {costSummary.materialStandardCostOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {formatAmount(costSummary.materialStandardCostOMR)}
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">
-                      {costSummary.materialActualCostOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {formatAmount(costSummary.materialActualCostOMR)}
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">-200.00</td>
                     <td className="p-3 text-center">
@@ -171,10 +171,10 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                       Direct Touch Labor Cost
                     </td>
                     <td className="p-3 text-right font-mono">
-                      {costSummary.laborStandardCostOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {formatAmount(costSummary.laborStandardCostOMR)}
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">
-                      {costSummary.laborActualCostOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {formatAmount(costSummary.laborActualCostOMR)}
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">-160.00</td>
                     <td className="p-3 text-center">
@@ -190,10 +190,10 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                       Machine Run & Overhead Absorption
                     </td>
                     <td className="p-3 text-right font-mono">
-                      {costSummary.machineStandardCostOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {formatAmount(costSummary.machineStandardCostOMR)}
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">
-                      {costSummary.machineActualCostOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {formatAmount(costSummary.machineActualCostOMR)}
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">-120.00</td>
                     <td className="p-3 text-center">

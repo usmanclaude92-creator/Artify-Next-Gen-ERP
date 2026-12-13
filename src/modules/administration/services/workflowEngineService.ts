@@ -1,4 +1,5 @@
 import { mockRandom } from '@/src/utils/mockRandom';
+import { formatAmount } from '@/src/utils/money';
 // ============================================================================
 // Artify Financial Ecosystem (AFE) Enterprise Workflow Engine & Validation Service
 // Enforces Backend-Validated Approval Levels, Segregation of Duties (SoD),
@@ -426,7 +427,7 @@ export class WorkflowEngineService {
         return {
           isAuthorized: false,
           violationCode: 'DOA-LIMIT-EXCEEDED',
-          error: `Approval Threshold Exceeded: Approver "${approver.name}" has an authorization limit of ${approver.approvalLimitOMR.toLocaleString()} OMR, but request total is ${amount.toLocaleString()} OMR. Escalation to higher authority or active DoA proxy is required.`
+          error: `Approval Threshold Exceeded: Approver "${approver.name}" has an authorization limit of ${formatAmount(approver.approvalLimitOMR)} OMR, but request total is ${formatAmount(amount)} OMR. Escalation to higher authority or active DoA proxy is required.`
         };
       }
     }

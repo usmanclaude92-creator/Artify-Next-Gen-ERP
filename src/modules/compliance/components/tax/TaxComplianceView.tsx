@@ -28,7 +28,7 @@ import {
   X
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
-import { formatOMR } from '@/src/utils/money';
+import { formatOMR, formatAmount } from '@/src/utils/money';
 
 export const TaxComplianceView: React.FC = () => {
   const {
@@ -342,7 +342,7 @@ export const TaxComplianceView: React.FC = () => {
                           }`}
                         >
                           {rec.direction === 'OUTPUT_VAT' ? '+' : '-'} OMR{' '}
-                          {rec.vatAmountOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                          {formatAmount(rec.vatAmountOMR)}
                         </span>
                         <span className="text-[10px] text-slate-500 dark:text-slate-400 block capitalize">
                           {rec.direction.toLowerCase().replace('_', ' ')}
@@ -410,7 +410,7 @@ export const TaxComplianceView: React.FC = () => {
                       </td>
                       <td className="px-4 py-4 font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">
                         {sched.taxAdjustmentsOMR >= 0 ? '+' : ''} OMR{' '}
-                        {sched.taxAdjustmentsOMR.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {formatAmount(sched.taxAdjustmentsOMR)}
                       </td>
                       <td className="px-4 py-4 font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
                         {formatOMR(sched.taxableBasisOMR)}

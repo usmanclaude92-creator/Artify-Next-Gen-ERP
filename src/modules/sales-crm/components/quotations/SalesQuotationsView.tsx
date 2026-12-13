@@ -448,7 +448,7 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
                             {line.quantity} {(line.uom ?? line.unitOfMeasure)}
                           </td>
                           <td className="px-3 py-2.5 text-right font-medium">
-                            {(line.unitPriceOMR ?? line.listPriceOMR).toLocaleString()}
+                            {formatAmount(line.unitPriceOMR ?? line.listPriceOMR)}
                           </td>
                           <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 dark:text-white">
                             {formatAmount(line.lineTotalOMR)}

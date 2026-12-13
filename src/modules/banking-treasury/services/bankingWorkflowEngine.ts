@@ -14,6 +14,7 @@ import {
 } from '../types';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+import { formatAmount } from '@/src/utils/money';
 export const ENTERPRISE_BANKING_ACTORS: UserContext[] = [
   {
     id: 'usr-cfo',
@@ -330,7 +331,7 @@ export class BankingWorkflowEngine {
       return {
         isAuthorized: false,
         violationCode: 'DOA-LIMIT-EXCEEDED',
-        error: `Delegation of Authority Breach (DOA-BNK-01): Approver "${approver.name}" has an authorization ceiling of OMR ${approver.approvalLimitOMR.toLocaleString()}, which is insufficient for this transaction of OMR ${amountOMR.toLocaleString()}. Escalation to a higher authority tier is mandatory.`
+        error: `Delegation of Authority Breach (DOA-BNK-01): Approver "${approver.name}" has an authorization ceiling of OMR ${formatAmount(approver.approvalLimitOMR)}, which is insufficient for this transaction of OMR ${formatAmount(amountOMR)}. Escalation to a higher authority tier is mandatory.`
       };
     }
 
