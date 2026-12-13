@@ -19,7 +19,7 @@ npm test         # vitest run (jsdom + Testing Library)
 npm run clean    # rm -rf dist server.js
 ```
 
-Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `mockRandom.test.ts` covers the seeded RNG. The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing.
+Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `mockRandom.test.ts` covers the seeded RNG. The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, after a frozen `bun install`, on every push to `main` and every pull request.
 
 ## Architecture
 

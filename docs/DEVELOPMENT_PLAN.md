@@ -192,7 +192,7 @@ Built in Phase B, before any business module goes live.
 | A8 | Accessibility pass | Focus rings, keyboard navigation for tabs, menus and modals, contrast check in both themes | No critical issues in an automated axe scan of every module |
 | A9 | Performance budget | Split the largest chunks, measure bundle per module | Initial JS under an agreed budget; no build size warnings |
 | A10 | Test expansion | Playwright end-to-end for navigation and key flows; screenshot tests in both themes | Runs in CI on every pull request |
-| A11 | CI pipeline | GitHub Actions: lint, unit tests, build, Playwright; Vercel preview per pull request | `main` protected; merge needs green checks and a review |
+| A11 ✅ | CI pipeline | GitHub Actions: lint, unit tests, build, Playwright; Vercel preview per pull request | `main` protected; merge needs green checks and a review |
 | A12 | Backlog clean-up | Close the Priority 1 items in section 15 | Items checked off |
 
 ## 7. Phase B: platform foundation
