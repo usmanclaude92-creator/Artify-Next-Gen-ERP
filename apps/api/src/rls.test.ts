@@ -152,6 +152,43 @@ describe('missing context', () => {
   });
 });
 
+describe('request context does not leak between requests or pooled connections', () => {
+  const rows = (r: unknown) => (r as { rows: Record<string, string | null>[] }).rows;
+  const ctx = (db: typeof h.conn.db) => db.execute(sql`select current_user as u, nullif(current_setting('app.tenant_id', true), '') as t, nullif(current_setting('app.company_id', true), '') as c`);
+
+  it('restores the role and clears every setting once a request ends, even when it fails', async () => {
+    const before = rows(await ctx(h.conn.db))[0]!;
+    await withRls(h.conn.db, scopeOf({ tenantId: otherTenantId, userId: otherAdmin, isTenantAdmin: true, companyIds: [ids['OTH-01']!], companyId: ids['OTH-01'] }), async tx => {
+      expect(rows(await ctx(tx))[0]!.u).toBe('afe_app');
+    });
+    await withRls(h.conn.db, scopeOf({ userId: nasser, isTenantAdmin: true }), async () => {
+      throw new Error('handler failed');
+    }).catch(() => undefined);
+    for (let i = 0; i < 25; i++) {
+      const after = rows(await ctx(h.conn.db))[0]!;
+      expect(after).toEqual(before);
+      expect(after.u).not.toBe('afe_app');
+      expect(after.t).toBeNull();
+      expect(after.c).toBeNull();
+    }
+  });
+
+  it('keeps concurrent requests of different organisations apart', async () => {
+    const run = (tenantId: string, userId: string, isTenantAdmin: boolean) =>
+      withRls(h.conn.db, scopeOf({ tenantId, userId, isTenantAdmin }), async tx => {
+        await tx.execute(sql`select pg_sleep(0.01)`);
+        const seen = rows(await tx.execute(sql`select code from companies order by code`)).map(r => r.code);
+        return { tenantId, seen, t: rows(await ctx(tx))[0]!.t };
+      });
+    const results = await Promise.all(Array.from({ length: 40 }, (_, i) => (i % 2 ? run(otherTenantId, otherAdmin, true) : run(demoTenantId, nasser, true))));
+    for (const r of results) {
+      expect(r.t).toBe(r.tenantId);
+      if (r.tenantId === otherTenantId) expect(r.seen).toEqual(['OTH-01']);
+      else expect(r.seen).not.toContain('OTH-01');
+    }
+  });
+});
+
 describe('writes are isolated too', () => {
   const admin = () => scopeOf({ userId: nasser, isTenantAdmin: true });
   const member = () => scopeOf({ companyIds: [ids['HOLD-01']!], companyId: ids['HOLD-01'] });
