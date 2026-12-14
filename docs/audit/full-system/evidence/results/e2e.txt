@@ -1,0 +1,22 @@
+  ✓   5 [chromium] › e2e/flows.spec.ts:28:1 › module pop-ups are dialogs: focus moves in, Escape closes, focus returns (641ms)
+  ✓   7 [chromium] › e2e/navigation.spec.ts:24:1 › an unknown deep link falls back to the deepest valid page (307ms)
+  ✓   6 [chromium] › e2e/navigation.spec.ts:3:1 › sidebar navigation updates the URL and survives back, forward and reload (886ms)
+  ✓   9 [chromium] › e2e/preferences.spec.ts:3:1 › dark theme toggles and persists across reloads (425ms)
+  ✓  10 [chromium] › e2e/preferences.spec.ts:13:1 › Arabic switches the shell to right to left and back (558ms)
+  ✓  11 [chromium] › e2e/preferences.spec.ts:32:1 › Reset demo data clears saved module state but keeps theme and language (459ms)
+  -  12 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › dashboard (light)
+  -  13 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › ai-command (light)
+  -  14 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › finance (light)
+  -  15 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › hr (light)
+  -  16 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › system-management (light)
+  -  17 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › dashboard (dark)
+  -  18 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › ai-command (dark)
+  -  19 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › finance (dark)
+  -  20 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › hr (dark)
+  -  21 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › system-management (dark)
+  -  22 [chromium] › e2e/screenshots.spec.ts:43:3 › visual baselines › dashboard in Arabic (right to left)
+  -  23 [chromium] › e2e/screenshots.spec.ts:53:3 › visual baselines › dashboard on a phone
+  ✓   8 [chromium] › e2e/navigation.spec.ts:31:1 › every module opens without a page error (10.1s)
+
+  12 skipped
+  11 passed (27.6s)

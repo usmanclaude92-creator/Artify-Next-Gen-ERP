@@ -1,0 +1,910 @@
+{
+ "total": 795,
+ "ok": 795,
+ "failedLoad": 0,
+ "pageErrorRoutes": 0,
+ "errorBoundaryRoutes": 3,
+ "consoleErrorRoutes": 3,
+ "wrongPath": 0,
+ "placeholderMarker": 1,
+ "byLevel": {
+  "1": {
+   "count": 17,
+   "rendered": 17,
+   "substantive": 9,
+   "sameAsParent90": 0,
+   "variant50to90": 0,
+   "distinct": 0,
+   "sameAsArea90": 0
+  },
+  "2": {
+   "count": 124,
+   "rendered": 124,
+   "substantive": 57,
+   "sameAsParent90": 0,
+   "variant50to90": 0,
+   "distinct": 0,
+   "sameAsArea90": 0
+  },
+  "3": {
+   "count": 129,
+   "rendered": 129,
+   "substantive": 62,
+   "sameAsParent90": 115,
+   "variant50to90": 8,
+   "distinct": 6,
+   "sameAsArea90": 0
+  },
+  "4": {
+   "count": 525,
+   "rendered": 525,
+   "substantive": 234,
+   "sameAsParent90": 416,
+   "variant50to90": 16,
+   "distinct": 93,
+   "sameAsArea90": 390
+  }
+ },
+ "byModule": {
+  "system-management": {
+   "L2": 10,
+   "L2substantive": 8,
+   "L3": 15,
+   "L3distinctFromArea": 14,
+   "L4": 70,
+   "L4distinctFromParent": 43,
+   "L4sameAsParent": 27,
+   "L4withForm": 1,
+   "L4withTable": 42,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "business-intelligence": {
+   "L2": 7,
+   "L2substantive": 5,
+   "L3": 7,
+   "L3distinctFromArea": 0,
+   "L4": 29,
+   "L4distinctFromParent": 21,
+   "L4sameAsParent": 8,
+   "L4withForm": 0,
+   "L4withTable": 22,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "administration": {
+   "L2": 8,
+   "L2substantive": 4,
+   "L3": 8,
+   "L3distinctFromArea": 0,
+   "L4": 32,
+   "L4distinctFromParent": 16,
+   "L4sameAsParent": 16,
+   "L4withForm": 0,
+   "L4withTable": 23,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "banking-treasury": {
+   "L2": 7,
+   "L2substantive": 4,
+   "L3": 7,
+   "L3distinctFromArea": 0,
+   "L4": 29,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 29,
+   "L4withForm": 0,
+   "L4withTable": 17,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "procurement": {
+   "L2": 9,
+   "L2substantive": 4,
+   "L3": 9,
+   "L3distinctFromArea": 0,
+   "L4": 30,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 30,
+   "L4withForm": 0,
+   "L4withTable": 24,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "sales-crm": {
+   "L2": 8,
+   "L2substantive": 4,
+   "L3": 8,
+   "L3distinctFromArea": 0,
+   "L4": 32,
+   "L4distinctFromParent": 7,
+   "L4sameAsParent": 25,
+   "L4withForm": 0,
+   "L4withTable": 16,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "inventory": {
+   "L2": 7,
+   "L2substantive": 4,
+   "L3": 7,
+   "L3distinctFromArea": 0,
+   "L4": 28,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 28,
+   "L4withForm": 0,
+   "L4withTable": 20,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "manufacturing": {
+   "L2": 6,
+   "L2substantive": 1,
+   "L3": 6,
+   "L3distinctFromArea": 0,
+   "L4": 24,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 24,
+   "L4withForm": 0,
+   "L4withTable": 12,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "hr": {
+   "L2": 7,
+   "L2substantive": 0,
+   "L3": 7,
+   "L3distinctFromArea": 0,
+   "L4": 29,
+   "L4distinctFromParent": 22,
+   "L4sameAsParent": 7,
+   "L4withForm": 0,
+   "L4withTable": 2,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 3
+  },
+  "projects": {
+   "L2": 6,
+   "L2substantive": 3,
+   "L3": 6,
+   "L3distinctFromArea": 0,
+   "L4": 25,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 25,
+   "L4withForm": 0,
+   "L4withTable": 12,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "budgeting": {
+   "L2": 5,
+   "L2substantive": 4,
+   "L3": 5,
+   "L3distinctFromArea": 0,
+   "L4": 19,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 19,
+   "L4withForm": 0,
+   "L4withTable": 15,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "scm": {
+   "L2": 6,
+   "L2substantive": 2,
+   "L3": 6,
+   "L3distinctFromArea": 0,
+   "L4": 21,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 21,
+   "L4withForm": 0,
+   "L4withTable": 7,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "assets": {
+   "L2": 6,
+   "L2substantive": 3,
+   "L3": 6,
+   "L3distinctFromArea": 0,
+   "L4": 25,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 25,
+   "L4withForm": 0,
+   "L4withTable": 13,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "quality": {
+   "L2": 6,
+   "L2substantive": 0,
+   "L3": 6,
+   "L3distinctFromArea": 0,
+   "L4": 22,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 22,
+   "L4withForm": 0,
+   "L4withTable": 0,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "construction": {
+   "L2": 8,
+   "L2substantive": 2,
+   "L3": 8,
+   "L3distinctFromArea": 0,
+   "L4": 32,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 32,
+   "L4withForm": 0,
+   "L4withTable": 8,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "financial-accounting": {
+   "L2": 10,
+   "L2substantive": 4,
+   "L3": 10,
+   "L3distinctFromArea": 0,
+   "L4": 46,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 46,
+   "L4withForm": 0,
+   "L4withTable": 18,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  },
+  "compliance-risk-audit": {
+   "L2": 8,
+   "L2substantive": 5,
+   "L3": 8,
+   "L3distinctFromArea": 0,
+   "L4": 32,
+   "L4distinctFromParent": 0,
+   "L4sameAsParent": 32,
+   "L4withForm": 0,
+   "L4withTable": 19,
+   "pageErrors": 0,
+   "loadFailed": 0,
+   "errorBoundary": 0
+  }
+ },
+ "l2Shared": [
+  {
+   "mod": "company-organization-setup",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "user-access-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "workflow-approval-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "fin-period-controls",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "master-data-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "notifications-alerts",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "audit-trail-monitoring",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "integration-api-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "backup-recovery",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "security-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "management-dashboards",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "kpi-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "financial-reporting",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "operational-reporting",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "management-analysis",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "variance-aging-analysis",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "report-builder",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "office-admin",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "correspondence-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "document-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "internal-requests",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "task-activity-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "meeting-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "travel-transport-admin",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "general-business-services",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "bank-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "cash-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "payment-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "receipt-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "bank-reconciliation",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "petty-cash",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "treasury-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "purchase-planning",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "purchase-requisition",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "rfq-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "supplier-quotation",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "purchase-orders",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "purchasing-receipts",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "purchase-invoice",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "purchase-returns",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "supplier-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "lead-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "customer-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "opportunity-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "sales-activities",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "sales-quotations",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "sales-orders",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "delivery-billing",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "customer-service",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "item-master",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "warehouse-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "stock-transactions",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "stock-returns",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "inventory-control",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "traceability",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "inventory-valuation-rep",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "product-bom-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "production-planning",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "production-orders",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "work-centers",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "production-output",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "production-costing",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "employee-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "recruitment",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "employee-onboarding",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "attendance-leave",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "employee-benefits",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "perf-development",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "employee-lifecycle",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "project-setup",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "project-planning",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "project-costing",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "project-procurement",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "project-billing",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "project-performance",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "budget-structure",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "operating-budget",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "capital-cash-budget",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "budget-control",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "forecasting-analysis",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "demand-planning",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "supply-planning",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "material-planning-scm",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "logistics-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "import-export",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "distribution",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "asset-master",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "asset-acquisition",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "asset-assignment-transfer",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "asset-valuation",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "asset-maintenance",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "asset-disposal-verification",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "quality-standards",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "quality-planning",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "inspection-testing",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "non-conformance",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "corrective-preventive-actions",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "quality-audit-reporting",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "contract-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "boq-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "site-work-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "progress-billing-const",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "contract-fin-mgmt",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "bonds-guarantees",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "variations-claims",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "contract-closeout",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "general-ledger",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "accounts-payable",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "accounts-receivable",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "cash-bank-accounting",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "fixed-assets-accounting",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "period-end-accounting",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "cost-accounting",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "tax-vat-accounting",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "intercompany-fx",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "financial-statements",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "regulatory-compliance",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "tax-compliance",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "internal-controls",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "risk-management",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "internal-audit",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "external-audit",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "corrective-actions-audit",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  },
+  {
+   "mod": "fraud-compliance-monitoring",
+   "areas": 1,
+   "duplicateOfEarlierArea": 0
+  }
+ ]
+}

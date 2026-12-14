@@ -1,0 +1,40 @@
+protobufjs@7.6.5
+  @google/genai > protobufjs
+  moderate: protobufjs: Unbounded recursion in Any.fromObject conversion (<=7.6.5) - https://github.com/advisories/GHSA-vr58-973w-rrxh
+  low: protobufjs: Malformed protobuf input can be decoded across field and message boundaries (<=7.6.5) - https://github.com/advisories/GHSA-85hq-9rm8-3w8q
+
+source-map-js@1.2.1
+  @tailwindcss/vite > @tailwindcss/node > source-map-js
+  jsdom > @csstools/css-syntax-patches-for-csstree > css-tree > source-map-js
+  autoprefixer > postcss > source-map-js
+  vite > postcss > source-map-js
+  high: source-map-js allows event-loop denial of service through indexed source-map section offsets (>=1.0.0 <1.2.2) - https://github.com/advisories/GHSA-68fv-2mgg-jv7q
+
+tinypool@1.1.1
+  vitest > tinypool
+  critical: Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution (<=2.1.0) - https://github.com/advisories/GHSA-5gmw-xhrv-c9v3
+  critical: Tinypool: Prototype Pollution Gadget to RCE in run() options (<2.1.2) - https://github.com/advisories/GHSA-85c8-ppgw-ccpr
+
+vite@6.4.3
+  (direct dependency)
+  @tailwindcss/vite > vite
+  @vitejs/plugin-react > vite
+  vitest > vite-node > vite
+  low: Vite: Cross origin script execution through Vite custom middleware (<=6.4.3) - https://github.com/advisories/GHSA-9jrq-w75r-8gcw
+  moderate: Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine (<=6.4.3) - https://github.com/advisories/GHSA-rq7h-c2jc-7f22
+  moderate: launch-editor: escapeCmdArgs() omits % escaping on Windows (<=6.4.3) - https://github.com/advisories/GHSA-698v-4r3x-3vcv
+  moderate: launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors (<=6.4.3) - https://github.com/advisories/GHSA-r825-w8mm-5pxw
+  high: launch-editor: `fs.existsSync()` existence check can be bypassed on Windows (<=6.4.3) - https://github.com/advisories/GHSA-587h-7wmj-h5pm
+
+vitest@3.2.7
+  (direct dependency)
+  moderate: Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock (>=2.1.0 <4.1.11) - https://github.com/advisories/GHSA-82fw-gwwq-j7x9
+
+ws@8.21.3
+  @google/genai > ws
+  high: ws: Memory exhaustion DoS via unbounded automatic pong responses (>=8.0.0 <8.23.0) - https://github.com/advisories/GHSA-37g9-w4hg-h9qr
+
+15 vulnerabilities (2 critical, 3 high, 8 moderate, 2 low)
+
+  bun audit fix           upgrade the vulnerable packages within their ranges
+  bun audit fix --latest  also cross major versions
