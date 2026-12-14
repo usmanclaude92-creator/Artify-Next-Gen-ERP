@@ -36,7 +36,7 @@ export const auditRoutes = (db: Database) => [
     auth: 'user',
     query,
     success: { status: 200, schema: z.object({ data: z.array(entryDto), page: pageInfo }) },
-    handler: async ({ session, query: q }) => {
+    handler: async ({ session, query: q, db }) => {
       let scopeCompany = q.companyId;
       if (!session.user.isTenantAdmin) {
         requirePermission(session, 'ADMIN', { code: 'audit_access_denied', message: 'Reading the audit trail needs admin rights in the active company' });

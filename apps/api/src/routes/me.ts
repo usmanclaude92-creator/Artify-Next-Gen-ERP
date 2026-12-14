@@ -23,7 +23,7 @@ export const meRoute = (db: Database) =>
         session: z.object({ mfa: z.boolean(), expiresAt: z.iso.datetime() })
       })
     },
-    handler: async ({ session }) => {
+    handler: async ({ session, db }) => {
       const ids = session.memberships.map(m => m.companyId);
       const rows = session.user.isTenantAdmin
         ? await db.select().from(companies).where(eq(companies.tenantId, session.tenantId)).orderBy(companies.code)
