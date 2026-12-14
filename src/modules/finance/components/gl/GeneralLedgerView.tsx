@@ -5,6 +5,8 @@
 
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
+import { currentPostingPeriod, describeRefusal, postingDateFor } from '../../services/financeValidation';
+import { confirmAction, notify } from '@/src/components/common/Feedback';
 import { ChartOfAccount, JournalEntry, JournalLine } from '../../types/financeTypes';
 import {
   BookOpen,
@@ -37,8 +39,10 @@ export const GeneralLedgerView: React.FC = () => {
     chartOfAccounts,
     journalEntries,
     recurringJournals,
+    fiscalPeriods,
     addJournalEntry,
-    postJournalEntry
+    postJournalEntry,
+    reverseJournalEntry
   } = useFinanceStore();
 
   const [activeTab, setActiveTab] = useState<'coa' | 'journals' | 'recurring' | 'gl-inquiry'>('journals');
@@ -89,10 +93,18 @@ export const GeneralLedgerView: React.FC = () => {
       };
     });
 
-    addJournalEntry({
-      voucherDate: new Date().toISOString().slice(0, 10),
-      postingDate: new Date().toISOString().slice(0, 10),
-      period: '2026-03',
+    // Post into the current open period (the earliest period still open in the general ledger).
+    const period = currentPostingPeriod(fiscalPeriods);
+    if (!period) {
+      notify('Not posted: there is no open fiscal period', 'error');
+      return;
+    }
+    const postingDate = postingDateFor(period);
+
+    const result = addJournalEntry({
+      voucherDate: postingDate,
+      postingDate,
+      period: period.periodCode,
       voucherType,
       reference: reference || `REF-${Date.now().toString().slice(-4)}`,
       narration,
@@ -105,10 +117,26 @@ export const GeneralLedgerView: React.FC = () => {
       postedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
       lines: jvLines
     });
+    if (result.ok === false) {
+      notify(describeRefusal(result.errors), 'error');
+      return; // keep the form open so the entry can be corrected
+    }
 
     setShowCreateModal(false);
     setNarration('');
     setReference('');
+  };
+
+  const handlePost = (id: string) => {
+    const result = postJournalEntry(id);
+    if (result.ok === false) notify(describeRefusal(result.errors), 'error');
+  };
+
+  const handleReverse = async (id: string, voucherNumber: string) => {
+    if (!(await confirmAction(`Reverse ${voucherNumber}? An equal and opposite voucher is posted in the current open period; the original is kept.`))) return;
+    const result = reverseJournalEntry(id, 'manual reversal');
+    if (result.ok === false) notify(describeRefusal(result.errors).replace('Not posted', 'Not reversed'), 'error');
+    else notify(`${voucherNumber} reversed by ${result.entry.voucherNumber}`);
   };
 
   // Filtered COA
@@ -267,9 +295,27 @@ export const GeneralLedgerView: React.FC = () => {
                     >
                       {jv.status}
                     </span>
+                    {jv.reversedBy && (
+                      <span className="text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                        Reversed
+                      </span>
+                    )}
+                    {jv.reversalOf && (
+                      <span className="text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                        Reversal
+                      </span>
+                    )}
+                    {jv.status === 'POSTED' && !jv.reversedBy && !jv.reversalOf && (
+                      <button
+                        onClick={() => handleReverse(jv.id, jv.voucherNumber)}
+                        className="px-3 py-1 text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl cursor-pointer"
+                      >
+                        Reverse
+                      </button>
+                    )}
                     {jv.status !== 'POSTED' && (
                       <button
-                        onClick={() => postJournalEntry(jv.id)}
+                        onClick={() => handlePost(jv.id)}
                         className="px-3 py-1 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow cursor-pointer"
                       >
                         Post to GL

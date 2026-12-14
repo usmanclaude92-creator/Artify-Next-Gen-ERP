@@ -3,9 +3,18 @@
 // Master Store, Context Provider & Business Logic
 // ==========================================
 
-import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect, useRef } from 'react';
 import { getFinanceRepository, FINANCE_SEED, EMPTY_FINANCE_SNAPSHOT } from './financeRepository';
 import type { DataSourceKind } from '@/src/services/dataSource';
+import {
+  POSTABLE_STATUSES,
+  currentPostingPeriod,
+  postingDateFor,
+  prepareJournalEntry,
+  type PostingContext,
+  type PostingResult
+} from './financeValidation';
+import { applyLinesToChart, buildReversalEntry } from './financeLedger';
 import {
   ChartOfAccount,
   JournalEntry,
@@ -55,21 +64,24 @@ interface FinanceContextType {
   financialRatios: FinancialRatio[];
   
   // Actions
-  addJournalEntry: (entry: Omit<JournalEntry, 'id' | 'voucherNumber'>) => void;
-  postJournalEntry: (id: string) => void;
+  /** Validates the voucher (balanced, open period, valid accounts, derived base amounts) and stores it; returns why it was refused otherwise. */
+  addJournalEntry: (entry: Omit<JournalEntry, 'id' | 'voucherNumber'>) => PostingResult;
+  postJournalEntry: (id: string) => PostingResult;
+  /** Posts an equal and opposite voucher in the current open period and links the two; the original is never edited. */
+  reverseJournalEntry: (id: string, reason?: string) => PostingResult;
   addSupplierInvoice: (invoice: Omit<SupplierInvoice, 'id' | 'systemRef'>) => void;
   approveSupplierInvoice: (id: string) => void;
-  postSupplierInvoiceToGL: (id: string) => void;
+  postSupplierInvoiceToGL: (id: string) => PostingResult;
   addCustomerInvoice: (invoice: Omit<CustomerInvoice, 'id'>) => void;
   addCustomerReceipt: (receipt: Omit<CustomerReceipt, 'id' | 'receiptNumber'>) => void;
-  runDepreciationPosting: () => void;
+  runDepreciationPosting: () => PostingResult;
   lockFiscalPeriod: (periodId: string, subledger: 'gl' | 'ap' | 'ar' | 'all', lockType: 'SOFT_CLOSED' | 'HARD_CLOSED' | 'OPEN') => void;
   executeCostAllocation: (cycleId: string) => void;
   reconcileBankTransaction: (transactionId: string) => void;
   reconcileIntercompanyTransaction: (id: string) => void;
   eliminateIntercompanyTransaction: (id: string) => void;
   updateCurrencyRate: (currencyCode: string, exchangeRateToBase: number) => void;
-  triggerYearEndClosing: (fiscalYear: string) => void;
+  triggerYearEndClosing: (fiscalYear: string) => PostingResult;
 }
 
 const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
@@ -137,67 +149,65 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [repository]);
 
   // Actions
-  const addJournalEntry = (entry: Omit<JournalEntry, 'id' | 'voucherNumber'>) => {
-    const id = `jv-${Date.now()}`;
-    const voucherNumber = `JV-2026-${String(journalEntries.length + 45).padStart(4, '0')}`;
-    const newEntry: JournalEntry = {
-      ...entry,
-      id,
-      voucherNumber
-    };
-    setJournalEntries(prev => [newEntry, ...prev]);
+  const idSequence = useRef(0);
+  const nextId = (prefix: string) => `${prefix}-${Date.now()}-${++idSequence.current}`;
+  const nextVoucherNumber = () => `JV-2026-${String(journalEntries.length + 45).padStart(4, '0')}`;
+  const postingContext = (): PostingContext => ({
+    accounts: chartOfAccounts,
+    periods: fiscalPeriods,
+    rates: currencyRates,
+    baseCurrency: currency
+  });
+  const refuse = (...errors: string[]): PostingResult => ({ ok: false, errors });
 
-    // If posted, update COA balances
-    if (newEntry.status === 'POSTED') {
-      updateCoaBalancesFromLines(newEntry.lines);
-    }
+  const addJournalEntry = (entry: Omit<JournalEntry, 'id' | 'voucherNumber'>): PostingResult => {
+    const prepared = prepareJournalEntry(entry, postingContext(), { post: entry.status === 'POSTED' });
+    if (prepared.ok === false) return prepared;
+    const newEntry: JournalEntry = { ...prepared.entry, id: nextId('jv'), voucherNumber: nextVoucherNumber() };
+    setJournalEntries(prev => [newEntry, ...prev]);
+    // The ledger is updated once, here, never inside a state updater (StrictMode runs updaters twice).
+    if (newEntry.status === 'POSTED') updateCoaBalancesFromLines(newEntry.lines);
+    return { ok: true, entry: newEntry };
   };
 
-  const postJournalEntry = (id: string) => {
-    // Read the voucher from current state and update the ledger once, outside the state updater:
-    // React runs updaters twice in StrictMode, which would post the lines twice.
+  const postJournalEntry = (id: string): PostingResult => {
     const entry = journalEntries.find(jv => jv.id === id);
-    if (!entry || entry.status === 'POSTED') return;
-    updateCoaBalancesFromLines(entry.lines);
-    setJournalEntries(prev => prev.map(jv =>
-      jv.id === id
-        ? {
-            ...jv,
-            status: 'POSTED',
-            postedBy: 'Salim Al-Harthy (CFO)',
-            postedAt: new Date().toISOString().replace('T', ' ').slice(0, 16)
-          }
-        : jv
-    ));
+    if (!entry) return refuse('Voucher not found');
+    if (entry.status === 'POSTED') return refuse(`${entry.voucherNumber} is already posted`);
+    if (!POSTABLE_STATUSES.includes(entry.status)) {
+      return refuse(`${entry.voucherNumber} is ${entry.status.toLowerCase()} and cannot be posted`);
+    }
+    const prepared = prepareJournalEntry({ ...entry, status: 'POSTED' as const }, postingContext(), { post: true });
+    if (prepared.ok === false) return prepared;
+    const posted: JournalEntry = {
+      ...prepared.entry,
+      postedBy: 'Salim Al-Harthy (CFO)',
+      postedAt: new Date().toISOString().replace('T', ' ').slice(0, 16)
+    };
+    updateCoaBalancesFromLines(posted.lines);
+    setJournalEntries(prev => prev.map(jv => (jv.id === id ? posted : jv)));
+    return { ok: true, entry: posted };
+  };
+
+  const reverseJournalEntry = (id: string, reason?: string): PostingResult => {
+    const original = journalEntries.find(jv => jv.id === id);
+    if (!original) return refuse('Voucher not found');
+    if (original.status !== 'POSTED') return refuse(`${original.voucherNumber} is not posted; only posted vouchers can be reversed`);
+    if (original.reversedBy) return refuse(`${original.voucherNumber} has already been reversed`);
+    if (original.reversalOf) return refuse(`${original.voucherNumber} is itself a reversal and cannot be reversed again`);
+    const period = currentPostingPeriod(fiscalPeriods);
+    if (!period) return refuse('There is no open fiscal period to post the reversal to');
+    const reversal = buildReversalEntry(original, { period: period.periodCode, date: postingDateFor(period), reason });
+    const prepared = prepareJournalEntry(reversal, postingContext(), { post: true });
+    if (prepared.ok === false) return prepared;
+    const stored: JournalEntry = { ...prepared.entry, id: nextId('jv'), voucherNumber: nextVoucherNumber() };
+    updateCoaBalancesFromLines(stored.lines);
+    setJournalEntries(prev => [stored, ...prev.map(jv => (jv.id === id ? { ...jv, reversedBy: stored.id } : jv))]);
+    return { ok: true, entry: stored };
   };
 
   const updateCoaBalancesFromLines = (lines: JournalEntry['lines']) => {
-    setChartOfAccounts(prev => prev.map(account => {
-      let debitDelta = 0;
-      let creditDelta = 0;
-      lines.forEach(l => {
-        if (l.accountCode === account.code || l.accountId === account.id) {
-          debitDelta += l.baseDebit;
-          creditDelta += l.baseCredit;
-        }
-      });
-      if (debitDelta === 0 && creditDelta === 0) return account;
-
-      const newDebit = account.currentDebit + debitDelta;
-      const newCredit = account.currentCredit + creditDelta;
-      let closing = account.openingBalance;
-      if (account.accountClass === 'ASSET' || account.accountClass === 'EXPENSE') {
-        closing = account.openingBalance + newDebit - newCredit;
-      } else {
-        closing = account.openingBalance + newCredit - newDebit;
-      }
-      return {
-        ...account,
-        currentDebit: newDebit,
-        currentCredit: newCredit,
-        closingBalance: closing
-      };
-    }));
+    setChartOfAccounts(prev => applyLinesToChart(prev, lines));
   };
 
   const addSupplierInvoice = (invoice: Omit<SupplierInvoice, 'id' | 'systemRef'>) => {
@@ -224,61 +234,32 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }));
   };
 
-  const postSupplierInvoiceToGL = (id: string) => {
+  const postSupplierInvoiceToGL = (id: string): PostingResult => {
     const inv = supplierInvoices.find(i => i.id === id);
-    if (!inv || inv.status === 'POSTED') return;
+    if (!inv) return refuse('Supplier invoice not found');
+    if (inv.status === 'POSTED') return refuse(`${inv.invoiceNumber} is already posted`);
+    const period = currentPostingPeriod(fiscalPeriods);
+    if (!period) return refuse('There is no open fiscal period to post to');
+    const date = postingDateFor(period);
 
-    // Create corresponding GL Voucher
-    const jvLines = [
-      {
-        id: `jl-${Date.now()}-1`,
-        accountId: 'coa-5010',
-        accountCode: '5010',
-        accountName: 'Direct Material Purchases',
-        debit: inv.subTotal,
-        credit: 0,
-        currency: inv.currency,
-        exchangeRate: 1.0,
-        baseDebit: inv.subTotal,
-        baseCredit: 0,
-        description: `AP Bill: ${inv.invoiceNumber} — ${inv.vendorName}`
-      },
-      {
-        id: `jl-${Date.now()}-2`,
-        accountId: 'coa-1050',
-        accountCode: '1050',
-        accountName: 'Input VAT Recoverable (5%)',
-        debit: inv.vatAmount,
-        credit: 0,
-        currency: inv.currency,
-        exchangeRate: 1.0,
-        baseDebit: inv.vatAmount,
-        baseCredit: 0,
-        description: `5% Input VAT on ${inv.invoiceNumber}`
-      },
-      {
-        id: `jl-${Date.now()}-3`,
-        accountId: 'coa-2010',
-        accountCode: '2010',
-        accountName: 'Trade Accounts Payable',
-        debit: 0,
-        credit: inv.grandTotal,
-        currency: inv.currency,
-        exchangeRate: 1.0,
-        baseDebit: 0,
-        baseCredit: inv.grandTotal,
-        description: `Payable to ${inv.vendorName}`
-      }
-    ];
-
-    const jvId = `jv-${Date.now()}`;
-    const voucherNumber = `JV-2026-${String(journalEntries.length + 45).padStart(4, '0')}`;
-    const newJv: JournalEntry = {
-      id: jvId,
-      voucherNumber,
-      voucherDate: new Date().toISOString().slice(0, 10),
-      postingDate: new Date().toISOString().slice(0, 10),
-      period: '2026-03',
+    // Base amounts are derived by the validation from each line's rate (the rate table for foreign currencies).
+    const line = (n: number, code: string, name: string, debit: number, credit: number, description: string) => ({
+      id: `jl-${Date.now()}-${n}`,
+      accountId: `coa-${code}`,
+      accountCode: code,
+      accountName: name,
+      debit,
+      credit,
+      currency: inv.currency,
+      exchangeRate: 1.0,
+      baseDebit: debit,
+      baseCredit: credit,
+      description
+    });
+    const posted = addJournalEntry({
+      voucherDate: date,
+      postingDate: date,
+      period: period.periodCode,
       voucherType: 'AP_INVOICE',
       reference: inv.invoiceNumber,
       narration: `Automated AP posting for Vendor Invoice ${inv.invoiceNumber} (${inv.vendorName})`,
@@ -289,22 +270,16 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       createdBy: 'Nasser Al-Kindi (AP Accountant)',
       postedBy: 'SYSTEM_AP_ENGINE',
       postedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
-      lines: jvLines
-    };
+      lines: [
+        line(1, '5010', 'Direct Material Purchases', inv.subTotal, 0, `AP Bill: ${inv.invoiceNumber} — ${inv.vendorName}`),
+        line(2, '1050', 'Input VAT Recoverable (5%)', inv.vatAmount, 0, `5% Input VAT on ${inv.invoiceNumber}`),
+        line(3, '2010', 'Trade Accounts Payable', 0, inv.grandTotal, `Payable to ${inv.vendorName}`)
+      ]
+    });
+    if (posted.ok === false) return posted;
 
-    setJournalEntries(prev => [newJv, ...prev]);
-    updateCoaBalancesFromLines(jvLines);
-
-    setSupplierInvoices(prev => prev.map(i => {
-      if (i.id === id) {
-        return {
-          ...i,
-          status: 'POSTED',
-          glVoucherId: jvId
-        };
-      }
-      return i;
-    }));
+    setSupplierInvoices(prev => prev.map(i => (i.id === id ? { ...i, status: 'POSTED', glVoucherId: posted.entry.id } : i)));
+    return posted;
   };
 
   const addCustomerInvoice = (invoice: Omit<CustomerInvoice, 'id'>) => {
@@ -344,13 +319,16 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   };
 
-  const runDepreciationPosting = () => {
+  const runDepreciationPosting = (): PostingResult => {
     let totalDeprExpense = 0;
     fixedAssets.forEach(fa => {
       if (fa.status === 'ACTIVE') {
         totalDeprExpense += fa.monthlyDepreciationRate;
       }
     });
+    const period = currentPostingPeriod(fiscalPeriods);
+    if (!period) return refuse('There is no open fiscal period to post to');
+    const date = postingDateFor(period);
 
     const lines = [
       {
@@ -381,12 +359,12 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     ];
 
-    addJournalEntry({
-      voucherDate: new Date().toISOString().slice(0, 10),
-      postingDate: new Date().toISOString().slice(0, 10),
-      period: '2026-03',
+    const posted = addJournalEntry({
+      voucherDate: date,
+      postingDate: date,
+      period: period.periodCode,
       voucherType: 'DEPRECIATION',
-      reference: 'DEPR-RUN-MAR2026',
+      reference: `DEPR-RUN-${period.periodCode}`,
       narration: 'Automated monthly fixed asset depreciation posting per IAS 16 standard.',
       currency: 'OMR',
       totalDebit: totalDeprExpense,
@@ -397,8 +375,9 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       postedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
       lines
     });
+    // The asset register is only updated when the ledger accepted the voucher.
+    if (posted.ok === false) return posted;
 
-    // Update assets accumulated depreciation
     setFixedAssets(prev => prev.map(fa => {
       if (fa.status === 'ACTIVE') {
         const newAccum = fa.accumulatedDepreciation + fa.monthlyDepreciationRate;
@@ -410,6 +389,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
       return fa;
     }));
+    return posted;
   };
 
   const lockFiscalPeriod = (periodId: string, subledger: 'gl' | 'ap' | 'ar' | 'all', lockType: 'SOFT_CLOSED' | 'HARD_CLOSED' | 'OPEN') => {
@@ -474,17 +454,40 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     ));
   };
 
-  const triggerYearEndClosing = (fiscalYear: string) => {
-    // Calculate Net Profit to roll to Retained Earnings
-    let totalRev = 0;
-    let totalExp = 0;
-    chartOfAccounts.forEach(acc => {
-      if (acc.accountClass === 'REVENUE') totalRev += acc.closingBalance;
-      if (acc.accountClass === 'EXPENSE') totalExp += acc.closingBalance;
-    });
+  const triggerYearEndClosing = (fiscalYear: string): PostingResult => {
+    // Close every revenue and expense posting (leaf) account to zero and move the net result to Retained Earnings (3020).
+    // Header and control accounts are skipped: they only hold roll-ups of their children.
+    const isLeaf = (code: string) => !chartOfAccounts.some(a => a.parentCode === code);
+    const revenue = chartOfAccounts.filter(a => a.accountClass === 'REVENUE' && isLeaf(a.code) && a.closingBalance !== 0);
+    const expense = chartOfAccounts.filter(a => a.accountClass === 'EXPENSE' && isLeaf(a.code) && a.closingBalance !== 0);
+    const totalRev = revenue.reduce((sum, a) => sum + a.closingBalance, 0);
+    const totalExp = expense.reduce((sum, a) => sum + a.closingBalance, 0);
     const netIncome = totalRev - totalExp;
 
-    addJournalEntry({
+    const line = (n: number, a: { id: string; code: string; name: string }, debit: number, credit: number, description: string) => ({
+      id: `jl-ye-${n}`,
+      accountId: a.id,
+      accountCode: a.code,
+      accountName: a.name,
+      debit,
+      credit,
+      currency: 'OMR',
+      exchangeRate: 1.0,
+      baseDebit: debit,
+      baseCredit: credit,
+      description
+    });
+    const lines = [
+      ...revenue.map((a, i) => line(i + 1, a, a.closingBalance, 0, `Close ${a.name}`)),
+      ...expense.map((a, i) => line(revenue.length + i + 1, a, 0, a.closingBalance, `Close ${a.name}`)),
+      ...(netIncome > 0
+        ? [line(900, { id: 'coa-3020', code: '3020', name: 'Retained Earnings (Brought Forward)' }, 0, netIncome, `Net Profit rollover for FY${fiscalYear}`)]
+        : netIncome < 0
+          ? [line(900, { id: 'coa-3020', code: '3020', name: 'Retained Earnings (Brought Forward)' }, -netIncome, 0, `Net Loss rollover for FY${fiscalYear}`)]
+          : [])
+    ];
+
+    return addJournalEntry({
       voucherDate: `${fiscalYear}-12-31`,
       postingDate: `${fiscalYear}-12-31`,
       period: `${fiscalYear}-12`,
@@ -492,17 +495,13 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       reference: `YEAR-END-CLOSE-${fiscalYear}`,
       narration: `Fiscal Year ${fiscalYear} closing entry: Zeroing P&L accounts and transferring Net Income to Retained Earnings (Account 3020).`,
       currency: 'OMR',
-      totalDebit: netIncome,
-      totalCredit: netIncome,
+      totalDebit: totalRev,
+      totalCredit: totalRev,
       status: 'POSTED',
       createdBy: 'Salim Al-Harthy (CFO)',
       postedBy: 'SYSTEM_CLOSING_ENGINE',
       postedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
-      lines: [
-        { id: `jl-ye-1`, accountId: 'coa-4000', accountCode: '4000', accountName: 'OPERATING REVENUE (Summary)', debit: totalRev, credit: 0, currency: 'OMR', exchangeRate: 1.0, baseDebit: totalRev, baseCredit: 0, description: 'Close revenue accounts' },
-        { id: `jl-ye-2`, accountId: 'coa-5000', accountCode: '5000', accountName: 'EXPENSES & COGS (Summary)', debit: 0, credit: totalExp, currency: 'OMR', exchangeRate: 1.0, baseDebit: 0, baseCredit: totalExp, description: 'Close expense accounts' },
-        { id: `jl-ye-3`, accountId: 'coa-3020', accountCode: '3020', accountName: 'Retained Earnings (Brought Forward)', debit: 0, credit: netIncome, currency: 'OMR', exchangeRate: 1.0, baseDebit: 0, baseCredit: netIncome, description: `Net Profit rollover for FY${fiscalYear}` }
-      ]
+      lines
     });
   };
 
@@ -533,6 +532,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     financialRatios,
     addJournalEntry,
     postJournalEntry,
+    reverseJournalEntry,
     addSupplierInvoice,
     approveSupplierInvoice,
     postSupplierInvoiceToGL,
