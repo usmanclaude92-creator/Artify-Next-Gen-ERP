@@ -1,0 +1,39 @@
+# AFE documentation index
+
+Artify Financial Ecosystem (AFE). Start here. Evidence levels (VERIFIED, OWNER, INFERRED, PROPOSED, DECISION NEEDED) are defined in
+[governance/00](governance/00-governance-overview-and-conventions.md); read them before relying on any statement.
+
+## Governance and architecture (T-06)
+
+| Document | Question it answers |
+| --- | --- |
+| [00 Overview and conventions](governance/00-governance-overview-and-conventions.md) | How to read these documents |
+| [01 Vision, scope, product architecture](governance/01-vision-scope-product-architecture.md) | What is AFE, and what is it today? |
+| [02 Module hierarchy](governance/02-module-hierarchy.md) · [02a Level 4](governance/02a-module-hierarchy-level-4.md) | Which modules, areas, processes, transactions exist? (generated) |
+| [03 Dependencies and sequence](governance/03-module-dependencies-and-sequence.md) | What depends on what; what is built in which order? |
+| [04 Phases and task tracking](governance/04-phases-and-task-tracking.md) | Which phases exist; what is the status of T-01 to T-33? |
+| [05 Acceptance criteria](governance/05-acceptance-criteria.md) | When is something accepted? |
+| [06 Technology architecture](governance/06-technology-architecture.md) | Stack, Vercel, Supabase PostgreSQL, ADRs |
+| [07 Security, permissions, multi-tenancy](governance/07-security-permissions-multitenancy.md) | Principles and current state |
+| [08 AI strategy](governance/08-ai-strategy.md) | What AI exists (simulated) and the principles for real AI |
+| [09 Owner decisions register](governance/09-owner-decisions-register.md) | What is waiting on the owner |
+| [10 Source register and gaps](governance/10-source-register-and-gaps.md) | What was searched, what is missing, what is stale |
+
+## Existing documents
+
+| Document | Type |
+| --- | --- |
+| [../CLAUDE.md](../CLAUDE.md) | Rules for working in the codebase (authoritative for engineering conventions) |
+| [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) | Proposed plan and backlog (not owner-approved) |
+| [adr/0001-backend-stack.md](adr/0001-backend-stack.md) | Architecture decision record |
+| [security/security-headers.md](security/security-headers.md) | Production security headers (T-04) |
+| [phase-0/00-phase-0-inspection-report.md](phase-0/00-phase-0-inspection-report.md) | Repository, Vercel and Supabase inspection, 2026-12-14 |
+| [audit/full-system/00-complete-audit-report.md](audit/full-system/00-complete-audit-report.md) | Independent audit, 2026-12-14 (reports 01 to 15 in the same folder) |
+| [stack-modernisation/01-compatibility-assessment.md](stack-modernisation/01-compatibility-assessment.md), [02-stage-two-report.md](stack-modernisation/02-stage-two-report.md) | Dependency upgrade record |
+
+## Checks
+
+`npm test` runs `src/test/docsConsistency.test.ts`: every relative link in `docs/` and the root markdown files resolves, the
+generated hierarchy files match the code, module codes, counts and phase labels quoted in the governance documents match
+the code, and every decision id cited exists in the register. Regenerate the hierarchy with
+`cd apps/api && npx tsx ../../scripts/generate-hierarchy-doc.ts`.
