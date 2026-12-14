@@ -5,6 +5,8 @@
 
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
+import { describeRefusal } from '../../services/financeValidation';
+import { notify } from '@/src/components/common/Feedback';
 import { SupplierInvoice } from '../../types/financeTypes';
 import {
   ArrowDownRight,
@@ -264,7 +266,10 @@ export const AccountsPayableView: React.FC = () => {
                   )}
                   {inv.status === 'APPROVED' && (
                     <button
-                      onClick={() => postSupplierInvoiceToGL(inv.id)}
+                      onClick={() => {
+                        const result = postSupplierInvoiceToGL(inv.id);
+                        if (result.ok === false) notify(describeRefusal(result.errors), 'error');
+                      }}
                       className="px-3 py-1 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow cursor-pointer"
                     >
                       Post to GL

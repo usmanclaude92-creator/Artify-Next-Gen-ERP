@@ -1,16 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDialogFocus } from '@/src/hooks/useDialogFocus';
-import { CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 
-type Toast = { id: number; message: string };
+type Toast = { id: number; message: string; tone: 'success' | 'error' };
 type ConfirmRequest = { message: string; resolve: (ok: boolean) => void };
 
-let toastListener: ((message: string) => void) | null = null;
+let toastListener: ((message: string, tone: 'success' | 'error') => void) | null = null;
 let confirmListener: ((req: ConfirmRequest) => void) | null = null;
 
-/** Non-blocking replacement for window.alert. */
-export const notify = (message: string): void => {
-  if (toastListener) toastListener(message);
+/** Non-blocking replacement for window.alert. Use tone 'error' when an action was refused. */
+export const notify = (message: string, tone: 'success' | 'error' = 'success'): void => {
+  if (toastListener) toastListener(message, tone);
   else console.info(message);
 };
 
@@ -29,10 +29,10 @@ export const FeedbackHost: React.FC = () => {
   const [pending, setPending] = useState<ConfirmRequest | null>(null);
 
   useEffect(() => {
-    toastListener = message => {
+    toastListener = (message, tone) => {
       const id = nextToastId++;
-      setToasts(t => [...t, { id, message }]);
-      window.setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 4000);
+      setToasts(t => [...t, { id, message, tone }]);
+      window.setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), tone === 'error' ? 8000 : 4000);
     };
     confirmListener = req => setPending(req);
     return () => {
@@ -56,7 +56,11 @@ export const FeedbackHost: React.FC = () => {
             key={t.id}
             className="flex items-start gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-sm text-slate-800 dark:text-slate-100 shadow-lg"
           >
-            <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" />
+            {t.tone === 'error' ? (
+              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-rose-600 dark:text-rose-400" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" />
+            )}
             <span className="flex-1">{t.message}</span>
             <button
               onClick={() => setToasts(list => list.filter(x => x.id !== t.id))}

@@ -5,6 +5,8 @@
 
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
+import { describeRefusal } from '../../services/financeValidation';
+import { notify } from '@/src/components/common/Feedback';
 import { AccrualPrepayment, FiscalPeriod } from '../../types/financeTypes';
 import {
   CalendarCheck,
@@ -39,7 +41,11 @@ export const PeriodEndClosingView: React.FC = () => {
   const [yearEndSuccess, setYearEndSuccess] = useState(false);
 
   const handleYearEndClose = () => {
-    triggerYearEndClosing(selectedFiscalYear);
+    const result = triggerYearEndClosing(selectedFiscalYear);
+    if (result.ok === false) {
+      notify(describeRefusal(result.errors).replace('Not posted', 'Year-end closing not posted'), 'error');
+      return;
+    }
     setYearEndSuccess(true);
     setTimeout(() => setYearEndSuccess(false), 6000);
   };

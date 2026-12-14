@@ -77,6 +77,10 @@ export interface JournalEntry {
   postedBy?: string;
   postedAt?: string;
   attachmentsCount?: number;
+  /** Set on a reversal voucher: the voucher it reverses. */
+  reversalOf?: string;
+  /** Set on a reversed voucher: the reversal voucher that cancels it. The original is kept unchanged otherwise. */
+  reversedBy?: string;
 }
 
 export interface RecurringJournal {

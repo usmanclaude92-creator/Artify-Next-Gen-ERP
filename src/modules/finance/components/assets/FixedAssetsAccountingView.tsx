@@ -5,6 +5,8 @@
 
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
+import { describeRefusal } from '../../services/financeValidation';
+import { notify } from '@/src/components/common/Feedback';
 import { FixedAssetEntry } from '../../types/financeTypes';
 import {
   Shield,
@@ -45,7 +47,11 @@ export const FixedAssetsAccountingView: React.FC = () => {
     .reduce((sum, fa) => sum + fa.monthlyDepreciationRate, 0);
 
   const handleRunDepreciation = () => {
-    runDepreciationPosting();
+    const result = runDepreciationPosting();
+    if (result.ok === false) {
+      notify(describeRefusal(result.errors), 'error');
+      return;
+    }
     setDeprRunSuccess(true);
     setTimeout(() => setDeprRunSuccess(false), 5000);
   };
