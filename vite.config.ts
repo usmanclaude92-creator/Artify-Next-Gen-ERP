@@ -12,12 +12,15 @@ export default defineConfig(() => {
       },
     },
     build: {
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           // Long-lived vendor chunks: they change far less often than app code, so browsers keep them cached across deploys.
-          manualChunks(id: string) {
-            if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-vendor';
-            if (/node_modules\/(recharts|d3-[a-z-]+|victory-vendor|internmap|decimal\.js-light|eventemitter3|react-smooth|recharts-scale|tiny-invariant|lodash)\//.test(id)) return 'charts';
+          // Vite 8 (Rolldown) replaces the Rollup `manualChunks` function with `codeSplitting.groups`.
+          codeSplitting: {
+            groups: [
+              { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+              { name: 'charts', test: /node_modules[\\/](recharts|d3-[a-z-]+|victory-vendor|internmap|decimal\.js-light|eventemitter3|react-smooth|recharts-scale|tiny-invariant|lodash)[\\/]/ },
+            ],
           },
         },
       },
