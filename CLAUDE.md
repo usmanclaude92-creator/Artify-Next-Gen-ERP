@@ -108,6 +108,7 @@ New modules or features should follow this same shape rather than introducing a 
 - Use the `@/` alias for root-relative imports.
 - Check new or changed UI in both light and dark themes and at mobile width.
 - Keep state updaters pure: don't call other setters, `notify`, audit logging or ledger updates inside a `setX(prev => ...)` callback (`src/test/pureUpdaters.test.ts` fails on it). React runs updaters twice in StrictMode, which doubled ledger postings and stock deductions before. Read the current value from state, do the side effect once, then call the setter.
+- Finance postings go through `src/modules/finance/services/financeValidation.ts` (`prepareJournalEntry`: balanced in the base currency, open fiscal period containing the posting date, active posting accounts only, base amounts derived from rates, no negative or two-sided lines) and `financeLedger.ts` (`applyLinesToChart` rolls movements up to control and header accounts; `buildReversalEntry`). The store's `addJournalEntry`, `postJournalEntry`, `reverseJournalEntry` and the system postings return a `PostingResult`: check `result.ok === false` (the web tsconfig is not strict, so `!result.ok` does not narrow) and show `describeRefusal(result.errors)` with `notify(..., 'error')`. A posted voucher is never edited or deleted; reverse it. Do not write `journalEntries` or the chart of accounts directly.
 - Keep store functions typed with full payload types (`Omit<T, 'id' | ...>`), not `Partial<...>` or `any`, so view/store mismatches fail `tsc` instead of crashing at runtime.
 
 ## Security rules
