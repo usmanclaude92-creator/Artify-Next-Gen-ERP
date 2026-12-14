@@ -28,7 +28,12 @@ const migrationsFolder = () => process.env.MIGRATIONS_DIR ?? fileURLToPath(new U
  * `pglite://memory` or `pglite://./.data/dev` runs an embedded PostgreSQL with nothing to install:
  * used by tests and for a zero-setup local run.
  */
-export async function connect(url: string): Promise<Connection> {
+export interface ConnectOptions {
+  /** Called when a PostgreSQL connection reports an error while idle (server restart, failover, network drop). */
+  onConnectionError?: (error: Error & { code?: string }) => void;
+}
+
+export async function connect(url: string, options: ConnectOptions = {}): Promise<Connection> {
   if (url.startsWith('pglite://')) {
     const target = url.slice('pglite://'.length);
     const inMemory = target === 'memory' || target === '';
@@ -45,6 +50,11 @@ export async function connect(url: string): Promise<Connection> {
     };
   }
   const pool = new pg.Pool({ connectionString: url });
+  // Without listeners an idle connection that the server drops (restart, failover) would crash the process.
+  // The pool replaces broken connections on its own; we only need to report the error.
+  const onError = options.onConnectionError ?? (error => console.error(`PostgreSQL connection error: ${error.message}`));
+  pool.on('error', onError);
+  pool.on('connect', client => client.on('error', onError));
   const db = drizzlePg(pool, { schema });
   return {
     db: db as unknown as Database,

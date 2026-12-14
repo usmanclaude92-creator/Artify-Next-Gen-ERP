@@ -20,7 +20,13 @@ export async function freshDb(): Promise<Connection> {
   await adminPool.query(`CREATE DATABASE ${name}`);
   const url = new URL(admin);
   url.pathname = `/${name}`;
-  const connection = await connect(url.toString());
+  // DROP DATABASE ... WITH (FORCE) at teardown makes the server send "terminating connection" (57P01) to
+  // connections the pool has just closed; that is expected here. Anything else is still reported.
+  const connection = await connect(url.toString(), {
+    onConnectionError: error => {
+      if (error.code !== '57P01') console.error(`PostgreSQL connection error: ${error.message}`);
+    }
+  });
   await connection.migrate();
   const closeConnection = connection.close;
   return {

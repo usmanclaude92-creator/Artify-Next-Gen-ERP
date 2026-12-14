@@ -122,3 +122,22 @@ describe('embedded database on disk', () => {
     await second.close();
   });
 });
+
+describe('connection errors', () => {
+  it('reports an idle connection that the server drops instead of crashing the process', async () => {
+    // Needs a real PostgreSQL server (set TEST_DATABASE_URL, as CI does); the embedded database has no pool to drop.
+    const admin = process.env.TEST_DATABASE_URL;
+    if (!admin) return;
+    const errors: string[] = [];
+    const connection = await connect(admin, { onConnectionError: error => errors.push(error.code ?? error.message) });
+    await connection.db.execute(sql`select 1`); // opens one pooled connection
+    const pid = (await connection.db.execute(sql`select pg_backend_pid() as pid`)) as unknown as { rows: { pid: number }[] };
+    const killer = await connect(admin);
+    await killer.db.execute(sql`select pg_terminate_backend(${pid.rows[0]!.pid})`);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    expect(errors).toContain('57P01');
+    await expect(connection.db.execute(sql`select 1`)).resolves.toBeTruthy(); // the pool opens a fresh connection
+    await killer.close();
+    await connection.close();
+  });
+});
