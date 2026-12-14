@@ -27,6 +27,7 @@ Artify Financial Ecosystem (AFE). Start here. Evidence levels (VERIFIED, OWNER, 
 | [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) | Proposed plan and backlog (not owner-approved) |
 | [adr/0001-backend-stack.md](adr/0001-backend-stack.md) | Architecture decision record |
 | [adr/0002-frontend-router-forms-query.md](adr/0002-frontend-router-forms-query.md) | Front-end router, forms and server-state decisions, proposed (T-12) |
+| [adr/0003-module-01-on-the-api-plan.md](adr/0003-module-01-on-the-api-plan.md) | Module 01 (System Management) on the API: gap analysis and slices (T-13 plan) |
 | [security/security-headers.md](security/security-headers.md) | Production security headers (T-04) |
 | [security/tenant-isolation-rls.md](security/tenant-isolation-rls.md) | Tenant and company isolation with row-level security, review and proposed migration (T-09) |
 | [security/tenant-isolation-rls-rehearsal.md](security/tenant-isolation-rls-rehearsal.md) | Readiness package for the scratch Supabase rehearsal of migration 0003 (T-09, not yet run) |
