@@ -172,9 +172,9 @@ describe('every protected route requires authentication', () => {
     }
   });
 
-  it('keeps health public and nothing else', () => {
+  it('keeps only the health and readiness probes public', () => {
     const open = allRoutes(conn.db).filter(r => r.auth === 'public').map(r => r.url);
-    expect(open).toEqual(['/healthz']);
+    expect(open).toEqual(['/healthz', '/readyz']); // T-11: /readyz returns no data, only up or 503
   });
 });
 

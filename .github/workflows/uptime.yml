@@ -1,0 +1,60 @@
+name: Uptime
+
+# T-11 (proposed, owner-approved in principle; decision D-23 on the polling budget is open).
+# Scheduled workflows only run from the default branch, so this does nothing until it is merged to main.
+# It reads the public site (and the API readiness probe once API_URL is set); on failure it opens ONE
+# GitHub issue labelled "incident", which emails everyone watching the repository. No secrets, no data.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Site and API availability
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SITE_URL: https://erp.artifysols.com
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - name: Check
+        id: check
+        run: |
+          fail=""
+          code=$(curl -s -o page.html -w '%{http_code}' --max-time 20 "$SITE_URL/" || echo 000)
+          [ "$code" = "200" ] || fail="$fail site returned HTTP $code;"
+          grep -q 'Artify' page.html || fail="$fail site page did not contain the app title;"
+          csp=$(curl -sI --max-time 20 "$SITE_URL/" | tr -d '\r' | grep -ci '^content-security-policy:' || true)
+          [ "$csp" -ge 1 ] || fail="$fail Content-Security-Policy header missing;"
+          if [ -n "$API_URL" ]; then
+            acode=$(curl -s -o ready.json -w '%{http_code}' --max-time 10 "$API_URL/readyz" || echo 000)
+            [ "$acode" = "200" ] || fail="$fail API /readyz returned HTTP $acode;"
+          fi
+          echo "failure=$fail" >> "$GITHUB_OUTPUT"
+          [ -z "$fail" ] || { echo "$fail"; exit 1; }
+
+      - name: Open or update the incident issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REASON: ${{ steps.check.outputs.failure }}
+        run: |
+          repo="${{ github.repository }}"
+          gh label create incident --repo "$repo" --color B60205 --description "Availability incident" 2>/dev/null || true
+          open=$(gh issue list --repo "$repo" --label incident --state open --search "Uptime alert in:title" --json number --jq '.[0].number' || true)
+          body="Automated check failed at $(date -u +%FT%TZ): ${REASON:-unknown}. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Follow docs/operations/disaster-recovery-runbook.md and fill docs/operations/incident-log-template.md."
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$repo" --body "$body"
+          else
+            gh issue create --repo "$repo" --label incident --title "Uptime alert: availability check failed" --body "$body"
+          fi
