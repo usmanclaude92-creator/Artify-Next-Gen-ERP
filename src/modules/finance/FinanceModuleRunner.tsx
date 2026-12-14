@@ -241,6 +241,9 @@ export interface FinanceModuleRunnerProps {
   onToggleFavorite?: () => void;
   activeRole?: ERPUserRole;
   activeSection?: string;
+  /** The company the module acts for (T-08). */
+  companyId?: string;
+  branchId?: string;
 }
 
 export const FinanceModuleRunner: React.FC<FinanceModuleRunnerProps> = ({
@@ -252,7 +255,8 @@ export const FinanceModuleRunner: React.FC<FinanceModuleRunnerProps> = ({
   isFavorite,
   onToggleFavorite,
   activeRole,
-  activeSection
+  activeSection,
+  companyId
 }) => {
   // Determine initial active section from functional area code if available
   let initialSection = activeSection || '16.01';
@@ -281,7 +285,7 @@ export const FinanceModuleRunner: React.FC<FinanceModuleRunnerProps> = ({
   }
 
   return (
-    <FinanceProvider>
+    <FinanceProvider companyId={companyId}>
       <FinanceDashboardContent activeSection={initialSection} onNavigate={onNavigate} />
     </FinanceProvider>
   );

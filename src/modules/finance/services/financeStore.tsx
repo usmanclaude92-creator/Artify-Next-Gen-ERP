@@ -4,7 +4,7 @@
 // ==========================================
 
 import React, { createContext, useContext, useState, useMemo, useEffect, useRef } from 'react';
-import { getFinanceRepository, FINANCE_SEED, EMPTY_FINANCE_SNAPSHOT } from './financeRepository';
+import { getFinanceRepository, FINANCE_SEED, EMPTY_FINANCE_SNAPSHOT, type FinanceRepository } from './financeRepository';
 import type { DataSourceKind } from '@/src/services/dataSource';
 import {
   POSTABLE_STATUSES,
@@ -86,12 +86,12 @@ interface FinanceContextType {
 
 const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
 
-export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: string; repository?: FinanceRepository }> = ({ children, companyId, repository: repositoryProp }) => {
   const [currency] = useState<string>('OMR');
 
   // Data comes through the repository: the demo data is available immediately; with the API
   // (VITE_DATA_SOURCE=http) the store starts empty and fills in when the snapshot arrives.
-  const repository = useMemo(() => getFinanceRepository(), []);
+  const repository = useMemo(() => repositoryProp ?? getFinanceRepository(), [repositoryProp]);
   const initial = repository.kind === 'mock' ? FINANCE_SEED : EMPTY_FINANCE_SNAPSHOT;
   const [dataStatus, setDataStatus] = useState<'ready' | 'loading' | 'error'>(repository.kind === 'mock' ? 'ready' : 'loading');
   const [chartOfAccounts, setChartOfAccounts] = useState<ChartOfAccount[]>(initial.chartOfAccounts);
@@ -116,8 +116,28 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     if (repository.kind === 'mock') return;
     let cancelled = false;
+    // Company switch: drop the previous company's records at once, so they are never shown (or posted against) under the new one.
+    setChartOfAccounts(EMPTY_FINANCE_SNAPSHOT.chartOfAccounts);
+    setJournalEntries(EMPTY_FINANCE_SNAPSHOT.journalEntries);
+    setRecurringJournals(EMPTY_FINANCE_SNAPSHOT.recurringJournals);
+    setSupplierInvoices(EMPTY_FINANCE_SNAPSHOT.supplierInvoices);
+    setCustomerInvoices(EMPTY_FINANCE_SNAPSHOT.customerInvoices);
+    setCustomerReceipts(EMPTY_FINANCE_SNAPSHOT.customerReceipts);
+    setBankAccounts(EMPTY_FINANCE_SNAPSHOT.bankAccounts);
+    setBankTransactions(EMPTY_FINANCE_SNAPSHOT.bankTransactions);
+    setFixedAssets(EMPTY_FINANCE_SNAPSHOT.fixedAssets);
+    setFiscalPeriods(EMPTY_FINANCE_SNAPSHOT.fiscalPeriods);
+    setAccrualsPrepayments(EMPTY_FINANCE_SNAPSHOT.accrualsPrepayments);
+    setCostCenters(EMPTY_FINANCE_SNAPSHOT.costCenters);
+    setProfitCenters(EMPTY_FINANCE_SNAPSHOT.profitCenters);
+    setCostAllocationCycles(EMPTY_FINANCE_SNAPSHOT.costAllocationCycles);
+    setVatSummary(EMPTY_FINANCE_SNAPSHOT.vatSummary);
+    setIntercompanyTransactions(EMPTY_FINANCE_SNAPSHOT.intercompanyTransactions);
+    setCurrencyRates(EMPTY_FINANCE_SNAPSHOT.currencyRates);
+    setFinancialRatios(EMPTY_FINANCE_SNAPSHOT.financialRatios);
+    setDataStatus('loading');
     repository
-      .load()
+      .load({ companyId })
       .then(snapshot => {
         if (cancelled) return;
         setChartOfAccounts(snapshot.chartOfAccounts);
@@ -146,7 +166,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => {
       cancelled = true;
     };
-  }, [repository]);
+  }, [repository, companyId]);
 
   // Actions
   const idSequence = useRef(0);

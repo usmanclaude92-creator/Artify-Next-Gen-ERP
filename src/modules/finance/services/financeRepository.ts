@@ -44,7 +44,7 @@ import {
   initialCurrencyRates,
   initialFinancialRatios
 } from '../data/initialFinanceData';
-import { getDataSourceConfig, fetchJson, DataSourceKind } from '@/src/services/dataSource';
+import { getDataSourceConfig, fetchJson, scopeHeaders, type DataSourceKind, type RepositoryScope } from '@/src/services/dataSource';
 
 /** Everything the Finance module loads at start-up. */
 export interface FinanceSnapshot {
@@ -70,8 +70,8 @@ export interface FinanceSnapshot {
 
 export interface FinanceRepository {
   readonly kind: DataSourceKind;
-  /** Loads the full module state. */
-  load(): Promise<FinanceSnapshot>;
+  /** Loads the full module state for one company (the API refuses a company the user does not belong to). */
+  load(scope?: RepositoryScope): Promise<FinanceSnapshot>;
 }
 
 /** The fictional demo tenant. */
@@ -139,7 +139,7 @@ export const mockFinanceRepository: FinanceRepository = {
 /** API-backed repository; the endpoint is defined in Phase B (docs/DEVELOPMENT_PLAN.md). */
 export const createHttpFinanceRepository = (apiBaseUrl: string): FinanceRepository => ({
   kind: 'http',
-  load: () => fetchJson<FinanceSnapshot>(`${apiBaseUrl}/finance/snapshot`)
+  load: scope => fetchJson<FinanceSnapshot>(`${apiBaseUrl}/finance/snapshot`, { headers: scopeHeaders(scope) })
 });
 
 export const getFinanceRepository = (): FinanceRepository => {

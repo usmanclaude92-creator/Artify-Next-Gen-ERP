@@ -17,6 +17,12 @@ export const getDataSourceConfig = (env: ImportMetaEnv = import.meta.env): DataS
   return { kind: 'mock' };
 };
 
+/** Which company an API call acts for. The API only honours a company the signed-in user belongs to (X-Company-Id). */
+export interface RepositoryScope {
+  companyId?: string;
+}
+export const scopeHeaders = (scope?: RepositoryScope): Record<string, string> => (scope?.companyId ? { 'X-Company-Id': scope.companyId } : {});
+
 /** An API call that came back with an error status; `code` is the problem+json `code` when the body has one. */
 export class HttpError extends Error {
   constructor(public readonly status: number, public readonly code: string | undefined, url: string) {

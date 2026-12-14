@@ -223,3 +223,52 @@ describe('server-side authorisation', () => {
     expect(json(res).code).toBe('audit_access_denied');
   });
 });
+
+describe('company context (T-08)', () => {
+  let h: Harness;
+  beforeAll(async () => {
+    h = await startHarness();
+  });
+  afterAll(async () => {
+    await h.close();
+  });
+  const companyIds = async () => {
+    const list = json(await h.app.inject({ url: '/v1/companies', headers: await h.auth('demo-cfo') })).data as { id: string; code: string }[];
+    return Object.fromEntries(list.map(c => [c.code, c.id])) as Record<string, string>;
+  };
+
+  it('scopes the audit trail to the active company, ignoring a different companyId in the query', async () => {
+    const ids = await companyIds();
+    const rename = await h.app.inject({
+      method: 'PATCH',
+      url: `/v1/companies/${ids['TECH-04']}`,
+      headers: { ...(await h.auth('demo-cfo')), 'idempotency-key': 'company-context-1' },
+      payload: { name: 'Renamed for the context test' }
+    });
+    expect(rename.statusCode).toBe(200);
+
+    const auditor = await h.auth('demo-auditor'); // admin rights in every company, but not an organisation administrator
+    const inHolding = json(await h.app.inject({ url: `/v1/audit-log?companyId=${ids['TECH-04']}`, headers: { ...auditor, 'x-company-id': ids['HOLD-01']! } }));
+    expect(inHolding.data.some((e: { companyId: string }) => e.companyId === ids['TECH-04'])).toBe(false);
+
+    const inTech = json(await h.app.inject({ url: '/v1/audit-log', headers: { ...auditor, 'x-company-id': ids['TECH-04']! } }));
+    expect(inTech.data.length).toBeGreaterThan(0);
+    expect(inTech.data.every((e: { companyId: string }) => e.companyId === ids['TECH-04'])).toBe(true);
+  });
+
+  it('refuses the audit trail with no active company, and a company the user does not belong to', async () => {
+    const ids = await companyIds();
+    const noCompany = await h.app.inject({ url: '/v1/audit-log', headers: await h.auth('demo-finance') });
+    expect(json(noCompany).code).toBe('audit_access_denied');
+    const other = await h.app.inject({ url: '/v1/me', headers: { ...(await h.auth('demo-finance')), 'x-company-id': ids['CON-03']! } });
+    expect(other.statusCode).toBe(403);
+    expect(json(other).code).toBe('company_not_allowed');
+  });
+
+  it('binds each request to the company the user names, one request at a time', async () => {
+    const ids = await companyIds();
+    const me = async (code: string) => json(await h.app.inject({ url: '/v1/me', headers: { ...(await h.auth('demo-coo')), 'x-company-id': ids[code]! } }));
+    expect((await me('HOLD-01')).activeCompanyId).toBe(ids['HOLD-01']);
+    expect((await me('IND-02')).activeCompanyId).toBe(ids['IND-02']);
+  });
+});
