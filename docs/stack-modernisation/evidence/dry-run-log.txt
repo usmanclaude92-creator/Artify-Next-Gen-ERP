@@ -1,0 +1,256 @@
+### baseline: bun install --frozen-lockfile
++ react@19.2.8
++ react-dom@19.2.8
++ recharts@3.10.1
++ vite@6.4.3
+
+339 packages installed [304.00ms]
+### exit=0 seconds=0
+### [baseline] lint
+
+> artify-financial-ecosystem@0.0.0 lint
+> tsc --noEmit
+
+### exit=0 seconds=27
+### [baseline] test
+ Test Files  19 passed (19)
+      Tests  100 passed (100)
+   Start at  06:57:25
+   Duration  13.21s (transform 8.69s, setup 2.30s, collect 12.99s, tests 6.11s, environment 12.48s, prepare 1.37s)
+
+### exit=0 seconds=14
+### [baseline] test:api
+
+ ✓ src/domain.test.ts (10 tests) 10ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  06:57:44
+   Duration  324ms (transform 60ms, setup 0ms, collect 59ms, tests 10ms, environment 0ms, prepare 69ms)
+
+### exit=0 seconds=5
+### [baseline] build
+dist/assets/AdministrationModuleRunner-33QroBtC.js        283.96 kB │ gzip:  49.70 kB
+dist/assets/BankingTreasuryModuleRunner-BOQ0I9Ix.js       352.28 kB │ gzip:  57.56 kB
+dist/assets/ProjectManagementModuleRunner-BBXH_UOR.js     365.51 kB │ gzip:  55.39 kB
+dist/assets/index-C7MA2cvn.js                             411.84 kB │ gzip:  89.67 kB
+dist/assets/charts-D_nX-2DI.js                            432.43 kB │ gzip: 122.98 kB
+✓ built in 8.24s
+### exit=0 seconds=9
+### [baseline] size
+    56.2 KB  assets/BankingTreasuryModuleRunner-BOQ0I9Ix.js
+    54.1 KB  assets/ProjectManagementModuleRunner-BBXH_UOR.js
+    48.5 KB  assets/AdministrationModuleRunner-33QroBtC.js
+    43.3 KB  assets/BusinessIntelligenceModuleRunner-DoxN48j7.js
+    42.4 KB  assets/HrModuleRunner-0PT80iEz.js
+Performance budget: OK
+### exit=0 seconds=0
+### A: bun add safe updates
+
+installed @types/react@19.3.3
+installed @types/react-dom@19.3.0
+installed tailwindcss@4.3.5
+
+6 packages installed [118.00ms]
+### exit=0 seconds=1
+### A: frozen reinstall
++ react@19.3.1
++ react-dom@19.3.1
++ recharts@3.11.3
++ vite@6.4.3
+
+339 packages installed [84.00ms]
+### exit=0 seconds=1
+### [A] lint
+
+> artify-financial-ecosystem@0.0.0 lint
+> tsc --noEmit
+
+### exit=0 seconds=23
+### [A] test
+ Test Files  19 passed (19)
+      Tests  100 passed (100)
+   Start at  06:58:18
+   Duration  11.79s (transform 7.69s, setup 2.00s, collect 11.70s, tests 5.27s, environment 11.00s, prepare 1.30s)
+
+### exit=0 seconds=12
+### [A] test:api
+
+ ✓ src/domain.test.ts (10 tests) 10ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  06:58:35
+   Duration  290ms (transform 57ms, setup 0ms, collect 57ms, tests 10ms, environment 0ms, prepare 49ms)
+
+### exit=0 seconds=5
+### [A] build
+dist/assets/AdministrationModuleRunner-B2ptt0VW.js        283.96 kB │ gzip:  49.69 kB
+dist/assets/BankingTreasuryModuleRunner-4wGxOdO9.js       352.28 kB │ gzip:  57.56 kB
+dist/assets/ProjectManagementModuleRunner-aMbuVS0T.js     365.51 kB │ gzip:  55.38 kB
+dist/assets/index-Dhmo5KEJ.js                             411.84 kB │ gzip:  89.67 kB
+dist/assets/charts-CWav8Tcg.js                            497.14 kB │ gzip: 141.15 kB
+✓ built in 8.86s
+### exit=0 seconds=9
+### [A] size
+    48.5 KB  assets/AdministrationModuleRunner-B2ptt0VW.js
+    43.3 KB  assets/BusinessIntelligenceModuleRunner-SWFfaAFV.js
+    42.4 KB  assets/HrModuleRunner-Ch7YeeQo.js
+
+Performance budget exceeded:
+  assets/charts-CWav8Tcg.js 137.8 KB gzip > 130 KB
+### exit=1 seconds=1
+### B: bun add vite 8 stack
+ - vitest
+installed jsdom@31.3.0
+installed esbuild@0.28.2 with binaries:
+ - esbuild
+
+27 packages installed [2.29s]
+### exit=0 seconds=2
+### B: frozen reinstall
++ react@19.3.1
++ react-dom@19.3.1
++ recharts@3.11.3
++ vite@8.4.2
+
+288 packages installed [62.00ms]
+### exit=0 seconds=1
+### [B] lint
+
+> artify-financial-ecosystem@0.0.0 lint
+> tsc --noEmit
+
+### exit=0 seconds=23
+### [B] test
+
+Environment  jsdom was created 19 times · 10.45s total, 39% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+### exit=0 seconds=11
+### [B] test:api
+ RUN  v5.1.2 /tmp/claude-0/s/821566068577/scratchpad/stack/packages/domain
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  06:59:26
+   Duration  213ms (transform 68%, import 14%, tests 14%, worker 4%)
+
+### exit=0 seconds=4
+### [B] build
+dist/assets/BankingTreasuryModuleRunner-C9mA6Oae.js       360.37 kB │ gzip:  56.78 kB
+dist/assets/ProjectManagementModuleRunner-B8n0fdLl.js     372.98 kB │ gzip:  54.75 kB
+dist/assets/index-CNRpGwTp.js                             395.04 kB │ gzip:  88.10 kB
+dist/assets/charts-B6xjlJR1.js                            487.83 kB │ gzip: 136.18 kB
+
+✓ built in 916ms
+### exit=0 seconds=1
+### [B] size
+    47.4 KB  assets/AdministrationModuleRunner-0Vbj_oH2.js
+    42.7 KB  assets/BusinessIntelligenceModuleRunner-D3X9xqDa.js
+    41.4 KB  assets/HrModuleRunner-qqNmgJps.js
+
+Performance budget exceeded:
+  initial JS 281.4 KB gzip > 200 KB
+### exit=1 seconds=1
+### B: e2e
+  -  16 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › system-management (light)
+  -  17 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › dashboard (dark)
+  -  18 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › ai-command (dark)
+  -  19 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › finance (dark)
+  -  20 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › hr (dark)
+  -  21 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › system-management (dark)
+  -  22 [chromium] › e2e/screenshots.spec.ts:43:3 › visual baselines › dashboard in Arabic (right to left)
+  -  23 [chromium] › e2e/screenshots.spec.ts:53:3 › visual baselines › dashboard on a phone
+  ✓   8 [chromium] › e2e/navigation.spec.ts:31:1 › every module opens without a page error (10.8s)
+
+  12 skipped
+  11 passed (27.3s)
+### exit=0 seconds=28
+### B: bun audit
+  (direct dependency)
+  workspace:@artify/api > drizzle-kit > esbuild
+  workspace:@artify/api > tsx > esbuild
+  vite > esbuild
+  moderate: esbuild enables any website to send any requests to the development server and read the response (<=0.24.2) - https://github.com/advisories/GHSA-67mh-4wv8-2f99
+
+protobufjs@7.6.5
+  @google/genai > protobufjs
+  moderate: protobufjs: Unbounded recursion in Any.fromObject conversion (<=7.6.5) - https://github.com/advisories/GHSA-vr58-973w-rrxh
+  low: protobufjs: Malformed protobuf input can be decoded across field and message boundaries (<=7.6.5) - https://github.com/advisories/GHSA-85hq-9rm8-3w8q
+
+source-map-js@1.3.0, 1.2.1
+  @tailwindcss/vite > @tailwindcss/node > source-map-js
+  autoprefixer > postcss > source-map-js
+  vite > postcss > source-map-js
+  high: source-map-js allows event-loop denial of service through indexed source-map section offsets (>=1.0.0 <1.2.2) - https://github.com/advisories/GHSA-68fv-2mgg-jv7q
+
+ws@8.21.3
+  @google/genai > ws
+  high: ws: Memory exhaustion DoS via unbounded automatic pong responses (>=8.0.0 <8.23.0) - https://github.com/advisories/GHSA-37g9-w4hg-h9qr
+
+5 vulnerabilities (2 high, 2 moderate, 1 low)
+
+  bun audit fix           upgrade the vulnerable packages within their ranges
+  bun audit fix --latest  also cross major versions
+### exit=1 seconds=0
+### C: bun add typescript 7
+Saved lockfile
+
+installed typescript@7.0.2 with binaries:
+ - tsc
+
+2 packages installed [414.00ms]
+### exit=0 seconds=0
+### C: frozen reinstall
++ react@19.3.1
++ react-dom@19.3.1
++ recharts@3.11.3
++ vite@8.4.2
+
+289 packages installed [62.00ms]
+### exit=0 seconds=1
+### C: lint (web)
+src/modules/quality/components/capa/CapaManagementView.tsx(415,44): error TS18048: 'selectedCapa.fiveWhys' is possibly 'undefined'.
+src/modules/quality/components/capa/CapaManagementView.tsx(507,27): error TS18048: 'item.riskPriorityNumberRpn' is possibly 'undefined'.
+src/modules/quality/components/capa/CapaManagementView.tsx(509,31): error TS18048: 'item.riskPriorityNumberRpn' is possibly 'undefined'.
+src/modules/quality/services/qualityStore.tsx(1121,64): error TS18048: 's.defectPpm' is possibly 'undefined'.
+src/modules/quality/services/qualityStore.tsx(1287,24): error TS18048: 'c.actionItems' is possibly 'undefined'.
+src/modules/quality/services/qualityStore.tsx(1301,27): error TS18048: 'fmea.severityScore' is possibly 'undefined'.
+src/modules/quality/services/qualityStore.tsx(1301,48): error TS18048: 'fmea.occurrenceScore' is possibly 'undefined'.
+src/modules/quality/services/qualityStore.tsx(1301,71): error TS18048: 'fmea.detectionScore' is possibly 'undefined'.
+src/modules/sales-crm/components/quotations/SalesQuotationsView.tsx(109,37): error TS18048: 'q.discountPercentage' is possibly 'undefined'.
+src/modules/system-management/components/WorkflowApprovalManagementView.tsx(690,61): error TS2322: Type 'number | null' is not assignable to type 'number'.
+  Type 'null' is not assignable to type 'number'.
+src/test/pureUpdaters.test.ts(12,17): error TS2339: Property 'createSourceFile' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(12,48): error TS2339: Property 'ScriptTarget' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(12,78): error TS2339: Property 'ScriptKind' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(14,24): error TS2694: Namespace '"/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version"' has no exported member 'Node'.
+src/test/pureUpdaters.test.ts(15,12): error TS2339: Property 'isCallExpression' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(15,38): error TS2339: Property 'isIdentifier' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(15,138): error TS2339: Property 'isArrowFunction' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(17,27): error TS2694: Namespace '"/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version"' has no exported member 'Node'.
+src/test/pureUpdaters.test.ts(18,16): error TS2339: Property 'isCallExpression' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(18,42): error TS2339: Property 'isIdentifier' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(19,12): error TS2339: Property 'forEachChild' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(21,10): error TS2339: Property 'forEachChild' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+src/test/pureUpdaters.test.ts(21,45): error TS2694: Namespace '"/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version"' has no exported member 'ArrowFunction'.
+src/test/pureUpdaters.test.ts(24,8): error TS2339: Property 'forEachChild' does not exist on type 'typeof import("/tmp/claude-0/s/821566068577/scratchpad/stack/node_modules/.bun/typescript@7.0.2/node_modules/typescript/lib/version")'.
+### exit=1 seconds=2
+### C: lint:api
+
+> artify-financial-ecosystem@0.0.0 lint:api
+> npm run typecheck --workspaces --if-present
+
+
+> @artify/api@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @artify/domain@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+### exit=0 seconds=2
+### DONE

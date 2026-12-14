@@ -1,0 +1,20 @@
+Only code change the dry-run needed for Vite 8 (vite.config.ts, build section). Tested in a throwaway copy, not applied to the repository.
+
+Before (Vite 6):
+    build: { rollupOptions: { output: { manualChunks(id) { if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-vendor'; if (/node_modules\/(recharts|d3-...|lodash)\//.test(id)) return 'charts'; } } } }
+
+After (Vite 8 / Rolldown):
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+              { name: 'charts', test: /node_modules[\\/](recharts|d3-[a-z-]+|victory-vendor|internmap|decimal\.js-light|eventemitter3|react-smooth|recharts-scale|tiny-invariant|lodash)[\\/]/ },
+            ],
+          },
+        },
+      },
+    },
+
+Result: initial JS 152.8 KB gzip (budget 200); without this change on Vite 8 the initial JS was 281.4 KB gzip and `npm run size` failed.
