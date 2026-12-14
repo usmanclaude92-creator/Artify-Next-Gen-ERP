@@ -1,0 +1,36 @@
+Supabase project 'Ecosystem' (ref nomrdfmeacrbeukrhsul), Free organisation, region ap-south-1. Read-only inspection 2026-12-14 via the Supabase Management API and the Supabase MCP get_issues. No secrets, keys or passwords are recorded.
+
+postgrest 200 {'db_schema': 'public,graphql_public', 'db_extra_search_path': 'public, extensions', 'max_rows': 1000, 'db_pool': None}
+auth 200 {'site_url': 'http://localhost:3000', 'disable_signup': False, 'mailer_autoconfirm': False, 'mfa_totp_enroll_enabled': True, 'mfa_totp_verify_enabled': True, 'mfa_phone_enroll_enabled': False, 'mfa_max_enrolled_factors': 10, 'password_min_length': 6, 'jwt_exp': 3600, 'external_email_enabled': True, 'external_phone_enabled': False, 'security_captcha_enabled': False, 'refresh_token_rotation_enabled': True, 'rate_limit_email_sent': 2, 'hook_custom_access_token_enabled': False}
+signing-keys 200 [{'algorithm': 'HS256', 'status': 'previously_used'}, {'algorithm': 'ES256', 'status': 'in_use'}]
+pooler 200 [{'pool_mode': 'transaction', 'default_pool_size': None, 'max_client_conn': None, 'database_type': 'PRIMARY'}]
+pg-config 200 {}
+backups 200 {'region': 'ap-south-1', 'walg_enabled': True, 'pitr_enabled': False, 'physical_backup_data': {}} count: 0
+network 200 {'entitlement': 'allowed', 'config': {'dbAllowedCidrs': ['0.0.0.0/0'], 'dbAllowedCidrsV6': ['::/0']}, 'status': 'applied'}
+ssl 200 {'currentConfig': {'database': False}, 'appliedSuccessfully': True}
+health 200 [('db', 'ACTIVE_HEALTHY'), ('auth', 'ACTIVE_HEALTHY'), ('rest', 'ACTIVE_HEALTHY'), ('realtime', 'ACTIVE_HEALTHY'), ('storage', 'ACTIVE_HEALTHY')]
+
+## user tables (non-system schemas) [201]
+[]
+## policies [201]
+[{"policies": 0}]
+## extensions [201]
+[{"extname": "pg_stat_statements", "extversion": "1.11"}, {"extname": "pgcrypto", "extversion": "1.3"}, {"extname": "plpgsql", "extversion": "1.0"}, {"extname": "supabase_vault", "extversion": "0.3.2"}, {"extname": "uuid-ossp", "extversion": "1.1"}]
+## schemas [201]
+[{"schema_name": "auth"}, {"schema_name": "extensions"}, {"schema_name": "graphql"}, {"schema_name": "graphql_public"}, {"schema_name": "information_schema"}, {"schema_name": "pgbouncer"}, {"schema_name": "public"}, {"schema_name": "realtime"}, {"schema_name": "storage"}, {"schema_name": "vault"}]
+## roles (no secrets) [201]
+[{"rolname": "anon", "rolsuper": false, "rolbypassrls": false, "rolcanlogin": false}, {"rolname": "authenticated", "rolsuper": false, "rolbypassrls": false, "rolcanlogin": false}, {"rolname": "authenticator", "rolsuper": false, "rolbypassrls": false, "rolcanlogin": true}, {"rolname": "dashboard_user", "rolsuper": false, "rolbypassrls": false, "rolcanlogin": false}, {"rolname": "pgbouncer", "rolsuper": false, "rolbypassrls": false, "rolcanlogin": true}, {"rolname": "postgres", "rolsuper": false, "rolbypassrls": true, "rolcanlogin": true}, {"rolname": "service_role", "rolsuper": false, "rolbypassrls": true, "rolcanlogin": false}, {"rolname": "supabase_admin", "rolsuper": true, "rolbypassrls": 
+## anon/authenticated grants on public tables [201]
+[{"grants": 0}]
+## default privileges (public) [201]
+[{"owner": "postgres", "type": "S", "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}"}, {"owner": "postgres", "type": "S", "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}"}, {"owner": "postgres", "type": "f", "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"}, {"owner": "postgres", "type": "f", "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"}, {"owner": "postgres", "type": "r", "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/pos
+## migration tables [201]
+[{"table_schema": "auth", "table_name": "schema_migrations"}, {"table_schema": "realtime", "table_name": "schema_migrations"}]
+## database size [201]
+[{"size": "11 MB", "pg_version": "PostgreSQL 17.12 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit"}]
+## auth users [201]
+[{"auth_users": 0}]
+## storage buckets [201]
+[{"buckets": 0}]
+
+## Supabase advisors (get_issues: security, performance, health) -> issues: [] ; all three checks complete
