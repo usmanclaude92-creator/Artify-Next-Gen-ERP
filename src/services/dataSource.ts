@@ -17,9 +17,37 @@ export const getDataSourceConfig = (env: ImportMetaEnv = import.meta.env): DataS
   return { kind: 'mock' };
 };
 
-/** GET a JSON resource from the API; throws with the status on failure. */
+/** An API call that came back with an error status; `code` is the problem+json `code` when the body has one. */
+export class HttpError extends Error {
+  constructor(public readonly status: number, public readonly code: string | undefined, url: string) {
+    super(`Request to ${url} failed with ${status}`);
+  }
+}
+
+// Set by the auth provider (src/auth) when real sign-in is on; both are unset in demo mode, so demo calls are unchanged.
+let accessTokenProvider: (() => Promise<string | null>) | null = null;
+let unauthorizedHandler: (() => void) | null = null;
+export const setAuthHooks = (hooks: { getAccessToken: (() => Promise<string | null>) | null; onUnauthorized: (() => void) | null }) => {
+  accessTokenProvider = hooks.getAccessToken;
+  unauthorizedHandler = hooks.onUnauthorized;
+};
+
+/** GET a JSON resource from the API; throws an HttpError with the status on failure. Sends the signed-in user's token when there is one. */
 export const fetchJson = async <T>(url: string, init?: RequestInit): Promise<T> => {
-  const res = await fetch(url, { ...init, headers: { Accept: 'application/json', ...init?.headers } });
-  if (!res.ok) throw new Error(`Request to ${url} failed with ${res.status}`);
+  const token = accessTokenProvider ? await accessTokenProvider() : null;
+  const res = await fetch(url, {
+    ...init,
+    headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init?.headers }
+  });
+  if (!res.ok) {
+    if (res.status === 401) unauthorizedHandler?.();
+    let code: string | undefined;
+    try {
+      code = ((await res.json()) as { code?: string }).code;
+    } catch {
+      /* the body is not JSON */
+    }
+    throw new HttpError(res.status, code, url);
+  }
   return (await res.json()) as T;
 };

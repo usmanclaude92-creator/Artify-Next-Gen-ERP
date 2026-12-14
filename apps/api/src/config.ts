@@ -15,7 +15,7 @@ const schema = z
     OIDC_JWKS_URI: z.url().optional(),
     /** Local development and tests only: sign and verify HS256 tokens with this shared secret. Refused in production. */
     AUTH_DEV_SECRET: z.string().min(16).optional(),
-    /** Require a multi-factor sign-in (amr claim contains "mfa"). Defaults to true in production. */
+    /** Require a multi-factor sign-in (aal2, or an amr entry such as totp or mfa). Defaults to true in production. */
     REQUIRE_MFA: bool.optional(),
     /** Tenant used when the token carries no `tenant` claim (single-tenant deployments). */
     TENANT_CODE: z.string().min(1).default('demo'),

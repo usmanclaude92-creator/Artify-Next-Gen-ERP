@@ -40,6 +40,9 @@ import { routeToPath, pathToRoute, routeTitle } from './navigation/routeUrl';
 import { useLocale } from './i18n/LocaleContext';
 import { ModalA11yHost } from './components/common/ModalA11yHost';
 import { HeadingOutlineHost } from './components/common/HeadingOutlineHost';
+import { useAuth } from './auth/AuthContext';
+import { AuthGate } from './auth/AuthScreens';
+import { roleFromProfile } from './auth/roleFromProfile';
 
 export default function App() {
   // The URL is the source of truth on load; navigateTo keeps it in sync afterwards.
@@ -47,7 +50,14 @@ export default function App() {
   const [routeState, setRouteState] = useState<ERPRouteState>(() => pathToRoute(window.location.pathname));
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>(ENTERPRISE_COMPANIES[0].id);
   const [selectedBranchId, setSelectedBranchId] = useState<string>(ENTERPRISE_BRANCHES[0].id);
-  const [activeRole, setActiveRole] = useState<ERPUserRole>(MOCK_USER_ROLES[0]);
+  // Demo persona (cosmetic simulation, grants nothing) versus the real signed-in user (src/auth). With real sign-in on, the
+  // shown role comes only from the server and cannot be switched here.
+  const auth = useAuth();
+  const [demoRole, setDemoRole] = useState<ERPUserRole>(MOCK_USER_ROLES[0]);
+  const activeRole: ERPUserRole = auth.isRealAuth ? roleFromProfile(auth.profile, auth.email) : demoRole;
+  const setActiveRole = (role: ERPUserRole) => {
+    if (!auth.isRealAuth) setDemoRole(role);
+  };
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -310,6 +320,9 @@ export default function App() {
 
     return null;
   };
+
+  // Protected routes: until the user is signed in and the API has recognised them, no screen of the app is rendered.
+  if (auth.status !== 'demo' && auth.status !== 'signed-in') return <AuthGate />;
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors">
