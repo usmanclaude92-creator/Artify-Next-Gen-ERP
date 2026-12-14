@@ -1,0 +1,351 @@
+commit dfcbf29 2026-12-14T05:50:03Z
+### npm run lint
+
+> artify-financial-ecosystem@0.0.0 lint
+> tsc --noEmit
+
+### exit=0 seconds=19
+### npm test
+
+> artify-financial-ecosystem@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /home/user/Artify-Next-Gen-ERP
+
+ ✓ src/test/a11y.test.tsx (7 tests) 504ms
+ ✓ src/test/appRouting.test.tsx (4 tests) 902ms
+   ✓ App routing > opens a deep link directly and titles the tab  713ms
+ ✓ src/test/i18n.test.tsx (6 tests) 336ms
+ ✓ src/test/pureUpdaters.test.ts (1 test) 341ms
+   ✓ module stores > keep state updaters free of side effects  341ms
+ ✓ src/test/hrLifecycle.test.tsx (5 tests) 246ms
+ ✓ src/test/errorBoundary.test.tsx (1 test) 122ms
+ ✓ src/test/sharedKit.test.tsx (5 tests) 174ms
+ ✓ src/test/moneyFormatting.test.ts (1 test) 59ms
+ ✓ src/test/financeRepository.test.tsx (6 tests) 34ms
+ ✓ src/test/adminStationery.test.tsx (1 test) 27ms
+ ✓ src/test/routeUrl.test.ts (4 tests) 16ms
+ ✓ src/test/smAudit.test.tsx (2 tests) 22ms
+stderr | src/test/modules.smoke.test.tsx > business-intelligence runner > renders its landing view without throwing
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/test/modules.smoke.test.tsx > administration runner > renders its landing view without throwing
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/test/modules.smoke.test.tsx > banking-treasury runner > renders its landing view without throwing
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+ ✓ src/test/mockRandom.test.ts (1 test) 34ms
+stderr | src/test/modules.smoke.test.tsx > business-intelligence runner tabs > renders every functional-area tab without throwing
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/test/modules.smoke.test.tsx > administration runner tabs > renders every functional-area tab without throwing
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/test/modules.smoke.test.tsx > banking-treasury runner tabs > renders every functional-area tab without throwing
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+ ✓ src/test/financePosting.test.tsx (3 tests) 32ms
+stderr | src/test/modules.smoke.test.tsx > quality runner tabs > renders every functional-area tab without throwing
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `QualityAuditView`. See https://react.dev/link/warning-keys for more information.
+
+ ✓ src/test/money.test.ts (3 tests) 19ms
+ ✓ src/test/modules.smoke.test.tsx (36 tests) 1126ms
+ ✓ src/test/financialStatements.test.ts (10 tests) 4ms
+ ✓ src/test/demoData.test.ts (2 tests) 3ms
+ ✓ src/test/navIcons.test.ts (2 tests) 3ms
+
+ Test Files  19 passed (19)
+      Tests  100 passed (100)
+   Start at  05:50:23
+   Duration  8.77s (transform 5.45s, setup 1.60s, collect 8.55s, tests 4.00s, environment 8.48s, prepare 897ms)
+
+### exit=0 seconds=10
+### npm run lint:api
+
+> artify-financial-ecosystem@0.0.0 lint:api
+> npm run typecheck --workspaces --if-present
+
+
+> @artify/api@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @artify/domain@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+### exit=0 seconds=3
+### npm run test:api
+
+> artify-financial-ecosystem@0.0.0 test:api
+> npm run test --workspaces --if-present
+
+
+> @artify/api@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /home/user/Artify-Next-Gen-ERP/apps/api
+
+ ✓ src/config.test.ts (6 tests) 6ms
+ ✓ src/api.test.ts (26 tests) 1466ms
+ ✓ src/db/db.test.ts (12 tests) 2524ms
+   ✓ embedded database on disk > creates missing folders and keeps data between runs  801ms
+
+ Test Files  3 passed (3)
+      Tests  44 passed (44)
+   Start at  05:50:36
+   Duration  3.11s (transform 474ms, setup 0ms, collect 1.56s, tests 4.00s, environment 0ms, prepare 153ms)
+
+
+> @artify/domain@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /home/user/Artify-Next-Gen-ERP/packages/domain
+
+ ✓ src/domain.test.ts (10 tests) 5ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  05:50:39
+   Duration  186ms (transform 37ms, setup 0ms, collect 38ms, tests 5ms, environment 0ms, prepare 37ms)
+
+### exit=0 seconds=4
+### npm run build
+
+> artify-financial-ecosystem@0.0.0 build
+> vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 2520 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                             1.47 kB │ gzip:   0.56 kB
+dist/assets/index-DhuryqJK.css                            245.64 kB │ gzip:  27.31 kB
+dist/assets/mockRandom-rUw70xlJ.js                          0.16 kB │ gzip:   0.15 kB
+dist/assets/money-75Hr280z.js                               0.29 kB │ gzip:   0.23 kB
+dist/assets/check-check-CeJBZHz6.js                         0.35 kB │ gzip:   0.27 kB
+dist/assets/play-BmWDpVMn.js                                0.36 kB │ gzip:   0.28 kB
+dist/assets/user-gIJIgKQm.js                                0.36 kB │ gzip:   0.28 kB
+dist/assets/flame-BX4EZTtd.js                               0.37 kB │ gzip:   0.29 kB
+dist/assets/info-BGKsG5gO.js                                0.37 kB │ gzip:   0.28 kB
+dist/assets/circle-x-DFZhYALQ.js                            0.38 kB │ gzip:   0.28 kB
+dist/assets/chart-no-axes-column-dvad49om.js                0.38 kB │ gzip:   0.28 kB
+dist/assets/lock-open-8TkxWFBg.js                           0.38 kB │ gzip:   0.30 kB
+dist/assets/upload-IHDxr-Hq.js                              0.40 kB │ gzip:   0.30 kB
+dist/assets/copy-_CUT1niq.js                                0.40 kB │ gzip:   0.31 kB
+dist/assets/pen-bxlSTm0J.js                                 0.41 kB │ gzip:   0.31 kB
+dist/assets/percent-0bVRMJuO.js                             0.41 kB │ gzip:   0.29 kB
+dist/assets/history-hOazMtXr.js                             0.41 kB │ gzip:   0.30 kB
+dist/assets/compass-3dmh9Qqn.js                             0.42 kB │ gzip:   0.31 kB
+dist/assets/video-DMcrfoxd.js                               0.42 kB │ gzip:   0.32 kB
+dist/assets/arrow-right-left-Cyiz1vO_.js                    0.42 kB │ gzip:   0.30 kB
+dist/assets/cloud-upload-CMaKpHeg.js                        0.42 kB │ gzip:   0.31 kB
+dist/assets/funnel-susZsxDy.js                              0.42 kB │ gzip:   0.31 kB
+dist/assets/eye-B4pn-Scx.js                                 0.42 kB │ gzip:   0.30 kB
+dist/assets/archive-LSkv7tE8.js                             0.43 kB │ gzip:   0.31 kB
+dist/assets/git-commit-horizontal-1ZT2iD4e.js               0.43 kB │ gzip:   0.30 kB
+dist/assets/file-check-2-Dv_kvdMi.js                        0.43 kB │ gzip:   0.30 kB
+dist/assets/key-G626Geiy.js                                 0.43 kB │ gzip:   0.32 kB
+dist/assets/zap-lHGgQy0g.js                                 0.44 kB │ gzip:   0.31 kB
+dist/assets/git-branch-DCMXXE7x.js                          0.45 kB │ gzip:   0.32 kB
+dist/assets/pen-line-C58dKtiS.js                            0.45 kB │ gzip:   0.33 kB
+dist/assets/plane-s2KQJ4A0.js                               0.47 kB │ gzip:   0.35 kB
+dist/assets/tag-CXmb6Shw.js                                 0.49 kB │ gzip:   0.35 kB
+dist/assets/refresh-cw-DVq8xrIt.js                          0.49 kB │ gzip:   0.33 kB
+dist/assets/phone-ChuINsTz.js                               0.50 kB │ gzip:   0.33 kB
+dist/assets/server-CIWWVRg1.js                              0.51 kB │ gzip:   0.32 kB
+dist/assets/layout-grid-DqIOtKrm.js                         0.52 kB │ gzip:   0.30 kB
+dist/assets/folder-kanban-X03HN8JB.js                       0.52 kB │ gzip:   0.35 kB
+dist/assets/radio-B-XBntMT.js                               0.55 kB │ gzip:   0.36 kB
+dist/assets/warehouse-Dj3jfvNt.js                           0.55 kB │ gzip:   0.36 kB
+dist/assets/file-spreadsheet-Bj9cs1fT.js                    0.55 kB │ gzip:   0.33 kB
+dist/assets/network-ojPiTMxP.js                             0.56 kB │ gzip:   0.34 kB
+dist/assets/earth-CpXC72Uo.js                               0.57 kB │ gzip:   0.38 kB
+dist/assets/sliders-horizontal-DcYLbvVr.js                  0.60 kB │ gzip:   0.35 kB
+dist/assets/octagon-alert-CDk_5_l5.js                       0.60 kB │ gzip:   0.35 kB
+dist/assets/qr-code-CCiORL8i.js                             0.82 kB │ gzip:   0.42 kB
+dist/assets/MetricCard-C7rlrzj8.js                          1.71 kB │ gzip:   0.71 kB
+dist/assets/StatusBadge-CKO7DeTc.js                         1.86 kB │ gzip:   0.81 kB
+dist/assets/FormModal-CZvF1U2a.js                           2.38 kB │ gzip:   1.02 kB
+dist/assets/AuditTrailMonitoringView-Rz_Cp1kL.js           10.48 kB │ gzip:   3.04 kB
+dist/assets/IntegrationsApiView-Cu6vu74C.js                10.89 kB │ gzip:   3.13 kB
+dist/assets/DataTable-4VZdVGOV.js                          11.09 kB │ gzip:   3.37 kB
+dist/assets/BackupRecoveryView-DmsVNCXj.js                 11.96 kB │ gzip:   3.04 kB
+dist/assets/NotificationAlertsView-BujZHoUY.js             12.46 kB │ gzip:   3.20 kB
+dist/assets/SecurityManagementView-BDpNrqv6.js             14.53 kB │ gzip:   3.26 kB
+dist/assets/MasterDataManagementView-8Sc3aHl6.js           16.37 kB │ gzip:   3.94 kB
+dist/assets/CompanyOrganizationLandingView-B98BO7Ds.js     17.59 kB │ gzip:   4.15 kB
+dist/assets/PostingPeriodsSetupView-Djarh2If.js            18.32 kB │ gzip:   3.98 kB
+dist/assets/WorkflowApprovalManagementView-BFapS4qN.js     21.21 kB │ gzip:   4.77 kB
+dist/assets/FinancialPeriodControlsView-DSUsHyQK.js        22.74 kB │ gzip:   5.28 kB
+dist/assets/FiscalYearSetupView-CTCp5yo_.js                22.90 kB │ gzip:   4.67 kB
+dist/assets/SystemDashboardView-Cq6PrBSX.js                23.42 kB │ gzip:   4.14 kB
+dist/assets/OrganizationalStructureView-BQno7JlK.js        23.54 kB │ gzip:   4.42 kB
+dist/assets/UserAccessManagementView-DMHiq52l.js           24.33 kB │ gzip:   6.02 kB
+dist/assets/OrganizationManagementView-Dfx-8x8Y.js         28.31 kB │ gzip:   5.60 kB
+dist/assets/BranchLocationSetupView-DeLvPwLX.js            34.40 kB │ gzip:   5.43 kB
+dist/assets/GroupHoldingManagementView-CPxrFR46.js         51.45 kB │ gzip:  10.37 kB
+dist/assets/CompanySetupManagementView-maBvceSe.js        130.69 kB │ gzip:  23.12 kB
+dist/assets/SystemManagementModuleRunner-DVt6SFN_.js      144.32 kB │ gzip:  36.89 kB
+dist/assets/FinanceModuleRunner-BpkDpZ_S.js               185.49 kB │ gzip:  32.86 kB
+dist/assets/ManufacturingModuleRunner-BMg2Bzs5.js         191.47 kB │ gzip:  34.82 kB
+dist/assets/react-vendor-zHtjSmzy.js                      194.25 kB │ gzip:  60.73 kB
+dist/assets/BudgetingModuleRunner-cyd2eXH1.js             196.68 kB │ gzip:  33.27 kB
+dist/assets/ConstructionModuleRunner-CMfA12TZ.js          201.32 kB │ gzip:  35.79 kB
+dist/assets/AssetModuleRunner-BpRYk9jk.js                 210.44 kB │ gzip:  35.32 kB
+dist/assets/SalesCrmModuleRunner-kapHu1ZC.js              217.19 kB │ gzip:  40.52 kB
+dist/assets/ScmModuleRunner-BcmPYhUK.js                   220.37 kB │ gzip:  38.43 kB
+dist/assets/QualityModuleRunner-ByPRD-Bo.js               221.69 kB │ gzip:  40.97 kB
+dist/assets/ComplianceModuleRunner-DMCd9B8k.js            229.91 kB │ gzip:  39.03 kB
+dist/assets/InventoryModuleRunner-Btp3ChB_.js             232.94 kB │ gzip:  39.51 kB
+dist/assets/BusinessIntelligenceModuleRunner-DoxN48j7.js  242.58 kB │ gzip:  44.32 kB
+dist/assets/ProcurementModuleRunner-CnI3a_aT.js           246.18 kB │ gzip:  42.66 kB
+dist/assets/HrModuleRunner-0PT80iEz.js                    254.99 kB │ gzip:  43.41 kB
+dist/assets/AdministrationModuleRunner-33QroBtC.js        283.96 kB │ gzip:  49.70 kB
+dist/assets/BankingTreasuryModuleRunner-BOQ0I9Ix.js       352.28 kB │ gzip:  57.56 kB
+dist/assets/ProjectManagementModuleRunner-BBXH_UOR.js     365.51 kB │ gzip:  55.39 kB
+dist/assets/index-C7MA2cvn.js                             411.84 kB │ gzip:  89.67 kB
+dist/assets/charts-D_nX-2DI.js                            432.43 kB │ gzip: 122.98 kB
+✓ built in 5.32s
+### exit=0 seconds=6
+### npm run size
+
+> artify-financial-ecosystem@0.0.0 size
+> node scripts/check-bundle-size.mjs
+
+Initial JS (2 files): 146.9 KB gzip (budget 200 KB)
+Largest chunks (gzip):
+   120.1 KB  assets/charts-D_nX-2DI.js
+    87.6 KB  assets/index-C7MA2cvn.js  [initial]
+    59.3 KB  assets/react-vendor-zHtjSmzy.js  [initial]
+    56.2 KB  assets/BankingTreasuryModuleRunner-BOQ0I9Ix.js
+    54.1 KB  assets/ProjectManagementModuleRunner-BBXH_UOR.js
+    48.5 KB  assets/AdministrationModuleRunner-33QroBtC.js
+    43.3 KB  assets/BusinessIntelligenceModuleRunner-DoxN48j7.js
+    42.4 KB  assets/HrModuleRunner-0PT80iEz.js
+Performance budget: OK
+### exit=0 seconds=1
+### npm run e2e
+
+> artify-financial-ecosystem@0.0.0 e2e
+> playwright test
+
+
+Running 23 tests using 2 workers
+
+  ✓   2 [chromium] › e2e/accessibility.spec.ts:8:3 › no critical or serious axe findings (light) (9.4s)
+  ✓   1 [chromium] › e2e/accessibility.spec.ts:8:3 › no critical or serious axe findings (dark) (9.6s)
+  ✓   4 [chromium] › e2e/flows.spec.ts:17:1 › global search opens with Ctrl+K and navigates to a result (339ms)
+  ✓   3 [chromium] › e2e/flows.spec.ts:3:1 › Quality: raise a non-conformance report (746ms)
+  ✓   5 [chromium] › e2e/flows.spec.ts:28:1 › module pop-ups are dialogs: focus moves in, Escape closes, focus returns (673ms)
+  ✓   7 [chromium] › e2e/navigation.spec.ts:24:1 › an unknown deep link falls back to the deepest valid page (346ms)
+  ✓   6 [chromium] › e2e/navigation.spec.ts:3:1 › sidebar navigation updates the URL and survives back, forward and reload (872ms)
+  ✓   9 [chromium] › e2e/preferences.spec.ts:3:1 › dark theme toggles and persists across reloads (477ms)
+  ✓  10 [chromium] › e2e/preferences.spec.ts:13:1 › Arabic switches the shell to right to left and back (572ms)
+  ✓  11 [chromium] › e2e/preferences.spec.ts:32:1 › Reset demo data clears saved module state but keeps theme and language (494ms)
+  -  12 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › dashboard (light)
+  -  13 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › ai-command (light)
+  -  14 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › finance (light)
+  -  15 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › hr (light)
+  -  16 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › system-management (light)
+  -  17 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › dashboard (dark)
+  -  18 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › ai-command (dark)
+  -  19 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › finance (dark)
+  -  20 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › hr (dark)
+  -  21 [chromium] › e2e/screenshots.spec.ts:31:7 › visual baselines › system-management (dark)
+  -  22 [chromium] › e2e/screenshots.spec.ts:43:3 › visual baselines › dashboard in Arabic (right to left)
+  -  23 [chromium] › e2e/screenshots.spec.ts:53:3 › visual baselines › dashboard on a phone
+  ✓   8 [chromium] › e2e/navigation.spec.ts:31:1 › every module opens without a page error (10.1s)
+
+  12 skipped
+  11 passed (29.0s)
+### exit=0 seconds=29
+### bun audit
+bun audit v1.4.4 (38afee6c8)
+
+@vitest/mocker@3.2.7
+  vitest > @vitest/mocker
+  moderate: Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock (>=2.1.0 <4.1.11) - https://github.com/advisories/GHSA-82fw-gwwq-j7x9
+  moderate: Vitest: Code injection via unauthenticated manual mock registration (>=2.1.0-beta.7 <4.1.12) - https://github.com/advisories/GHSA-qxg6-89mg-rqv8
+
+esbuild@0.25.12, 0.18.20, 0.28.2
+  (direct dependency)
+  workspace:@artify/api > drizzle-kit > esbuild
+  workspace:@artify/api > tsx > esbuild
+  vite > esbuild
+  moderate: esbuild enables any website to send any requests to the development server and read the response (<=0.24.2) - https://github.com/advisories/GHSA-67mh-4wv8-2f99
+
+protobufjs@7.6.5
+  @google/genai > protobufjs
+  moderate: protobufjs: Unbounded recursion in Any.fromObject conversion (<=7.6.5) - https://github.com/advisories/GHSA-vr58-973w-rrxh
+  low: protobufjs: Malformed protobuf input can be decoded across field and message boundaries (<=7.6.5) - https://github.com/advisories/GHSA-85hq-9rm8-3w8q
+
+source-map-js@1.2.1
+  @tailwindcss/vite > @tailwindcss/node > source-map-js
+  jsdom > @csstools/css-syntax-patches-for-csstree > css-tree > source-map-js
+  autoprefixer > postcss > source-map-js
+  vite > postcss > source-map-js
+  high: source-map-js allows event-loop denial of service through indexed source-map section offsets (>=1.0.0 <1.2.2) - https://github.com/advisories/GHSA-68fv-2mgg-jv7q
+
+tinypool@1.1.1
+  vitest > tinypool
+  critical: Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution (<=2.1.0) - https://github.com/advisories/GHSA-5gmw-xhrv-c9v3
+  critical: Tinypool: Prototype Pollution Gadget to RCE in run() options (<2.1.2) - https://github.com/advisories/GHSA-85c8-ppgw-ccpr
+
+vite@6.4.3
+  (direct dependency)
+  @tailwindcss/vite > vite
+  @vitejs/plugin-react > vite
+  vitest > vite-node > vite
+  low: Vite: Cross origin script execution through Vite custom middleware (<=6.4.3) - https://github.com/advisories/GHSA-9jrq-w75r-8gcw
+  moderate: Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine (<=6.4.3) - https://github.com/advisories/GHSA-rq7h-c2jc-7f22
+  moderate: launch-editor: escapeCmdArgs() omits % escaping on Windows (<=6.4.3) - https://github.com/advisories/GHSA-698v-4r3x-3vcv
+  moderate: launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors (<=6.4.3) - https://github.com/advisories/GHSA-r825-w8mm-5pxw
+  high: launch-editor: `fs.existsSync()` existence check can be bypassed on Windows (<=6.4.3) - https://github.com/advisories/GHSA-587h-7wmj-h5pm
+
+vitest@3.2.7
+  (direct dependency)
+  moderate: Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock (>=2.1.0 <4.1.11) - https://github.com/advisories/GHSA-82fw-gwwq-j7x9
+
+ws@8.21.3
+  @google/genai > ws
+  high: ws: Memory exhaustion DoS via unbounded automatic pong responses (>=8.0.0 <8.23.0) - https://github.com/advisories/GHSA-37g9-w4hg-h9qr
+
+15 vulnerabilities (2 critical, 3 high, 8 moderate, 2 low)
+
+  bun audit fix           upgrade the vulnerable packages within their ranges
+  bun audit fix --latest  also cross major versions
+### exit=1 seconds=0
+### DONE

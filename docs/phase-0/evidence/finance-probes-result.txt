@@ -1,0 +1,5 @@
+Finance probes run on the unmodified store at commit dfcbf29 (2026-12-14). Source: finance-probes.tsx.txt
+PROBE_RESULT {"P1":{"accepted":"POSTED","diffBefore":0,"diffAfter":600},"P2":{"period":"fp-2026-01","expenseDelta":500},"P3":{"parentExists":true,"parentBefore":6440000,"parentAfter":6440000,"leafDelta":2880700},"P4":{"expectedBase":38.5,"baseApplied":99999},"P5":{"accepted":"POSTED"},"P6":{"actions":15,"reversalLike":[]}}
+Reading: P1 unbalanced voucher posted, trial balance out by 600; P2 posting into a HARD_CLOSED period accepted (+500);
+P3 parent account 1010 unchanged after a leaf posting; P4 caller base amount 99,999 applied instead of 38.5;
+P5 negative lines accepted and posted; P6 no reversal/void/cancel action among the 15 store actions.

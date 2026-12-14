@@ -1,0 +1,66 @@
+import React from 'react';
+import { it } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { FinanceProvider, useFinanceStore } from '@/src/modules/finance/services/financeStore';
+import { computeFinancialStatements } from '@/src/modules/finance/services/financialStatements';
+import type { JournalEntry, JournalLine } from '@/src/modules/finance/types/financeTypes';
+
+const wrapper = ({ children }: { children: React.ReactNode }) => <FinanceProvider>{children}</FinanceProvider>;
+const L = (id: string, code: string, debit: number, credit: number, over: Partial<JournalLine> = {}): JournalLine => ({
+  id, accountId: `coa-${code}`, accountCode: code, accountName: code, debit, credit, currency: 'OMR', exchangeRate: 1,
+  baseDebit: debit, baseCredit: credit, description: 'probe', ...over
+});
+const entry = (lines: JournalLine[], over: Partial<JournalEntry> = {}): Omit<JournalEntry, 'id' | 'voucherNumber'> => ({
+  voucherDate: '2026-03-15', postingDate: '2026-03-15', period: '2026-03', voucherType: 'GENERAL', reference: 'PROBE', narration: 'probe',
+  currency: 'OMR', totalDebit: lines.reduce((s, l) => s + l.debit, 0), totalCredit: lines.reduce((s, l) => s + l.credit, 0),
+  status: 'POSTED', createdBy: 'probe', lines, ...over
+});
+const acct = (coa: any[], code: string) => coa.find(a => a.code === code);
+const out: Record<string, unknown> = {};
+
+it('finance probes', () => {
+  // P1 unbalanced voucher
+  {
+    const { result } = renderHook(() => useFinanceStore(), { wrapper });
+    const before = computeFinancialStatements(result.current.chartOfAccounts);
+    act(() => result.current.addJournalEntry(entry([L('a', '5010', 1000, 0), L('b', '1011', 0, 400)])));
+    const after = computeFinancialStatements(result.current.chartOfAccounts);
+    out.P1 = { accepted: result.current.journalEntries[0].status, diffBefore: +(before.totalDebit - before.totalCredit).toFixed(3), diffAfter: +(after.totalDebit - after.totalCredit).toFixed(3) };
+  }
+  // P2 posting into a hard-closed period
+  {
+    const { result } = renderHook(() => useFinanceStore(), { wrapper });
+    const per = result.current.fiscalPeriods.find(p => /2026-01|Jan/i.test(JSON.stringify(p))) ?? result.current.fiscalPeriods[0];
+    act(() => result.current.lockFiscalPeriod(per.id, 'all', 'HARD_CLOSED'));
+    const b = acct(result.current.chartOfAccounts, '5010').currentDebit;
+    act(() => result.current.addJournalEntry(entry([L('a', '5010', 500, 0), L('b', '1011', 0, 500)], { voucherDate: '2026-01-15', postingDate: '2026-01-15', period: '2026-01' })));
+    out.P2 = { period: per.id, lockedStatus: JSON.stringify(result.current.fiscalPeriods.find(p => p.id === per.id)).slice(0, 120), expenseDelta: acct(result.current.chartOfAccounts, '5010').currentDebit - b };
+  }
+  // P3 parent roll-up
+  {
+    const { result } = renderHook(() => useFinanceStore(), { wrapper });
+    const parentBefore = acct(result.current.chartOfAccounts, '1010')?.closingBalance;
+    act(() => result.current.addJournalEntry(entry([L('a', '1011', 700, 0), L('b', '3010', 0, 700)])));
+    out.P3 = { parentExists: !!acct(result.current.chartOfAccounts, '1010'), parentBefore, parentAfter: acct(result.current.chartOfAccounts, '1010')?.closingBalance, leafDelta: acct(result.current.chartOfAccounts, '1011').currentDebit };
+  }
+  // P4 caller-supplied base amount vs rate
+  {
+    const { result } = renderHook(() => useFinanceStore(), { wrapper });
+    const b = acct(result.current.chartOfAccounts, '5010').currentDebit;
+    act(() => result.current.addJournalEntry(entry([L('a', '5010', 100, 0, { currency: 'USD', exchangeRate: 0.385, baseDebit: 99999 }), L('b', '1011', 0, 38.5)])));
+    out.P4 = { expectedBase: 38.5, baseApplied: acct(result.current.chartOfAccounts, '5010').currentDebit - b };
+  }
+  // P5 negative lines
+  {
+    const { result } = renderHook(() => useFinanceStore(), { wrapper });
+    act(() => result.current.addJournalEntry(entry([L('a', '5010', -500, 0, { baseDebit: -500 }), L('b', '1011', 0, -500, { baseCredit: -500 })])));
+    out.P5 = { accepted: result.current.journalEntries[0].status };
+  }
+  // P6 reversal action
+  {
+    const { result } = renderHook(() => useFinanceStore(), { wrapper });
+    const fns = Object.keys(result.current).filter(k => typeof (result.current as any)[k] === 'function');
+    out.P6 = { actions: fns.length, reversalLike: fns.filter(k => /revers|void|cancel/i.test(k)) };
+  }
+  console.log('PROBE_RESULT ' + JSON.stringify(out));
+});
