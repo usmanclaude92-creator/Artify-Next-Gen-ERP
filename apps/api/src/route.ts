@@ -23,6 +23,8 @@ export interface RouteDefinition<A extends AuthMode = AuthMode, P = unknown, Q =
   auth: A;
   /** Requires an Idempotency-Key header and makes retries safe (see idempotency.ts). */
   idempotent?: boolean;
+  /** Set to false for a route the per-IP limit must not apply to (the liveness probe). */
+  rateLimit?: false;
   params?: ZodType<P>;
   query?: ZodType<Q>;
   body?: ZodType<B>;
@@ -52,6 +54,7 @@ export function registerRoutes(app: FastifyInstance, deps: SessionDeps, routes: 
     app.route({
       method: def.method.toUpperCase() as 'GET',
       url: def.url,
+      config: def.rateLimit === false ? { rateLimit: false } : {},
       handler: async (req, reply) => {
         const session = def.auth === 'user' ? await authenticate(req, deps) : undefined;
         const params = parse(def.params, req.params, 'path');

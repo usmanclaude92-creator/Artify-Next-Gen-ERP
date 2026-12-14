@@ -31,6 +31,8 @@ export interface SessionDeps {
   config: Config;
   db: Database;
   verify: TokenVerifier;
+  /** Per-user request limit, counted once the token is verified. */
+  userLimiter?: { hit(key: string): void };
 }
 
 /**
@@ -42,6 +44,7 @@ export async function authenticate(req: FastifyRequest, deps: SessionDeps): Prom
   const header = req.headers.authorization;
   if (!header?.toLowerCase().startsWith('bearer ')) throw unauthorized('missing_token', 'Authentication is required');
   const identity = await deps.verify(header.slice(7).trim());
+  deps.userLimiter?.hit(identity.subject);
 
   const tenantCode = identity.tenant ?? deps.config.TENANT_CODE;
   const [tenant] = await deps.db.select().from(tenants).where(eq(tenants.code, tenantCode));
