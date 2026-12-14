@@ -43,6 +43,7 @@ import { HeadingOutlineHost } from './components/common/HeadingOutlineHost';
 import { useAuth } from './auth/AuthContext';
 import { AuthGate } from './auth/AuthScreens';
 import { roleFromProfile } from './auth/roleFromProfile';
+import type { CompanyOption } from './components/layout/TopBar';
 
 export default function App() {
   // The URL is the source of truth on load; navigateTo keeps it in sync afterwards.
@@ -58,6 +59,12 @@ export default function App() {
   const setActiveRole = (role: ERPUserRole) => {
     if (!auth.isRealAuth) setDemoRole(role);
   };
+  // Company context (T-08). Demo mode lists the demo companies. With real sign-in the list comes from the server (the
+  // companies the user belongs to) and the chosen company is what the modules send to the API as X-Company-Id.
+  const companies: CompanyOption[] = auth.isRealAuth
+    ? (auth.profile?.companies ?? []).map(c => ({ id: c.id, code: c.code, name: c.name, detail: c.roles.join(', ') }))
+    : ENTERPRISE_COMPANIES;
+  const companyId = companies.find(c => c.id === selectedCompanyId)?.id ?? companies[0]?.id ?? selectedCompanyId;
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -251,7 +258,7 @@ export default function App() {
             type: 'module'
           })
       };
-      return ActiveRunner ? <ActiveRunner key={key} {...props} activeRole={activeRole} /> : <ModuleLandingView key={key} {...props} />;
+      return ActiveRunner ? <ActiveRunner key={key} {...props} activeRole={activeRole} companyId={companyId} branchId={selectedBranchId} /> : <ModuleLandingView key={key} {...props} />;
     }
 
     if (routeState.view === 'functional_area' && activeFA) {
@@ -269,7 +276,7 @@ export default function App() {
             type: 'functional_area'
           })
       };
-      return ActiveRunner ? <ActiveRunner key={key} {...props} activeRole={activeRole} /> : <FunctionalAreaView key={key} {...props} />;
+      return ActiveRunner ? <ActiveRunner key={key} {...props} activeRole={activeRole} companyId={companyId} branchId={selectedBranchId} /> : <FunctionalAreaView key={key} {...props} />;
     }
 
     if (routeState.view === 'process' && activeFA && activeProcess) {
@@ -288,7 +295,7 @@ export default function App() {
             type: 'process'
           })
       };
-      return ActiveRunner ? <ActiveRunner key={key} {...props} activeRole={activeRole} /> : <ProcessView key={key} {...props} />;
+      return ActiveRunner ? <ActiveRunner key={key} {...props} activeRole={activeRole} companyId={companyId} branchId={selectedBranchId} /> : <ProcessView key={key} {...props} />;
     }
 
     if (routeState.view === 'transaction' && activeFA && activeProcess && activeTransaction) {
@@ -313,7 +320,9 @@ export default function App() {
             },
             type: 'transaction'
           }),
-        activeRole
+        activeRole,
+        companyId,
+        branchId: selectedBranchId
       };
       return ActiveRunner ? <ActiveRunner key={key} {...props} /> : <PlaceholderPageView key={key} {...props} />;
     }
@@ -356,7 +365,8 @@ export default function App() {
           currentRoute={routeState}
           onNavigate={navigateTo}
           onOpenSearch={() => setIsSearchModalOpen(true)}
-          selectedCompanyId={selectedCompanyId}
+          companies={companies}
+          selectedCompanyId={companyId}
           onSelectCompany={setSelectedCompanyId}
           selectedBranchId={selectedBranchId}
           onSelectBranch={setSelectedBranchId}
@@ -388,7 +398,7 @@ export default function App() {
               <DashboardView
                 onNavigate={navigateTo}
                 activeRole={activeRole}
-                selectedCompanyId={selectedCompanyId}
+                selectedCompanyId={companyId}
               />
             )}
 

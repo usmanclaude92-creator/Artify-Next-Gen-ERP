@@ -17,6 +17,9 @@ export interface ModuleRunnerProps {
   isFavorite: boolean;
   onToggleFavorite: () => void;
   activeRole: ERPUserRole;
+  /** The company this module acts for. Demo mode: a demo company id; real sign-in: the API company id the server accepted. */
+  companyId?: string;
+  branchId?: string;
 }
 
 type Runner = LazyExoticComponent<ComponentType<ModuleRunnerProps>>;

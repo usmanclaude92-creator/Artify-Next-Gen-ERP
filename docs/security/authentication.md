@@ -72,6 +72,17 @@ its `CORS_ORIGINS`. Until the project ref and API host are decided (D-02), the v
 5. CSP origins as above, with the test expectation.
 6. Verify on a Preview deployment (`npm run check:headers -- <url>`), then production.
 
+## Company context (plan T-08)
+
+The company chosen in the top bar scopes what modules load and what the API is asked for.
+
+- **Props:** every module runner receives `companyId` and `branchId` (`ModuleRunnerProps`, `src/navigation/moduleRegistry.ts`). Demo mode passes a demo company id; real sign-in passes the **API company id** taken from `GET /v1/me`.
+- **Selector:** demo mode lists the demo companies. With real sign-in it lists only the companies the server says the user belongs to, with their roles; the demo companies are never offered.
+- **Repositories:** a repository's `load(scope)` sends `X-Company-Id` (`scopeHeaders` in `src/services/dataSource.ts`). The API accepts it only for a company the user belongs to (organisation administrators: any company of their organisation) and answers `403 company_not_allowed` otherwise. Finance is the only module with an `http` repository; `FinanceProvider` reloads when `companyId` changes, empties the previous company's records first and ignores a late answer for the company the user left.
+- **Audit trail:** for a non-administrator the API reads only the active company, whatever `companyId` the query says.
+- **Demo data is not company-specific.** In demo mode every module still shows the same fictional data for every company; switching company changes the header and dashboard only. Modules without a repository (all except Finance) cannot be scoped until they get one.
+- **Branch:** `branchId` is passed to modules but is still the demo selector only. The API has no `branches` table, so branch scoping needs a database migration and an owner-approved design (not done).
+
 ## Not done, on purpose (reported, not fixed)
 
 | Item | Why |

@@ -32,7 +32,20 @@ import { confirmAction } from '@/src/components/common/Feedback';
 import { resetDemoData } from '@/src/utils/demoData';
 import { useAuth } from '@/src/auth/AuthContext';
 
+/** One entry of the company selector. `detail` replaces the demo country and currency line (real sign-in shows the user's roles there). */
+export interface CompanyOption {
+  id: string;
+  code: string;
+  name: string;
+  country?: string;
+  currency?: string;
+  fiscalPeriod?: string;
+  detail?: string;
+}
+
 interface TopBarProps {
+  /** The companies the user may choose from. */
+  companies?: CompanyOption[];
   currentRoute: ERPRouteState;
   onNavigate: (route: ERPRouteState) => void;
   onOpenSearch: () => void;
@@ -50,6 +63,7 @@ interface TopBarProps {
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
+  companies = ENTERPRISE_COMPANIES,
   onNavigate,
   onOpenSearch,
   selectedCompanyId,
@@ -98,7 +112,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     };
   }, [anyMenuOpen]);
 
-  const activeCompany = ENTERPRISE_COMPANIES.find(c => c.id === selectedCompanyId) || ENTERPRISE_COMPANIES[0];
+  const activeCompany: CompanyOption = companies.find(c => c.id === selectedCompanyId) || companies[0] || { id: '', code: '-', name: '-' };
   const activeBranch = ENTERPRISE_BRANCHES.find(b => b.id === selectedBranchId) || ENTERPRISE_BRANCHES[0];
 
   const unreadNotifCount = notifications.filter(n => !n.read).length;
@@ -145,7 +159,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 {t('top.entities')}
               </div>
               <div className="mt-1 space-y-0.5">
-                {ENTERPRISE_COMPANIES.map(company => (
+                {companies.map(company => (
                   <button
                     key={company.id}
                     onClick={() => {
@@ -161,7 +175,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                     <div>
                       <p dir="auto" className="truncate font-medium">{company.name}</p>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                        {company.country} • {t('top.currency')}: {company.currency}
+                        {company.detail ?? `${company.country} • ${t('top.currency')}: ${company.currency}`}
                       </p>
                     </div>
                     <span className="font-mono text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400">
@@ -224,11 +238,13 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {/* Fiscal Period & Status Pills */}
         <div className="hidden 2xl:flex items-center gap-2">
+          {activeCompany.fiscalPeriod && (
           <div className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 rounded-md text-[11px] font-medium text-slate-700 dark:text-slate-300">
             <Calendar className="w-3 h-3 text-slate-500 dark:text-slate-400" />
             <span>{activeCompany.fiscalPeriod}</span>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           </div>
+          )}
 
           <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/80 rounded-md text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
             <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
