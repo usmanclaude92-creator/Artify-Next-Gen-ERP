@@ -31,6 +31,9 @@ Artify Financial Ecosystem (AFE). Start here. Evidence levels (VERIFIED, OWNER, 
 | [operations/monitoring-backup-recovery.md](operations/monitoring-backup-recovery.md) | Monitoring, backups, recovery and retention: audit, proposal, risks (T-11) |
 | [operations/disaster-recovery-runbook.md](operations/disaster-recovery-runbook.md) | Draft restore and disaster recovery runbook with drill (T-11) |
 | [operations/incident-log-template.md](operations/incident-log-template.md) | Incident log template (T-11) |
+| [operations/owner-approval-checklist.md](operations/owner-approval-checklist.md) | Owner approval checklist for D-15 to D-24 (T-11) |
+| [operations/supabase-pro-backup-proposal.md](operations/supabase-pro-backup-proposal.md) | Supabase Pro and standard backup proposal, costs and limits (T-11, not activated) |
+| [operations/restore-drill-procedure.md](operations/restore-drill-procedure.md) | Disposable restore drill procedure, test data only (T-11, not run) |
 | [security/authentication.md](security/authentication.md) | Authentication, sessions and server-side authorisation (T-07, dormant) |
 | [phase-0/00-phase-0-inspection-report.md](phase-0/00-phase-0-inspection-report.md) | Repository, Vercel and Supabase inspection, 2026-12-14 |
 | [audit/full-system/00-complete-audit-report.md](audit/full-system/00-complete-audit-report.md) | Independent audit, 2026-12-14 (reports 01 to 15 in the same folder) |
