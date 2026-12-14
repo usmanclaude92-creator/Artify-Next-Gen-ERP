@@ -5,7 +5,7 @@
 // ==========================================
 
 import React, { useState } from 'react';
-import { useHrStore } from '../../services/hrStore';
+import { useHrStore, resolveClearanceChecklist } from '../../services/hrStore';
 import { EmployeeTransfer, EmployeePromotion, DisciplinaryRecord, EmployeeSeparation } from '../../types';
 import { ERPRouteState } from '../../../../types/erp';
 import {
@@ -406,12 +406,12 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white">{disc.employeeName}</h4>
                       </div>
                       <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                        Incident Date: <strong>{disc.incidentDate}</strong> • Category: <strong>{disc.infractionCategory}</strong>
+                        Incident Date: <strong>{disc.incidentDate}</strong> • Category: <strong>{(disc.infractionCategory ?? disc.incidentCategory).replace(/_/g, ' ')}</strong>
                       </p>
                     </div>
 
                     <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20 self-start">
-                      {disc.warningLevel.replace(/_/g, ' ')}
+                      {(disc.warningLevel ?? disc.actionTaken).replace(/_/g, ' ')}
                     </span>
                   </div>
 
@@ -427,7 +427,7 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                   </div>
 
                   <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center justify-between pt-1">
-                    <span>Investigated By: <strong className="text-slate-800 dark:text-slate-200">{disc.conductedBy}</strong></span>
+                    <span>Investigated By: <strong className="text-slate-800 dark:text-slate-200">{disc.conductedBy ?? disc.reportedBy}</strong></span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{disc.status}</span>
                   </div>
                 </div>
@@ -495,53 +495,53 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                     <div className="text-xs font-bold text-slate-700 dark:text-slate-300">Departmental Exit Clearance Sign-Offs:</div>
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
                       <div
-                        onClick={() => updateSeparationClearance(sep.id, 'it', !sep.clearanceChecklist.it)}
+                        onClick={() => updateSeparationClearance(sep.id, 'it', !resolveClearanceChecklist(sep).it)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.it ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          resolveClearanceChecklist(sep).it ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>IT Assets</span>
-                        {sep.clearanceChecklist.it ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                        {resolveClearanceChecklist(sep).it ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                       </div>
 
                       <div
-                        onClick={() => updateSeparationClearance(sep.id, 'finance', !sep.clearanceChecklist.finance)}
+                        onClick={() => updateSeparationClearance(sep.id, 'finance', !resolveClearanceChecklist(sep).finance)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.finance ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          resolveClearanceChecklist(sep).finance ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>Finance / Loans</span>
-                        {sep.clearanceChecklist.finance ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                        {resolveClearanceChecklist(sep).finance ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                       </div>
 
                       <div
-                        onClick={() => updateSeparationClearance(sep.id, 'facilities', !sep.clearanceChecklist.facilities)}
+                        onClick={() => updateSeparationClearance(sep.id, 'facilities', !resolveClearanceChecklist(sep).facilities)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.facilities ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          resolveClearanceChecklist(sep).facilities ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>Facilities / Keys</span>
-                        {sep.clearanceChecklist.facilities ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                        {resolveClearanceChecklist(sep).facilities ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                       </div>
 
                       <div
-                        onClick={() => updateSeparationClearance(sep.id, 'hrAdmin', !sep.clearanceChecklist.hrAdmin)}
+                        onClick={() => updateSeparationClearance(sep.id, 'hrAdmin', !resolveClearanceChecklist(sep).hrAdmin)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.hrAdmin ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          resolveClearanceChecklist(sep).hrAdmin ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>Visa / HR Admin</span>
-                        {sep.clearanceChecklist.hrAdmin ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                        {resolveClearanceChecklist(sep).hrAdmin ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                       </div>
 
                       <div
-                        onClick={() => updateSeparationClearance(sep.id, 'lineManager', !sep.clearanceChecklist.lineManager)}
+                        onClick={() => updateSeparationClearance(sep.id, 'lineManager', !resolveClearanceChecklist(sep).lineManager)}
                         className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                          sep.clearanceChecklist.lineManager ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          resolveClearanceChecklist(sep).lineManager ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         <span>Project Handover</span>
-                        {sep.clearanceChecklist.lineManager ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                        {resolveClearanceChecklist(sep).lineManager ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                       </div>
                     </div>
                   </div>

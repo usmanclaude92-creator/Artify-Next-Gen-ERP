@@ -1531,12 +1531,25 @@ const initialDisciplinaryIncidents: DisciplinaryIncident[] = [
     incidentCategory: 'SAFETY_VIOLATION',
     severity: 'MINOR',
     actionTaken: 'VERBAL_WARNING',
+    warningLevel: 'VERBAL_WARNING',
     description: 'Observed operating hydraulic crane hoist without high-visibility safety harness during late shift.',
     committeeFindings: 'Employee completed mandatory 4-hour EHS refresher module and safety harness checklist. No injury caused.',
     pipAssigned: false,
     status: 'CLOSED_RESOLVED'
   }
 ];
+
+/** Exit-clearance sign-offs for a separation. Records created without a checklist derive it from `clearanceStatus`. */
+export const resolveClearanceChecklist = (
+  s: Pick<EmployeeSeparation, 'clearanceStatus' | 'clearanceChecklist'>
+): NonNullable<EmployeeSeparation['clearanceChecklist']> =>
+  s.clearanceChecklist ?? {
+    it: !!s.clearanceStatus?.itAssetsCleared,
+    finance: !!s.clearanceStatus?.financeDuesSettled,
+    facilities: !!s.clearanceStatus?.facilitiesAccessBadgeReturned,
+    hrAdmin: false,
+    lineManager: !!s.clearanceStatus?.operationsHandoverCompleted
+  };
 
 const initialSeparations: EmployeeSeparation[] = [
   {
@@ -1551,6 +1564,11 @@ const initialSeparations: EmployeeSeparation[] = [
     noticeDate: '2026-07-01',
     lastWorkingDay: '2026-08-31',
     noticePeriodServedDays: 60,
+    yearsOfService: 6.5,
+    endOfServiceGratuity: 110000,
+    unutilizedLeavePayout: 10266.67,
+    netSettlementAmount: 142266.67,
+    currency: 'AED',
     reason: 'Relocating to home country (Australia) for personal family reasons.',
     exitInterviewCompleted: true,
     clearanceStatus: {
@@ -1558,6 +1576,13 @@ const initialSeparations: EmployeeSeparation[] = [
       facilitiesAccessBadgeReturned: true,
       financeDuesSettled: true,
       operationsHandoverCompleted: true
+    },
+    clearanceChecklist: {
+      it: true,
+      finance: true,
+      facilities: true,
+      hrAdmin: true,
+      lineManager: true
     },
     status: 'EOSB_CALCULATED'
   }
@@ -2276,6 +2301,9 @@ export const HrProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       incidentDate: incident.incidentDate || new Date().toISOString().split('T')[0],
       reportedBy: incident.conductedBy || incident.reportedBy || 'HR Compliance',
       incidentCategory: incident.infractionCategory || incident.incidentCategory || 'POLICY_VIOLATION',
+      infractionCategory: incident.infractionCategory || incident.incidentCategory,
+      conductedBy: incident.conductedBy,
+      warningLevel: incident.warningLevel,
       severity: incident.severity === 'MEDIUM' ? 'MODERATE' : (incident.severity || 'MINOR'),
       actionTaken: incident.warningLevel === 'FIRST_WRITTEN_WARNING' ? 'WRITTEN_WARNING_1' : (incident.actionTaken || 'VERBAL_WARNING'),
       description: incident.description || '',
@@ -2326,13 +2354,7 @@ export const HrProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   const updateSeparationClearance = (separationId: string, department: string, cleared: boolean) => {
     setSeparations(prev => prev.map(s => {
       if (s.id !== separationId) return s;
-      const currentChecklist = s.clearanceChecklist || {
-        it: false,
-        finance: false,
-        facilities: false,
-        hrAdmin: false,
-        lineManager: false
-      };
+      const currentChecklist = resolveClearanceChecklist(s);
       const updatedChecklist = {
         ...currentChecklist,
         [department]: cleared

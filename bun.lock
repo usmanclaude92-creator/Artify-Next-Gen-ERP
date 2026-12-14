@@ -35,7 +35,7 @@
       "name": "@artify/api",
       "version": "0.0.0",
       "dependencies": {
-        "@artify/domain": "workspace:*",
+        "@artify/domain": "*",
         "@electric-sql/pglite": "^0.3",
         "@fastify/cors": "^11",
         "@fastify/helmet": "^13",
