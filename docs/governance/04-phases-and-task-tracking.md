@@ -1,0 +1,73 @@
+# 04. Development phases and task tracking
+
+Three numbering systems exist in the repository. They are not interchangeable and none is owner-approved as the roadmap.
+
+| System | Where | What it is | Level |
+| --- | --- | --- | --- |
+| **In-app phase labels** "Phase 2" to "Phase 18" | `phase` field on every navigation node (`src/navigation/data`) | Module 01 = Phase 2 … module 17 = Phase 18. "Phase 1" is not a module; the audit read it as the architecture and shell. | VERIFIED (labels exist); INFERRED (that they are an 18-phase roadmap) |
+| **Plan phases A to F** | `docs/DEVELOPMENT_PLAN.md` | A front-end hardening, B platform foundation, C module waves 1 to 10, D AI, E integrations and Oman compliance, F production readiness | PROPOSED |
+| **Tasks T-01 to T-33** | `docs/audit/full-system/13-remaining-development-roadmap.md` | Findings-driven correction and build tasks from the audit; T-01 to T-06 were re-confirmed in the Phase 0 report | PROPOSED, executed task by task on owner approval |
+
+The original **approved 18-phase roadmap with acceptance criteria was not found** ([10](10-source-register-and-gaps.md)). Per
+audit report 02, no phase can be classed "Completed" without acceptance criteria; the audit's provisional status is
+0 completed, 17 partially completed, 1 in progress (phase 2, the only module with backend work).
+
+## In-app phase labels versus modules
+
+| Label | Module | Label | Module |
+| --- | --- | --- | --- |
+| Phase 2 | 01 System Management | Phase 11 | 10 Projects & Job Costing |
+| Phase 3 | 02 BI & Reporting | Phase 12 | 11 Budgeting |
+| Phase 4 | 03 Administration | Phase 13 | 12 SCM |
+| Phase 5 | 04 Banking & Treasury | Phase 14 | 13 Asset Management |
+| Phase 6 | 05 Procurement | Phase 15 | 14 QMS |
+| Phase 7 | 06 Sales & CRM | Phase 16 | 15 Construction / Contract |
+| Phase 8 | 07 Inventory | Phase 17 | 16 Financial Accounting |
+| Phase 9 | 08 Manufacturing | Phase 18 | 17 Compliance, Risk & Audit |
+| Phase 10 | 09 HR | | |
+
+(The consistency test checks this table against the code.)
+
+## Plan phase status (as recorded in `docs/DEVELOPMENT_PLAN.md`)
+
+| Phase | Status | Level |
+| --- | --- | --- |
+| A front-end hardening (A1 to A12) | A1 to A11 done; A4 (data seam) and A5 (form kit) only partly rolled out (Finance pilot) | VERIFIED in plan and tests |
+| B platform foundation (B1 to B10) | B1, B2, B3 (API side), B4 (policy), B5, B7, B8 (partial), B9 (started) done; B6 workflow engine, B10 observability and backups not started; no web sign-in | VERIFIED |
+| C module waves 1 to 10 | Not started (Finance has front-end-only validation from T-02) | VERIFIED |
+| D AI, E integrations, F go-live | Not started | VERIFIED |
+
+## Task register T-01 to T-33
+
+Status is as of `main` at `dbca261`. "Branch" means work exists on a branch that the owner has not yet approved for merge.
+
+| Task | Title (audit roadmap) | Status | Evidence |
+| --- | --- | --- | --- |
+| T-01 | Deployment and package-manager consistency | **Merged** (`a5e68f0`) | `vercel.json` Bun install; Bun pinned in CI |
+| T-02 | Finance journal validation and reversal | **Merged** (`9696c97`); front-end store only, no server ledger | `src/test/financeValidation.test.tsx` |
+| T-03 | HR Employee Lifecycle crash | **Merged** (earlier, before Phase 0 baseline) | Phase 0 report section 9 |
+| T-04 | Security headers | **Merged** (`dbca261`) | `vercel.json`, `docs/security/security-headers.md` |
+| T-05 | Dependency security and AI labels | **Branch** `chore/t05-dependency-security-ai-labels`, awaiting approval | 0 audit advisories; AI surfaces labelled |
+| T-06 | Governance documentation | **This branch** `docs/t06-governance-architecture`, awaiting approval; owner-supplied documents still missing | this folder |
+| T-07 | Users sign in; API decides permissions | Not started (blocked by D-03) | |
+| T-08 | Company and branch context in every module and call | Not started | |
+| T-09 | Cross-tenant isolation enforced by the database | Not started (blocked by D-02) | |
+| T-10 | Rate limiting, trusted proxy | Not started | |
+| T-11 | Error reporting, traces, backups and restore drill | Not started | |
+| T-12 | Router, form-kit and query decisions recorded | Not started | |
+| T-13 | Module 01 on the API | Not started | |
+| T-14 | Server-side approval workflow | Not started | |
+| T-15 | Each L3/L4 URL selects its own screen | Not started | |
+| T-16 | Wave 1 Finance on the database | Not started | |
+| T-17 to T-25 | Waves 2 to 10 | Not started | [03](03-module-dependencies-and-sequence.md) |
+| T-26 | Event and posting layer for all modules | Not started | |
+| T-27 | VAT, AP, AR, bank and FX logic proven by tests | Not started | |
+| T-28 | Server-side AI service | Not started (blocked by D-07) | [08](08-ai-strategy.md) |
+| T-29 | Behavioural, integration, permission, performance and security tests; visual baselines | Not started | |
+| T-30 | Large-file split, heading fixes | Not started | |
+| T-31 | Staging and production environments, secrets, CI/CD gate | Not started (blocked by D-02) | |
+| T-32 | Authorised penetration test | Not started | |
+| T-33 | Final acceptance sign-off | Not started | [05](05-acceptance-criteria.md) |
+
+The register is a summary; the full table with priority, effort and finding ids is in the audit roadmap. When a task
+changes status, update this table in the same change.
