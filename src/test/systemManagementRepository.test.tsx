@@ -4,8 +4,10 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { SystemManagementProvider, useSystemManagement } from '@/src/modules/system-management/services/systemManagementStore';
 import {
   createHttpSystemManagementRepository,
+  mapApiAuditEntry,
   mapApiCompany,
   mockSystemManagementRepository,
+  type ApiAuditEntry,
   type ApiCompany,
   type SystemManagementRepository
 } from '@/src/modules/system-management/services/systemManagementRepository';
@@ -26,11 +28,13 @@ const api = (code: string, status: ApiCompany['status'] = 'ACTIVE'): ApiCompany 
 });
 
 const Probe: React.FC = () => {
-  const { companies, companyDataStatus } = useSystemManagement();
+  const { companies, companyDataStatus, auditTrail, auditDataStatus } = useSystemManagement();
   return (
     <div>
       <span data-testid="status">{companyDataStatus}</span>
       <span data-testid="codes">{companies.map(c => c.code).join(',')}</span>
+      <span data-testid="audit-status">{auditDataStatus}</span>
+      <span data-testid="audit">{auditTrail.map(a => a.id).join(',')}</span>
     </div>
   );
 };
@@ -72,7 +76,7 @@ describe('demo mode (default)', () => {
 describe('API mode', () => {
   it('starts empty and loading, then shows the API companies without writing them to browser storage', async () => {
     let resolve!: (v: ReturnType<typeof mapApiCompany>[]) => void;
-    const repo: SystemManagementRepository = { kind: 'http', loadCompanies: () => new Promise(r => (resolve = r)) };
+    const repo: SystemManagementRepository = { kind: 'http', loadCompanies: () => new Promise(r => (resolve = r)), loadAuditTrail: async () => [] };
     show(repo);
     expect(screen.getByTestId('status').textContent).toBe('loading');
     expect(screen.getByTestId('codes').textContent).toBe('');
@@ -83,9 +87,10 @@ describe('API mode', () => {
   });
 
   it('shows an error state and no companies when the API fails', async () => {
-    show({ kind: 'http', loadCompanies: () => Promise.reject(new Error('down')) });
+    show({ kind: 'http', loadCompanies: () => Promise.reject(new Error('down')), loadAuditTrail: () => Promise.reject(new Error('down')) });
     await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('error'));
     expect(screen.getByTestId('codes').textContent).toBe('');
+    await waitFor(() => expect(screen.getByTestId('audit-status').textContent).toBe('error'));
   });
 
   it('follows the page cursor until the API has no more pages', async () => {
@@ -100,5 +105,51 @@ describe('API mode', () => {
     const urls = fetchMock.mock.calls.map(call => String((call as unknown[])[0]));
     expect(urls[0]).toBe('https://api.example.test/v1/companies?limit=100');
     expect(urls[1]).toBe('https://api.example.test/v1/companies?limit=100&cursor=c1');
+  });
+});
+
+const entry = (id: number, action = 'UPDATE'): ApiAuditEntry => ({ id, at: '2026-03-01T10:00:00.000Z', actor: 'Nasser (CFO)', entity: 'company', entityId: 'c-1', action, companyId: 'c-1', before: { name: 'A' }, after: { name: 'B' }, requestId: 'req-9' });
+
+describe('audit trail (T-13c)', () => {
+  it('maps an API row without inventing an IP address, user agent, user id, role or module', () => {
+    const e = mapApiAuditEntry(entry(7));
+    expect(e).toMatchObject({ id: 'api-7', userName: 'Nasser (CFO)', action: 'UPDATE', entity: 'company', recordId: 'c-1', result: 'SUCCESS', previousValue: '{"name":"A"}', newValue: '{"name":"B"}' });
+    expect([e.ipAddress, e.userAgent, e.userId, e.userRole, e.module]).toEqual(['', '', '', '', '']);
+    expect(e.details).toContain('req-9');
+  });
+  it('shows an action the screen has no word for as CONFIG_CHANGE and keeps the original word', () => {
+    const e = mapApiAuditEntry(entry(8, 'POST_JOURNAL'));
+    expect(e.action).toBe('CONFIG_CHANGE');
+    expect(e.details).toContain('POST_JOURNAL');
+  });
+  it('loads the audit rows in API mode, sends the active company, and never stores them in the browser', async () => {
+    const loadAuditTrail = vi.fn(async () => [mapApiAuditEntry(entry(2)), mapApiAuditEntry(entry(1))]);
+    render(
+      <SystemManagementProvider companyId="company-1" repository={{ kind: 'http', loadCompanies: async () => [], loadAuditTrail }}>
+        <Probe />
+      </SystemManagementProvider>
+    );
+    await waitFor(() => expect(screen.getByTestId('audit-status').textContent).toBe('ready'));
+    expect(screen.getByTestId('audit').textContent).toBe('api-2,api-1');
+    expect(loadAuditTrail).toHaveBeenCalledWith({ companyId: 'company-1' });
+    expect(localStorage.getItem('artify_sm_audit_trail')).toBeNull();
+  });
+  it('follows the cursor and sends the company header', async () => {
+    const pages = [
+      { data: [entry(2)], page: { limit: 100, nextCursor: 'c' } },
+      { data: [entry(1)], page: { limit: 100, nextCursor: null } }
+    ];
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => pages.shift() }));
+    vi.stubGlobal('fetch', fetchMock);
+    const list = await createHttpSystemManagementRepository('https://api.example.test').loadAuditTrail({ companyId: 'co-1' });
+    expect(list?.map(a => a.id)).toEqual(['api-2', 'api-1']);
+    const first = fetchMock.mock.calls[0] as unknown as [string, { headers: Record<string, string> }];
+    expect(first[0]).toBe('https://api.example.test/v1/audit-log?limit=100');
+    expect(first[1].headers['X-Company-Id']).toBe('co-1');
+  });
+  it('demo mode keeps its own audit seed', async () => {
+    show();
+    expect(screen.getByTestId('audit-status').textContent).toBe('ready');
+    expect(screen.getByTestId('audit').textContent).not.toBe('');
   });
 });

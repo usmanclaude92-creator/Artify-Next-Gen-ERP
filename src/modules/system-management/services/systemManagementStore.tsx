@@ -118,6 +118,8 @@ export interface AiSystemQueryResult {
 interface SystemManagementContextType {
   /** 'ready' in demo mode; with the API, companies load asynchronously (T-13a). Only companies come from the API so far. */
   companyDataStatus: 'ready' | 'loading' | 'error';
+  /** Same for the audit trail (T-13c): API mode shows the API's committed audit rows only, without IP address or user agent. */
+  auditDataStatus: 'ready' | 'loading' | 'error';
   // 01.01 Org & 01.01.02 Group / Holding Master Data
   companies: Company[];
   currencies: CurrencyDefinition[];
@@ -290,7 +292,7 @@ interface SystemManagementContextType {
 
 const SystemManagementContext = createContext<SystemManagementContextType | undefined>(undefined);
 
-export const SystemManagementProvider: React.FC<{ children: React.ReactNode; repository?: SystemManagementRepository }> = ({ children, repository: repositoryProp }) => {
+export const SystemManagementProvider: React.FC<{ children: React.ReactNode; repository?: SystemManagementRepository; companyId?: string }> = ({ children, repository: repositoryProp, companyId }) => {
   const repository = useMemo(() => repositoryProp ?? getSystemManagementRepository(), [repositoryProp]);
   const fromApi = repository.kind !== 'mock';
   const [companyDataStatus, setCompanyDataStatus] = useState<'ready' | 'loading' | 'error'>(fromApi ? 'loading' : 'ready');
@@ -414,7 +416,30 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   const [alerts, setAlerts] = useState<SystemAlertItem[]>(() => loadStored('artify_sm_alerts', INITIAL_ALERTS));
 
   // 01.07 Audit Trail & Monitoring
-  const [auditTrail, setAuditTrail] = useState<AuditEvent[]>(() => loadStored('artify_sm_audit_trail', INITIAL_AUDIT_TRAIL));
+  const [auditTrail, setAuditTrail] = useState<AuditEvent[]>(() => (fromApi ? [] : loadStored('artify_sm_audit_trail', INITIAL_AUDIT_TRAIL)));
+  const [auditDataStatus, setAuditDataStatus] = useState<'ready' | 'loading' | 'error'>(fromApi ? 'loading' : 'ready');
+  useEffect(() => {
+    if (!fromApi) return;
+    let cancelled = false;
+    // A company switch drops the previous company's audit rows at once.
+    setAuditTrail([]);
+    setAuditDataStatus('loading');
+    repository
+      .loadAuditTrail(companyId ? { companyId } : undefined)
+      .then(list => {
+        if (cancelled) return;
+        setAuditTrail(list ?? []);
+        setAuditDataStatus('ready');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAuditTrail([]);
+        setAuditDataStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [repository, fromApi, companyId]);
   const [loginHistory] = useState<LoginHistoryEvent[]>(INITIAL_LOGIN_HISTORY);
 
   // 01.08 Integrations & API
@@ -559,8 +584,9 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   }, [alerts]);
 
   useEffect(() => {
+    if (fromApi) return; // API audit rows are not copied into browser storage
     localStorage.setItem('artify_sm_audit_trail', JSON.stringify(auditTrail));
-  }, [auditTrail]);
+  }, [auditTrail, fromApi]);
 
   useEffect(() => {
     localStorage.setItem('artify_sm_api_clients', JSON.stringify(apiClients));
@@ -600,6 +626,7 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
 
   // Central audit event appender
   const logAuditEvent = (event: Omit<AuditEvent, 'id' | 'timestamp' | 'userAgent' | 'ipAddress'>) => {
+    if (fromApi) return; // API mode: the server writes the real audit rows; no invented local entries (demo IP and browser string)
     const newEntry: AuditEvent = {
       ...event,
       id: `aud-${Date.now().toString().slice(-6)}`,
@@ -2842,6 +2869,7 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
     <SystemManagementContext.Provider
       value={{
         companyDataStatus,
+        auditDataStatus,
         companies,
         currencies,
         groups,
