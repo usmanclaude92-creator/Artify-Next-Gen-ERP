@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
-import type { Principal } from '@artify/domain';
+import { can, type Permission, type Principal } from '@artify/domain';
 import type { TokenVerifier } from './auth.ts';
 import type { Config } from './config.ts';
 import type { Database } from './db/connect.ts';
@@ -21,6 +21,8 @@ export interface Session {
   companyId?: string;
   principal?: Principal;
   requestId: string;
+  /** How this sign-in was established; from the verified token. */
+  identity: { mfa: boolean; expiresAt: number };
   /** Name and email recorded on audit rows. */
   actorLabel: string;
 }
@@ -55,6 +57,7 @@ export async function authenticate(req: FastifyRequest, deps: SessionDeps): Prom
     user: { id: user.id, email: user.email, fullName: user.fullName, isTenantAdmin: user.isTenantAdmin },
     memberships: rows.map(r => ({ companyId: r.companyId, roles: r.roles, approvalLimit: r.approvalLimit })),
     requestId: req.id,
+    identity: { mfa: identity.mfa, expiresAt: identity.expiresAt },
     actorLabel: `${user.fullName} <${user.email}>`
   };
 
@@ -75,4 +78,15 @@ export async function authenticate(req: FastifyRequest, deps: SessionDeps): Prom
     }
   }
   return session;
+}
+
+/**
+ * Server-side permission check for the active company. The decision uses the roles stored in our database for this
+ * user and company (never the token, never anything the browser sends), so it holds for direct API calls too.
+ */
+export function requirePermission(session: Session, permission: Permission, denied?: { code: string; message: string }): void {
+  if (session.principal && can(session.principal, permission)) return;
+  if (denied) throw forbidden(denied.code, denied.message);
+  if (!session.principal) throw forbidden('company_required', 'Choose a company you belong to (X-Company-Id) for this action');
+  throw forbidden('permission_denied', `Your roles in this company do not include ${permission}`);
 }

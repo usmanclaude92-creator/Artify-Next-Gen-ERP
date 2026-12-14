@@ -1,11 +1,10 @@
 import { and, desc, eq, lt } from 'drizzle-orm';
 import { z } from 'zod';
-import { can } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { auditLog } from '../db/schema.ts';
-import { forbidden } from '../errors.ts';
 import { decodeCursor, pageInfo, toPage } from '../pagination.ts';
 import { defineRoute } from '../route.ts';
+import { requirePermission } from '../session.ts';
 
 const query = z.object({
   entity: z.string().optional(),
@@ -40,10 +39,8 @@ export const auditRoutes = (db: Database) => [
     handler: async ({ session, query: q }) => {
       let scopeCompany = q.companyId;
       if (!session.user.isTenantAdmin) {
-        if (!session.principal || !can(session.principal, 'ADMIN')) {
-          throw forbidden('audit_access_denied', 'Reading the audit trail needs admin rights in the active company');
-        }
-        scopeCompany = session.principal.companyId;
+        requirePermission(session, 'ADMIN', { code: 'audit_access_denied', message: 'Reading the audit trail needs admin rights in the active company' });
+        scopeCompany = session.principal!.companyId;
       }
       const after = decodeCursor(q.cursor, raw => z.object({ id: z.number().int() }).parse(raw));
       const filters = [

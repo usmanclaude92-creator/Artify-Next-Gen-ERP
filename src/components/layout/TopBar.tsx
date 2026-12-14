@@ -30,6 +30,7 @@ import { BrandLogo } from '../common/BrandLogo';
 import { useLocale } from '@/src/i18n/LocaleContext';
 import { confirmAction } from '@/src/components/common/Feedback';
 import { resetDemoData } from '@/src/utils/demoData';
+import { useAuth } from '@/src/auth/AuthContext';
 
 interface TopBarProps {
   currentRoute: ERPRouteState;
@@ -63,6 +64,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 }) => {
   const { theme, toggleTheme } = useTheme();
   const { t, toggleLocale } = useLocale();
+  const auth = useAuth();
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
   const [isBranchDropdownOpen, setIsBranchDropdownOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -469,10 +471,12 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium mt-1">{t('top.department')}: {activeRole.department}</p>
               </div>
 
+              {!auth.isRealAuth ? (
               <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                   {t('top.switchRole')}
                 </p>
+                <p className="px-2 mb-1 text-[10px] text-amber-800 dark:text-amber-300">{t('top.demoPersonaNote')}</p>
                 <div className="space-y-0.5">
                   {MOCK_USER_ROLES.map(role => (
                     <button
@@ -498,6 +502,11 @@ export const TopBar: React.FC<TopBarProps> = ({
                   ))}
                 </div>
               </div>
+              ) : (
+              <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <p dir="auto" className="px-2 text-[11px] text-slate-600 dark:text-slate-400">{t('top.signedInAs', { email: auth.email ?? '' })}</p>
+              </div>
+              )}
 
               <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-1">
                 <button
@@ -510,6 +519,18 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <Lock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                   <span>{t('top.permissionMatrix')}</span>
                 </button>
+                {auth.isRealAuth ? (
+                <button
+                  onClick={() => {
+                    setIsUserDropdownOpen(false);
+                    void auth.signOut();
+                  }}
+                  className="w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2 font-medium"
+                >
+                  <Lock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                  <span>{t('top.signOut')}</span>
+                </button>
+                ) : (
                 <button
                   onClick={async () => {
                     setIsUserDropdownOpen(false);
@@ -523,6 +544,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <RotateCcw className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                   <span>{t('top.resetDemo')}</span>
                 </button>
+                )}
               </div>
             </div>
           )}
