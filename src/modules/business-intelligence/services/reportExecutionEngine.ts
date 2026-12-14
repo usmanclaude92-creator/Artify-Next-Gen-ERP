@@ -1,5 +1,6 @@
 import { DataSource, ReportDefinition, ReportFilter } from '../types';
 import { DATA_SOURCE_REGISTRY } from '../data-sources/registry';
+import { evaluateArithmetic } from './safeArithmetic';
 export { DATA_SOURCE_REGISTRY };
 import {
   MOCK_SALES_RECORDS,
@@ -206,9 +207,8 @@ function evaluateCalculatedExpression(expression: string, row: Record<string, an
       return 0;
     }
 
-    // Safe mathematical evaluation via Function constructor with strict no-op scope
-    // eslint-disable-next-line no-new-func
-    const result = new Function(`'use strict'; return (${sanitized});`)();
+    // Evaluated by a small parser, not new Function: the production CSP forbids 'unsafe-eval'.
+    const result = evaluateArithmetic(sanitized);
     return typeof result === 'number' && !isNaN(result) && isFinite(result) ? Number(result.toFixed(2)) : 0;
   } catch (err) {
     return 0;

@@ -11,6 +11,7 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "size": "node scripts/check-bundle-size.mjs",
+    "check:headers": "node scripts/check-security-headers.ts",
     "e2e": "playwright test",
     "lint:api": "npm run typecheck --workspaces --if-present",
     "test:api": "npm run test --workspaces --if-present",
