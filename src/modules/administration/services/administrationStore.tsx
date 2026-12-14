@@ -516,27 +516,22 @@ export const AdministrationProvider: React.FC<{ children: React.ReactNode }> = (
       return { success: false, error: err };
     }
 
-    setStationeryRequests(prev => prev.map(r => {
-      if (r.id === id) {
-        // deduct stock from inventory
-        r.items.forEach(reqItem => {
-          setStationeryItems(items => items.map(it => {
-            if (it.id === reqItem.itemId) {
-              return { ...it, availableStock: Math.max(0, it.availableStock - reqItem.quantityRequested) };
-            }
-            return it;
-          }));
-        });
-        return {
-          ...r,
-          status: 'Completed',
-          issuedBy: actor.name,
-          issuedAt: new Date().toISOString().split('T')[0],
-          items: r.items.map(it => ({ ...it, quantityIssued: it.quantityRequested }))
-        };
-      }
-      return r;
+    // Deduct stock once, outside the state updaters (React runs updaters twice in StrictMode).
+    setStationeryItems(items => items.map(it => {
+      const issued = target.items.filter(reqItem => reqItem.itemId === it.id).reduce((sum, reqItem) => sum + reqItem.quantityRequested, 0);
+      return issued > 0 ? { ...it, availableStock: Math.max(0, it.availableStock - issued) } : it;
     }));
+    setStationeryRequests(prev => prev.map(r =>
+      r.id === id
+        ? {
+            ...r,
+            status: 'Completed',
+            issuedBy: actor.name,
+            issuedAt: new Date().toISOString().split('T')[0],
+            items: r.items.map(it => ({ ...it, quantityIssued: it.quantityRequested }))
+          }
+        : r
+    ));
 
     WorkflowEngineService.logAuditEvent({
       action: 'COMPLETE',

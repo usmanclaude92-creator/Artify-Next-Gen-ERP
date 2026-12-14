@@ -111,7 +111,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">{stats.activeWorkOrdersCount}</span>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-0.5">
+            <span className="text-xs text-emerald-800 dark:text-emerald-400 font-medium flex items-center gap-0.5">
               <ArrowUpRight className="w-3 h-3" />
               {stats.workOrdersInProgress} Running
             </span>
@@ -133,13 +133,13 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
         <div className="bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 rounded-xl p-4 transition-all shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Plant OEE Efficiency</span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-800 dark:text-emerald-400">
               <Cpu className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{stats.overallEquipmentEffectivenessPct}%</span>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-0.5">
+            <span className="text-2xl font-bold text-emerald-800 dark:text-emerald-400">{stats.overallEquipmentEffectivenessPct}%</span>
+            <span className="text-xs text-emerald-800 dark:text-emerald-400 font-medium flex items-center gap-0.5">
               <TrendingUp className="w-3 h-3" />
               +3.1% MoM
             </span>
@@ -196,7 +196,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
             />
           </div>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-2">
-            Net Cost Variance: <span className="text-emerald-600 dark:text-emerald-400 font-medium">OMR 480 Favorable</span>
+            Net Cost Variance: <span className="text-emerald-800 dark:text-emerald-400 font-medium">OMR 480 Favorable</span>
           </p>
         </div>
       </div>
@@ -304,7 +304,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
                         <div className="text-sm font-bold text-slate-900 dark:text-white">
                           {wo.completedQuantity} / {wo.plannedQuantity} {wo.uom}
                         </div>
-                        <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">{progressPct}% Routed</span>
+                        <span className="text-xs text-emerald-800 dark:text-emerald-400 font-medium">{progressPct}% Routed</span>
                       </div>
                     </div>
 
@@ -344,7 +344,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
             <div className="bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <PackageCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <PackageCheck className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
                   Recent Production Receipts
                 </h3>
                 <span className="text-[11px] text-slate-600 dark:text-slate-400">QC Released</span>
@@ -360,7 +360,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
                       <div className="text-xs font-semibold text-slate-900 dark:text-white">{rec.productName}</div>
                       <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                         Lot: <span className="font-mono text-slate-700 dark:text-slate-300">{rec.lotBatchNumber}</span> • Qty:{' '}
-                        <strong className="text-emerald-600 dark:text-emerald-400">{rec.receivedQuantity} {rec.uom}</strong>
+                        <strong className="text-emerald-800 dark:text-emerald-400">{rec.receivedQuantity} {rec.uom}</strong>
                       </div>
                     </div>
                     <div className="text-right">
@@ -424,7 +424,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-1.5">{wc.name}</h4>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{wc.plantLocation}</p>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
                   {wc.status}
                 </span>
               </div>
@@ -441,7 +441,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
                 </div>
                 <div>
                   <div className="text-[10px] text-slate-600 dark:text-slate-400">Overall OEE</div>
-                  <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{wc.oeeOverallPct}%</div>
+                  <div className="text-xs font-bold text-emerald-800 dark:text-emerald-400 mt-0.5">{wc.oeeOverallPct}%</div>
                 </div>
               </div>
 
@@ -492,7 +492,7 @@ export const ManufacturingDashboardView: React.FC<ManufacturingDashboardViewProp
             </div>
 
             <div className="bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
-              <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase">
+              <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-400 text-xs font-bold uppercase">
                 <TrendingUp className="w-4 h-4" />
                 Raw Material Buffer Optimization
               </div>

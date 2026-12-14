@@ -154,18 +154,21 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const postJournalEntry = (id: string) => {
-    setJournalEntries(prev => prev.map(jv => {
-      if (jv.id === id && jv.status !== 'POSTED') {
-        updateCoaBalancesFromLines(jv.lines);
-        return {
-          ...jv,
-          status: 'POSTED',
-          postedBy: 'Salim Al-Harthy (CFO)',
-          postedAt: new Date().toISOString().replace('T', ' ').slice(0, 16)
-        };
-      }
-      return jv;
-    }));
+    // Read the voucher from current state and update the ledger once, outside the state updater:
+    // React runs updaters twice in StrictMode, which would post the lines twice.
+    const entry = journalEntries.find(jv => jv.id === id);
+    if (!entry || entry.status === 'POSTED') return;
+    updateCoaBalancesFromLines(entry.lines);
+    setJournalEntries(prev => prev.map(jv =>
+      jv.id === id
+        ? {
+            ...jv,
+            status: 'POSTED',
+            postedBy: 'Salim Al-Harthy (CFO)',
+            postedAt: new Date().toISOString().replace('T', ' ').slice(0, 16)
+          }
+        : jv
+    ));
   };
 
   const updateCoaBalancesFromLines = (lines: JournalEntry['lines']) => {

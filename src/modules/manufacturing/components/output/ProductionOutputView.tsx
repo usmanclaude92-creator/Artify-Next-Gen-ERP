@@ -237,7 +237,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
                     <td className="p-3 font-mono font-bold text-slate-700 dark:text-slate-300">{rec.workOrderNumber}</td>
                     <td className="p-3">
                       <div className="font-semibold text-slate-900 dark:text-white">{rec.productName}</div>
-                      <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">Lot: {rec.lotBatchNumber}</span>
+                      <span className="font-mono text-[10px] text-emerald-800 dark:text-emerald-400">Lot: {rec.lotBatchNumber}</span>
                     </td>
                     <td className="p-3 text-center font-bold text-slate-900 dark:text-white text-sm">
                       {rec.receivedQuantity} {rec.uom}
@@ -245,11 +245,11 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
                     <td className="p-3 text-right font-mono text-slate-700 dark:text-slate-300">
                       {formatOMR(rec.unitCostOMR)}
                     </td>
-                    <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="p-3 text-right font-mono font-bold text-emerald-800 dark:text-emerald-400">
                       {formatOMR(rec.totalInventoryValuationOMR)}
                     </td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
                         {rec.qcReleaseStatus.replace(/_/g, ' ')}
                       </span>
                     </td>
@@ -277,7 +277,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="font-mono text-xs font-bold text-orange-700 dark:text-orange-400">SWARF-SS316-01</span>
-                <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 text-[10px] font-bold">
                   RECYCLER CONTRACT ACTIVE
                 </span>
               </div>
@@ -287,7 +287,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
               </p>
               <div className="flex justify-between text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
                 <span className="text-slate-600 dark:text-slate-400">On-Hand Stock: <strong className="text-slate-900 dark:text-white">450 KG</strong></span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">Valuation Credit: OMR 360.00</span>
+                <span className="text-emerald-800 dark:text-emerald-400 font-bold">Valuation Credit: OMR 360.00</span>
               </div>
             </div>
 
@@ -304,7 +304,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
               </p>
               <div className="flex justify-between text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
                 <span className="text-slate-600 dark:text-slate-400">On-Hand Stock: <strong className="text-slate-900 dark:text-white">1,200 KG</strong></span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">Valuation Credit: OMR 720.00</span>
+                <span className="text-emerald-800 dark:text-emerald-400 font-bold">Valuation Credit: OMR 720.00</span>
               </div>
             </div>
           </div>
@@ -368,7 +368,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
                         <li key={i}>{why}</li>
                       ))}
                     </ul>
-                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1">
+                    <div className="text-[11px] text-emerald-800 dark:text-emerald-400 mt-1">
                       Action Taken: {sc.correctiveActionTaken}
                     </div>
                   </div>
@@ -394,7 +394,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-mono font-bold text-orange-700 dark:text-orange-400 text-sm">WO-2026-0081 Financial Summary</span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-xs">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-bold text-xs">
                 READY FOR CLOSEOUT
               </span>
             </div>
@@ -410,7 +410,7 @@ export const ProductionOutputView: React.FC<ProductionOutputViewProps> = ({
               </div>
               <div className="bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
                 <span className="text-slate-600 dark:text-slate-400 text-[10px]">Cost Variance</span>
-                <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">OMR 480.00 (Favorable)</div>
+                <div className="text-sm font-bold text-emerald-800 dark:text-emerald-400 mt-0.5">OMR 480.00 (Favorable)</div>
               </div>
               <div className="bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
                 <span className="text-slate-600 dark:text-slate-400 text-[10px]">Closeout Status</span>

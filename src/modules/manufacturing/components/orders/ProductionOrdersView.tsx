@@ -411,7 +411,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                             </button>
                           )}
                           {op.status === 'COMPLETED' && (
-                            <span className="p-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                            <span className="p-1 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400">
                               <CheckCircle2 className="w-5 h-5" />
                             </span>
                           )}
@@ -442,7 +442,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                           </div>
                           <span
                             className={`text-[9px] font-bold uppercase ${
-                              mat.isFullyIssued ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
+                              mat.isFullyIssued ? 'text-emerald-800 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
                             }`}
                           >
                             {mat.isFullyIssued ? 'Issued to WIP' : 'Pending Staging'}
@@ -545,7 +545,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
             <div className="flex justify-between">
               <span className="font-mono font-bold text-orange-700 dark:text-orange-400">MIV-2026-0041</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">POSTED TO WIP</span>
+              <span className="text-emerald-800 dark:text-emerald-400 font-bold">POSTED TO WIP</span>
             </div>
             <p className="text-slate-700 dark:text-slate-300 font-semibold">
               WO-2026-0081: 20 pcs ASTM A105 Forgings + Inconel Seats issued to Sohar Line A.
@@ -573,7 +573,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
             <div className="flex justify-between">
               <span className="font-mono font-bold text-orange-700 dark:text-orange-400">MRV-2026-0012</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">POSTED INVENTORY CREDIT</span>
+              <span className="text-emerald-800 dark:text-emerald-400 font-bold">POSTED INVENTORY CREDIT</span>
             </div>
             <p className="text-slate-700 dark:text-slate-300 font-semibold">
               WO-2026-0083: 2 sets Viton Hydraulic Seals returned from Cleanroom Assembly.
@@ -712,7 +712,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                       <div className="font-semibold text-slate-900 dark:text-white">{mat.itemName}</div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">{mat.itemCode}</span>
                     </div>
-                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span className="font-mono text-emerald-800 dark:text-emerald-400 font-bold">
                       {mat.requiredQty - mat.issuedQty} {mat.uom} to issue
                     </span>
                   </div>

@@ -24,3 +24,19 @@ test('global search opens with Ctrl+K and navigates to a result', async ({ page 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/m\/financial-accounting/);
 });
+
+test('module pop-ups are dialogs: focus moves in, Escape closes, focus returns', async ({ page }) => {
+  await page.goto('/m/quality/non-conformance');
+  const opener = page.getByRole('button', { name: 'Raise NCR' });
+  await opener.focus();
+  await opener.click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  await expect(dialog.locator(':focus')).toHaveCount(1);
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});

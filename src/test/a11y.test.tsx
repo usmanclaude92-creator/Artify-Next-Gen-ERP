@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { FormModal } from '@/src/components/common/FormModal';
 import { FeedbackHost, confirmAction } from '@/src/components/common/Feedback';
+import { ModalA11yHost } from '@/src/components/common/ModalA11yHost';
 import App from '@/src/App';
 import { ThemeProvider } from '@/src/context/ThemeContext';
 
@@ -77,5 +78,63 @@ describe('top bar menus', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(bell.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByText('System Notifications')).toBeNull();
+  });
+});
+
+describe('legacy pop-up overlays (ModalA11yHost)', () => {
+  const Legacy: React.FC = () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>Open legacy</button>
+        {open && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div className="bg-white p-4">
+              <h3>Raise record</h3>
+              <button aria-label="Close" onClick={() => setOpen(false)}>x</button>
+              <input aria-label="Title" />
+              <button onClick={() => setOpen(false)}>Cancel</button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
+
+  it('gets dialog semantics, focus, Escape and focus return', async () => {
+    render(
+      <>
+        <Legacy />
+        <ModalA11yHost />
+      </>
+    );
+    const opener = screen.getByText('Open legacy');
+    opener.focus();
+    fireEvent.click(opener);
+
+    const dialog = await screen.findByRole('dialog', { name: 'Raise record' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    expect((document.activeElement as HTMLElement).getAttribute('aria-label')).toBe('Title');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it('keeps Tab inside the overlay', async () => {
+    render(
+      <>
+        <Legacy />
+        <ModalA11yHost />
+      </>
+    );
+    fireEvent.click(screen.getByText('Open legacy'));
+    const dialog = await screen.findByRole('dialog');
+    const cancel = screen.getByText('Cancel');
+    cancel.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBe(screen.getByLabelText('Close'));
   });
 });

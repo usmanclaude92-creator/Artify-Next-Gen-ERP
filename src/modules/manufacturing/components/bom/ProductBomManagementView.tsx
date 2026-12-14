@@ -239,7 +239,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                   <h4 className="text-xs font-semibold text-slate-900 dark:text-white mt-1 line-clamp-1">{bom.productName}</h4>
                   <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 mt-2">
                     <span>{bom.components.length} Components • {bom.routingSteps.length} Ops</span>
-                    <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatOMR(bom.totalStandardCostOMR)}</span>
+                    <span className="font-bold text-emerald-800 dark:text-emerald-400">{formatOMR(bom.totalStandardCostOMR)}</span>
                   </div>
                 </div>
               ))}
@@ -255,7 +255,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-bold text-slate-900 dark:text-white">{selectedBom.productName}</h3>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
                         {selectedBom.status}
                       </span>
                     </div>
@@ -268,7 +268,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
 
                   <div className="text-right">
                     <div className="text-xs text-slate-600 dark:text-slate-400">Total Standard Cost</div>
-                    <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                    <div className="text-xl font-bold text-emerald-800 dark:text-emerald-400">
                       {formatOMR(selectedBom.totalStandardCostOMR)}
                     </div>
                   </div>
@@ -361,7 +361,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                             <span className="font-semibold text-slate-900 dark:text-white">{byp.itemName}</span>
                             <span className="text-slate-600 dark:text-slate-400 ml-2">({byp.itemCode})</span>
                           </div>
-                          <div className="text-emerald-600 dark:text-emerald-400 font-bold">
+                          <div className="text-emerald-800 dark:text-emerald-400 font-bold">
                             +{byp.expectedOutputRatio} {byp.uom} / unit (Credit: {formatOMR(byp.estimatedValueOMR)} / {byp.uom})
                           </div>
                         </div>
@@ -401,7 +401,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                     Trim Material Upgrade to Inconel 625 Cladding for Sour Gas H2S
                   </h4>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 text-[10px] font-bold">
                   APPROVED & ACTIVE (v2.2)
                 </span>
               </div>
@@ -483,7 +483,7 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
                     </div>
                     <div className="text-right">
                       <span className="text-slate-600 dark:text-slate-400">Cost / Unit:</span>{' '}
-                      <strong className="text-emerald-600 dark:text-emerald-400 font-bold">
+                      <strong className="text-emerald-800 dark:text-emerald-400 font-bold">
                         {formatOMR(step.totalStepCostPerUnitOMR)}
                       </strong>
                     </div>
@@ -529,13 +529,13 @@ export const ProductBomManagementView: React.FC<ProductBomManagementViewProps> =
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <ShieldCheck className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
                 Mandatory Safety & Compliance Standards
               </h4>
               <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
                 {selectedBom.specifications.safetyRequirements.map((req, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <span>{req}</span>
                   </li>
                 ))}

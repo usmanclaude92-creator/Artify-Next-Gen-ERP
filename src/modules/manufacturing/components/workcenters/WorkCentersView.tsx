@@ -146,14 +146,14 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-orange-700 dark:text-orange-400">{wc.code}</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border border-emerald-500/20">
                       {wc.status}
                     </span>
                   </div>
                   <h4 className="text-xs font-semibold text-slate-900 dark:text-white mt-1">{wc.name}</h4>
                   <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 mt-2">
                     <span>{wc.plantLocation}</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">OEE {wc.oeeOverallPct}%</span>
+                    <span className="font-bold text-emerald-800 dark:text-emerald-400">OEE {wc.oeeOverallPct}%</span>
                   </div>
                 </div>
               ))}
@@ -190,7 +190,7 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
                   </div>
                   <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-center">
                     <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-medium">Capacity Efficiency</div>
-                    <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{selectedCenter.efficiencyFactorPct}%</div>
+                    <div className="text-base font-bold text-emerald-800 dark:text-emerald-400 mt-0.5">{selectedCenter.efficiencyFactorPct}%</div>
                   </div>
                   <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-center">
                     <div className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-medium">Weekly Effective Hrs</div>
@@ -210,7 +210,7 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
                       <div key={m.machineId} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="font-mono font-bold text-orange-700 dark:text-orange-400">{m.machineCode}</span>
-                          <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-bold text-[10px]">
                             {m.status}
                           </span>
                         </div>
@@ -245,7 +245,7 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
                   </div>
                   <div className="text-right">
                     <span className="text-[10px] text-slate-600 dark:text-slate-400">Target: 85.0%</span>
-                    <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{wc.oeeOverallPct}%</div>
+                    <div className="text-xl font-bold text-emerald-800 dark:text-emerald-400">{wc.oeeOverallPct}%</div>
                   </div>
                 </div>
 
@@ -331,7 +331,7 @@ export const WorkCentersView: React.FC<WorkCentersViewProps> = ({
                         </span>
                       </div>
                     </td>
-                    <td className="p-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="p-3 text-center font-mono font-bold text-emerald-800 dark:text-emerald-400">
                       {formatOMR(op.hourlyLaborRateOMR)}
                     </td>
                     <td className="p-3 text-center text-slate-700 dark:text-slate-300">OT ×{op.overtimeMultiplier}</td>

@@ -93,6 +93,7 @@ Module size (lines / views / store functions), used to size the rollout waves:
 - Accessibility pass: an axe scan of the dashboard, the AI page and every module page in both themes went from 731 critical/serious findings to none; across all 124 functional-area pages there are no critical findings and about 15 serious contrast edge cases left. About 1,200 form controls got accessible names from their visible labels, icon-only buttons got names, light-mode text colours were darkened to meet WCAG AA (palette tokens in `src/index.css`), keyboard focus is always visible, shared dialogs trap focus and close on Escape, top-bar menus close on Escape or an outside click, and animations respect reduced-motion settings.
 - Performance budget: startup JavaScript cut from 299 KB to 145 KB gzipped by importing only the 83 navigation icons (not the whole icon library), splitting React and the chart library into long-lived vendor chunks, and loading System Management's 18 screens on demand. `npm run size` (also in CI) fails the build if startup JS passes 200 KB gzip, an app chunk passes 80 KB or a vendor chunk passes 130 KB. Fixed a module icon name that didn't exist (`Tool` → `Wrench`).
 - Playwright end-to-end suite (`e2e/`, `npm run e2e`) in CI against the production build: navigation, back/forward and deep links, all 17 modules open without errors, theme and Arabic switches, an NCR create flow, Ctrl+K search, and an axe accessibility check in both themes.
+- Backlog clean-up (A12, in progress): all ~190 hand-built module pop-ups now behave as dialogs (focus, Tab trap, Escape, focus return) through one `ModalA11yHost`; "Reset demo data" in the user menu clears saved module state; last raw OMR formatting fixed with a guard test; fixed double posting of journal vouchers and double stock deduction on stationery issue in development (StrictMode ran state updaters twice), with tests.
 
 ## 3. Guiding principles
 
@@ -429,14 +430,16 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 - [x] Central money helper (`src/utils/money.ts`); OMR shown with 3 decimals in all local formatters, every explicit "OMR …" display and the whole Financial Accounting module.
 - [x] Guard test (`src/test/moneyFormatting.test.ts`) fails on raw `toFixed`/`toLocaleString` on any `*OMR` field; the last 12 were converted.
 - [ ] Convert the remaining unlabelled amount cells in other modules once each amount carries its currency (some modules hold AED/USD amounts).
-- [ ] Decide what to do with the partial localStorage persistence until the API exists: make it consistent across modules with a "reset demo data" action, or remove it.
+- [x] "Reset demo data" action clears all saved module state (user menu). Still open: decide whether to keep the partial persistence or remove it until the API exists.
+- [ ] 12 System Management actions write audit-log entries from inside state updaters, so development builds (StrictMode) log them twice (`systemManagementStore.tsx`: updateUser, toggleUserLock, SoD rules, posting periods, posting controls, MDM approvals, API clients, password and security policies). Production is unaffected; move the log call outside the updater.
 
 ### Priority 2: UI polish
 - [x] Projects (10) and Budgeting (11) headers wrap their titles into a narrow column.
 - [ ] Replace the logo artwork with an AFE-branded vector (SVG) source; current logos are raster and read "NEXT GEN ERP SYSTEM".
 - [ ] Screenshot tests for both themes (Playwright `toHaveScreenshot`; baselines must be generated on the CI runner so fonts match).
 - [x] Accessibility pass (focus, keyboard, contrast).
-- [ ] Give the module-specific modals (not built on `FormModal`) the same Escape and focus handling via `useDialogFocus`; fix the remaining axe findings (about 15 contrast edge cases on tinted rows, heading order, missing page `h1` in Manufacturing).
+- [x] Module pop-ups: Escape, focus trap and focus return for all of them (`ModalA11yHost`).
+- [ ] Axe leftovers on deeper pages: heading order (KPI numbers are `h3` under an `h1`, 125 pages, moderate) and a few contrast cases on tinted panels.
 
 ### Priority 3: maintainability
 - [x] Module registry to shrink `App.tsx` (Phase A, task A2): 1,857 → about 400 lines.

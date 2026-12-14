@@ -115,10 +115,10 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
               <span className="text-xs text-slate-600 dark:text-slate-400">Net Manufacturing Variance</span>
-              <div className={`text-2xl font-bold mt-1 ${isFavorable ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+              <div className={`text-2xl font-bold mt-1 ${isFavorable ? 'text-emerald-800 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                 {isFavorable ? '-' : '+'}{formatOMR(Math.abs(costSummary.totalVarianceOMR))}
               </div>
-              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold">
+              <p className="text-[11px] text-emerald-800 dark:text-emerald-400 mt-1 font-semibold">
                 {costSummary.variancePercentage}% Favorable (Under Budget)
               </p>
             </div>
@@ -157,9 +157,9 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                     <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">
                       {formatAmount(costSummary.materialActualCostOMR)}
                     </td>
-                    <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">-200.00</td>
+                    <td className="p-3 text-right font-mono font-bold text-emerald-800 dark:text-emerald-400">-200.00</td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-bold text-[10px]">
                         FAVORABLE
                       </span>
                     </td>
@@ -176,9 +176,9 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                     <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">
                       {formatAmount(costSummary.laborActualCostOMR)}
                     </td>
-                    <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">-160.00</td>
+                    <td className="p-3 text-right font-mono font-bold text-emerald-800 dark:text-emerald-400">-160.00</td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-bold text-[10px]">
                         FAVORABLE
                       </span>
                     </td>
@@ -195,9 +195,9 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                     <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">
                       {formatAmount(costSummary.machineActualCostOMR)}
                     </td>
-                    <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">-120.00</td>
+                    <td className="p-3 text-right font-mono font-bold text-emerald-800 dark:text-emerald-400">-120.00</td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-bold text-[10px]">
                         FAVORABLE
                       </span>
                     </td>
@@ -223,7 +223,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                 <h4 className="text-xs font-bold text-orange-700 dark:text-orange-400 uppercase tracking-wider">
                   Material Price Variance (MPV)
                 </h4>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs font-mono">-OMR 80.00 (F)</span>
+                <span className="text-emerald-800 dark:text-emerald-400 font-bold text-xs font-mono">-OMR 80.00 (F)</span>
               </div>
               <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 p-2 rounded">
                 Formula: (Actual Unit Price - Standard Unit Price) × Actual Quantity
@@ -238,7 +238,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                 <h4 className="text-xs font-bold text-orange-700 dark:text-orange-400 uppercase tracking-wider">
                   Material Quantity Variance (MQV)
                 </h4>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs font-mono">-OMR 120.00 (F)</span>
+                <span className="text-emerald-800 dark:text-emerald-400 font-bold text-xs font-mono">-OMR 120.00 (F)</span>
               </div>
               <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 p-2 rounded">
                 Formula: (Actual Material Used - Standard Allowed) × Standard Price
@@ -253,7 +253,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                 <h4 className="text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">
                   Labor Efficiency Variance (LEV)
                 </h4>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs font-mono">-OMR 160.00 (F)</span>
+                <span className="text-emerald-800 dark:text-emerald-400 font-bold text-xs font-mono">-OMR 160.00 (F)</span>
               </div>
               <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 p-2 rounded">
                 Formula: (Actual Labor Hours - Standard Allowed Hours) × Standard Labor Rate
@@ -268,7 +268,7 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
                 <h4 className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
                   Manufacturing Overhead Variance (MOV)
                 </h4>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs font-mono">-OMR 120.00 (F)</span>
+                <span className="text-emerald-800 dark:text-emerald-400 font-bold text-xs font-mono">-OMR 120.00 (F)</span>
               </div>
               <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 p-2 rounded">
                 Formula: Actual Machine Hours × Burden Rate vs Absorbed Fixed/Variable Standard
@@ -302,8 +302,8 @@ export const ProductionCostingView: React.FC<ProductionCostingViewProps> = ({
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex justify-between text-xs">
               <span className="text-slate-600 dark:text-slate-400">Standard Unit Cost: <strong className="text-slate-900 dark:text-white">OMR 992.00</strong></span>
-              <span className="text-slate-600 dark:text-slate-400">Actual Unit Cost: <strong className="text-emerald-600 dark:text-emerald-400">OMR 968.00</strong></span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">Net Margin Gain: +2.4%</span>
+              <span className="text-slate-600 dark:text-slate-400">Actual Unit Cost: <strong className="text-emerald-800 dark:text-emerald-400">OMR 968.00</strong></span>
+              <span className="text-emerald-800 dark:text-emerald-400 font-bold">Net Margin Gain: +2.4%</span>
             </div>
           </div>
         </div>

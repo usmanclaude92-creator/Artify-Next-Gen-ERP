@@ -225,10 +225,10 @@ export const ManufacturingModuleRunner: React.FC<ManufacturingModuleRunnerProps>
                     </>
                   )}
                 </div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                   <Factory className="w-5 h-5 text-orange-700 dark:text-orange-400" />
                   {functionalArea ? functionalArea.name : 'Manufacturing & Production Cockpit'}
-                </h2>
+                </h1>
               </div>
             </div>
 

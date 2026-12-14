@@ -144,7 +144,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                 <p className="text-xs text-slate-600 dark:text-slate-400">
                   Lead Time: <strong className="text-slate-800 dark:text-slate-200">{activeForecast.leadTimeDays} days</strong> • Safety Buffer:{' '}
                   <strong className="text-slate-800 dark:text-slate-200">{activeForecast.baselineSafetyStockUnits} units</strong> • Model Confidence:{' '}
-                  <strong className="text-emerald-600 dark:text-emerald-400">{activeForecast.confidenceScorePct}% (AI Calibrated)</strong>
+                  <strong className="text-emerald-800 dark:text-emerald-400">{activeForecast.confidenceScorePct}% (AI Calibrated)</strong>
                 </p>
               </div>
             </div>
@@ -163,7 +163,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                     </div>
                     <div className="flex justify-between text-slate-600 dark:text-slate-400">
                       <span>Confirmed POs:</span>
-                      <strong className="text-emerald-600 dark:text-emerald-400">{b.confirmedOrdersUnits}</strong>
+                      <strong className="text-emerald-800 dark:text-emerald-400">{b.confirmedOrdersUnits}</strong>
                     </div>
                     <div className="flex justify-between text-slate-600 dark:text-slate-400">
                       <span>Planned Build:</span>
@@ -236,7 +236,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                       </span>
                     </td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
                         {mps.status}
                       </span>
                     </td>
@@ -351,7 +351,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
                 <span>Calculated at {mrpRunTimestamp} • {mrpResults.length} Raw Material / Sub-Assembly lines exploded</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Ready to auto-generate PO Requisitions</span>
+                <span className="text-emerald-800 dark:text-emerald-400 font-medium">Ready to auto-generate PO Requisitions</span>
               </div>
 
               <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
@@ -377,7 +377,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                         </td>
                         <td className="p-2.5 text-center font-mono">{line.currentStockOnHand} {line.uom}</td>
                         <td className="p-2.5 text-center font-mono text-slate-600 dark:text-slate-400">{line.allocatedInWip}</td>
-                        <td className="p-2.5 text-center font-mono text-emerald-600 dark:text-emerald-400">{line.freeAvailableStock}</td>
+                        <td className="p-2.5 text-center font-mono text-emerald-800 dark:text-emerald-400">{line.freeAvailableStock}</td>
                         <td className="p-2.5 text-center font-mono font-bold text-slate-900 dark:text-white">{line.grossRequirement}</td>
                         <td className="p-2.5 text-center font-mono">
                           {line.netRequirement > 0 ? (
@@ -385,7 +385,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                               -{line.netRequirement} {line.uom}
                             </span>
                           ) : (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">0 (Covered)</span>
+                            <span className="text-emerald-800 dark:text-emerald-400 font-bold">0 (Covered)</span>
                           )}
                         </td>
                         <td className="p-2.5 text-center text-slate-600 dark:text-slate-400">{line.leadTimeDays} days</td>
@@ -399,7 +399,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                               Release Sub-WO ({line.recommendedOrderQuantity} {line.uom})
                             </span>
                           ) : (
-                            <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium text-[10px]">
+                            <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-medium text-[10px]">
                               Stock Sufficient
                             </span>
                           )}

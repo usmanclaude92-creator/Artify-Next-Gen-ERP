@@ -61,6 +61,8 @@ New modules or features should follow this same shape rather than introducing a 
 - `ErrorBoundary.tsx` — wraps the routed view in `App.tsx`; a crashing view shows a recovery panel and resets on navigation.
 - `useMediaQuery.ts` — drives the responsive shell (drawer sidebar below 1024px).
 - `useDialogFocus.ts` — `useDialogFocus(isOpen, ref, onClose)` for any modal: Escape closes, focus moves in and is trapped, focus returns to the opener. `FormModal`, `PermissionsModal` and the confirm dialog use it.
+- `ModalA11yHost.tsx` — mounted once in `App.tsx`; retrofits the ~190 hand-built `fixed inset-0` pop-ups with `role="dialog"`, a name from their heading, focus handling and Escape (it presses their Close/Cancel button). Give a pop-up a Close (`aria-label="Close"`) or Cancel button so Escape works; new pop-ups should use `FormModal`.
+- `src/utils/demoData.ts` — `resetDemoData()` clears every `artify_*` localStorage key except theme and language; behind "Reset demo data" in the top-bar user menu. New persisted state must use an `artify_` key so the reset covers it.
 - `src/i18n/` — `LocaleProvider` / `useLocale()` (`t(key, vars)`, `moduleName(id, fallback)`, `dir`). English and Arabic strings live in `messages.ts` (Arabic must have every English key; a test checks). Locale is stored as `artify_erp_locale` and sets `<html lang dir>`. Only the shell is translated; `<main>` is forced `dir="ltr"` until module screens are translated. In shell code use logical classes (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `border-s`/`border-e`, `text-start`) instead of left/right, flip directional icons with `rtl:rotate-180` or `rtl:-scale-x-100`, and give English data shown inside Arabic UI `dir="auto"`.
 
 **Theming:** class-based dark mode via `@variant dark` in `src/index.css`. Every colour class needs a light value and a `dark:` twin. Light theme uses light panels (no dark cards, no `bg-slate-900/10`-style grey tints); primary buttons are `bg-indigo-600 hover:bg-indigo-700 text-white` in both themes; secondary buttons are white/outlined in light and `dark:bg-slate-800` in dark. Recharts grid lines, axes and tooltips are themed by CSS variables in `src/index.css` (`--chart-*`); don't hardcode grid/axis/tooltip colours in charts, and pick series colours that are visible on both backgrounds.
@@ -78,6 +80,7 @@ New modules or features should follow this same shape rather than introducing a 
 - Register any new module runner in `src/navigation/moduleRegistry.ts`; don't add per-module branches to `App.tsx`.
 - Use the `@/` alias for root-relative imports.
 - Check new or changed UI in both light and dark themes and at mobile width.
+- Keep state updaters pure: don't call other setters, `notify`, audit logging or ledger updates inside a `setX(prev => ...)` callback. React runs updaters twice in StrictMode, which doubled ledger postings and stock deductions before. Read the current value from state, do the side effect once, then call the setter.
 - Keep store functions typed with full payload types (`Omit<T, 'id' | ...>`), not `Partial<...>` or `any`, so view/store mismatches fail `tsc` instead of crashing at runtime.
 
 ## Security rules

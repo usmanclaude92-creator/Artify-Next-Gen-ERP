@@ -20,13 +20,16 @@ import {
   Sun,
   Moon,
   Menu,
-  Languages
+  Languages,
+  RotateCcw
 } from 'lucide-react';
 import { ERPRouteState, ERPUserRole, ERPNotification } from '../../types/erp';
 import { ENTERPRISE_COMPANIES, ENTERPRISE_BRANCHES, MOCK_USER_ROLES, MOCK_SYSTEM_NOTIFICATIONS } from '../../navigation/erpHierarchy';
 import { useTheme } from '../../context/ThemeContext';
 import { BrandLogo } from '../common/BrandLogo';
 import { useLocale } from '@/src/i18n/LocaleContext';
+import { confirmAction } from '@/src/components/common/Feedback';
+import { resetDemoData } from '@/src/utils/demoData';
 
 interface TopBarProps {
   currentRoute: ERPRouteState;
@@ -506,6 +509,19 @@ export const TopBar: React.FC<TopBarProps> = ({
                 >
                   <Lock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                   <span>{t('top.permissionMatrix')}</span>
+                </button>
+                <button
+                  onClick={async () => {
+                    setIsUserDropdownOpen(false);
+                    if (await confirmAction(t('top.resetDemoConfirm'))) {
+                      resetDemoData();
+                      window.location.reload();
+                    }
+                  }}
+                  className="w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2 font-medium"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+                  <span>{t('top.resetDemo')}</span>
                 </button>
               </div>
             </div>
