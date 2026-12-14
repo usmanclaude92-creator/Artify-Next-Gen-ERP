@@ -39,6 +39,7 @@ interface SystemManagementModuleRunnerProps {
   isFavorite: boolean;
   onToggleFavorite: () => void;
   activeRole: ERPUserRole;
+  companyId?: string;
 }
 
 export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunnerProps> = ({
@@ -49,7 +50,8 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
   onNavigate,
   isFavorite,
   onToggleFavorite,
-  activeRole
+  activeRole,
+  companyId
 }) => {
   const [viewMode, setViewMode] = useState<'cockpit' | 'hierarchy'>('cockpit');
 
@@ -235,7 +237,7 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
   };
 
   return (
-    <SystemManagementProvider>
+    <SystemManagementProvider companyId={companyId}>
       <div className="space-y-6 animate-in fade-in duration-200">
         {/* Module Header Bar if inside functional area or process */}
         {functionalArea && (
