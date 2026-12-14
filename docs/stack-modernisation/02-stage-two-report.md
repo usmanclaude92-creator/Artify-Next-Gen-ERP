@@ -2,6 +2,8 @@
 
 Date 2026-12-14 · Branch `chore/stack-modernisation` (from `main` at `bda8634`) · Not merged, not deployed. Vercel production settings were not touched.
 
+> **Update, Stage Three Task 2 and 3:** the install step is now set in `vercel.json` (`"installCommand": "bun install --frozen-lockfile"`, commit `9b49a74`) and a fresh Preview of this branch built READY (`dpl_3EJuk1QXH7PkC1EUCET3GsSDcsiw`, Bun 1.3.14, 582 packages at the locked versions, Vite 8.4.2 build). Sections 6 and 7 below are kept as the dated record of the investigation: the npm install, the Preview A failure and the open owner actions they describe are **superseded** by this update. Production is unchanged until this branch is merged with owner approval.
+
 ## 1. Result
 
 All approved upgrades are applied on the branch and the complete regression passes on **Node 24.24.0** (and on Node 22.23 for the intermediate groups). Initial bundle **152.8 KB gzip** (budget 200). **Preview A (this branch on Vercel) FAILED at the install step** with an npm `ERESOLVE` peer-dependency conflict caused by Vercel's restored build cache (reproduced locally, section 7). **Preview B (same code, Vercel install switched to `bun install --frozen-lockfile`) is READY**, so the upgrade is verified on Vercel **only with the Bun install command**; the current npm install path still fails. Do not merge until the install command is changed (section 7).

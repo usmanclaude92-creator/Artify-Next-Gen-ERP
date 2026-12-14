@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 24
 
-      # CI installs from bun.lock (frozen). Vercel currently runs npm install instead; see docs/stack-modernisation.
+      # CI and Vercel (installCommand in vercel.json) both install from bun.lock with --frozen-lockfile.
       - uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
