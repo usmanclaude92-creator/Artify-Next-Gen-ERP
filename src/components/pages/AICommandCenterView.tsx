@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimulatedBadge, SimulatedAiNotice } from '@/src/components/common/SimulatedAI';
 import {
   Sparkles,
   Send,
@@ -166,7 +167,7 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
           intent: 'General AFE Multi-Entity Intelligence Scan',
           targetedModules: ['16 — FINANCIAL ACCOUNTING', '01 — SYSTEM MANAGEMENT'],
           sqlPlan: `SELECT * FROM erp_audit_logs WHERE event_date >= CURRENT_DATE - 7;`,
-          insight: `AI Assistant synthesized real-time operational status for "${q}". All transactional journals, subledger postings, and audit trails are verified compliant.`,
+          insight: `Simulated response for "${q}". No live analysis was run: this demonstration shows how the Command Center would present results, using sample data.`,
           dataPoints: [
             { label: 'Status', value: 'Verified Balanced' },
             { label: 'Confidence Score', value: '99.4%' },
@@ -194,8 +195,9 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
               <Sparkles className="w-4 h-4 text-indigo-700 dark:text-indigo-300" />
             </div>
             <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300 tracking-wider uppercase">
-              Artify AFE AI Core
+              Artify AFE AI Command Center
             </span>
+            <SimulatedBadge />
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
             Natural Language AFE Command Center
@@ -203,6 +205,7 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1 max-w-2xl">
             Query financial metrics, simulate treasury decisions, audit cost sheets, and orchestrate automated AFE transactions using plain business language.
           </p>
+          <SimulatedAiNotice className="mt-2" />
         </div>
       </div>
 
@@ -271,7 +274,7 @@ WHERE inv.status = 'APPROVED' AND inv.discount_expiry_date >= CURRENT_DATE;`,
                 <Bot className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="font-bold text-sm text-slate-900 dark:text-slate-100">Synthesized AFE Intelligence Report</h2>
+                <h2 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">Synthesized AFE Intelligence Report <SimulatedBadge /></h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">Query Intent: {activeResult.intent}</p>
               </div>
             </div>

@@ -248,7 +248,7 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
             <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
             <div>
               <div className="font-bold text-slate-900 dark:text-white">
-                AI Win Probability Analysis: {aiInsight.oppCode}
+                AI Win Probability Analysis (demo · simulated): {aiInsight.oppCode}
               </div>
               <div className="mt-1 text-slate-700 dark:text-slate-300">
                 <span className="font-bold text-purple-700 dark:text-purple-300">Win Score: {aiInsight.res.probability}%</span> — {aiInsight.res.rationale}
@@ -420,7 +420,7 @@ export const OpportunityManagementView: React.FC<OpportunityManagementViewProps>
                           setAiInsight({ oppCode: opp.opportunityCode, res });
                         }}
                         className="p-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-500/20 text-xs border border-purple-200 dark:border-purple-800 cursor-pointer"
-                        title="Run AI Predictor"
+                        title="Run AI Predictor (demo · simulated)"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                       </button>

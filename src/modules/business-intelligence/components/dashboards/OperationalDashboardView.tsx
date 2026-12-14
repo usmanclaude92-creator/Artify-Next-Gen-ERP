@@ -32,7 +32,7 @@ export const OperationalDashboardView: React.FC = () => {
   const systemHealthTelemetry = [
     { service: 'Real-Time ERP Sync Gateway', uptime: '99.98%', latencyMs: 14, status: 'Optimal' },
     { service: 'Automated 3-Way Matching Engine', uptime: '100%', latencyMs: 38, status: 'Optimal' },
-    { service: 'AI Forecasting & Anomaly Worker', uptime: '99.95%', latencyMs: 120, status: 'Optimal' },
+    { service: 'AI Forecasting & Anomaly Worker (simulated)', uptime: '99.95%', latencyMs: 120, status: 'Optimal' },
     { service: 'Bank Open API Treasury Feeds', uptime: '99.90%', latencyMs: 85, status: 'Optimal' }
   ];
 

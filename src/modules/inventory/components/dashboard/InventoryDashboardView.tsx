@@ -163,13 +163,13 @@ export const InventoryDashboardView: React.FC<InventoryDashboardViewProps> = ({
               <div className="p-1.5 rounded-md bg-cyan-500/20 text-cyan-800 dark:text-cyan-400">
                 <Sparkles className="w-4 h-4" />
               </div>
-              <span className="text-xs font-semibold tracking-wider uppercase text-cyan-600 dark:text-cyan-400">AI Inventory Copilot & Supply Optimization</span>
+              <span className="text-xs font-semibold tracking-wider uppercase text-cyan-600 dark:text-cyan-400">AI Inventory Copilot & Supply Optimization — demo · simulated</span>
             </div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
               Autonomous Stock Replenishment & Multi-Warehouse Allocation
             </h3>
             <p className="text-xs text-slate-700 dark:text-slate-300 max-w-2xl">
-              AI actively monitors project reservation queues, lead times across Oman transport routes, and FEFO shelf-life limits to prevent stockouts and minimize warehouse picker transit travel time.
+              Demo (simulated): illustrates AI monitoring of project reservation queues, lead times across Oman transport routes, and FEFO shelf-life limits to prevent stockouts and minimize warehouse picker transit travel time.
             </p>
           </div>
 

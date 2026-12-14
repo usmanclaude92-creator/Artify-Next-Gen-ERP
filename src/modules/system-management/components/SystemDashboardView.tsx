@@ -91,7 +91,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-800 dark:text-indigo-300 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>Artify GenAI System Administrator Agent</span>
+              <span>System Administrator Assistant — Demo · simulated</span>
             </div>
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
               Module 01: System Governance & Master Administration
@@ -163,7 +163,7 @@ export const SystemDashboardView: React.FC<SystemDashboardViewProps> = ({ onNavi
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 font-semibold text-indigo-700 dark:text-indigo-300">
                   <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                  <span>AI Diagnostic Report</span>
+                  <span>AI Diagnostic Report (demo · simulated)</span>
                 </div>
                 <button
                   onClick={() => setAiResponse(null)}

@@ -51,7 +51,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               Executive Directorate Dashboard
             </h1>
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1 max-w-2xl">
-              Real-time multi-entity operations across 17 integrated modules, IFRS accounting standards, automated treasury feeds, and AI-driven predictive intelligence.
+              Real-time multi-entity operations across 17 integrated modules, IFRS accounting standards, automated treasury feeds, and simulated AI insights (demo).
             </p>
           </div>
 
@@ -137,7 +137,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Middle Section: AI Autonomous Insights & Urgent Approvals */}
+      {/* Middle Section: simulated AI insights (demo) & Urgent Approvals */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: AI Insights Feed */}
         <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-2xs">
@@ -147,7 +147,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <Sparkles className="w-4 h-4" />
               </div>
               <h2 className="font-bold text-sm text-slate-900 dark:text-slate-100">
-                AI Autonomous Intelligence & Anomaly Detection
+                AI Intelligence & Anomaly Detection — Demo · simulated
               </h2>
             </div>
             <span className="text-[11px] font-mono font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-500/30">

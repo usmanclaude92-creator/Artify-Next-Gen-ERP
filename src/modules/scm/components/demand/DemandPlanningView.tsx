@@ -607,7 +607,7 @@ export const DemandPlanningView: React.FC = () => {
                   <option value="HOLT_WINTERS">Holt-Winters Double Exponential Smoothing</option>
                   <option value="EXPONENTIAL_SMOOTHING">Single Exponential Smoothing</option>
                   <option value="MOVING_AVERAGE">12-Month Moving Average</option>
-                  <option value="MACHINE_LEARNING">AI Demand Pattern Regression</option>
+                  <option value="MACHINE_LEARNING">Demand Pattern Regression (simulated)</option>
                   <option value="CONSENSUS">Cross-Functional Sales & Operations Consensus</option>
                 </select>
               </div>

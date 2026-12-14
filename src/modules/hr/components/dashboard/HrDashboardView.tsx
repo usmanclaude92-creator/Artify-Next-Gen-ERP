@@ -200,8 +200,8 @@ export const HrDashboardView: React.FC<HrDashboardViewProps> = ({ onNavigate, ac
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 Artify HR Intelligence & Labor Compliance Agent
               </h3>
-              <span className="text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-400 font-medium border border-rose-500/20">
-                AI Powered
+              <span className="whitespace-nowrap text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-400 font-medium border border-rose-500/20">
+                Demo · simulated
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
