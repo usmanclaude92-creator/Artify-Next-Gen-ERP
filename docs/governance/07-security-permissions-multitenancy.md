@@ -21,8 +21,8 @@ The first six are VERIFIED as accepted rules (ADR 0001 and `CLAUDE.md`). The res
 
 | Area | State | Level | Source |
 | --- | --- | --- | --- |
-| Web sign-in | **None.** The persona switcher in the top bar is cosmetic; `requiredPermissions` on transactions is never enforced; anyone opening the site sees everything. | VERIFIED | audit F-002 |
-| API authentication | OIDC token verified against the provider's JWKS; MFA required in production; account status and company membership looked up in the database | VERIFIED | `apps/api/src/auth.ts`, `session.ts` |
+| Web sign-in | **Implemented but dormant (T-07).** Demo mode is the default: the persona switcher is a labelled, permission-free simulation, `requiredPermissions` is not enforced, anyone opening the site sees everything. Real Supabase sign-in (password + TOTP, protected routes, role from the server) is opt-in and fails closed; it needs owner decisions, CSP origins and an enrolment path before use. | VERIFIED | [authentication.md](../security/authentication.md) |
+| API authentication | OIDC token verified against the provider's JWKS (ES256/RS256/EdDSA only, expiry required, `anon`/`service_role` rejected, Supabase `aal2`/TOTP recognised, tenant from `app_metadata` only); MFA required in production; account status and company membership looked up in the database | VERIFIED | `apps/api/src/auth.ts`, `session.ts` |
 | Roles and limits | Stored in `memberships` (roles, approval limits); policy library with tests | VERIFIED | `packages/domain` |
 | Tenancy model | `tenants` → `companies`; `tenant_id` on users, companies, audit, attachments, idempotency keys. **No `branches`.** Isolation by `tenant_id` filters in queries only. | VERIFIED | Phase 0 section 4 |
 | Row-level security | **None.** No cross-tenant tests. | VERIFIED | Phase 0 section 4 |
