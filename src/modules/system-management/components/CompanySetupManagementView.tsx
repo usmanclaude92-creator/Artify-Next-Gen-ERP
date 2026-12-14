@@ -792,7 +792,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-bold text-indigo-900 dark:text-indigo-100">
                       <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                      <span>AI Statutory Profile Briefing & Compliance Diagnosis</span>
+                      <span>AI Statutory Profile Briefing & Compliance Diagnosis — Demo · simulated</span>
                     </div>
                     <button
                       onClick={handleGenerateAiSummary}
@@ -1444,7 +1444,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         title="Register New Legal Entity (01.01.01)"
-        subtitle="Step-by-step corporate registration with real-time duplicate checks and AI statutory prefill"
+        subtitle="Step-by-step corporate registration with real-time duplicate checks and simulated AI statutory prefill (demo)"
         maxWidth="2xl"
       >
         <div className="space-y-5">
@@ -1452,7 +1452,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
           <div className="flex items-center justify-between p-3 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-xs">
             <div className="flex items-center gap-2 text-indigo-900 dark:text-indigo-100 font-semibold">
               <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <span>Have a Trade License / CR Certificate? Use AI extraction</span>
+              <span>Have a Trade License / CR Certificate? Use AI extraction (demo · simulated)</span>
             </div>
             <button
               onClick={handleAiExtract}
@@ -1460,7 +1460,7 @@ export const CompanySetupManagementView: React.FC<CompanySetupManagementViewProp
               className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-md flex items-center gap-1 shadow-2xs cursor-pointer disabled:opacity-50"
             >
               {isAiScanning ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
-              <span>{isAiScanning ? 'Extracting...' : 'Auto-Fill with AI'}</span>
+              <span>{isAiScanning ? 'Simulating...' : 'Auto-Fill with AI (demo)'}</span>
             </button>
           </div>
 

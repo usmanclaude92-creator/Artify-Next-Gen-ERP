@@ -1486,7 +1486,7 @@ export const GroupHoldingManagementView: React.FC = () => {
       <FormModal
         isOpen={isAiModalOpen}
         onClose={() => setIsAiModalOpen(false)}
-        title="AI Group Structure & Consolidation Diagnosis"
+        title="AI Group Structure & Consolidation Diagnosis (demo · simulated)"
         onSubmit={e => {
           e.preventDefault();
           setIsAiModalOpen(false);

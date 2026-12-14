@@ -185,8 +185,8 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
             <div>
               <h3 className="text-sm font-bold flex items-center gap-2">
                 <span>AI Procurement & Spend Intelligence Copilot</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] bg-indigo-500/30 text-indigo-800 dark:text-indigo-200 font-medium">
-                  Live Enterprise Agent
+                <span className="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] bg-indigo-500/30 text-indigo-800 dark:text-indigo-200 font-medium">
+                  Demo · simulated
                 </span>
               </h3>
               <p className="text-xs text-slate-700 dark:text-slate-300">
@@ -220,7 +220,7 @@ export const ProcurementDashboardView: React.FC<ProcurementDashboardViewProps> =
         {isAiLoading && (
           <div className="mt-4 p-3 bg-white/60 dark:bg-white/5 rounded-xl border border-slate-200 dark:border-white/10 flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300">
             <div className="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
-            <span>AI Copilot evaluating enterprise procurement datasets, purchase commitments, and invoice variances...</span>
+            <span>Preparing a simulated analysis from sample procurement data (demo)...</span>
           </div>
         )}
 

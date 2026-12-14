@@ -112,7 +112,7 @@ export const ModuleLandingView: React.FC<ModuleLandingViewProps> = ({
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-xs text-indigo-950">AI Copilot Operational Suggestions</h3>
+              <h3 className="font-bold text-xs text-indigo-950">AI Copilot Operational Suggestions (demo · simulated)</h3>
               <div className="mt-1 flex flex-wrap gap-2">
                 {module.aiSuggestions.map((sug, i) => (
                   <span

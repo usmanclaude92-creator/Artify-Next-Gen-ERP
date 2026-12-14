@@ -133,7 +133,7 @@ export const PurchasePlanningView: React.FC = () => {
               className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Refresh AI Demand Forecast</span>
+              <span>Refresh AI Demand Forecast (demo)</span>
             </button>
           )}
         </div>
@@ -258,7 +258,7 @@ export const PurchasePlanningView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">AI-Powered Demand Forecasting & Run-Rate Analysis</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Demand Forecasting & Run-Rate Analysis — Demo · simulated</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Machine learning forecast based on 24-month historical consumption, active EPC project milestones, and supplier lead-times.
               </p>
@@ -300,7 +300,7 @@ export const PurchasePlanningView: React.FC = () => {
                     <td className="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-slate-100">{formatOMR(f.estimatedCostOMR)}</td>
                     <td className="py-2.5 px-3 text-center">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200">
-                        {f.confidenceScore}% AI Confidence
+                        {f.confidenceScore}% confidence (sample)
                       </span>
                     </td>
                   </tr>

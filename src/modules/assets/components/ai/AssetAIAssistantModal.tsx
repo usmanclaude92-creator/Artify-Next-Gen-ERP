@@ -4,6 +4,7 @@
 // ==========================================
 
 import React, { useState } from 'react';
+import { SimulatedBadge, SimulatedAiNotice } from '@/src/components/common/SimulatedAI';
 import { useAssetStore } from '../../services/assetStore';
 import {
   Sparkles,
@@ -89,10 +90,11 @@ export const AssetAIAssistantModal: React.FC<Props> = ({ isOpen, onClose }) => {
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-black text-white">Artify Asset Intelligence Copilot</h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-950 text-amber-400 border border-amber-800">
-                  IAS 16 / IAS 36 / Telematics AI
+                  IAS 16 / IAS 36 · Demo · simulated
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">Predictive maintenance, valuation revaluation models & IFRS asset disclosures</p>
+              <SimulatedAiNotice />
             </div>
           </div>
 

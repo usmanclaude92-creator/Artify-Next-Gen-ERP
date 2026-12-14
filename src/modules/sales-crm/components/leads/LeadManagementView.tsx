@@ -317,7 +317,7 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
                         setSelectedLead(lead);
                       }}
                       className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-800 text-xs cursor-pointer"
-                      title="AI Score & Insights"
+                      title="AI Score & Insights (demo · simulated)"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                     </button>

@@ -93,7 +93,7 @@ export const PlaceholderPageView: React.FC<PlaceholderPageViewProps> = ({
                 {transaction.phase}
               </span>
               <span className="text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-500/30 flex items-center gap-1">
-                <Sparkles className="w-3 h-3" /> AI Co-Pilot Ready
+                <Sparkles className="w-3 h-3" /> AI Co-Pilot (demo · simulated)
               </span>
             </div>
 

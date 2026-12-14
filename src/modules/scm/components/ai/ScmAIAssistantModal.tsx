@@ -4,6 +4,7 @@
 // ==========================================
 
 import React, { useState } from 'react';
+import { SimulatedBadge, SimulatedAiNotice } from '@/src/components/common/SimulatedAI';
 import { useScmStore } from '../../services/scmStore';
 import {
   Sparkles,
@@ -71,6 +72,7 @@ export const ScmAIAssistantModal: React.FC<ScmAIAssistantModalProps> = ({ isOpen
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 Predictive port analytics, tariff classification & multi-echelon optimization
               </p>
+              <SimulatedAiNotice />
             </div>
           </div>
 
@@ -153,7 +155,7 @@ export const ScmAIAssistantModal: React.FC<ScmAIAssistantModalProps> = ({ isOpen
               className="flex items-center gap-2 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/30 transition-all cursor-pointer"
             >
               <Zap className="w-3.5 h-3.5" />
-              <span>{isSimulating ? 'Analyzing Telemetry...' : 'Run Copilot Solver'}</span>
+              <span>{isSimulating ? 'Preparing simulated analysis...' : 'Run Copilot Solver'}</span>
             </button>
           </div>
 
@@ -166,7 +168,7 @@ export const ScmAIAssistantModal: React.FC<ScmAIAssistantModalProps> = ({ isOpen
             </div>
           ) : (
             <div className="p-4 bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 rounded-xl text-xs text-slate-600 dark:text-slate-400 text-center">
-              Click &quot;Run Copilot Solver&quot; to evaluate telemetry data, current orders, and real-time transit status.
+              Click &quot;Run Copilot Solver&quot; to show a simulated evaluation of sample telemetry, orders and transit status (demo).
             </div>
           )}
         </div>
