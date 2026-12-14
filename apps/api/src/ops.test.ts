@@ -88,3 +88,17 @@ describe('restore verification', () => {
     });
   });
 });
+
+describe('privacy-safe logging', () => {
+  it('keeps credentials, cookies and request bodies out of the log', async () => {
+    const { default: Fastify } = await import('fastify');
+    const { LOGGER_OPTIONS } = await import('./app.ts');
+    let out = '';
+    const app = Fastify({ logger: { ...LOGGER_OPTIONS, stream: { write: (line: string) => void (out += line) } } });
+    app.post('/x', async (_req, reply) => reply.send({ ok: true }));
+    await app.inject({ method: 'POST', url: '/x', headers: { authorization: 'Bearer SECRET-TOKEN', cookie: 'sid=SECRET-COOKIE', 'x-api-key': 'SECRET-KEY', 'content-type': 'application/json' }, payload: { password: 'SECRET-BODY', email: 'a@b.test' } });
+    await app.close();
+    expect(out).toContain('"url":"/x"');
+    expect(out).not.toMatch(/SECRET-(TOKEN|COOKIE|KEY|BODY)|a@b\.test/);
+  });
+});

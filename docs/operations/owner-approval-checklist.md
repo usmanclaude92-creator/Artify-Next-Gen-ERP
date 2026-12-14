@@ -17,7 +17,7 @@ How to answer: reply with the decision ids and "approved", "approved with change
 | D-22 | Drill frequency and sign-off | NOT DECIDED | Proposal: one drill before the first real data, then quarterly. The first drill needs its own approval (see below). | |
 | D-23 | Uptime polling budget | NOT DECIDED | Proposal: 10-minute poll in GitHub Actions; confirm the repository's included minutes first (UNVERIFIED). | |
 | D-24 | Log home and retention | NOT DECIDED (depends on D-02) | Operational logging rules proposed below. | |
-| D-24a | Privacy-safe operational logging | **Required** (OWNER); the exact rules need approval | Proposed rules, already true in code unless marked: the `authorization` header is redacted (done); log request id, route, status, actor id and company id; **never** log request or response bodies, tokens, passwords, connection strings, email addresses or names (rule, enforced by review; a lint-style test is not written yet); the audit log stores ids, not personal data. Log retention period NOT DECIDED. | |
+| D-24a | Privacy-safe operational logging | **Required** (OWNER); the exact rules need approval | Proposed rules, already true in code unless marked: the `authorization` header is redacted (done); log request id, route, status, actor id and company id; **never** log request or response bodies, tokens, passwords, connection strings, email addresses or names (rule; credentials, cookies and API keys are redacted and bodies are not logged, enforced by a test in `ops.test.ts`); the audit log stores ids, not personal data. Log retention period NOT DECIDED. | |
 
 ## Separate approvals still required (not granted by approving the table above)
 
@@ -26,7 +26,7 @@ How to answer: reply with the decision ids and "approved", "approved with change
 | Upgrade Supabase to Pro and enable daily backups for the production project | Spends money; changes production settings | Not requested yet; proposal ready |
 | Enable PITR | Extra recurring cost and compute requirement | Deferred by the owner |
 | Create a disposable project and run the restore drill | Creates infrastructure; touches a hosted database | Not requested yet; procedure ready |
-| Add the scheduled uptime workflow | Calls the production site every 10 minutes; uses Actions minutes | Not requested yet; not written |
+| Scheduled uptime workflow | Calls the production site every 10 minutes; uses Actions minutes | Written in PR #8 (`.github/workflows/uptime.yml`); **inert until PR #8 is merged to `main`**; polling budget D-23 still open |
 | Any production restore | Can lose recent data | Always needs written approval |
 
 ## Outstanding questions that block sign-off

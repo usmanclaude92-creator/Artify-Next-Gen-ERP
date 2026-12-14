@@ -22,6 +22,9 @@ export interface AppDeps {
   verify: TokenVerifier;
 }
 
+/** Privacy-safe operational logging (T-11): credentials never reach the log; bodies are not logged at all (Fastify's default request log has none). */
+export const LOGGER_OPTIONS = { level: 'info', redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers["x-api-key"]', 'res.headers["set-cookie"]'] };
+
 const SAFE_REQUEST_ID = /^[A-Za-z0-9._-]{1,100}$/;
 
 export function allRoutes(db: Database): AnyRoute[] {
@@ -30,7 +33,7 @@ export function allRoutes(db: Database): AnyRoute[] {
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
-    logger: deps.config.NODE_ENV === 'test' ? false : { level: 'info', redact: ['req.headers.authorization'] },
+    logger: deps.config.NODE_ENV === 'test' ? false : LOGGER_OPTIONS,
     // A hop count becomes "trust the nearest N proxies"; false (the default) ignores X-Forwarded-For entirely.
     trustProxy: typeof deps.config.TRUST_PROXY === 'number' ? (_address: string, hop: number) => hop < (deps.config.TRUST_PROXY as number) : deps.config.TRUST_PROXY,
     genReqId: req => {
