@@ -18,10 +18,25 @@ npm run lint     # tsc --noEmit (typecheck; React types are installed, so it che
 npm run size     # performance budget check on dist/ (run after build)
 npm run e2e      # Playwright end-to-end tests (e2e/) against a fresh production build
 npm test         # vitest run (jsdom + Testing Library)
+npm run lint:api # typecheck apps/api and packages/domain
+npm run test:api # API and domain tests (embedded PostgreSQL; set TEST_DATABASE_URL to use a real server)
+npm run api:dev  # start the API (needs DATABASE_URL and AUTH_DEV_SECRET, see apps/api/.env.example)
 npm run clean    # rm -rf dist server.js
 ```
 
-Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; `i18n.test.tsx` covers the English/Arabic switch; `a11y.test.tsx` covers dialog and menu keyboard behaviour; plus unit tests for money formatting, the error boundary and the seeded RNG. End-to-end tests live in `e2e/` (Playwright, `playwright.config.ts`, served by `vite preview`): navigation and deep links, every module opening without an error, theme and Arabic switches, an NCR create flow, pop-up dialog behaviour, the demo-data reset, Ctrl+K search, an axe check (no critical/serious findings in either theme), and visual baselines (`e2e/screenshots.spec.ts`, skipped until baselines exist; generate or refresh them with the "Update screenshots" GitHub workflow, never from a local machine, because fonts differ). The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing, plus `npm run e2e` for UI changes. `@playwright/test` is pinned to the version whose Chromium is pre-installed in the cloud container; keep it exact. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, then `npm run size` and the Playwright suite, after a frozen `bun install`, on every push to `main` and every pull request.
+Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; `i18n.test.tsx` covers the English/Arabic switch; `a11y.test.tsx` covers dialog and menu keyboard behaviour; plus unit tests for money formatting, the error boundary and the seeded RNG. End-to-end tests live in `e2e/` (Playwright, `playwright.config.ts`, served by `vite preview`): navigation and deep links, every module opening without an error, theme and Arabic switches, an NCR create flow, pop-up dialog behaviour, the demo-data reset, Ctrl+K search, an axe check (no critical/serious findings in either theme), and visual baselines (`e2e/screenshots.spec.ts`, skipped until baselines exist; generate or refresh them with the "Update screenshots" GitHub workflow, never from a local machine, because fonts differ). The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing, plus `npm run e2e` for UI changes. `@playwright/test` is pinned to the version whose Chromium is pre-installed in the cloud container; keep it exact. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, then `npm run size` and the Playwright suite, after a frozen `bun install`, on every push to `main` and every pull request; a second job typechecks and tests the API and domain package (embedded database and PostgreSQL 16) and builds the API bundle.
+
+## Backend (Phase B, in progress)
+
+`apps/api` (Fastify + zod + Drizzle, PostgreSQL) and `packages/domain` (decimal maths, approval/SoD policy, numbering) are npm/bun workspaces next to the web app, which stays at the repository root (the root `tsconfig.json` excludes `apps` and `packages`; each workspace has its own strict tsconfig and vitest config). Decisions and rules are in `docs/adr/0001-backend-stack.md`. Do not name a root folder `api/` (Vercel would treat it as serverless functions).
+
+- Money is a decimal string end to end; compare with `compareDecimal` from `@artify/domain`, never as numbers.
+- Every change writes an `audit_log` row in the same transaction (`writeAudit`); the table is append-only (database triggers). Document numbers come from `allocateNumber` inside the posting transaction.
+- Define routes with `defineRoute` (`src/route.ts`): the same definition validates input, runs the handler and produces `/openapi.json`. POSTs that create or post take `idempotent: true`. Add routes to `allRoutes` in `src/app.ts`.
+- Authorisation is decided from database state, never from token claims; use `decideApproval` / `can` from `@artify/domain`.
+- Schema changes: edit `src/db/schema.ts`, run `npx drizzle-kit generate --name=<change>` in `apps/api`, commit the SQL; use `--custom` for hand-written SQL (triggers, reference data).
+- Tests use `startHarness()` (`src/test/harness.ts`): the whole API on an in-memory PostgreSQL with the demo tenant. CI also runs them on PostgreSQL 16.
+- `AUTH_DEV_SECRET` and `dev-token` are for local development and tests only; the config refuses them in production. Never commit real secrets or connection strings.
 
 ## Architecture
 

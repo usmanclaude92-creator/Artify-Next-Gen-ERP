@@ -1,0 +1,34 @@
+{
+  "name": "@artify/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --external:@electric-sql/pglite --external:pg-native --outfile=dist/server.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "migrate": "tsx src/db/migrate-cli.ts",
+    "seed": "tsx src/db/seed-cli.ts",
+    "db:generate": "drizzle-kit generate",
+    "dev-token": "tsx src/dev/token-cli.ts",
+    "start:prod": "node dist/server.js"
+  },
+  "dependencies": {
+    "@artify/domain": "workspace:*",
+    "@electric-sql/pglite": "^0.3",
+    "@fastify/cors": "^11",
+    "@fastify/helmet": "^13",
+    "drizzle-orm": "^0.45",
+    "fastify": "^5",
+    "jose": "^6",
+    "pg": "^8",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/pg": "^8",
+    "drizzle-kit": "^0.31",
+    "tsx": "^4"
+  }
+}

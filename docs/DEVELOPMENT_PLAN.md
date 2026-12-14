@@ -208,16 +208,32 @@ Built in Phase B, before any business module goes live.
 
 | # | Task | Details | Done when |
 | --- | --- | --- | --- |
-| B1 | Monorepo and environments | Workspace layout (section 4.2); dev, staging and production environments; secrets management | One command starts web, API, worker and a local Postgres |
-| B2 | Database baseline | Migrations for tenancy, identity, calendar, currency, numbering, audit, attachments | Migrations run in CI against a fresh database |
-| B3 | Authentication | OIDC sign-in, sessions, MFA enrolment, password policy, company switcher bound to the session | Users sign in with MFA; the session decides which companies they see |
-| B4 | Authorisation | Roles, permissions, approval limits and SoD checks in the API; policy tests | A user cannot approve their own document or exceed their limit, even by calling the API directly |
-| B5 | Audit log | Append-only table, written by the service layer for every state change | Every create, update, approve and post has an audit row with before/after values |
+| B1 ✅ (partial) | Monorepo and environments | Workspace layout (section 4.2); dev, staging and production environments; secrets management | One command starts web, API, worker and a local Postgres |
+| B2 ✅ | Database baseline | Migrations for tenancy, identity, calendar, currency, numbering, audit, attachments | Migrations run in CI against a fresh database |
+| B3 ✅ (API side) | Authentication | OIDC sign-in, sessions, MFA enrolment, password policy, company switcher bound to the session | Users sign in with MFA; the session decides which companies they see |
+| B4 ✅ (policy) | Authorisation | Roles, permissions, approval limits and SoD checks in the API; policy tests | A user cannot approve their own document or exceed their limit, even by calling the API directly |
+| B5 ✅ | Audit log | Append-only table, written by the service layer for every state change | Every create, update, approve and post has an audit row with before/after values |
 | B6 | Workflow engine | Approval chain definitions, delegation, escalation timers in the worker | Configurable chains replace the hard-coded demo approvals |
-| B7 | API conventions | REST resource style, pagination, filtering, error format, idempotency keys for posting calls, OpenAPI document | Generated API docs; typed client used by the web app |
-| B8 | Demo tenant seeds | Convert current mock data into database seeds for a "Demo Holding" tenant | erp.artifysols.com can run on the database with the same demo content |
-| B9 | System Management on real data | Companies, branches, users, roles, SoD rules, fiscal periods, number series, notifications, integrations, audit viewer | Module 01 runs on the API with no mock data |
+| B7 ✅ (typed web client pending) | API conventions | REST resource style, pagination, filtering, error format, idempotency keys for posting calls, OpenAPI document | Generated API docs; typed client used by the web app |
+| B8 ✅ (companies, users, numbering, periods) | Demo tenant seeds | Convert current mock data into database seeds for a "Demo Holding" tenant | erp.artifysols.com can run on the database with the same demo content |
+| B9 (started: companies and audit viewer API) | System Management on real data | Companies, branches, users, roles, SoD rules, fiscal periods, number series, notifications, integrations, audit viewer | Module 01 runs on the API with no mock data |
 | B10 | Observability and backups | Sentry, logs, traces, uptime checks; automated daily backups with a tested restore | A restore drill succeeds on staging |
+
+### Phase B status (first slice, December 2026)
+
+Built and tested (`apps/api`, `packages/domain`, decisions in `docs/adr/0001-backend-stack.md`):
+
+- **B1:** npm/bun workspaces; Fastify API; `docker-compose.yml` for local PostgreSQL; embedded PostgreSQL (`pglite://`) for zero-install runs and tests; CI job that runs the API tests on both the embedded database and PostgreSQL 16. Not done: moving the web app to `apps/web`, the worker process, staging/production environments.
+- **B2:** migrations for tenants, users, companies, memberships (roles and approval limits), currencies (13 seeded), fiscal periods, gapless number series, audit log, idempotency keys, attachments.
+- **B3:** OIDC token verification (any provider), MFA requirement, user lookup and account status, company switcher bound to the session (`X-Company-Id` checked against memberships). Not done: the web sign-in screen, MFA enrolment and password policy (these belong to the identity provider).
+- **B4:** approval and segregation-of-duties policy in `packages/domain` (same company, permission, not your own document, exact decimal limit check) with tests. It is wired into a route when the first approvable document lands (Phase C wave 1).
+- **B5:** append-only `audit_log` enforced by database triggers; written in the same transaction as each change, with before/after values and request id.
+- **B7:** problem+json errors, cursor pagination, idempotency keys, request ids, OpenAPI 3.1 generated from route definitions (`/openapi.json`).
+- **B8/B9 slice:** "Demo Holding" seed (4 companies, 7 people with roles and limits, number series, FY2026 periods); `/v1/me`, `/v1/companies` (list, create, rename/status) and `/v1/audit-log`.
+
+Still to do in Phase B: web sign-in and typed client, `http` repositories for System Management, the rest of module 01 (users, roles, workflow, integrations, security), workflow engine and worker (B6), observability and backups (B10), moving the web app into `apps/web`.
+
+Local run: `DATABASE_URL=pglite://./.data/dev AUTH_DEV_SECRET=<32+ chars> npm run api:seed && npm run api:dev`, then `npm run dev-token -w @artify/api -- demo-cfo` for a token.
 
 ## 8. Phase C: module rollout waves
 

@@ -11,7 +11,12 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "size": "node scripts/check-bundle-size.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "lint:api": "npm run typecheck --workspaces --if-present",
+    "test:api": "npm run test --workspaces --if-present",
+    "api:dev": "npm run dev -w @artify/api",
+    "api:migrate": "npm run migrate -w @artify/api",
+    "api:seed": "npm run seed -w @artify/api"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -38,5 +43,9 @@
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2",
     "vitest": "^3"
-  }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

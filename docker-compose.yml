@@ -1,0 +1,22 @@
+# Local PostgreSQL for the API (plan B1). Start with: docker compose up -d
+# Then: DATABASE_URL=postgres://artify:artify@localhost:5432/artify npm run api:migrate && npm run api:seed
+# No Docker? Use the embedded database instead: DATABASE_URL=pglite://./.data/dev
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: artify
+      POSTGRES_PASSWORD: artify
+      POSTGRES_DB: artify
+    ports:
+      - '5432:5432'
+    volumes:
+      - artify-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U artify -d artify']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  artify-pgdata:
