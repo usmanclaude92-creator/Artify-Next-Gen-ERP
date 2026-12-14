@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
 import { assertRlsReady, withRls, type RlsScope } from './db/rls.ts';
-import { attachments, auditLog, companies, fiscalPeriods, memberships, numberSeries, tenants, users } from './db/schema.ts';
+import { approvalRequests, attachments, auditLog, companies, fiscalPeriods, memberships, numberSeries, tenants, users } from './db/schema.ts';
 import { runIdempotent } from './idempotency.ts';
 import { signDevToken } from './dev/tokens.ts';
 import { DEV_SECRET, startHarness, type Harness } from './test/harness.ts';
@@ -44,6 +44,8 @@ beforeAll(async () => {
   await db.insert(fiscalPeriods).values({ companyId: oc!.id, fiscalYear: 2026, periodNo: 1, startsOn: '2026-01-01', endsOn: '2026-01-31' });
   await db.insert(numberSeries).values({ companyId: oc!.id, documentType: 'JV', prefix: 'OTH-JV', padding: 4, nextValue: 1 });
   await db.insert(auditLog).values({ tenantId: otherTenantId, companyId: oc!.id, actorLabel: 'seed', entity: 'company', entityId: oc!.id, action: 'CREATE' });
+  await db.insert(approvalRequests).values({ tenantId: otherTenantId, companyId: oc!.id, documentType: 'journal_entry', documentId: 'OTH-JV-1', description: 'Other org entry', amount: '100.000', currency: 'OMR', requestedBy: otherAdmin });
+  await db.insert(approvalRequests).values({ tenantId: demoTenantId, companyId: ids['HOLD-01']!, documentType: 'journal_entry', documentId: 'JV-1', description: 'Demo entry', amount: '100.000', currency: 'OMR', requestedBy: zaid });
   await db.insert(attachments).values({ tenantId: otherTenantId, companyId: oc!.id, entity: 'x', entityId: '1', fileName: 'a.pdf', contentType: 'application/pdf', sizeBytes: 1, storageKey: 'k', sha256: 'h' });
 });
 afterAll(async () => {
@@ -150,7 +152,7 @@ describe('company isolation', () => {
 
 describe('missing context', () => {
   it('returns no rows from any table when no request context was set', async () => {
-    for (const table of ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'attachments']) {
+    for (const table of ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'attachments', 'approval_requests']) {
       const n = await h.conn.db.transaction(async tx => {
         await tx.execute(sql`set local role afe_app`);
         return Number(((await tx.execute(sql.raw(`select count(*)::int as n from ${table}`))) as unknown as { rows: { n: number }[] }).rows[0]!.n);
@@ -198,6 +200,40 @@ describe('request context does not leak between requests or pooled connections',
       if (r.tenantId === otherTenantId) expect(r.seen).toEqual(['OTH-01']);
       else expect(r.seen).not.toContain('OTH-01');
     }
+  });
+});
+
+describe('approval requests (T-14)', () => {
+  const demoAdmin = () => scopeOf({ userId: nasser, isTenantAdmin: true });
+  const otherScope = (): RlsScope => ({ tenantId: otherTenantId, userId: otherAdmin, isTenantAdmin: true, companyIds: [ids['OTH-01']!], companyId: ids['OTH-01'] });
+  const fin = (company: string): RlsScope => scopeOf({ userId: zaid, companyIds: [ids['HOLD-01']!, ids['IND-02']!], companyId: ids[company] });
+  const draft = (over: Record<string, unknown>) => ({ tenantId: demoTenantId, companyId: ids['HOLD-01']!, documentType: 'journal_entry', documentId: 'X-1', description: 'x', amount: '1.000', currency: 'OMR', requestedBy: zaid, ...over });
+
+  it('shows each organisation, and each company, only its own requests', async () => {
+    expect(await count(demoAdmin(), 'approval_requests')).toBe(1);
+    expect(await count(otherScope(), 'approval_requests')).toBe(1);
+    expect(await count(fin('HOLD-01'), 'approval_requests')).toBe(1);
+    expect(await count(fin('IND-02'), 'approval_requests')).toBe(0);
+    expect(await count({ ...demoAdmin(), companyId: ids['OTH-01'] }, 'approval_requests')).toBe(0);
+  });
+
+  it('refuses a request made for someone else, in another company or in another organisation', async () => {
+    expect(await attempt(() => withRls(h.conn.db, fin('HOLD-01'), tx => tx.insert(approvalRequests).values(draft({ documentId: 'OK-1' }))))).toBe('ok');
+    expect(await attempt(() => withRls(h.conn.db, fin('HOLD-01'), tx => tx.insert(approvalRequests).values(draft({ documentId: 'F-1', requestedBy: nasser }))))).toMatch(/row-level security/);
+    expect(await attempt(() => withRls(h.conn.db, fin('HOLD-01'), tx => tx.insert(approvalRequests).values(draft({ documentId: 'F-2', companyId: ids['IND-02']! }))))).toMatch(/row-level security/);
+    expect(await attempt(() => withRls(h.conn.db, fin('HOLD-01'), tx => tx.insert(approvalRequests).values(draft({ documentId: 'F-3', tenantId: otherTenantId, companyId: ids['OTH-01']! }))))).toMatch(/row-level security/);
+    expect(await attempt(() => withRls(h.conn.db, fin('HOLD-01'), tx => tx.insert(approvalRequests).values(draft({ documentId: 'F-4', status: 'APPROVED', decidedBy: nasser, decidedAt: new Date() }))))).toMatch(/row-level security/);
+  });
+
+  it('allows deciding only an open request in scope, never deleting, and only the decision columns', async () => {
+    const [row] = await withRls(h.conn.db, fin('HOLD-01'), tx => tx.select().from(approvalRequests).where(eq(approvalRequests.documentId, 'OK-1')));
+    expect(await withRls(h.conn.db, { ...demoAdmin(), companyId: ids['HOLD-01'] }, async tx => (await tx.update(approvalRequests).set({ status: 'APPROVED', decidedBy: nasser, decidedAt: new Date() }).where(eq(approvalRequests.id, row!.id)).returning()).length)).toBe(1);
+    // already decided: not updatable again
+    expect(await withRls(h.conn.db, { ...demoAdmin(), companyId: ids['HOLD-01'] }, async tx => (await tx.update(approvalRequests).set({ decisionNote: 'rewrite' }).where(eq(approvalRequests.id, row!.id)).returning()).length)).toBe(0);
+    // out of scope: another company's request cannot be reached
+    expect(await withRls(h.conn.db, otherScope(), async tx => (await tx.update(approvalRequests).set({ status: 'CANCELLED', decidedBy: otherAdmin, decidedAt: new Date() }).where(eq(approvalRequests.id, row!.id)).returning()).length)).toBe(0);
+    expect(await attempt(() => withRls(h.conn.db, demoAdmin(), tx => tx.execute(sql`delete from approval_requests`)))).toMatch(/permission denied/);
+    expect(await attempt(() => withRls(h.conn.db, demoAdmin(), tx => tx.execute(sql`update approval_requests set amount = 1`)))).toMatch(/permission denied/);
   });
 });
 

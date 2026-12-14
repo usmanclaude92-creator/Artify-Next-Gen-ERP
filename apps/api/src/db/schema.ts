@@ -29,6 +29,7 @@ import {
 export const userStatus = pgEnum('user_status', ['ACTIVE', 'LOCKED', 'DISABLED']);
 export const companyStatus = pgEnum('company_status', ['ACTIVE', 'SUSPENDED', 'CLOSED']);
 export const periodStatus = pgEnum('period_status', ['OPEN', 'CLOSED', 'LOCKED']);
+export const approvalStatus = pgEnum('approval_status', ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED']);
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
@@ -178,4 +179,37 @@ export const attachments = pgTable(
     createdAt: createdAt()
   },
   t => [index('attachments_entity_idx').on(t.tenantId, t.entity, t.entityId)]
+);
+
+/**
+ * A request for approval of a document (plan T-14). One level only: who may approve is decided by `decideApproval`
+ * (same company, APPROVE permission, never your own request, within the approver's limit). Approval chains, delegation
+ * and escalation are not modelled until the owner defines them (D-01). Never deleted; the decision is audited.
+ */
+export const approvalRequests = pgTable(
+  'approval_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    /** What is being approved, for example `journal_entry` and its id in the owning module. */
+    documentType: text('document_type').notNull(),
+    documentId: text('document_id').notNull(),
+    description: text('description').notNull(),
+    amount: numeric('amount', { precision: 18, scale: 3 }).notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    status: approvalStatus('status').notNull().default('PENDING'),
+    requestedBy: uuid('requested_by').notNull().references(() => users.id),
+    requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+    decidedBy: uuid('decided_by').references(() => users.id),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decisionNote: text('decision_note')
+  },
+  t => [
+    // At most one open request per document.
+    uniqueIndex('approval_requests_open_uq').on(t.companyId, t.documentType, t.documentId).where(sql`${t.status} = 'PENDING'`),
+    index('approval_requests_company_status_idx').on(t.companyId, t.status, t.requestedAt),
+    check('approval_requests_amount_ck', sql`${t.amount} >= 0`),
+    check('approval_requests_decision_ck', sql`(${t.status} = 'PENDING' AND ${t.decidedBy} IS NULL AND ${t.decidedAt} IS NULL) OR (${t.status} <> 'PENDING' AND ${t.decidedBy} IS NOT NULL AND ${t.decidedAt} IS NOT NULL)`)
+  ]
 );
