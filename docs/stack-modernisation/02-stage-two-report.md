@@ -4,7 +4,7 @@ Date 2026-12-14 · Branch `chore/stack-modernisation` (from `main` at `bda8634`)
 
 ## 1. Result
 
-All approved upgrades are applied on the branch and the complete regression passes on **Node 24.24.0** (and on Node 22.23 for the intermediate groups). Initial bundle **152.8 KB gzip** (budget 200). **Preview A (this branch on Vercel) FAILED at the install step** with an npm `ERESOLVE` peer-dependency conflict caused by Vercel's restored build cache (reproduced locally, section 7). **Vercel compatibility is NOT verified** and the branch must not be merged until a Preview succeeds.
+All approved upgrades are applied on the branch and the complete regression passes on **Node 24.24.0** (and on Node 22.23 for the intermediate groups). Initial bundle **152.8 KB gzip** (budget 200). **Preview A (this branch on Vercel) FAILED at the install step** with an npm `ERESOLVE` peer-dependency conflict caused by Vercel's restored build cache (reproduced locally, section 7). **Preview B (same code, Vercel install switched to `bun install --frozen-lockfile`) is READY**, so the upgrade is verified on Vercel **only with the Bun install command**; the current npm install path still fails. Do not merge until the install command is changed (section 7).
 
 ## 2. Exact versions (from `bun.lock`)
 
@@ -82,9 +82,15 @@ Combined effect of options 1 + 4 + (5b) in the copy: **0 vulnerabilities**; 1 + 
 **Remedies (owner choice):**
 1. *Short term:* redeploy the Preview without the build cache (Vercel dashboard → Deployments → Redeploy → untick "Use existing Build Cache"). A clean `npm install` works, but the next dependency change can hit the same conflict again.
 2. *Recommended:* make Vercel install with the repository's package manager and lockfile, `installCommand: "bun install --frozen-lockfile"`, which also ends the version drift in section 6. This is either the dashboard Install Command override being switched off (if Vercel then picks Bun by itself) or a `vercel.json` entry. It must first be proven on a Preview.
-3. **Preview B (prepared, not yet pushed):** throwaway branch `preview/bun-install-test` = this branch + `vercel.json` with `installCommand: "bun install --frozen-lockfile"`. If it is READY, Bun and the frozen lockfile work on Vercel and the production fix is the same one-line change (or the dashboard override removal). Never merged unless you decide.
+3. **Preview B (pushed, result below):** throwaway branch `preview/bun-install-test` = this branch + `vercel.json` with `installCommand: "bun install --frozen-lockfile"`. Never merged unless you decide to.
 
-**Owner actions:** approve pushing `preview/bun-install-test`; report whether the dashboard Install Command is overridden; choose remedy 1 or 2 before any merge to `main`.
+**Preview B result, deployment `dpl_GBdLFhQVGh2SjK7fb2cFWVsK9fM3` (commit `fbaa23f`): READY.**
+- Log: `Restored build cache` (the same stale cache) → `Running "install" command: bun install --frozen-lockfile` → `bun install v1.3.14` → **582 packages installed [1.54s]** at the exact locked versions (react 19.3.1, vite 8.4.2, @vitejs/plugin-react 6.3.1, vitest 5.1.2, recharts 3.11.3, typescript 5.9.3, tailwindcss 4.3.5, esbuild 0.28.2) → `vite v8.4.2 building client environment for production` → 2709 modules transformed → READY.
+- Bun is available in the Vercel build image, and a stale cache does not break it. The `__dirname` notice appears in the Vercel log as expected (warning only).
+- SPA routing and fallback on the Preview (fetched through Vercel's authenticated fetch): `/m/hr/employee-lifecycle/lifecycle-proc/tx-disciplinary-mgmt` and `/ai` both return HTTP 200 with the application shell (the `vercel.json` rewrite works); the shell preloads `rolldown-runtime`, `react-vendor` (same hash as the local build, `react-vendor-Bss6qGM2`) and the index chunk.
+- Not covered by the Preview check: JavaScript execution of every route on Vercel (the 11 end-to-end tests, including all 17 modules and the route checks, ran locally against the identical build; the Preview is SSO-protected).
+
+**Owner actions now:** (1) choose how Vercel installs: set `installCommand` to `bun install --frozen-lockfile` (in `vercel.json`, which I can add to the upgrade branch on your approval, or by switching the dashboard override off); (2) tell me whether the dashboard Install Command is overridden; (3) only then approve merging the upgrade branch to `main`. The throwaway branch can be deleted afterwards.
 
 ### Original strategy
 
@@ -92,7 +98,7 @@ Combined effect of options 1 + 4 + (5b) in the copy: **0 vulnerabilities**; 1 + 
 2. **Preview B (optional, throwaway branch):** a branch with `vercel.json` `{"installCommand": "bun install --frozen-lockfile"}` to prove Bun and the frozen lockfile work on Vercel. It is never merged unless you decide to.
 3. **Owner action required:** (a) approve pushing the branch (and Preview B if wanted); (b) open Project Settings → Build and Development Settings and tell me whether Install Command is overridden; if it is, switch the override off (or approve the `vercel.json` route) after Preview B succeeds; (c) approve merging only after Preview A is READY.
 
-Status today: **branch pushed; Preview A failed (cache plus npm ERESOLVE); Preview B prepared, not pushed; Vercel compatibility NOT verified.**
+Status today: **branch pushed; Preview A (npm) FAILED; Preview B (Bun frozen install) READY; the upgrade is verified on Vercel only with the Bun install command. Production settings unchanged.**
 
 ## 8. Notes and risks
 
