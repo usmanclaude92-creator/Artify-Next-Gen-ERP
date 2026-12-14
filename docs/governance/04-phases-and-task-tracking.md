@@ -55,7 +55,7 @@ Status is as of `main` at `c9b138b`. "Branch" means work exists on a branch that
 | T-10 | Rate limiting, trusted proxy | **Merged** (PR #6) (in-memory per-IP and per-user limits, `TRUST_PROXY` defaults to nobody); fleet-wide counting not done | [api-rate-limiting.md](../security/api-rate-limiting.md) |
 | T-11 | Error reporting, traces, backups and restore drill | **Merged** (PR #8) (audit, readiness probe, restore integrity check, runbook, incident template); no backups configured, no drill run, owner decisions D-15 to D-24 open | [monitoring-backup-recovery.md](../operations/monitoring-backup-recovery.md) |
 | T-12 | Router, form-kit and query decisions recorded | **Branch** `feature/t12-frontend-decisions`: ADR 0002 written as PROPOSED; no dependency or code changed; awaiting owner decision D-25 | [adr/0002-frontend-router-forms-query.md](../adr/0002-frontend-router-forms-query.md) |
-| T-13 | Module 01 on the API | **Branch** `feature/t13-module01-api`: plan and gap analysis written (slices T-13a to T-13f); no code yet; waiting for owner approval and D-02, D-03 | [adr/0003-module-01-on-the-api-plan.md](../adr/0003-module-01-on-the-api-plan.md) |
+| T-13 | Module 01 on the API | **Branch** `feature/t13-module01-api`: plan written; **T-13a built** (companies read through a repository, http mode only; demo mode unchanged). T-13b to T-13f wait for owner decisions | [adr/0003-module-01-on-the-api-plan.md](../adr/0003-module-01-on-the-api-plan.md) |
 | T-14 | Server-side approval workflow | Not started | |
 | T-15 | Each L3/L4 URL selects its own screen | Not started | |
 | T-16 | Wave 1 Finance on the database | Not started | |

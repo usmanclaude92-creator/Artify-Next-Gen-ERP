@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import {
   Company,
   CurrencyDefinition,
@@ -95,6 +95,7 @@ import {
   INITIAL_SECURITY_EVENTS
 } from '../config/initialData';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { getSystemManagementRepository, type SystemManagementRepository } from './systemManagementRepository';
 import type { ERPRouteState } from '@/src/types/erp';
 
 /** Result of the (mocked) AI parser for corporate charters and shareholder resolutions. */
@@ -115,6 +116,8 @@ export interface AiSystemQueryResult {
 }
 
 interface SystemManagementContextType {
+  /** 'ready' in demo mode; with the API, companies load asynchronously (T-13a). Only companies come from the API so far. */
+  companyDataStatus: 'ready' | 'loading' | 'error';
   // 01.01 Org & 01.01.02 Group / Holding Master Data
   companies: Company[];
   currencies: CurrencyDefinition[];
@@ -287,12 +290,38 @@ interface SystemManagementContextType {
 
 const SystemManagementContext = createContext<SystemManagementContextType | undefined>(undefined);
 
-export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const SystemManagementProvider: React.FC<{ children: React.ReactNode; repository?: SystemManagementRepository }> = ({ children, repository: repositoryProp }) => {
+  const repository = useMemo(() => repositoryProp ?? getSystemManagementRepository(), [repositoryProp]);
+  const fromApi = repository.kind !== 'mock';
+  const [companyDataStatus, setCompanyDataStatus] = useState<'ready' | 'loading' | 'error'>(fromApi ? 'loading' : 'ready');
   // 01.01 Organization Setup & 01.01.02 Group / Holding Master Data
+  // Demo mode: seed plus browser storage, as before. API mode: starts empty; API data is never written to browser storage.
   const [companies, setCompanies] = useState<Company[]>(() => {
+    if (fromApi) return [];
     const saved = localStorage.getItem('artify_sm_companies');
     return saved ? JSON.parse(saved) : INITIAL_COMPANIES;
   });
+
+  useEffect(() => {
+    if (!fromApi) return;
+    let cancelled = false;
+    setCompanyDataStatus('loading');
+    repository
+      .loadCompanies()
+      .then(list => {
+        if (cancelled) return;
+        setCompanies(list ?? []);
+        setCompanyDataStatus('ready');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setCompanies([]);
+        setCompanyDataStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [repository, fromApi]);
 
   const [currencies, setCurrencies] = useState<CurrencyDefinition[]>(() => {
     const saved = localStorage.getItem('artify_sm_currencies');
@@ -417,8 +446,9 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
 
   // Sync to local storage
   useEffect(() => {
+    if (fromApi) return; // companies from the API are not copied into browser storage
     localStorage.setItem('artify_sm_companies', JSON.stringify(companies));
-  }, [companies]);
+  }, [companies, fromApi]);
 
   useEffect(() => {
     localStorage.setItem('artify_sm_groups', JSON.stringify(groups));
@@ -2811,6 +2841,7 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
   return (
     <SystemManagementContext.Provider
       value={{
+        companyDataStatus,
         companies,
         currencies,
         groups,
