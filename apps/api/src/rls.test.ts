@@ -289,3 +289,26 @@ describe('idempotency keys are private to a user', () => {
     expect(again.body).toEqual({ secret: 'user-1 data' });
   });
 });
+
+describe('default privileges for future tables (migration 0004)', () => {
+  it('stops anon and authenticated from receiving access to tables created later', async () => {
+    const db = h.conn.db;
+    for (const role of ['anon', 'authenticated']) {
+      await db.execute(sql.raw(`do $$ begin if not exists (select 1 from pg_roles where rolname = '${role}') then create role ${role} nologin; end if; exception when duplicate_object or unique_violation then null; end $$`));
+      // Emulate Supabase: its default privileges grant the Data API roles access to every new object.
+      await db.execute(sql.raw(`alter default privileges in schema public grant all on tables to ${role}`));
+    }
+    const { readFileSync } = await import('node:fs');
+    const migration = readFileSync(new URL('../drizzle/0004_default_privileges.sql', import.meta.url), 'utf8');
+    await db.execute(sql.raw(migration));
+    await db.execute(sql`create table t_probe_future (id int)`);
+    try {
+      for (const role of ['anon', 'authenticated']) {
+        const res = (await db.execute(sql.raw(`select has_table_privilege('${role}', 'public.t_probe_future', 'select') as s, has_table_privilege('${role}', 'public.t_probe_future', 'insert') as i`))) as unknown as { rows: { s: boolean; i: boolean }[] };
+        expect(res.rows[0]).toEqual({ s: false, i: false });
+      }
+    } finally {
+      await db.execute(sql`drop table t_probe_future`);
+    }
+  });
+});

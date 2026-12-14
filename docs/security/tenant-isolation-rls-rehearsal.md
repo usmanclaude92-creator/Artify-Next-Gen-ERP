@@ -51,7 +51,7 @@ Expected results are in the right-hand column. Any difference is a FAIL: stop, k
 | Step | Command | Expected |
 |---|---|---|
 | 0 Baseline | `$S \| tee rehearsal-logs/00-baseline.txt` | no `afe_app`, no policies, journal absent or empty |
-| 1 Apply 0000 to 0003 (the same role as the API) | `npm run api:migrate 2>&1 \| tee rehearsal-logs/01-migrate.txt; $S \| tee rehearsal-logs/01-state.txt` | exit 0; `afe_app` exists, login=f, super=f, bypassrls=f; 10 tables with RLS; 14 policies; 6 afe_ functions; 13 `afe_app` table privileges; 4 migrations; `anon/authenticated` table privileges 0 |
+| 1 Apply 0000 to 0004 (the same role as the API) | `npm run api:migrate 2>&1 \| tee rehearsal-logs/01-migrate.txt; $S \| tee rehearsal-logs/01-state.txt` | exit 0; `afe_app` exists, login=f, super=f, bypassrls=f; 10 tables with RLS; 14 policies; 6 afe_ functions; 13 `afe_app` table privileges; 5 migrations (0004 closes default privileges for future tables); `anon/authenticated` table privileges 0 |
 | 2 Demo data | `npm run api:seed 2>&1 \| tee rehearsal-logs/02-seed.txt` | exit 0 (tenant `demo` and its companies) |
 | 3 Direct isolation tests on the scratch cluster | `TEST_DATABASE_URL="$DATABASE_URL" npx vitest run --root apps/api --fileParallelism=false 2>&1 \| tee rehearsal-logs/03-tests.txt` | all pass. Note below about this step |
 | 4 Start-up check, healthy | `AUTO_MIGRATE=false PORT=3100 npm run api:dev 2>&1 \| tee rehearsal-logs/04-start-ok.txt` (stop with Ctrl+C after "listening") | starts; no RLS error |
