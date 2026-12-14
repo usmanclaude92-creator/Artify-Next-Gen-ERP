@@ -1,0 +1,104 @@
+{
+  "system-management": {
+    "processes": 15,
+    "processesSameAsArea": 0,
+    "transactions": 70,
+    "transactionsSameAsProcess": 70
+  },
+  "business-intelligence": {
+    "processes": 7,
+    "processesSameAsArea": 7,
+    "transactions": 29,
+    "transactionsSameAsProcess": 8
+  },
+  "administration": {
+    "processes": 8,
+    "processesSameAsArea": 8,
+    "transactions": 32,
+    "transactionsSameAsProcess": 16
+  },
+  "banking-treasury": {
+    "processes": 7,
+    "processesSameAsArea": 7,
+    "transactions": 29,
+    "transactionsSameAsProcess": 29
+  },
+  "procurement": {
+    "processes": 9,
+    "processesSameAsArea": 9,
+    "transactions": 30,
+    "transactionsSameAsProcess": 30
+  },
+  "sales-crm": {
+    "processes": 8,
+    "processesSameAsArea": 8,
+    "transactions": 32,
+    "transactionsSameAsProcess": 25
+  },
+  "inventory": {
+    "processes": 7,
+    "processesSameAsArea": 7,
+    "transactions": 28,
+    "transactionsSameAsProcess": 28
+  },
+  "manufacturing": {
+    "processes": 6,
+    "processesSameAsArea": 0,
+    "transactions": 24,
+    "transactionsSameAsProcess": 24
+  },
+  "hr": {
+    "processes": 7,
+    "processesSameAsArea": 0,
+    "transactions": 29,
+    "transactionsSameAsProcess": 0
+  },
+  "projects": {
+    "processes": 6,
+    "processesSameAsArea": 6,
+    "transactions": 25,
+    "transactionsSameAsProcess": 25
+  },
+  "budgeting": {
+    "processes": 5,
+    "processesSameAsArea": 5,
+    "transactions": 19,
+    "transactionsSameAsProcess": 19
+  },
+  "scm": {
+    "processes": 6,
+    "processesSameAsArea": 6,
+    "transactions": 21,
+    "transactionsSameAsProcess": 21
+  },
+  "assets": {
+    "processes": 6,
+    "processesSameAsArea": 6,
+    "transactions": 25,
+    "transactionsSameAsProcess": 25
+  },
+  "quality": {
+    "processes": 6,
+    "processesSameAsArea": 6,
+    "transactions": 22,
+    "transactionsSameAsProcess": 22
+  },
+  "construction": {
+    "processes": 8,
+    "processesSameAsArea": 8,
+    "transactions": 32,
+    "transactionsSameAsProcess": 32
+  },
+  "financial-accounting": {
+    "processes": 10,
+    "processesSameAsArea": 10,
+    "transactions": 46,
+    "transactionsSameAsProcess": 46
+  },
+  "compliance-risk-audit": {
+    "processes": 8,
+    "processesSameAsArea": 0,
+    "transactions": 32,
+    "transactionsSameAsProcess": 0
+  }
+}
