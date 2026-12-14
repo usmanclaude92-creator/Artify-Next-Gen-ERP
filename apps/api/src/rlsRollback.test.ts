@@ -8,7 +8,8 @@ import type { Connection } from './db/connect.ts';
 // Plan T-09: the hand-run rollback script really returns the database to its state before 0003.
 let conn: Connection;
 const rows = (r: unknown) => (r as { rows: Record<string, unknown>[] }).rows;
-const DOWN = readFileSync(new URL('../rollback/0003_rls_tenant_isolation.down.sql', import.meta.url), 'utf8');
+// Newer migrations are rolled back first: 0006 (approval requests RLS) before 0003 (which owns the policy functions).
+const DOWN = ['0006_approval_requests_rls', '0003_rls_tenant_isolation'].map(name => readFileSync(new URL(`../rollback/${name}.down.sql`, import.meta.url), 'utf8')).join('\n');
 
 beforeAll(async () => {
   conn = await freshDb();

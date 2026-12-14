@@ -36,6 +36,20 @@
       "when": 1797280252458,
       "tag": "0004_default_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797282550256,
+      "tag": "0005_approval_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797282551241,
+      "tag": "0006_approval_requests_rls",
+      "breakpoints": true
     }
   ]
 }

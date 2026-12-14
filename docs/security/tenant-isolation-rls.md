@@ -92,3 +92,7 @@ CI also runs the API tests on PostgreSQL 16, where the same role mechanism is ex
 ## Addendum: migration 0004 (default privileges, owner-approved item)
 
 `0004_default_privileges.sql` removes Supabase's default grants of future tables, sequences and functions to `anon` and `authenticated` for the connecting role, so a new AFE table is closed to the Data API unless a migration opens it on purpose. It cannot change objects created by `supabase_admin`. It is applied with the same runner as 0003, is not applied to any hosted database, and its manual rollback note is `apps/api/rollback/0004_default_privileges.down.sql`. Test: `rls.test.ts` (emulates the Supabase defaults, runs the migration, creates a table and checks the roles have no privilege).
+
+## Addendum: approval_requests (T-14)
+
+Migrations 0005 and 0006 add the `approval_requests` table and its RLS (policy per command, column-limited UPDATE, no DELETE), the 11th RLS table. See `docs/security/approval-workflow.md`. Rollback: `rollback/0006_approval_requests_rls.down.sql` before the 0003 script.

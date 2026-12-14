@@ -32,6 +32,7 @@ Artify Financial Ecosystem (AFE). Start here. Evidence levels (VERIFIED, OWNER, 
 | [security/tenant-isolation-rls.md](security/tenant-isolation-rls.md) | Tenant and company isolation with row-level security, review and proposed migration (T-09) |
 | [security/tenant-isolation-rls-rehearsal.md](security/tenant-isolation-rls-rehearsal.md) | Readiness package for the scratch Supabase rehearsal of migration 0003 (T-09, not yet run) |
 | [security/api-rate-limiting.md](security/api-rate-limiting.md) | API rate limits and trusted proxy setting (T-10) |
+| [security/approval-workflow.md](security/approval-workflow.md) | Server-side approval workflow: rules, tests and open decisions (T-14) |
 | [operations/monitoring-backup-recovery.md](operations/monitoring-backup-recovery.md) | Monitoring, backups, recovery and retention: audit, proposal, risks (T-11) |
 | [operations/disaster-recovery-runbook.md](operations/disaster-recovery-runbook.md) | Draft restore and disaster recovery runbook with drill (T-11) |
 | [operations/incident-log-template.md](operations/incident-log-template.md) | Incident log template (T-11) |
