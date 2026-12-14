@@ -4,7 +4,7 @@ Date 2026-12-14 · Branch `chore/stack-modernisation` (from `main` at `bda8634`)
 
 ## 1. Result
 
-All approved upgrades are applied on the branch and the complete regression passes on **Node 24.24.0** (and on Node 22.23 for the intermediate groups). Initial bundle **152.8 KB gzip** (budget 200). **Vercel compatibility is NOT verified**: no Preview deployment has run yet (section 7).
+All approved upgrades are applied on the branch and the complete regression passes on **Node 24.24.0** (and on Node 22.23 for the intermediate groups). Initial bundle **152.8 KB gzip** (budget 200). **Preview A (this branch on Vercel) FAILED at the install step** with an npm `ERESOLVE` peer-dependency conflict caused by Vercel's restored build cache (reproduced locally, section 7). **Vercel compatibility is NOT verified** and the branch must not be merged until a Preview succeeds.
 
 ## 2. Exact versions (from `bun.lock`)
 
@@ -71,13 +71,28 @@ Combined effect of options 1 + 4 + (5b) in the copy: **0 vulnerabilities**; 1 + 
 - The project's Install Command setting is **not readable** through the API I can use. The most probable cause is an Install Command override in the project settings (Settings → Build and Development Settings → Install Command). A detection issue is the less likely alternative. **Not verified.**
 - Consequence: production resolves versions from `package.json` ranges, not `bun.lock`. A local simulation (clean copy, `npm install` with no lockfile, Node 24) installed the same major versions (React 19.3.1, Vite 8.4.2, Vitest 5.1.2, TypeScript 5.9.3, recharts 3.11.3), built successfully, but its `charts` chunk was 131.7 KB (budget 130) because npm picks different transitive versions than `bun.lock`. The size check is not part of the Vercel build, so it would not fail the deployment, but it shows the drift.
 
-## 7. Vercel Preview strategy (no production change)
+## 7. Vercel Preview A result and strategy (no production change)
+
+**Preview A, deployment `dpl_FjWw2PTAjTsWf33g4Q7YkNVeTFmL` (commit `c8ce7ff`): ERROR.** Log: `Restored build cache from previous deployment` → `Running "install" command: npm install` → `npm error ERESOLVE … Found: @vitejs/plugin-react@5.2.0 … Conflicting peer dependency: vite@8.4.2 … peer vite@"^8.0.0" from @vitejs/plugin-react@6.3.1`. No `--force` or `--legacy-peer-deps` was used.
+
+**Cause (reproduced locally):** Vercel restores the previous deployment's `node_modules` (old stack: Vite 6.4.6, plugin-react 5.2.0). With no lockfile for npm, `npm install` starts from that existing tree, which pins Vite 6 and conflicts with the new peer requirement `vite@^8`. Reproduction in a scratch copy: install the old stack with npm, overlay the new `package.json`, run `npm install` → the same `ERESOLVE`. Remedies tested the same way: `rm -rf node_modules && npm install` passes (clean install), and `bun install --frozen-lockfile` over the stale tree passes (installs Vite 8.4.2, plugin-react 6.3.1, React 19.3.1).
+
+**Impact:** merging this branch to `main` would hit the same failure on the production build (production would stay on the last READY deployment, but the pipeline would be broken).
+
+**Remedies (owner choice):**
+1. *Short term:* redeploy the Preview without the build cache (Vercel dashboard → Deployments → Redeploy → untick "Use existing Build Cache"). A clean `npm install` works, but the next dependency change can hit the same conflict again.
+2. *Recommended:* make Vercel install with the repository's package manager and lockfile, `installCommand: "bun install --frozen-lockfile"`, which also ends the version drift in section 6. This is either the dashboard Install Command override being switched off (if Vercel then picks Bun by itself) or a `vercel.json` entry. It must first be proven on a Preview.
+3. **Preview B (prepared, not yet pushed):** throwaway branch `preview/bun-install-test` = this branch + `vercel.json` with `installCommand: "bun install --frozen-lockfile"`. If it is READY, Bun and the frozen lockfile work on Vercel and the production fix is the same one-line change (or the dashboard override removal). Never merged unless you decide.
+
+**Owner actions:** approve pushing `preview/bun-install-test`; report whether the dashboard Install Command is overridden; choose remedy 1 or 2 before any merge to `main`.
+
+### Original strategy
 
 1. **Preview A (as-is):** push the branch `chore/stack-modernisation`. Vercel builds a Preview automatically with the current project settings (`npm install`, Node 24). This verifies the upgrade under the real pipeline. Preview URLs are SSO-protected, so viewing them needs the owner's Vercel login; I can read the build status and logs. Production and the `erp.artifysols.com` alias are not affected.
 2. **Preview B (optional, throwaway branch):** a branch with `vercel.json` `{"installCommand": "bun install --frozen-lockfile"}` to prove Bun and the frozen lockfile work on Vercel. It is never merged unless you decide to.
 3. **Owner action required:** (a) approve pushing the branch (and Preview B if wanted); (b) open Project Settings → Build and Development Settings and tell me whether Install Command is overridden; if it is, switch the override off (or approve the `vercel.json` route) after Preview B succeeds; (c) approve merging only after Preview A is READY.
 
-Status today: **branch not pushed, no Preview exists, Vercel compatibility NOT verified.**
+Status today: **branch pushed; Preview A failed (cache plus npm ERESOLVE); Preview B prepared, not pushed; Vercel compatibility NOT verified.**
 
 ## 8. Notes and risks
 
