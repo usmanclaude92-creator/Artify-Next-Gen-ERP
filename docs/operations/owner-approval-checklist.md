@@ -1,6 +1,8 @@
 # T-11 owner approval checklist (decisions D-15 to D-24)
 
-Status: **proposed, not approved.** The values below are the owner's *initial proposals* (message of the T-11 follow-up); each one needs an explicit "approved" from the owner before it is recorded as a decision. Nothing is purchased, activated or executed. Evidence levels: OWNER (stated by the owner), PROPOSED (mine), UNVERIFIED (check with the vendor), NOT DECIDED.
+Status: **approved by the owner on 2026-12-14 (message "All approved", from mobile) for D-15, D-16, D-16a, D-17, D-19, D-24a, D-25 and the quick wins (uptime workflow, merges, default-privileges migration 0004, notebook deletion).** The owner also said yes to the Pro upgrade and the restore drill; neither has been executed (they need the owner in the Supabase dashboard; no project was created, nothing purchased). Still **open** (no value given): D-02, D-03, D-18, D-20, D-21 deputy name, D-23 budget confirmation, D-24 and record-retention periods. Original text follows.
+
+Original status: **proposed, not approved.** The values below are the owner's *initial proposals* (message of the T-11 follow-up); each one needs an explicit "approved" from the owner before it is recorded as a decision. Nothing is purchased, activated or executed. Evidence levels: OWNER (stated by the owner), PROPOSED (mine), UNVERIFIED (check with the vendor), NOT DECIDED.
 
 How to answer: reply with the decision ids and "approved", "approved with change: ...", or "defer".
 
