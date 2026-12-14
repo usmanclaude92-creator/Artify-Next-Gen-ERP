@@ -28,7 +28,15 @@ Artify Financial Ecosystem (AFE). Start here. Evidence levels (VERIFIED, OWNER, 
 | [adr/0001-backend-stack.md](adr/0001-backend-stack.md) | Architecture decision record |
 | [adr/0002-frontend-router-forms-query.md](adr/0002-frontend-router-forms-query.md) | Front-end router, forms and server-state decisions, proposed (T-12) |
 | [security/security-headers.md](security/security-headers.md) | Production security headers (T-04) |
+| [security/tenant-isolation-rls.md](security/tenant-isolation-rls.md) | Tenant and company isolation with row-level security, review and proposed migration (T-09) |
+| [security/tenant-isolation-rls-rehearsal.md](security/tenant-isolation-rls-rehearsal.md) | Readiness package for the scratch Supabase rehearsal of migration 0003 (T-09, not yet run) |
 | [security/api-rate-limiting.md](security/api-rate-limiting.md) | API rate limits and trusted proxy setting (T-10) |
+| [operations/monitoring-backup-recovery.md](operations/monitoring-backup-recovery.md) | Monitoring, backups, recovery and retention: audit, proposal, risks (T-11) |
+| [operations/disaster-recovery-runbook.md](operations/disaster-recovery-runbook.md) | Draft restore and disaster recovery runbook with drill (T-11) |
+| [operations/incident-log-template.md](operations/incident-log-template.md) | Incident log template (T-11) |
+| [operations/owner-approval-checklist.md](operations/owner-approval-checklist.md) | Owner approval checklist for D-15 to D-24 (T-11) |
+| [operations/supabase-pro-backup-proposal.md](operations/supabase-pro-backup-proposal.md) | Supabase Pro and standard backup proposal, costs and limits (T-11, not activated) |
+| [operations/restore-drill-procedure.md](operations/restore-drill-procedure.md) | Disposable restore drill procedure, test data only (T-11, not run) |
 | [security/authentication.md](security/authentication.md) | Authentication, sessions and server-side authorisation (T-07, dormant) |
 | [phase-0/00-phase-0-inspection-report.md](phase-0/00-phase-0-inspection-report.md) | Repository, Vercel and Supabase inspection, 2026-12-14 |
 | [audit/full-system/00-complete-audit-report.md](audit/full-system/00-complete-audit-report.md) | Independent audit, 2026-12-14 (reports 01 to 15 in the same folder) |

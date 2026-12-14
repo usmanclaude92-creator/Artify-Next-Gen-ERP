@@ -1,0 +1,43 @@
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sql } from 'drizzle-orm';
+import { assertRlsReady, withRls } from './db/rls.ts';
+import { freshDb } from './test/helpers.ts';
+import type { Connection } from './db/connect.ts';
+
+// Plan T-09: the hand-run rollback script really returns the database to its state before 0003.
+let conn: Connection;
+const rows = (r: unknown) => (r as { rows: Record<string, unknown>[] }).rows;
+const DOWN = readFileSync(new URL('../rollback/0003_rls_tenant_isolation.down.sql', import.meta.url), 'utf8');
+
+beforeAll(async () => {
+  conn = await freshDb();
+});
+afterAll(async () => {
+  await conn.close();
+});
+
+describe('rollback of 0003_rls_tenant_isolation', () => {
+  it('is ready before the rollback', async () => {
+    await expect(assertRlsReady(conn.db)).resolves.toBeUndefined();
+  });
+
+  it('removes policies, functions and RLS, and leaves the data and the (unused) role', async () => {
+    // Split into statements; the DO block is kept whole.
+    const script = DOWN.replace(/^--.*$/gm, '');
+    const statements = script.match(/\s*DO \$\$[\s\S]*?END \$\$;|[^;]+;/g) ?? [];
+    expect(statements.length).toBeGreaterThan(30);
+    for (const statement of statements) if (statement.trim()) await conn.db.execute(sql.raw(statement.trim()));
+    expect(rows(await conn.db.execute(sql`select count(*)::int as n from pg_policies where schemaname = 'public'`))[0]!.n).toBe(0);
+    expect(rows(await conn.db.execute(sql`select count(*)::int as n from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'afe\\_%'`))[0]!.n).toBe(0);
+    expect(rows(await conn.db.execute(sql`select count(*)::int as n from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity`))[0]!.n).toBe(0);
+    expect(rows(await conn.db.execute(sql`select count(*)::int as n from pg_roles where rolname = 'afe_app'`))[0]!.n).toBe(1);
+    expect(rows(await conn.db.execute(sql`select count(*)::int as n from currencies`))[0]!.n).toBeGreaterThan(0);
+  });
+
+  it('makes the new API refuse to start afterwards, and afe_app no longer reads anything', async () => {
+    await expect(assertRlsReady(conn.db)).rejects.toThrow(/not enabled/);
+    const scope = { tenantId: '00000000-0000-4000-8000-000000000001', userId: '00000000-0000-4000-8000-000000000002', isTenantAdmin: true, companyIds: [] };
+    await expect(withRls(conn.db, scope, tx => tx.execute(sql`select 1 from currencies`))).rejects.toThrow();
+  });
+});

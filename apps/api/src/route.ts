@@ -2,13 +2,17 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z, type ZodType } from 'zod';
 import { AppError } from './errors.ts';
 import { runIdempotent } from './idempotency.ts';
-import { authenticate, type Session, type SessionDeps } from './session.ts';
+import type { Database } from './db/connect.ts';
+import { withRls } from './db/rls.ts';
+import { authenticate, rlsScopeOf, type Session, type SessionDeps } from './session.ts';
 
 export type AuthMode = 'public' | 'user';
 
 export interface RouteContext<A extends AuthMode, P, Q, B> {
   req: FastifyRequest;
   session: A extends 'user' ? Session : undefined;
+  /** The database handle for this request. For signed-in routes it is a transaction restricted by row-level security to the session's tenant and companies. */
+  db: Database;
   params: P;
   query: Q;
   body: B;
@@ -60,7 +64,12 @@ export function registerRoutes(app: FastifyInstance, deps: SessionDeps, routes: 
         const params = parse(def.params, req.params, 'path');
         const query = parse(def.query, req.query, 'query');
         const body = parse(def.body, req.body, 'body');
-        const run = async () => def.success.schema.parse(await def.handler({ req, session: session as never, params, query, body }));
+        const run = async () =>
+          def.success.schema.parse(
+            session
+              ? await withRls(deps.db, rlsScopeOf(session), db => def.handler({ req, session: session as never, db, params, query, body }))
+              : await def.handler({ req, session: undefined as never, db: deps.db, params, query, body })
+          );
 
         if (def.idempotent && session) {
           const result = await runIdempotent(
@@ -68,6 +77,7 @@ export function registerRoutes(app: FastifyInstance, deps: SessionDeps, routes: 
             {
               tenantId: session.tenantId,
               key: req.headers['idempotency-key'] as string | undefined,
+              scope: session.user.id,
               method: def.method,
               url: req.url,
               body,

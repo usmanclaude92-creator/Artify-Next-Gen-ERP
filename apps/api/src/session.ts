@@ -4,6 +4,7 @@ import { can, type Permission, type Principal } from '@artify/domain';
 import type { TokenVerifier } from './auth.ts';
 import type { Config } from './config.ts';
 import type { Database } from './db/connect.ts';
+import type { RlsScope } from './db/rls.ts';
 import { companies, memberships, tenants, users } from './db/schema.ts';
 import { forbidden, unauthorized } from './errors.ts';
 
@@ -81,6 +82,17 @@ export async function authenticate(req: FastifyRequest, deps: SessionDeps): Prom
     }
   }
   return session;
+}
+
+/** The row-level-security context for a session: only what the server authorised, never what the request claimed. */
+export function rlsScopeOf(session: Session): RlsScope {
+  return {
+    tenantId: session.tenantId,
+    userId: session.user.id,
+    isTenantAdmin: session.user.isTenantAdmin,
+    companyIds: session.memberships.map(m => m.companyId),
+    companyId: session.companyId
+  };
 }
 
 /**
