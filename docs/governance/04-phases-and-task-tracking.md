@@ -53,7 +53,7 @@ Status is as of `main` at `c9b138b`. "Branch" means work exists on a branch that
 | T-08 | Company and branch context in every module and call | **Branch** `feature/t08-company-branch-context`: company context done for the shell, runners, selector and the Finance repository; branch scoping and other modules' repositories not done | [authentication.md](../security/authentication.md) (Company context) |
 | T-09 | Cross-tenant isolation enforced by the database | Not started (blocked by D-02) | |
 | T-10 | Rate limiting, trusted proxy | **Branch** `feature/t10-rate-limiting` (in-memory per-IP and per-user limits, `TRUST_PROXY` defaults to nobody); fleet-wide counting not done | [api-rate-limiting.md](../security/api-rate-limiting.md) |
-| T-11 | Error reporting, traces, backups and restore drill | Not started | |
+| T-11 | Error reporting, traces, backups and restore drill | **Branch** `feature/t11-monitoring-recovery` (audit, readiness probe, restore integrity check, runbook, incident template); no backups configured, no drill run, owner decisions D-15 to D-24 open | [monitoring-backup-recovery.md](../operations/monitoring-backup-recovery.md) |
 | T-12 | Router, form-kit and query decisions recorded | Not started | |
 | T-13 | Module 01 on the API | Not started | |
 | T-14 | Server-side approval workflow | Not started | |
