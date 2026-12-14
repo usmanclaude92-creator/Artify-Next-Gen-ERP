@@ -10,6 +10,7 @@ export const healthRoute = (db: Database) =>
     tag: 'System',
     summary: 'Liveness and database check',
     auth: 'public',
+    rateLimit: false,
     success: { status: 200, schema: z.object({ status: z.literal('ok'), database: z.literal('up') }) },
     handler: async () => {
       await db.execute(sql`select 1`);
