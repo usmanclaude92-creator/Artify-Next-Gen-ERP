@@ -40,7 +40,7 @@ Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner 
 
 ## Architecture
 
-**Stack:** React 19 + TypeScript + Vite 6 + Tailwind CSS 4 (`@tailwindcss/vite` plugin, no `tailwind.config`). No router library — navigation is a small hand-rolled router (route state synced to the URL with the History API). `@google/genai` is a listed dependency for planned AI features but is not currently called anywhere in `src/`; treat AI Command Center / `*AIAssistantModal` / `*AICopilotModal` components as UI shells until real Gemini calls are added.
+**Stack:** React 19 + TypeScript 5.9 + Vite 8 (Rolldown) + Vitest 5 + Tailwind CSS 4 (`@tailwindcss/vite` plugin, no `tailwind.config`), on Node 24 (CI and Vercel) with Bun as the package manager. No router library — navigation is a small hand-rolled router (route state synced to the URL with the History API). `@google/genai` is a listed dependency for planned AI features but is not currently called anywhere in `src/`; treat AI Command Center / `*AIAssistantModal` / `*AICopilotModal` components as UI shells until real Gemini calls are added.
 
 **Entry point:** `index.html` → `src/main.tsx` → `LocaleProvider` (`src/i18n/LocaleContext.tsx`) → `ThemeProvider` (`src/context/ThemeContext.tsx`, class-based dark mode, persisted to `localStorage['artify_erp_theme']`) → `src/App.tsx`. `main.tsx` also mounts `FeedbackHost` for toasts and confirm dialogs.
 
@@ -62,7 +62,7 @@ New modules or features should follow this same shape rather than introducing a 
 
 **Icons:** referenced by lucide-react export name as a plain string in navigation data (`icon: 'BookOpen'`) and rendered via `IconRenderer` (`src/components/common/IconRenderer.tsx`), which looks the name up in `NAV_ICONS` (`navIcons.ts`, explicit imports so the icon library stays tree-shaken) with a `Folder` fallback. When adding an `icon` field, use the exact lucide-react component name and add it to `navIcons.ts`; `src/test/navIcons.test.ts` fails otherwise. Never `import * as Icons from 'lucide-react'`.
 
-**Bundle size:** `vite.config.ts` splits `react-vendor` and `charts` (recharts/d3) chunks; module runners are lazy. `scripts/check-bundle-size.mjs` (`npm run size`) enforces the budget; if a module chunk grows past it, lazy-load its heavy views (see `SystemManagementModuleRunner.tsx`).
+**Bundle size:** `vite.config.ts` splits `react-vendor` and `charts` (recharts/d3) chunks with `build.rolldownOptions.output.codeSplitting.groups` (Vite 8; the old Rollup `manualChunks` function is deprecated and without the groups the initial bundle roughly doubles); module runners are lazy. `scripts/check-bundle-size.mjs` (`npm run size`) enforces the budget; if a module chunk grows past it, lazy-load its heavy views (see `SystemManagementModuleRunner.tsx`).
 
 **Shared helpers** (`src/components/common/`, `src/utils/`, `src/hooks/`):
 - `Feedback.tsx` — `notify(...)` toasts and `await confirmAction(...)` dialogs. Use these, never `alert`/`confirm`.
