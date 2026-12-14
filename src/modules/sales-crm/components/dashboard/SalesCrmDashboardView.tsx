@@ -261,8 +261,8 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
               </p>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold border border-indigo-200 dark:border-indigo-800">
-            Realtime Analytics
+          <span className="whitespace-nowrap px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold border border-indigo-200 dark:border-indigo-800">
+            Demo · simulated
           </span>
         </div>
 
@@ -570,7 +570,7 @@ export const SalesCrmDashboardView: React.FC<SalesCrmDashboardViewProps> = ({
                       );
                     }}
                     className="p-1.5 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 border border-slate-200 dark:border-slate-600 text-xs shadow-2xs cursor-pointer"
-                    title="Score with AI"
+                    title="Score with AI (demo · simulated)"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                   </button>

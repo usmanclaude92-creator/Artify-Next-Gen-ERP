@@ -337,11 +337,11 @@ export const ExecutiveDashboardView: React.FC = () => {
             </div>
             <div>
               <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">AI Executive Intelligence & Anomaly Radar</h3>
-              <p className="text-xs text-indigo-800 dark:text-indigo-200">Real-time diagnostic telemetry, margin drivers, and variance alerts</p>
+              <p className="text-xs text-indigo-800 dark:text-indigo-200">Sample diagnostic telemetry, margin drivers, and variance alerts</p>
             </div>
           </div>
-          <span className="text-[10px] font-mono font-semibold bg-indigo-500/30 text-indigo-800 dark:text-indigo-200 border border-indigo-400/30 px-2.5 py-1 rounded-full">
-            Autonomous Insights
+          <span className="whitespace-nowrap text-[10px] font-mono font-semibold bg-indigo-500/30 text-indigo-800 dark:text-indigo-200 border border-indigo-400/30 px-2.5 py-1 rounded-full">
+            Demo · simulated
           </span>
         </div>
 

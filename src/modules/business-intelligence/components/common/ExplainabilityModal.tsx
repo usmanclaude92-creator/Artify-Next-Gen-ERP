@@ -17,7 +17,7 @@ export const ExplainabilityModal: React.FC = () => {
               <Cpu className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold tracking-tight">AI & BI Calculation Explainability Trace</h3>
+              <h3 className="text-sm font-bold tracking-tight">BI Calculation Explainability Trace</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Trace ID: {selectedExplainabilityTrace.insightId}</p>
             </div>
           </div>

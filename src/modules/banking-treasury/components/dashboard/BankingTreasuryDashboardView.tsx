@@ -162,7 +162,7 @@ export const BankingTreasuryDashboardView: React.FC<DashboardProps> = ({ onNavig
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 text-xs font-semibold border border-indigo-400/30">
               <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>AI Autonomous Treasury Engine — Active</span>
+              <span>AI Treasury Engine — Demo · simulated</span>
             </div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
               Liquidity Optimization & Automated Cash Sweeping Briefing

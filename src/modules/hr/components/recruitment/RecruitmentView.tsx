@@ -277,7 +277,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Layers className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-                Applicant Pipeline & AI Resume Matcher
+                Applicant Pipeline & AI Resume Matcher — Demo · simulated
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Drag candidates across evaluation stages or trigger automated AI match scoring.</p>
             </div>
@@ -619,7 +619,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
               <div className="p-4 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 border border-rose-500/20 space-y-2">
                 <h4 className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
                   <Sparkles className="w-4 h-4" />
-                  AI Candidate Fit Analysis
+                  AI Candidate Fit Analysis — Demo · simulated
                 </h4>
                 <div className="space-y-1 text-slate-700 dark:text-slate-300">
                   <div className="font-semibold text-emerald-600 dark:text-emerald-400">Key Strengths:</div>

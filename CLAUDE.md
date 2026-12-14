@@ -36,6 +36,7 @@ Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner 
 - **Keep the lockfile in sync:** change dependencies with `bun add`, `bun remove` or `bun update`, and commit `package.json` and `bun.lock` in the same commit. `bun install --frozen-lockfile` (used by CI and Vercel) fails when they differ.
 - **Vercel:** `vercel.json` sets `"installCommand": "bun install --frozen-lockfile"`; it is the version-controlled source of truth for the install step and applies to every deployment. Keep the rest of `vercel.json` (the SPA rewrite) intact. Vercel picks its own Bun version (1.3.14 at the last deployment, visible in the build log line `bun install v...`); CI pins the same version in `bun-version` (`ci.yml`, `update-screenshots.yml`). If a Vercel build log shows a different Bun version, update those pins and confirm `bun install --frozen-lockfile` still leaves `bun.lock` unchanged.
 - Write workspace dependencies as `"*"` (resolved by both bun and npm); `workspace:*` is rejected by npm.
+- Run `bun audit` before and after changing dependencies; the repo is at 0 advisories. `package.json` `overrides` pins `esbuild` to `^0.28.2` to clear GHSA-67mh-4wv8-2f99 (drizzle-kit's `@esbuild-kit` pins 0.18; drizzle-kit has no fixed stable release yet). Keep the override flat: a nested override raises `lockfileVersion` to 3, which Vercel's Bun 1.3.14 cannot read. Remove it when drizzle-kit drops `@esbuild-kit`. After any lockfile change, confirm `bun install --frozen-lockfile` leaves `bun.lock` unchanged with the pinned Bun (`npx bun@1.3.14`).
 
 ## Backend (Phase B, in progress)
 
@@ -51,7 +52,7 @@ Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner 
 
 ## Architecture
 
-**Stack:** React 19 + TypeScript 5.9 + Vite 8 (Rolldown) + Vitest 5 + Tailwind CSS 4 (`@tailwindcss/vite` plugin, no `tailwind.config`), on Node 24 (CI and Vercel) with Bun as the package manager. No router library — navigation is a small hand-rolled router (route state synced to the URL with the History API). `@google/genai` is a listed dependency for planned AI features but is not currently called anywhere in `src/`; treat AI Command Center / `*AIAssistantModal` / `*AICopilotModal` components as UI shells until real Gemini calls are added.
+**Stack:** React 19 + TypeScript 5.9 + Vite 8 (Rolldown) + Vitest 5 + Tailwind CSS 4 (`@tailwindcss/vite` plugin, no `tailwind.config`), on Node 24 (CI and Vercel) with Bun as the package manager. No router library — navigation is a small hand-rolled router (route state synced to the URL with the History API). No AI SDK is installed (`@google/genai` was removed in T-05) and the app makes no AI calls. Every AI feature (AI Command Center, `*AIAssistantModal` / `*AICopilotModal`, AI insight panels, AI scores) is a simulation, scripted or computed from the sample data. Label each one with `SimulatedBadge` / `SimulatedAiNotice` (`src/components/common/SimulatedAI.tsx`) or the text "Demo · simulated", and never describe it as powered by Gemini or another live model; `src/test/aiLabels.test.tsx` enforces this.
 
 **Entry point:** `index.html` → `src/main.tsx` → `LocaleProvider` (`src/i18n/LocaleContext.tsx`) → `ThemeProvider` (`src/context/ThemeContext.tsx`, class-based dark mode, persisted to `localStorage['artify_erp_theme']`) → `src/App.tsx`. `main.tsx` also mounts `FeedbackHost` for toasts and confirm dialogs.
 
@@ -114,8 +115,8 @@ New modules or features should follow this same shape rather than introducing a 
 ## Security rules
 
 - Security headers (CSP with `frame-ancestors 'none'`, nosniff, referrer, permissions, COOP, HSTS) live in `vercel.json` and are explained in `docs/security/security-headers.md`. The CSP has no `'unsafe-inline'` or `'unsafe-eval'`: never use `eval`/`new Function`, inline `<script>`/`<style>` in `index.html`, or `fetch`/WebSocket outside `src/services/dataSource.ts`; when the app needs a new remote origin (an API, Supabase, images), add that exact origin to the matching CSP directive in `vercel.json` and to `src/test/securityPolicy.ts` in the same commit. Check a deployment with `npm run check:headers -- <url>`.
-- `.env*` is gitignored except `.env.example` — never commit real values for `GEMINI_API_KEY` or `APP_URL`.
-- `GEMINI_API_KEY` is meant to be injected by the AI Studio runtime from secrets; if you wire up real Gemini calls, never hardcode the key or place it in client-bundled code — route calls through a server context if one is added.
+- `.env*` is gitignored except `.env.example` — never commit real values for `APP_URL` or any key.
+- There is no AI key in the app. If real AI calls are added later, route them through a server context (never hardcode a key or ship one in the browser bundle), add the API origin to the CSP `connect-src` in `vercel.json`, and drop the "Demo · simulated" label only from features that really call a model.
 - All financial/HR/customer data currently in the codebase is fictional seed data for the demo. Don't add real customer, employee, or financial data to mock/data files.
 
 ## Token-saving rules

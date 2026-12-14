@@ -71,7 +71,7 @@ export const FraudMonitoringView: React.FC = () => {
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Fraud Detection, AI Anomaly Scanner & GRC Cockpit</h2>
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Real-time red flag telemetry, Benford's Law distribution analysis, statutory record retention, and annual ethics declarations.
+            Sample red flag telemetry (demo), Benford's Law distribution analysis, statutory record retention, and annual ethics declarations.
           </p>
         </div>
 
@@ -81,7 +81,7 @@ export const FraudMonitoringView: React.FC = () => {
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-sm font-bold rounded-xl hover:from-emerald-700 hover:to-teal-800 transition cursor-pointer shadow-md disabled:opacity-50"
         >
           <Sparkles className={`w-4 h-4 ${isAiScanning ? 'animate-spin' : ''}`} />
-          {isAiScanning ? 'Running Deep Anomaly Scan...' : 'Trigger AI GRC Scan'}
+          {isAiScanning ? 'Running simulated scan...' : 'Trigger AI GRC Scan (demo)'}
         </button>
       </div>
 

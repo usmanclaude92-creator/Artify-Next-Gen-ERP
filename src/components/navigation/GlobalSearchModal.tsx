@@ -221,7 +221,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
           </div>
           <div className="flex items-center gap-1 text-indigo-600 font-medium">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>AI-Indexed Navigation</span>
+            <span>Indexed Navigation</span>
           </div>
         </div>
       </div>

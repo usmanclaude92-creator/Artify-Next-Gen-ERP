@@ -4,6 +4,7 @@
 // ==========================================
 
 import React, { useState } from 'react';
+import { SimulatedBadge, SimulatedAiNotice } from '@/src/components/common/SimulatedAI';
 import {
   Sparkles,
   Bot,
@@ -88,11 +89,12 @@ export const QualityAICopilotModal: React.FC<QualityAICopilotModalProps> = ({ is
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Quality Management AI Copilot</span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-300 dark:border-teal-700">
-                  Gemini QMS Core
+                <span className="whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-300 dark:border-teal-700">
+                  Demo · simulated
                 </span>
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">Root cause discovery, 8D generation & ISO compliance advisor</p>
+              <SimulatedAiNotice />
             </div>
           </div>
 

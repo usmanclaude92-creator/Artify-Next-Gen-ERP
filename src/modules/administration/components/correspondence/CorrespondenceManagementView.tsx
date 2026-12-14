@@ -376,7 +376,7 @@ export const CorrespondenceManagementView: React.FC<CorrespondenceManagementView
                 className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>{aiClassifying ? 'Analyzing...' : 'AI Auto-Classify'}</span>
+                <span>{aiClassifying ? 'Simulating...' : 'AI Auto-Classify (demo)'}</span>
               </button>
             </div>
 

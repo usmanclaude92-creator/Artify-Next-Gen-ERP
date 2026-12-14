@@ -144,7 +144,7 @@ export const ProductionPlanningView: React.FC<ProductionPlanningViewProps> = ({
                 <p className="text-xs text-slate-600 dark:text-slate-400">
                   Lead Time: <strong className="text-slate-800 dark:text-slate-200">{activeForecast.leadTimeDays} days</strong> • Safety Buffer:{' '}
                   <strong className="text-slate-800 dark:text-slate-200">{activeForecast.baselineSafetyStockUnits} units</strong> • Model Confidence:{' '}
-                  <strong className="text-emerald-800 dark:text-emerald-400">{activeForecast.confidenceScorePct}% (AI Calibrated)</strong>
+                  <strong className="text-emerald-800 dark:text-emerald-400">{activeForecast.confidenceScorePct}% (sample value)</strong>
                 </p>
               </div>
             </div>

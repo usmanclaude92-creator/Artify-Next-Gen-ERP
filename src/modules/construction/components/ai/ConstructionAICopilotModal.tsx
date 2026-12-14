@@ -4,6 +4,7 @@
 // ==========================================
 
 import React, { useState } from 'react';
+import { SimulatedBadge, SimulatedAiNotice } from '@/src/components/common/SimulatedAI';
 import { useConstructionStore } from '../../services/constructionStore';
 import {
   Sparkles,
@@ -32,7 +33,7 @@ export const ConstructionAICopilotModal: React.FC<Props> = ({ isOpen, onClose })
   const [messages, setMessages] = useState<{ sender: 'ai' | 'user'; text: string; time: string }[]>([
     {
       sender: 'ai',
-      text: `Hello! I am your FIDIC & Construction Commercial AI Copilot. I'm actively analyzing **${selectedContract?.contractNumber} — ${selectedContract?.projectName}**.\n\nYou can ask me about:\n- **FIDIC Clause 20.1 & 8.4** claim validity and notice timelines.\n- **Interim Payment Certificate (IPC)** valuation formulas and retention cap calculations.\n- **Critical Path delay analysis** and Liquidated Damages (LD) penalty mitigation.\n- **Subcontractor 'Pay-when-Paid'** legal compliance under Oman commercial standard practice.`,
+      text: `Hello! I am your FIDIC & Construction Commercial AI Copilot. In this demonstration I show how a copilot could analyze **${selectedContract?.contractNumber} — ${selectedContract?.projectName}**.\n\nYou can ask me about:\n- **FIDIC Clause 20.1 & 8.4** claim validity and notice timelines.\n- **Interim Payment Certificate (IPC)** valuation formulas and retention cap calculations.\n- **Critical Path delay analysis** and Liquidated Damages (LD) penalty mitigation.\n- **Subcontractor 'Pay-when-Paid'** legal compliance under Oman commercial standard practice.`,
       time: 'Just now'
     }
   ]);
@@ -86,13 +87,14 @@ export const ConstructionAICopilotModal: React.FC<Props> = ({ isOpen, onClose })
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-base">Construction Commercial & FIDIC Copilot</h3>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                  AI Active
+                <span className="whitespace-nowrap text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                  Demo · simulated
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Context: {selectedContract?.contractNumber} • {selectedContract?.title}
               </p>
+              <SimulatedAiNotice />
             </div>
           </div>
 
@@ -155,7 +157,7 @@ export const ConstructionAICopilotModal: React.FC<Props> = ({ isOpen, onClose })
               <div className="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-800 dark:text-orange-500 flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4 animate-spin" />
               </div>
-              <span>Copilot is parsing contract terms, IPC valuations & delay curves...</span>
+              <span>Preparing a simulated response from sample contract data...</span>
             </div>
           )}
         </div>

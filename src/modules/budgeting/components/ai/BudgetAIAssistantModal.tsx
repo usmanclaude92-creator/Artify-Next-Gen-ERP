@@ -4,6 +4,7 @@
 // ==========================================
 
 import React, { useState } from 'react';
+import { SimulatedBadge, SimulatedAiNotice } from '@/src/components/common/SimulatedAI';
 import { useBudgetStore } from '../../services/budgetStore';
 import {
   Sparkles,
@@ -36,7 +37,7 @@ export const BudgetAIAssistantModal: React.FC<Props> = ({ isOpen, onClose }) => 
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string; timestamp: string }>>([
     {
       role: 'assistant',
-      text: `Hello! I am your AI Budget & Financial Planning Copilot for Artify Heavy Industries. I continuously analyze your fiscal allocations across all 5 cost centers, monitor burn rates, track CAPEX payback periods, and run real-time stress testing simulations. How can I assist your FP&A team today?`,
+      text: `Hello! I am your AI Budget & Financial Planning Copilot for Artify Heavy Industries. In this demonstration I show how a copilot could analyze your fiscal allocations across all 5 cost centers, monitor burn rates, track CAPEX payback periods, and run stress testing simulations. How can I assist your FP&A team today?`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -96,11 +97,12 @@ export const BudgetAIAssistantModal: React.FC<Props> = ({ isOpen, onClose }) => 
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 FP&A Financial Intelligence Copilot
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-mono">
-                  Gemini Flash 2.5
+                <span className="whitespace-nowrap text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-mono">
+                  Demo · simulated
                 </span>
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400">Real-time budget governance, variance root-cause analysis, and predictive modeling</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Budget governance, variance root-cause analysis, and predictive modeling (sample data)</p>
+              <SimulatedAiNotice />
             </div>
           </div>
 

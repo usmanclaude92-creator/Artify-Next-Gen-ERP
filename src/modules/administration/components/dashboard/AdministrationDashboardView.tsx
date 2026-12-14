@@ -76,7 +76,7 @@ export const AdministrationDashboardView: React.FC<AdministrationDashboardViewPr
         <div className="relative z-10 space-y-2 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/80 dark:bg-white/10 text-indigo-800 dark:text-indigo-200 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300" />
-            <span>AI Executive Administration Intelligence</span>
+            <span>Executive Administration Intelligence — Demo · simulated</span>
           </div>
           <h2 className="text-xl font-bold tracking-tight">Corporate Administration Daily Operations Pulse</h2>
           <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
