@@ -50,7 +50,7 @@ Status is as of `main` at `c9b138b`. "Branch" means work exists on a branch that
 | T-05 | Dependency security and AI labels | **Merged** (`c9b138b`, PR #2) | `bun audit`: 0 advisories; AI surfaces labelled; `src/test/aiLabels.test.tsx` |
 | T-06 | Governance documentation | **This branch** `docs/t06-governance-architecture`, awaiting approval; owner-supplied documents still missing | this folder |
 | T-07 | Users sign in; API decides permissions | **Merged** (PR #4), **dormant**: demo mode stays the default; enabling needs D-02, D-03, D-13, CSP origins and a second-factor enrolment path | [authentication.md](../security/authentication.md); `src/test/auth.test.tsx`, `apps/api/src/auth.test.ts` |
-| T-08 | Company and branch context in every module and call | Not started | |
+| T-08 | Company and branch context in every module and call | **Branch** `feature/t08-company-branch-context`: company context done for the shell, runners, selector and the Finance repository; branch scoping and other modules' repositories not done | [authentication.md](../security/authentication.md) (Company context) |
 | T-09 | Cross-tenant isolation enforced by the database | Not started (blocked by D-02) | |
 | T-10 | Rate limiting, trusted proxy | Not started | |
 | T-11 | Error reporting, traces, backups and restore drill | Not started | |
