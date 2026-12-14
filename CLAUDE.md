@@ -34,7 +34,7 @@ Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner 
 
 - **Bun is the package manager and `bun.lock` is the only, authoritative lockfile.** Never run `npm install`, `yarn` or `pnpm`, and never commit `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` or `bun.lockb`.
 - **Keep the lockfile in sync:** change dependencies with `bun add`, `bun remove` or `bun update`, and commit `package.json` and `bun.lock` in the same commit. `bun install --frozen-lockfile` (used by CI and Vercel) fails when they differ.
-- **Vercel:** `vercel.json` sets `"installCommand": "bun install --frozen-lockfile"`; it is the version-controlled source of truth for the install step and applies to every deployment. Keep the rest of `vercel.json` (the SPA rewrite) intact.
+- **Vercel:** `vercel.json` sets `"installCommand": "bun install --frozen-lockfile"`; it is the version-controlled source of truth for the install step and applies to every deployment. Keep the rest of `vercel.json` (the SPA rewrite) intact. Vercel picks its own Bun version (1.3.14 at the last deployment, visible in the build log line `bun install v...`); CI pins the same version in `bun-version` (`ci.yml`, `update-screenshots.yml`). If a Vercel build log shows a different Bun version, update those pins and confirm `bun install --frozen-lockfile` still leaves `bun.lock` unchanged.
 - Write workspace dependencies as `"*"` (resolved by both bun and npm); `workspace:*` is rejected by npm.
 
 ## Backend (Phase B, in progress)
