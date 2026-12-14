@@ -54,7 +54,7 @@ Status is as of `main` at `c9b138b`. "Branch" means work exists on a branch that
 | T-09 | Cross-tenant isolation enforced by the database | Not started (blocked by D-02) | |
 | T-10 | Rate limiting, trusted proxy | **Branch** `feature/t10-rate-limiting` (in-memory per-IP and per-user limits, `TRUST_PROXY` defaults to nobody); fleet-wide counting not done | [api-rate-limiting.md](../security/api-rate-limiting.md) |
 | T-11 | Error reporting, traces, backups and restore drill | Not started | |
-| T-12 | Router, form-kit and query decisions recorded | Not started | |
+| T-12 | Router, form-kit and query decisions recorded | **Branch** `feature/t12-frontend-decisions`: ADR 0002 written as PROPOSED; no dependency or code changed; awaiting owner decision D-25 | [adr/0002-frontend-router-forms-query.md](../adr/0002-frontend-router-forms-query.md) |
 | T-13 | Module 01 on the API | Not started | |
 | T-14 | Server-side approval workflow | Not started | |
 | T-15 | Each L3/L4 URL selects its own screen | Not started | |

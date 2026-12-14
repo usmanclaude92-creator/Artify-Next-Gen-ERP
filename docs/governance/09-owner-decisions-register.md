@@ -21,3 +21,4 @@ Sources: this review, `docs/DEVELOPMENT_PLAN.md` section 16 and Phase 0 report s
 | D-14 | **Housekeeping approvals:** delete the tracked `undefined/` folder (36 PNG files, about 16 MB) and stale branches; retire `metadata.json` AI Studio leftovers. | Repository hygiene; not done (out of scope of T-06) | None | Approve cleanup task |
 
 Process: when the owner decides, change the status here, link the ADR or document that records it, and update the documents that cite the id.
+| D-25 | **Front-end router, forms and server-state libraries (T-12):** keep the hand-rolled router, kit plus shared zod and react-hook-form on first need, TanStack Query at T-13 behind the repositories; confirm the 200 KB initial bundle budget. | Plan section 4.1 proposed all three libraries; none is installed and the budget has about 43 KB of headroom | T-13, T-15, T-16 | Proposed in docs/adr/0002-frontend-router-forms-query.md; **not approved** |

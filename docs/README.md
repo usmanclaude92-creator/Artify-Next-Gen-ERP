@@ -26,6 +26,7 @@ Artify Financial Ecosystem (AFE). Start here. Evidence levels (VERIFIED, OWNER, 
 | [../CLAUDE.md](../CLAUDE.md) | Rules for working in the codebase (authoritative for engineering conventions) |
 | [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) | Proposed plan and backlog (not owner-approved) |
 | [adr/0001-backend-stack.md](adr/0001-backend-stack.md) | Architecture decision record |
+| [adr/0002-frontend-router-forms-query.md](adr/0002-frontend-router-forms-query.md) | Front-end router, forms and server-state decisions, proposed (T-12) |
 | [security/security-headers.md](security/security-headers.md) | Production security headers (T-04) |
 | [security/api-rate-limiting.md](security/api-rate-limiting.md) | API rate limits and trusted proxy setting (T-10) |
 | [security/authentication.md](security/authentication.md) | Authentication, sessions and server-side authorisation (T-07, dormant) |

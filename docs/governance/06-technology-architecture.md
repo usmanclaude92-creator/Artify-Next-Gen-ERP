@@ -40,7 +40,7 @@
 | **API hosting** (a second Vercel project rooted at `apps/api`, or a separate container host) | **DECISION NEEDED** (D-02). ADR 0001 and plan §4.1 lean to a container host, which conflicts with the owner constraint above; both are stale until decided | Phase 0 T-06 note |
 | **Identity provider** (Supabase Auth is the natural fit with the Supabase constraint) | **DECISION NEEDED** (D-03) | ADR 0001 leaves it open |
 | Supabase usage rules: AFE tables in a private schema outside the Data API, RLS on every table, API connects with a privileged role; transaction-mode pooler for serverless; Drizzle as the single migration tool; backups, SSL and network limits before real data | PROPOSED (derived from the inspection, not approved) | Phase 0 section 4 |
-| Replace the front-end stores by TanStack Query, add React Router, react-hook-form | PROPOSED, not adopted (the app still uses the hand-rolled router and stores) | plan §4.1, task T-12 |
+| Replace the front-end stores by TanStack Query, add React Router, react-hook-form | PROPOSED, not adopted (the app still uses the hand-rolled router and stores). T-12 recommends keeping the router, deferring react-hook-form and adopting TanStack Query at T-13 (ADR 0002, D-25) | plan §4.1, ADR 0002 |
 | Worker process, workflow engine, object storage, observability (Sentry, traces) | PROPOSED, not built | plan §4.1, §5 |
 
 ## Known mismatches to resolve before first deployment of the API (VERIFIED, not fixed here)
