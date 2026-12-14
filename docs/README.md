@@ -27,6 +27,7 @@ Artify Financial Ecosystem (AFE). Start here. Evidence levels (VERIFIED, OWNER, 
 | [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) | Proposed plan and backlog (not owner-approved) |
 | [adr/0001-backend-stack.md](adr/0001-backend-stack.md) | Architecture decision record |
 | [security/security-headers.md](security/security-headers.md) | Production security headers (T-04) |
+| [security/tenant-isolation-rls.md](security/tenant-isolation-rls.md) | Tenant and company isolation with row-level security, review and proposed migration (T-09) |
 | [security/api-rate-limiting.md](security/api-rate-limiting.md) | API rate limits and trusted proxy setting (T-10) |
 | [security/authentication.md](security/authentication.md) | Authentication, sessions and server-side authorisation (T-07, dormant) |
 | [phase-0/00-phase-0-inspection-report.md](phase-0/00-phase-0-inspection-report.md) | Repository, Vercel and Supabase inspection, 2026-12-14 |

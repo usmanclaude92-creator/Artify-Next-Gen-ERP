@@ -37,7 +37,7 @@ export const companyRoutes = (db: Database) => [
     auth: 'user',
     query: pageQuery,
     success: { status: 200, schema: z.object({ data: z.array(companyDto), page: pageInfo }) },
-    handler: async ({ session, query }) => {
+    handler: async ({ session, query, db }) => {
       const after = decodeCursor(query.cursor, raw => z.object({ code: z.string() }).parse(raw));
       const scope = session.user.isTenantAdmin
         ? eq(companies.tenantId, session.tenantId)
@@ -62,7 +62,7 @@ export const companyRoutes = (db: Database) => [
     idempotent: true,
     body: createBody,
     success: { status: 201, schema: companyDto },
-    handler: async ({ session, body }) => {
+    handler: async ({ session, body, db }) => {
       requireTenantAdmin(session);
       const [currency] = await db.select().from(currencies).where(eq(currencies.code, body.baseCurrency));
       if (!currency) throw new AppError(422, 'unknown_currency', `Currency ${body.baseCurrency} is not supported`);
@@ -100,7 +100,7 @@ export const companyRoutes = (db: Database) => [
     params: z.object({ id: z.uuid() }),
     body: patchBody,
     success: { status: 200, schema: companyDto },
-    handler: async ({ session, params, body }) => {
+    handler: async ({ session, params, body, db }) => {
       requireTenantAdmin(session);
       return toCompanyDto(
         await db.transaction(async tx => {

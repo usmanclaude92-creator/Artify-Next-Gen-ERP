@@ -21,12 +21,13 @@ export interface IdempotentResult {
  */
 export async function runIdempotent(
   db: Database,
-  opts: { tenantId: string; key: string | undefined; method: string; url: string; body: unknown; successStatus: number },
+  opts: { tenantId: string; /** Keys are private to this scope (the user), so one user can never replay another's stored response. */ scope?: string; key: string | undefined; method: string; url: string; body: unknown; successStatus: number },
   execute: () => Promise<unknown>
 ): Promise<IdempotentResult> {
-  const { tenantId, key } = opts;
-  if (!key) throw badRequest('idempotency_key_required', 'An Idempotency-Key header is required for this request');
-  if (key.length > 200) throw badRequest('idempotency_key_invalid', 'The Idempotency-Key header is too long');
+  const { tenantId } = opts;
+  if (!opts.key) throw badRequest('idempotency_key_required', 'An Idempotency-Key header is required for this request');
+  if (opts.key.length > 200) throw badRequest('idempotency_key_invalid', 'The Idempotency-Key header is too long');
+  const key = opts.scope ? `${opts.scope}:${opts.key}` : opts.key;
   const requestHash = hashRequest(opts.method, opts.url, opts.body);
 
   const inserted = await db.insert(idempotencyKeys).values({ tenantId, key, requestHash }).onConflictDoNothing().returning({ key: idempotencyKeys.key });

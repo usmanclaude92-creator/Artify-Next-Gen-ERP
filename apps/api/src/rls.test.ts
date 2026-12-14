@@ -1,0 +1,242 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { eq, sql } from 'drizzle-orm';
+import { assertRlsReady, withRls, type RlsScope } from './db/rls.ts';
+import { attachments, auditLog, companies, fiscalPeriods, memberships, numberSeries, tenants, users } from './db/schema.ts';
+import { runIdempotent } from './idempotency.ts';
+import { signDevToken } from './dev/tokens.ts';
+import { DEV_SECRET, startHarness, type Harness } from './test/harness.ts';
+
+// Plan T-09: tenant and company isolation enforced by PostgreSQL row-level security, independently of the API's own
+// checks. These tests talk to the database as the restricted afe_app role through withRls.
+
+let h: Harness;
+const ids: Record<string, string> = {};
+let otherTenantId = '';
+let demoTenantId = '';
+let nasser = '';
+let zaid = '';
+let otherAdmin = '';
+
+const count = async (scope: RlsScope, table: string) =>
+  withRls(h.conn.db, scope, async tx => Number(((await tx.execute(sql.raw(`select count(*)::int as n from ${table}`))) as unknown as { rows: { n: number }[] }).rows[0]!.n));
+
+const scopeOf = (over: Partial<RlsScope>): RlsScope => ({ tenantId: demoTenantId, userId: zaid, isTenantAdmin: false, companyIds: [], ...over });
+const attempt = (fn: () => Promise<unknown>) => fn().then(() => 'ok', e => String((e as { cause?: { message?: string }; message: string }).cause?.message ?? (e as Error).message));
+
+beforeAll(async () => {
+  h = await startHarness();
+  const db = h.conn.db;
+  const comps = await db.select().from(companies);
+  for (const c of comps) ids[c.code] = c.id;
+  demoTenantId = (await db.select().from(tenants).where(eq(tenants.code, 'demo')))[0]!.id;
+  const demoUsers = await db.select().from(users);
+  nasser = demoUsers.find(u => u.subject === 'demo-cfo')!.id;
+  zaid = demoUsers.find(u => u.subject === 'demo-finance')!.id;
+
+  // A second organisation with its own company, user, period, series, audit row and attachment.
+  const [other] = await db.insert(tenants).values({ code: 'other-org', name: 'Other Organisation' }).returning();
+  otherTenantId = other!.id;
+  const [oc] = await db.insert(companies).values({ tenantId: otherTenantId, code: 'OTH-01', name: 'Other Co', country: 'Oman', baseCurrency: 'OMR' }).returning();
+  ids['OTH-01'] = oc!.id;
+  const [ou] = await db.insert(users).values({ tenantId: otherTenantId, subject: 'other-admin', email: 'admin@other.test', fullName: 'Other Admin', isTenantAdmin: true }).returning();
+  otherAdmin = ou!.id;
+  await db.insert(memberships).values({ userId: otherAdmin, companyId: oc!.id, roles: ['admin'], approvalLimit: null });
+  await db.insert(fiscalPeriods).values({ companyId: oc!.id, fiscalYear: 2026, periodNo: 1, startsOn: '2026-01-01', endsOn: '2026-01-31' });
+  await db.insert(numberSeries).values({ companyId: oc!.id, documentType: 'JV', prefix: 'OTH-JV', padding: 4, nextValue: 1 });
+  await db.insert(auditLog).values({ tenantId: otherTenantId, companyId: oc!.id, actorLabel: 'seed', entity: 'company', entityId: oc!.id, action: 'CREATE' });
+  await db.insert(attachments).values({ tenantId: otherTenantId, companyId: oc!.id, entity: 'x', entityId: '1', fileName: 'a.pdf', contentType: 'application/pdf', sizeBytes: 1, storageKey: 'k', sha256: 'h' });
+});
+afterAll(async () => {
+  await h.close();
+});
+
+describe('the database is ready', () => {
+  it('has RLS enabled on every table and a role that cannot bypass it', async () => {
+    await expect(assertRlsReady(h.conn.db)).resolves.toBeUndefined();
+    const role = (await h.conn.db.execute(sql`select rolbypassrls, rolsuper, rolcanlogin from pg_roles where rolname = 'afe_app'`)) as unknown as { rows: Record<string, boolean>[] };
+    expect(role.rows[0]).toMatchObject({ rolbypassrls: false, rolsuper: false, rolcanlogin: false });
+  });
+
+  it('refuses to start when a table has lost RLS', async () => {
+    await h.conn.db.execute(sql`alter table attachments disable row level security`);
+    await expect(assertRlsReady(h.conn.db)).rejects.toThrow(/attachments/);
+    await h.conn.db.execute(sql`alter table attachments enable row level security`);
+  });
+
+  it('has RLS on every table in the public schema, so a new table cannot be added without it', async () => {
+    const res = (await h.conn.db.execute(sql`select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity`)) as unknown as { rows: { relname: string }[] };
+    expect(res.rows.map(r => r.relname)).toEqual([]);
+  });
+
+  it('proves the test data spans both organisations (the privileged connection sees everything)', async () => {
+    expect((await h.conn.db.select().from(companies)).length).toBe(5);
+  });
+});
+
+describe('tenant isolation', () => {
+  it('shows an organisation only its own rows, in every table', async () => {
+    const demoAdmin = scopeOf({ userId: nasser, isTenantAdmin: true });
+    const otherScope: RlsScope = { tenantId: otherTenantId, userId: otherAdmin, isTenantAdmin: true, companyIds: [ids['OTH-01']!] };
+    expect(await count(demoAdmin, 'companies')).toBe(4);
+    expect(await count(otherScope, 'companies')).toBe(1);
+    expect(await count(demoAdmin, 'users')).toBe(7);
+    expect(await count(otherScope, 'users')).toBe(1);
+    expect(await count(demoAdmin, 'tenants')).toBe(1);
+    expect(await count(demoAdmin, 'attachments')).toBe(0);
+    expect(await count(otherScope, 'attachments')).toBe(1);
+    expect(await count(otherScope, 'fiscal_periods')).toBe(1);
+    expect(await count({ ...demoAdmin }, 'fiscal_periods')).toBeGreaterThan(0);
+    const demoPeriodsSeenByOther = await withRls(h.conn.db, otherScope, async tx => (await tx.select().from(fiscalPeriods)).filter(p => p.companyId !== ids['OTH-01']));
+    expect(demoPeriodsSeenByOther).toEqual([]);
+  });
+
+  it('keeps an organisation administrator out of another organisation even when naming its company', async () => {
+    const forged = scopeOf({ userId: nasser, isTenantAdmin: true, companyId: ids['OTH-01'], companyIds: [ids['OTH-01']!] });
+    expect(await count(forged, 'fiscal_periods')).toBe(0);
+    expect(await count(forged, 'audit_log')).toBe(0);
+    expect(await count(forged, 'number_series')).toBe(0);
+  });
+});
+
+describe('company isolation', () => {
+  const member = (extra: Partial<RlsScope> = {}) => scopeOf({ companyIds: [ids['HOLD-01']!, ids['IND-02']!], ...extra });
+
+  it('shows a member only the companies they belong to', async () => {
+    expect(await count(member(), 'companies')).toBe(2);
+    expect(await count(member({ companyIds: [ids['CON-03']!] }), 'companies')).toBe(1);
+  });
+
+  it('fails closed without an active company: company data needs a named, authorised company', async () => {
+    expect(await count(member(), 'fiscal_periods')).toBe(0);
+    expect(await count(member(), 'number_series')).toBe(0);
+    expect(await count(member(), 'audit_log')).toBe(0);
+  });
+
+  it('shows only the active company, and nothing for a company the user does not belong to', async () => {
+    const hold = await withRls(h.conn.db, member({ companyId: ids['HOLD-01'] }), tx => tx.select().from(fiscalPeriods));
+    expect(hold.length).toBeGreaterThan(0);
+    expect(new Set(hold.map(p => p.companyId))).toEqual(new Set([ids['HOLD-01']]));
+    expect(await count(member({ companyId: ids['CON-03'] }), 'fiscal_periods')).toBe(0); // manipulated company id
+    expect(await count(member({ companyId: ids['CON-03'] }), 'number_series')).toBe(0);
+    expect(await count(member({ companyId: ids['OTH-01'] }), 'fiscal_periods')).toBe(0); // another organisation's company
+  });
+
+  it('lets an organisation administrator see all companies of their organisation, or just the active one', async () => {
+    const admin = (extra: Partial<RlsScope> = {}) => scopeOf({ userId: nasser, isTenantAdmin: true, ...extra });
+    const all = await withRls(h.conn.db, admin(), tx => tx.select().from(fiscalPeriods));
+    expect(new Set(all.map(p => p.companyId)).size).toBeGreaterThan(1);
+    const one = await withRls(h.conn.db, admin({ companyId: ids['IND-02'] }), tx => tx.select().from(fiscalPeriods));
+    expect(new Set(one.map(p => p.companyId))).toEqual(new Set([ids['IND-02']]));
+  });
+
+  it('shows a non-administrator only their own user row and memberships', async () => {
+    expect(await count(member(), 'users')).toBe(1);
+    const mine = await withRls(h.conn.db, member(), tx => tx.select().from(memberships));
+    expect(mine.every(m => m.userId === zaid)).toBe(true);
+  });
+});
+
+describe('missing context', () => {
+  it('returns no rows from any table when no request context was set', async () => {
+    for (const table of ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'attachments']) {
+      const n = await h.conn.db.transaction(async tx => {
+        await tx.execute(sql`set local role afe_app`);
+        return Number(((await tx.execute(sql.raw(`select count(*)::int as n from ${table}`))) as unknown as { rows: { n: number }[] }).rows[0]!.n);
+      });
+      expect(n, table).toBe(0);
+    }
+  });
+
+  it('rejects a request scope with a malformed identifier instead of running it', async () => {
+    await expect(withRls(h.conn.db, scopeOf({ companyIds: ["x'); drop table companies; --"] }), async () => 1)).rejects.toThrow(/Invalid identifier/);
+  });
+});
+
+describe('writes are isolated too', () => {
+  const admin = () => scopeOf({ userId: nasser, isTenantAdmin: true });
+  const member = () => scopeOf({ companyIds: [ids['HOLD-01']!], companyId: ids['HOLD-01'] });
+
+  it('stops a non-administrator creating or changing companies', async () => {
+    const create = await attempt(() => withRls(h.conn.db, member(), tx => tx.insert(companies).values({ tenantId: demoTenantId, code: 'NO-1', name: 'x', country: 'Oman', baseCurrency: 'OMR' })));
+    expect(create).toMatch(/row-level security/);
+    const renamed = await withRls(h.conn.db, member(), tx => tx.update(companies).set({ name: 'Hacked' }).where(eq(companies.id, ids['HOLD-01']!)).returning());
+    expect(renamed).toEqual([]);
+  });
+
+  it('stops an administrator writing into another organisation', async () => {
+    const create = await attempt(() => withRls(h.conn.db, admin(), tx => tx.insert(companies).values({ tenantId: otherTenantId, code: 'EVIL', name: 'x', country: 'Oman', baseCurrency: 'OMR' })));
+    expect(create).toMatch(/row-level security/);
+    const renamed = await withRls(h.conn.db, admin(), tx => tx.update(companies).set({ name: 'Hacked' }).where(eq(companies.id, ids['OTH-01']!)).returning());
+    expect(renamed).toEqual([]);
+    const audit = await attempt(() =>
+      withRls(h.conn.db, admin(), tx => tx.insert(auditLog).values({ tenantId: otherTenantId, companyId: ids['OTH-01'], actorLabel: 'x', entity: 'company', entityId: '1', action: 'FORGED' }))
+    );
+    expect(audit).toMatch(/row-level security/);
+  });
+
+  it('allows what is authorised: a company update by an administrator in their own organisation', async () => {
+    const [row] = await withRls(h.conn.db, admin(), tx => tx.update(companies).set({ name: 'Artify Global Holding Co.' }).where(eq(companies.id, ids['HOLD-01']!)).returning());
+    expect(row!.id).toBe(ids['HOLD-01']);
+  });
+
+  it('never allows deleting, truncating or rewriting the audit trail from request handlers', async () => {
+    expect(await attempt(() => withRls(h.conn.db, admin(), tx => tx.delete(companies).where(eq(companies.id, ids['HOLD-01']!))))).toMatch(/permission denied/);
+    expect(await attempt(() => withRls(h.conn.db, admin(), tx => tx.execute(sql`delete from audit_log`)))).toMatch(/permission denied/);
+    expect(await attempt(() => withRls(h.conn.db, admin(), tx => tx.execute(sql`update audit_log set action = 'X'`)))).toMatch(/permission denied/);
+    expect(await attempt(() => withRls(h.conn.db, admin(), tx => tx.execute(sql`truncate audit_log`)))).toMatch(/permission denied/);
+  });
+
+  it('limits number-series updates to the next value of an in-scope company', async () => {
+    const inScope = await withRls(h.conn.db, member(), tx => tx.update(numberSeries).set({ nextValue: sql`next_value + 1` }).where(eq(numberSeries.companyId, ids['HOLD-01']!)).returning());
+    expect(inScope.length).toBeGreaterThan(0);
+    const foreign = await withRls(h.conn.db, member(), tx => tx.update(numberSeries).set({ nextValue: 999 }).where(eq(numberSeries.companyId, ids['IND-02']!)).returning());
+    expect(foreign).toEqual([]);
+    expect(await attempt(() => withRls(h.conn.db, member(), tx => tx.update(numberSeries).set({ prefix: 'HACK' })))).toMatch(/permission denied/);
+  });
+
+  it('keeps the idempotency table out of reach of request handlers', async () => {
+    expect(await attempt(() => withRls(h.conn.db, admin(), tx => tx.execute(sql`select * from idempotency_keys`)))).toMatch(/permission denied/);
+  });
+});
+
+describe('API requests cannot cross the boundary', () => {
+  const tokenFor = async (subject: string, tenant: string) => ({ authorization: `Bearer ${await signDevToken(DEV_SECRET, { sub: subject, tenant })}` });
+  const json = (r: { body: string }) => JSON.parse(r.body);
+
+  it('lists only the other organisation\'s companies for its administrator', async () => {
+    const res = await h.app.inject({ url: '/v1/companies', headers: await tokenFor('other-admin', 'other-org') });
+    expect(json(res).data.map((c: { code: string }) => c.code)).toEqual(['OTH-01']);
+  });
+
+  it('cannot read or change another organisation\'s company by id', async () => {
+    const headers = await tokenFor('other-admin', 'other-org');
+    const patch = await h.app.inject({ method: 'PATCH', url: `/v1/companies/${ids['HOLD-01']}`, headers, payload: { name: 'Hacked' } });
+    expect(patch.statusCode).toBe(404);
+    const me = await h.app.inject({ url: '/v1/me', headers: { ...headers, 'x-company-id': ids['HOLD-01']! } });
+    expect(me.statusCode).toBe(403);
+  });
+
+  it('cannot read another organisation\'s audit trail with a forged companyId filter', async () => {
+    const res = await h.app.inject({ url: `/v1/audit-log?companyId=${ids['HOLD-01']}`, headers: await tokenFor('other-admin', 'other-org') });
+    expect(json(res).data.every((e: { companyId: string | null }) => e.companyId !== ids['HOLD-01'])).toBe(true);
+  });
+
+  it('still lets the demo administrator work in their own organisation', async () => {
+    const res = await h.app.inject({ url: '/v1/companies', headers: await h.auth('demo-cfo') });
+    expect(json(res).data).toHaveLength(4);
+  });
+});
+
+describe('idempotency keys are private to a user', () => {
+  it('never replays one user\'s stored response to another user', async () => {
+    const base = { tenantId: demoTenantId, key: 'shared-key', method: 'POST', url: '/v1/x', body: { a: 1 }, successStatus: 201 };
+    const first = await runIdempotent(h.conn.db, { ...base, scope: 'user-1' }, async () => ({ secret: 'user-1 data' }));
+    expect(first.replayed).toBe(false);
+    const other = await runIdempotent(h.conn.db, { ...base, scope: 'user-2' }, async () => ({ secret: 'user-2 data' }));
+    expect(other.replayed).toBe(false);
+    expect(other.body).toEqual({ secret: 'user-2 data' });
+    const again = await runIdempotent(h.conn.db, { ...base, scope: 'user-1' }, async () => ({ secret: 'never' }));
+    expect(again.replayed).toBe(true);
+    expect(again.body).toEqual({ secret: 'user-1 data' });
+  });
+});
