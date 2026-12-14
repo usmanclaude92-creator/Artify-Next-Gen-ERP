@@ -6,11 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Artify Financial Ecosystem, short name AFE (formerly "Artify Next Gen ERP") is a front-end prototype/demo of a full enterprise ERP suite — 17 modules covering Finance, Procurement, Sales/CRM, Inventory, Manufacturing, HR, Projects, Budgeting, SCM, Assets, Quality, Construction & Contracts (FIDIC/BOQ), Business Intelligence, Administration, Banking & Treasury, System Management, and Compliance/Risk/Audit (Oman regulatory focus: VAT, COSO/SoD, 5C audit workpapers, Benford's Law fraud analytics). It was scaffolded in Google AI Studio (see `metadata.json`). All data is mocked — there is no backend, database, or auth. Seed data loads into each module's in-memory store; some stores (Administration, Banking, Compliance, HR, Manufacturing, Procurement, Projects, Sales/CRM, System Management) also write parts of their state to browser `localStorage` under `artify_*` keys and read some of it back on load, so edits can survive a reload in the same browser. This persistence is partial and inconsistent between modules. The theme preference is stored as `artify_erp_theme` and the language (English/Arabic) as `artify_erp_locale`.
 
-Live demo: https://erp.artifysols.com (Vercel project `afe`, auto-deploys from `main`; its build runs `npm install` with no lockfile while CI installs with bun, so keep `bun.lock`, don't add `package-lock.json`, and write workspace dependencies as `"*"`, never `"workspace:*"` (npm rejects that and the deployment fails)). Status, backlog and the roadmap to production are in `docs/DEVELOPMENT_PLAN.md`.
+Live demo: https://erp.artifysols.com (Vercel project `afe`, auto-deploys from `main`; Vercel and CI both install with `bun install --frozen-lockfile` from `bun.lock`, see "Dependencies and lockfile" below). Status, backlog and the roadmap to production are in `docs/DEVELOPMENT_PLAN.md`.
 
 ## Commands
 
 ```bash
+bun install --frozen-lockfile  # install exactly what bun.lock records (CI and Vercel); fails if package.json and bun.lock disagree
+bun add <pkg> | bun remove <pkg> | bun update <pkg>  # change dependencies; commit package.json and bun.lock together
 npm run dev      # vite dev server on port 3000
 npm run build    # vite production build
 npm run preview  # preview a production build
@@ -24,11 +26,20 @@ npm run api:dev  # start the API (needs DATABASE_URL and AUTH_DEV_SECRET, see ap
 npm run clean    # rm -rf dist server.js
 ```
 
+Dependencies are managed with Bun; the scripts above are only invoked through `npm run` (they run the same with `bun run`).
+
 Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner and clicks every `NN.NN` tab; `appRouting.test.tsx` and `routeUrl.test.ts` cover deep links, back/forward and the URL mapping; `financialStatements.test.ts` checks the finance seed ledger and statements; `i18n.test.tsx` covers the English/Arabic switch; `a11y.test.tsx` covers dialog and menu keyboard behaviour; plus unit tests for money formatting, the error boundary and the seeded RNG. End-to-end tests live in `e2e/` (Playwright, `playwright.config.ts`, served by `vite preview`): navigation and deep links, every module opening without an error, theme and Arabic switches, an NCR create flow, pop-up dialog behaviour, the demo-data reset, Ctrl+K search, an axe check (no critical/serious findings in either theme), and visual baselines (`e2e/screenshots.spec.ts`, skipped until baselines exist; generate or refresh them with the "Update screenshots" GitHub workflow, never from a local machine, because fonts differ). The correctness gate for any change is `npm run lint`, `npm test` and `npm run build` all passing, plus `npm run e2e` for UI changes. `@playwright/test` is pinned to the version whose Chromium is pre-installed in the cloud container; keep it exact. GitHub Actions (`.github/workflows/ci.yml`) runs the same three steps, then `npm run size` and the Playwright suite, after a frozen `bun install`, on every push to `main` and every pull request; a second job typechecks and tests the API and domain package (embedded database and PostgreSQL 16) and builds the API bundle.
+
+## Dependencies and lockfile
+
+- **Bun is the package manager and `bun.lock` is the only, authoritative lockfile.** Never run `npm install`, `yarn` or `pnpm`, and never commit `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` or `bun.lockb`.
+- **Keep the lockfile in sync:** change dependencies with `bun add`, `bun remove` or `bun update`, and commit `package.json` and `bun.lock` in the same commit. `bun install --frozen-lockfile` (used by CI and Vercel) fails when they differ.
+- **Vercel:** `vercel.json` sets `"installCommand": "bun install --frozen-lockfile"`; it is the version-controlled source of truth for the install step and applies to every deployment. Keep the rest of `vercel.json` (the SPA rewrite) intact.
+- Write workspace dependencies as `"*"` (resolved by both bun and npm); `workspace:*` is rejected by npm.
 
 ## Backend (Phase B, in progress)
 
-`apps/api` (Fastify + zod + Drizzle, PostgreSQL) and `packages/domain` (decimal maths, approval/SoD policy, numbering) are npm/bun workspaces next to the web app, which stays at the repository root (the root `tsconfig.json` excludes `apps` and `packages`; each workspace has its own strict tsconfig and vitest config). Decisions and rules are in `docs/adr/0001-backend-stack.md`. Do not name a root folder `api/` (Vercel would treat it as serverless functions).
+`apps/api` (Fastify + zod + Drizzle, PostgreSQL) and `packages/domain` (decimal maths, approval/SoD policy, numbering) are workspaces (declared in the root `package.json`, installed with Bun) next to the web app, which stays at the repository root (the root `tsconfig.json` excludes `apps` and `packages`; each workspace has its own strict tsconfig and vitest config). Decisions and rules are in `docs/adr/0001-backend-stack.md`. Do not name a root folder `api/` (Vercel would treat it as serverless functions).
 
 - Money is a decimal string end to end; compare with `compareDecimal` from `@artify/domain`, never as numbers.
 - Every change writes an `audit_log` row in the same transaction (`writeAudit`); the table is append-only (database triggers). Document numbers come from `allocateNumber` inside the posting transaction.
@@ -40,7 +51,7 @@ Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner 
 
 ## Architecture
 
-**Stack:** React 19 + TypeScript + Vite 6 + Tailwind CSS 4 (`@tailwindcss/vite` plugin, no `tailwind.config`). No router library — navigation is a small hand-rolled router (route state synced to the URL with the History API). `@google/genai` is a listed dependency for planned AI features but is not currently called anywhere in `src/`; treat AI Command Center / `*AIAssistantModal` / `*AICopilotModal` components as UI shells until real Gemini calls are added.
+**Stack:** React 19 + TypeScript 5.9 + Vite 8 (Rolldown) + Vitest 5 + Tailwind CSS 4 (`@tailwindcss/vite` plugin, no `tailwind.config`), on Node 24 (CI and Vercel) with Bun as the package manager. No router library — navigation is a small hand-rolled router (route state synced to the URL with the History API). `@google/genai` is a listed dependency for planned AI features but is not currently called anywhere in `src/`; treat AI Command Center / `*AIAssistantModal` / `*AICopilotModal` components as UI shells until real Gemini calls are added.
 
 **Entry point:** `index.html` → `src/main.tsx` → `LocaleProvider` (`src/i18n/LocaleContext.tsx`) → `ThemeProvider` (`src/context/ThemeContext.tsx`, class-based dark mode, persisted to `localStorage['artify_erp_theme']`) → `src/App.tsx`. `main.tsx` also mounts `FeedbackHost` for toasts and confirm dialogs.
 
@@ -62,7 +73,7 @@ New modules or features should follow this same shape rather than introducing a 
 
 **Icons:** referenced by lucide-react export name as a plain string in navigation data (`icon: 'BookOpen'`) and rendered via `IconRenderer` (`src/components/common/IconRenderer.tsx`), which looks the name up in `NAV_ICONS` (`navIcons.ts`, explicit imports so the icon library stays tree-shaken) with a `Folder` fallback. When adding an `icon` field, use the exact lucide-react component name and add it to `navIcons.ts`; `src/test/navIcons.test.ts` fails otherwise. Never `import * as Icons from 'lucide-react'`.
 
-**Bundle size:** `vite.config.ts` splits `react-vendor` and `charts` (recharts/d3) chunks; module runners are lazy. `scripts/check-bundle-size.mjs` (`npm run size`) enforces the budget; if a module chunk grows past it, lazy-load its heavy views (see `SystemManagementModuleRunner.tsx`).
+**Bundle size:** `vite.config.ts` splits `react-vendor` and `charts` (recharts/d3) chunks with `build.rolldownOptions.output.codeSplitting.groups` (Vite 8; the old Rollup `manualChunks` function is deprecated and without the groups the initial bundle roughly doubles); module runners are lazy. `scripts/check-bundle-size.mjs` (`npm run size`) enforces the budget; if a module chunk grows past it, lazy-load its heavy views (see `SystemManagementModuleRunner.tsx`).
 
 **Shared helpers** (`src/components/common/`, `src/utils/`, `src/hooks/`):
 - `Feedback.tsx` — `notify(...)` toasts and `await confirmAction(...)` dialogs. Use these, never `alert`/`confirm`.
