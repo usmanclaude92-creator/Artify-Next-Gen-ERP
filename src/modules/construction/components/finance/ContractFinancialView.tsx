@@ -20,6 +20,7 @@ import {
   Building
 } from 'lucide-react';
 
+import { formatMoney } from '@/src/utils/money';
 export const ContractFinancialView: React.FC = () => {
   const {
     selectedContractId,
@@ -76,7 +77,7 @@ export const ContractFinancialView: React.FC = () => {
           <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
             {forecastedMarginPct.toFixed(1)}%
           </p>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">Profit: {currency} {(forecastedGrossProfit / 1000000).toFixed(2)}M</p>
+          <p className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">Profit: {formatMoney((forecastedGrossProfit / 1000000), currency)}M</p>
         </div>
       </div>
 
@@ -133,15 +134,15 @@ export const ContractFinancialView: React.FC = () => {
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Contract Final Revenue</span>
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-white">
-                {currency} {revisedVal.toLocaleString()}
+                {formatMoney(revisedVal, currency)}
               </p>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">Original: {currency} {originalVal.toLocaleString()}</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">Original: {formatMoney(originalVal, currency)}</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Estimated Cost at Completion (EAC)</span>
               <p className="text-xl font-bold font-mono text-blue-600 dark:text-blue-400">
-                {currency} {Math.round(estimateAtCompletionEAC).toLocaleString()}
+                {formatMoney(Math.round(estimateAtCompletionEAC), currency)}
               </p>
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400">Under original budget baseline</p>
             </div>
@@ -149,7 +150,7 @@ export const ContractFinancialView: React.FC = () => {
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Forecasted Gross Profit</span>
               <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                {currency} {Math.round(forecastedGrossProfit).toLocaleString()}
+                {formatMoney(Math.round(forecastedGrossProfit), currency)}
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">Target Margin: 12.0%</p>
             </div>
@@ -157,7 +158,7 @@ export const ContractFinancialView: React.FC = () => {
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Certified Billed to Date</span>
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-white">
-                {currency} {ipcs[ipcs.length - 1]?.grossCertifiedCumulativeTotal.toLocaleString()}
+                {formatMoney(ipcs[ipcs.length - 1]?.grossCertifiedCumulativeTotal, currency)}
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">Financial Progress: {selectedContract.progressFinancialPct}%</p>
             </div>
@@ -171,7 +172,7 @@ export const ContractFinancialView: React.FC = () => {
               <div>
                 <div className="flex justify-between font-semibold pb-1">
                   <span>Gross Profit Margin Allocation ({forecastedMarginPct.toFixed(1)}%)</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-mono">{currency} {Math.round(forecastedGrossProfit).toLocaleString()}</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-mono">{formatMoney(Math.round(forecastedGrossProfit), currency)}</span>
                 </div>
                 <div className="w-full bg-slate-100 dark:bg-slate-800 h-3 rounded-full overflow-hidden flex">
                   <div className="bg-emerald-500 h-full" style={{ width: `${forecastedMarginPct}%` }} title="Gross Margin" />
@@ -258,21 +259,21 @@ export const ContractFinancialView: React.FC = () => {
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Total Retention Deductions Capped (5%)</span>
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-white">
-                {currency} {maxRetentionCap.toLocaleString()}
+                {formatMoney(maxRetentionCap, currency)}
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">10% per IPC capped at 5% of Contract</p>
             </div>
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Stage 1 Release (50% at TOC)</span>
               <p className="text-xl font-bold font-mono text-blue-600 dark:text-blue-400">
-                {currency} {(maxRetentionCap * 0.5).toLocaleString()}
+                {formatMoney((maxRetentionCap * 0.5), currency)}
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">Due upon Taking-Over Certificate</p>
             </div>
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Stage 2 Final Release (50% at DLP)</span>
               <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                {currency} {(maxRetentionCap * 0.5).toLocaleString()}
+                {formatMoney((maxRetentionCap * 0.5), currency)}
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">Due after 24-month warranty</p>
             </div>
@@ -287,21 +288,21 @@ export const ContractFinancialView: React.FC = () => {
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Total Mobilization Advance Received</span>
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-white">
-                {currency} {totalAdvancePaid.toLocaleString()}
+                {formatMoney(totalAdvancePaid, currency)}
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">10% secured by Bank Guarantee</p>
             </div>
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Cumulative Recovered from IPCs</span>
               <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                {currency} {cumulativeAdvanceRecovered.toLocaleString()}
+                {formatMoney(cumulativeAdvanceRecovered, currency)}
               </p>
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400">73.6% amortized</p>
             </div>
             <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
               <span className="text-xs text-slate-500 dark:text-slate-400">Remaining Advance Balance</span>
               <p className="text-xl font-bold font-mono text-amber-600 dark:text-amber-400">
-                {currency} {remainingAdvance.toLocaleString()}
+                {formatMoney(remainingAdvance, currency)}
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">Full recovery targeted by IPC-12</p>
             </div>

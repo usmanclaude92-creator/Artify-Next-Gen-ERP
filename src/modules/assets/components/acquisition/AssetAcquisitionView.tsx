@@ -26,6 +26,7 @@ import {
 import { notify } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+import { formatMoney } from '@/src/utils/money';
 export const AssetAcquisitionView: React.FC = () => {
   const {
     cwipProjects,
@@ -259,7 +260,7 @@ export const AssetAcquisitionView: React.FC = () => {
                         </span>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                           project.status === 'READY_FOR_CAPITALIZATION'
-                            ? 'bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800 animate-pulse'
+                            ? 'bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800'
                             : project.status === 'CAPITALIZED'
                             ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
@@ -290,7 +291,7 @@ export const AssetAcquisitionView: React.FC = () => {
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-600 dark:text-slate-400">Budget Consumed ({progressPct}%)</span>
                       <span className="font-mono text-slate-800 dark:text-slate-200">
-                        {currency} {project.totalCwipCost.toLocaleString()} / {currency} {project.budgetAllocated.toLocaleString()}
+                        {formatMoney(project.totalCwipCost, currency)} / {formatMoney(project.budgetAllocated, currency)}
                       </span>
                     </div>
                     <div className="w-full h-2 bg-slate-50 dark:bg-slate-950 rounded-full overflow-hidden border border-slate-200 dark:border-slate-800">
@@ -307,19 +308,19 @@ export const AssetAcquisitionView: React.FC = () => {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px]">
                     <div className="bg-slate-50 dark:bg-slate-950 p-2 rounded-lg">
                       <div className="text-slate-500 dark:text-slate-400">Materials</div>
-                      <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{currency} {project.accumulatedMaterialCost.toLocaleString()}</div>
+                      <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatMoney(project.accumulatedMaterialCost, currency)}</div>
                     </div>
                     <div className="bg-slate-50 dark:bg-slate-950 p-2 rounded-lg">
                       <div className="text-slate-500 dark:text-slate-400">Contractors</div>
-                      <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{currency} {project.accumulatedContractorCost.toLocaleString()}</div>
+                      <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatMoney(project.accumulatedContractorCost, currency)}</div>
                     </div>
                     <div className="bg-slate-50 dark:bg-slate-950 p-2 rounded-lg">
                       <div className="text-slate-500 dark:text-slate-400">Direct Labor</div>
-                      <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{currency} {project.accumulatedInternalLaborCost.toLocaleString()}</div>
+                      <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatMoney(project.accumulatedInternalLaborCost, currency)}</div>
                     </div>
                     <div className="bg-slate-50 dark:bg-slate-950 p-2 rounded-lg">
                       <div className="text-slate-500 dark:text-slate-400">Overheads</div>
-                      <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{currency} {project.accumulatedOverheadCost.toLocaleString()}</div>
+                      <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatMoney(project.accumulatedOverheadCost, currency)}</div>
                     </div>
                   </div>
 
@@ -441,18 +442,18 @@ export const AssetAcquisitionView: React.FC = () => {
                 <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-500 dark:text-slate-400">Base Cost:</span>
-                    <span className="font-mono text-slate-700 dark:text-slate-300">{currency} {purchaseForm.baseInvoiceCost.toLocaleString()}</span>
+                    <span className="font-mono text-slate-700 dark:text-slate-300">{formatMoney(purchaseForm.baseInvoiceCost, currency)}</span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-500 dark:text-slate-400">Capitalized Add-ons:</span>
                     <span className="font-mono text-cyan-600 dark:text-cyan-400">
-                      +{currency} {(purchaseForm.shippingFreightCost + purchaseForm.customsDutyCost + purchaseForm.installationLaborCost).toLocaleString()}
+                      +{formatMoney((purchaseForm.shippingFreightCost + purchaseForm.customsDutyCost + purchaseForm.installationLaborCost), currency)}
                     </span>
                   </div>
                   <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between text-sm font-bold">
                     <span className="text-slate-900 dark:text-white">Total Gross Asset Basis:</span>
                     <span className="font-mono text-emerald-600 dark:text-emerald-400">
-                      {currency} {(purchaseForm.baseInvoiceCost + purchaseForm.shippingFreightCost + purchaseForm.customsDutyCost + purchaseForm.installationLaborCost).toLocaleString()}
+                      {formatMoney((purchaseForm.baseInvoiceCost + purchaseForm.shippingFreightCost + purchaseForm.customsDutyCost + purchaseForm.installationLaborCost), currency)}
                     </span>
                   </div>
                 </div>
@@ -671,7 +672,7 @@ export const AssetAcquisitionView: React.FC = () => {
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Accumulated Cost Basis:</span>
                   <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold text-sm">
-                    {currency} {selectedCwipToCap.totalCwipCost.toLocaleString()}
+                    {formatMoney(selectedCwipToCap.totalCwipCost, currency)}
                   </span>
                 </div>
               </div>

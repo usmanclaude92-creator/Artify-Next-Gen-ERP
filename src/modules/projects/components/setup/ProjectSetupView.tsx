@@ -622,14 +622,14 @@ export const ProjectSetupView: React.FC = () => {
                   <div className="bg-slate-50/50 dark:bg-slate-950/50 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800/80">
                     <span className="text-slate-500 dark:text-slate-400">Allocated Budget</span>
                     <p className="text-sm font-bold text-slate-900 dark:text-white font-mono mt-0.5">
-                      {selectedProject.currency} {phase.budgetAllocated.toLocaleString()}
+                      {formatMoney(phase.budgetAllocated, selectedProject.currency)}
                     </p>
                   </div>
 
                   <div className="bg-slate-50/50 dark:bg-slate-950/50 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800/80">
                     <span className="text-slate-500 dark:text-slate-400">Actual Spent</span>
                     <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
-                      {selectedProject.currency} {phase.actualSpent.toLocaleString()}
+                      {formatMoney(phase.actualSpent, selectedProject.currency)}
                     </p>
                   </div>
 
@@ -755,10 +755,10 @@ export const ProjectSetupView: React.FC = () => {
                         {act.durationDays} Days ({act.startDate} to {act.endDate})
                       </td>
                       <td className="py-3.5 px-4 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                        {selectedProject.currency} {act.plannedCost.toLocaleString()}
+                        {formatMoney(act.plannedCost, selectedProject.currency)}
                       </td>
                       <td className="py-3.5 px-4 text-right font-mono text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                        {selectedProject.currency} {act.actualCost.toLocaleString()}
+                        {formatMoney(act.actualCost, selectedProject.currency)}
                       </td>
                       <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {act.assignedTeamLeader}

@@ -954,13 +954,11 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const deleteProject = (id: string) => {
-    setProjects(prev => {
-      const remaining = prev.filter(p => p.id !== id);
-      if (selectedProjectId === id && remaining.length > 0) {
-        setSelectedProjectId(remaining[0].id);
-      }
-      return remaining;
-    });
+    const remaining = projects.filter(p => p.id !== id);
+    if (selectedProjectId === id && remaining.length > 0) {
+      setSelectedProjectId(remaining[0].id);
+    }
+    setProjects(prev => prev.filter(p => p.id !== id));
   };
 
   // Classifications CRUD

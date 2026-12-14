@@ -24,6 +24,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 
+import { formatAmount } from '@/src/utils/money';
 export const ForecastingAnalysisView: React.FC = () => {
   const {
     lineItems,
@@ -155,7 +156,7 @@ export const ForecastingAnalysisView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Authorized Annual Budget</span>
               <p className="text-xl font-mono font-black text-slate-900 dark:text-white mt-1">
-                {totalBudget.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount(totalBudget, currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-slate-600 dark:text-slate-400 mt-2 block">100% Board Baseline</span>
             </div>
@@ -163,7 +164,7 @@ export const ForecastingAnalysisView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Actual Posted Incurred</span>
               <p className="text-xl font-mono font-black text-emerald-600 dark:text-emerald-400 mt-1">
-                {totalActual.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount(totalActual, currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-slate-600 dark:text-slate-400 mt-2 block">GL postings cleared</span>
             </div>
@@ -171,7 +172,7 @@ export const ForecastingAnalysisView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Committed / Encumbered</span>
               <p className="text-xl font-mono font-black text-amber-700 dark:text-amber-400 mt-1">
-                {totalCommitted.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount(totalCommitted, currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-slate-600 dark:text-slate-400 mt-2 block">Open POs & approved contracts</span>
             </div>
@@ -179,7 +180,7 @@ export const ForecastingAnalysisView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Net Favorable Variance</span>
               <p className="text-xl font-mono font-black text-cyan-600 dark:text-cyan-400 mt-1">
-                +{totalVariance.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                +{formatAmount(totalVariance, currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 block font-semibold">
                 +{variancePct}% Headroom Remaining
@@ -222,12 +223,12 @@ export const ForecastingAnalysisView: React.FC = () => {
                             {item.costCenterCode}
                           </span>
                         </td>
-                        <td className="p-3 text-right font-bold text-slate-900 dark:text-white">{item.annualBudget.toLocaleString()} {currency}</td>
-                        <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">{item.actualSpent.toLocaleString()} {currency}</td>
-                        <td className="p-3 text-right text-amber-700 dark:text-amber-400">{item.committedAmount.toLocaleString()} {currency}</td>
-                        <td className="p-3 text-right font-bold text-slate-800 dark:text-slate-200">{totalUsed.toLocaleString()} {currency}</td>
+                        <td className="p-3 text-right font-bold text-slate-900 dark:text-white">{formatAmount(item.annualBudget, currency)} {currency}</td>
+                        <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">{formatAmount(item.actualSpent, currency)} {currency}</td>
+                        <td className="p-3 text-right text-amber-700 dark:text-amber-400">{formatAmount(item.committedAmount, currency)} {currency}</td>
+                        <td className="p-3 text-right font-bold text-slate-800 dark:text-slate-200">{formatAmount(totalUsed, currency)} {currency}</td>
                         <td className={`p-3 text-right font-bold ${isFavorable ? 'text-cyan-600 dark:text-cyan-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                          {isFavorable ? '+' : ''}{variance.toLocaleString()} {currency}
+                          {isFavorable ? '+' : ''}{formatAmount(variance, currency)} {currency}
                         </td>
                         <td className="p-3 text-center font-sans">
                           <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
@@ -382,7 +383,7 @@ export const ForecastingAnalysisView: React.FC = () => {
                   <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs font-mono">
                     <div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold">Revenue</span>
-                      <p className="font-bold text-slate-900 dark:text-white">{sc.projectedRevenue.toLocaleString()} {currency}</p>
+                      <p className="font-bold text-slate-900 dark:text-white">{formatAmount(sc.projectedRevenue, currency)} {currency}</p>
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold">EBITDA Margin</span>
@@ -547,28 +548,28 @@ export const ForecastingAnalysisView: React.FC = () => {
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Simulated Revenue</span>
                   <p className="text-lg font-mono font-black text-slate-900 dark:text-white mt-1">
-                    {activeScenario.projectedRevenue.toLocaleString()} {currency}
+                    {formatAmount(activeScenario.projectedRevenue, currency)} {currency}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Simulated Gross Margin</span>
                   <p className="text-lg font-mono font-black text-cyan-600 dark:text-cyan-400 mt-1">
-                    {activeScenario.projectedGrossProfit.toLocaleString()} {currency}
+                    {formatAmount(activeScenario.projectedGrossProfit, currency)} {currency}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Operating EBITDA</span>
                   <p className="text-lg font-mono font-black text-purple-600 dark:text-purple-400 mt-1">
-                    {activeScenario.projectedEbitda.toLocaleString()} {currency}
+                    {formatAmount(activeScenario.projectedEbitda, currency)} {currency}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Projected Ending Cash</span>
                   <p className="text-lg font-mono font-black text-emerald-600 dark:text-emerald-400 mt-1">
-                    {activeScenario.projectedEndingCash.toLocaleString()} {currency}
+                    {formatAmount(activeScenario.projectedEndingCash, currency)} {currency}
                   </p>
                 </div>
               </div>

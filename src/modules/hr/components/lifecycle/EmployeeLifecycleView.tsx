@@ -29,6 +29,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 
+import { formatAmount } from '@/src/utils/money';
 interface EmployeeLifecycleViewProps {
   initialTab?: 'transfers' | 'promotions' | 'disciplinary' | 'separation';
   onNavigate: (route: ERPRouteState) => void;
@@ -347,12 +348,12 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                   <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/60 dark:border-slate-700/60 text-xs mt-3">
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Previous Comp:</span>
-                      <span className="font-bold text-slate-900 dark:text-white">{pr.fromSalary.toLocaleString()} {pr.currency}</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{formatAmount(pr.fromSalary, pr.currency)} {pr.currency}</span>
                       <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Grade {pr.fromGrade}</span>
                     </div>
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">New Package:</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{pr.toSalary.toLocaleString()} {pr.currency}</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatAmount(pr.toSalary, pr.currency)} {pr.currency}</span>
                       <span className="text-[10px] text-emerald-700 dark:text-emerald-300 block">Grade {pr.toGrade}</span>
                     </div>
                     <div>
@@ -477,15 +478,15 @@ export const EmployeeLifecycleView: React.FC<EmployeeLifecycleViewProps> = ({
                     </div>
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Gratuity Payout:</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{sep.endOfServiceGratuity.toLocaleString()} {sep.currency}</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatAmount(sep.endOfServiceGratuity, sep.currency)} {sep.currency}</span>
                     </div>
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Leave Encashment:</span>
-                      <span className="font-bold text-slate-900 dark:text-white">{sep.unutilizedLeavePayout.toLocaleString()} {sep.currency}</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{formatAmount(sep.unutilizedLeavePayout, sep.currency)} {sep.currency}</span>
                     </div>
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Net Final Settlement:</span>
-                      <span className="font-bold text-rose-600 dark:text-rose-400">{sep.netSettlementAmount.toLocaleString()} {sep.currency}</span>
+                      <span className="font-bold text-rose-600 dark:text-rose-400">{formatAmount(sep.netSettlementAmount, sep.currency)} {sep.currency}</span>
                     </div>
                   </div>
 

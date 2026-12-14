@@ -25,6 +25,7 @@ import {
 import { notify } from '@/src/components/common/Feedback';
 import type { AssetRevaluationRecord } from '../../types';
 
+import { formatMoney } from '@/src/utils/money';
 export const AssetValuationView: React.FC = () => {
   const {
     assets,
@@ -283,7 +284,7 @@ export const AssetValuationView: React.FC = () => {
                       <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-400">{run.runDate}</td>
                       <td className="py-3.5 px-4 font-mono">{run.totalAssetsDepreciated} Fixed Assets</td>
                       <td className="py-3.5 px-4 text-right font-mono font-black text-rose-600 dark:text-rose-400">
-                        {currency} {run.totalDepreciationAmount.toLocaleString()}
+                        {formatMoney(run.totalDepreciationAmount, currency)}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-cyan-600 dark:text-cyan-400">{run.glJournalVoucherNumber}</td>
                       <td className="py-3.5 px-4 text-center">
@@ -328,7 +329,7 @@ export const AssetValuationView: React.FC = () => {
                   <div className="text-right">
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase">Revaluation Surplus</div>
                     <div className="text-base font-black font-mono text-cyan-600 dark:text-cyan-400">
-                      +{currency} {rev.revaluationSurplus.toLocaleString()}
+                      +{formatMoney(rev.revaluationSurplus, currency)}
                     </div>
                   </div>
                 </div>
@@ -336,11 +337,11 @@ export const AssetValuationView: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                   <div className="bg-white/80 dark:bg-slate-900/80 p-3 rounded-xl">
                     <div className="text-slate-500 dark:text-slate-400">Historical Net Book Value:</div>
-                    <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{currency} {rev.historicalNBV.toLocaleString()}</div>
+                    <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatMoney(rev.historicalNBV, currency)}</div>
                   </div>
                   <div className="bg-white/80 dark:bg-slate-900/80 p-3 rounded-xl">
                     <div className="text-slate-500 dark:text-slate-400">New Appraised Fair Value:</div>
-                    <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{currency} {rev.newAppraisedFairValue.toLocaleString()}</div>
+                    <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{formatMoney(rev.newAppraisedFairValue, currency)}</div>
                   </div>
                   <div className="bg-white/80 dark:bg-slate-900/80 p-3 rounded-xl">
                     <div className="text-slate-500 dark:text-slate-400">Appraisal Method:</div>
@@ -385,7 +386,7 @@ export const AssetValuationView: React.FC = () => {
                   <div className="text-right">
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase">Impairment Loss (P&L)</div>
                     <div className="text-base font-black font-mono text-rose-600 dark:text-rose-400">
-                      -{currency} {imp.impairmentLoss.toLocaleString()}
+                      -{formatMoney(imp.impairmentLoss, currency)}
                     </div>
                   </div>
                 </div>
@@ -393,19 +394,19 @@ export const AssetValuationView: React.FC = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                   <div className="bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-xl">
                     <div className="text-slate-500 dark:text-slate-400">Carrying Amount</div>
-                    <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{currency} {imp.carryingAmount.toLocaleString()}</div>
+                    <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatMoney(imp.carryingAmount, currency)}</div>
                   </div>
                   <div className="bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-xl">
                     <div className="text-slate-500 dark:text-slate-400">FV less Costs to Sell</div>
-                    <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{currency} {imp.fairValueLessCostsToSell.toLocaleString()}</div>
+                    <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatMoney(imp.fairValueLessCostsToSell, currency)}</div>
                   </div>
                   <div className="bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-xl">
                     <div className="text-slate-500 dark:text-slate-400">Value In Use</div>
-                    <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{currency} {imp.valueInUse.toLocaleString()}</div>
+                    <div className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatMoney(imp.valueInUse, currency)}</div>
                   </div>
                   <div className="bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-xl">
                     <div className="text-slate-500 dark:text-slate-400">Recoverable Amount</div>
-                    <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{currency} {imp.recoverableAmount.toLocaleString()}</div>
+                    <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{formatMoney(imp.recoverableAmount, currency)}</div>
                   </div>
                 </div>
 
@@ -446,13 +447,13 @@ export const AssetValuationView: React.FC = () => {
                     <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-white">{a.name}</td>
                     <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">{a.categoryName}</td>
                     <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">
-                      {currency} {(a.originalCost + a.additionalCosts).toLocaleString()}
+                      {formatMoney((a.originalCost + a.additionalCosts), currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono text-rose-600 dark:text-rose-400">
                       ({a.accumulatedDepreciation.toLocaleString()})
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono font-black text-emerald-600 dark:text-emerald-400">
-                      {currency} {a.netBookValue.toLocaleString()}
+                      {formatMoney(a.netBookValue, currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono text-cyan-600 dark:text-cyan-400">
                       {a.revaluationsTotal > 0 ? `+${currency} ${a.revaluationsTotal.toLocaleString()}` : '—'}
@@ -488,7 +489,7 @@ export const AssetValuationView: React.FC = () => {
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                 >
                   {assets.map(a => (
-                    <option key={a.id} value={a.id}>{a.assetTag} — {a.name} (NBV: {currency} {a.netBookValue.toLocaleString()})</option>
+                    <option key={a.id} value={a.id}>{a.assetTag} — {a.name} (NBV: {formatMoney(a.netBookValue, currency)})</option>
                   ))}
                 </select>
               </div>
@@ -579,7 +580,7 @@ export const AssetValuationView: React.FC = () => {
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                 >
                   {assets.map(a => (
-                    <option key={a.id} value={a.id}>{a.assetTag} — {a.name} (Carrying: {currency} {a.netBookValue.toLocaleString()})</option>
+                    <option key={a.id} value={a.id}>{a.assetTag} — {a.name} (Carrying: {formatMoney(a.netBookValue, currency)})</option>
                   ))}
                 </select>
               </div>

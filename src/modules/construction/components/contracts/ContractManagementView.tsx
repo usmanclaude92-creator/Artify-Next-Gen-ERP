@@ -25,6 +25,7 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 
+import { formatMoney } from '@/src/utils/money';
 export const ContractManagementView: React.FC = () => {
   const {
     contracts,
@@ -219,7 +220,7 @@ export const ContractManagementView: React.FC = () => {
               <div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Revised Contract Value</p>
                 <p className="text-lg font-bold text-slate-900 dark:text-white font-mono">
-                  {currency} {selectedContract.revisedContractValue.toLocaleString()}
+                  {formatMoney(selectedContract.revisedContractValue, currency)}
                 </p>
               </div>
               <div className="border-l border-slate-200 dark:border-slate-700 pl-4">
@@ -262,7 +263,7 @@ export const ContractManagementView: React.FC = () => {
             <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800">
               <span className="text-xs text-slate-500 dark:text-slate-400">Liquidated Damages</span>
               <p className="text-sm font-semibold text-rose-600 dark:text-rose-400 mt-1">
-                {currency} {selectedContract.liquidatedDamagesPerDay.toLocaleString()} / Day
+                {formatMoney(selectedContract.liquidatedDamagesPerDay, currency)} / Day
               </p>
             </div>
             <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800">
@@ -361,7 +362,7 @@ export const ContractManagementView: React.FC = () => {
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-500 dark:text-slate-400">Contract Sum:</span>
                   <span className="font-bold font-mono text-slate-900 dark:text-white">
-                    {contract.currency} {contract.revisedContractValue.toLocaleString()}
+                    {formatMoney(contract.revisedContractValue, contract.currency)}
                   </span>
                 </div>
                 <div className="flex justify-between text-xs">
@@ -427,10 +428,10 @@ export const ContractManagementView: React.FC = () => {
                       <div className="text-[11px] text-slate-600 dark:text-slate-400">{sub.contactPerson}</div>
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono font-semibold">
-                      {currency} {sub.subcontractValue.toLocaleString()}
+                      {formatMoney(sub.subcontractValue, currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                      {currency} {sub.cumulativeCertified.toLocaleString()}
+                      {formatMoney(sub.cumulativeCertified, currency)}
                     </td>
                     <td className="py-3.5 px-4">{sub.retentionPercentage}%</td>
                     <td className="py-3.5 px-4">

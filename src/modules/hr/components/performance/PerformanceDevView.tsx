@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { notify } from '@/src/components/common/Feedback';
 
+import { formatAmount } from '@/src/utils/money';
 interface PerformanceDevViewProps {
   initialTab?: 'reviews' | 'ninebox' | 'training' | 'succession';
   onNavigate: (route: ERPRouteState) => void;
@@ -303,7 +304,7 @@ export const PerformanceDevView: React.FC<PerformanceDevViewProps> = ({
                     </div>
                     <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                       <span>Cost per Seat:</span>
-                      <span className="font-bold text-rose-600 dark:text-rose-400">{trn.costPerParticipant.toLocaleString()} {trn.currency}</span>
+                      <span className="font-bold text-rose-600 dark:text-rose-400">{formatAmount(trn.costPerParticipant, trn.currency)} {trn.currency}</span>
                     </div>
                     <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                       <span>Enrolled:</span>

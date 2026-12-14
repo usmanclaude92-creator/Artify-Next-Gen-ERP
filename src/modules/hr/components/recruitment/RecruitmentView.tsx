@@ -31,6 +31,7 @@ import {
   Video
 } from 'lucide-react';
 
+import { formatAmount } from '@/src/utils/money';
 interface RecruitmentViewProps {
   initialTab?: 'reqs' | 'ats' | 'interviews' | 'offers';
   onNavigate: (route: ERPRouteState) => void;
@@ -248,7 +249,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
 
                 <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2 text-xs">
                   <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
-                    <span>Budget: <strong className="text-rose-600 dark:text-rose-400">{req.minSalary.toLocaleString()} - {req.maxSalary.toLocaleString()} {req.currency}</strong></span>
+                    <span>Budget: <strong className="text-rose-600 dark:text-rose-400">{formatAmount(req.minSalary, req.currency)} - {formatAmount(req.maxSalary, req.currency)} {req.currency}</strong></span>
                     <span>Target: <strong className="text-slate-800 dark:text-slate-200">{req.targetHireDate}</strong></span>
                   </div>
 
@@ -327,7 +328,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
                           </div>
 
                           <div className="flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400 pt-1 border-t border-slate-300/60 dark:border-slate-700/60">
-                            <span>Exp: {cand.expectedSalary.toLocaleString()} AED</span>
+                            <span>Exp: {formatAmount(cand.expectedSalary, 'AED')} AED</span>
                             <span className="text-rose-600 dark:text-rose-400 font-semibold">{cand.jobTitle.split(' ')[0]}</span>
                           </div>
 
@@ -517,15 +518,15 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
                   <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs">
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Basic Salary:</span>
-                      <span className="font-bold text-slate-900 dark:text-white">{offer.basicSalary.toLocaleString()} {offer.currency}</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{formatAmount(offer.basicSalary, offer.currency)} {offer.currency}</span>
                     </div>
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Housing:</span>
-                      <span className="font-bold text-slate-900 dark:text-white">{offer.housingAllowance.toLocaleString()} {offer.currency}</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{formatAmount(offer.housingAllowance, offer.currency)} {offer.currency}</span>
                     </div>
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Total Monthly:</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{(offer.basicSalary + offer.housingAllowance + offer.transportAllowance).toLocaleString()} {offer.currency}</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatAmount((offer.basicSalary + offer.housingAllowance + offer.transportAllowance), offer.currency)} {offer.currency}</span>
                     </div>
                   </div>
 
@@ -606,7 +607,7 @@ export const RecruitmentView: React.FC<RecruitmentViewProps> = ({
                 </div>
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Expected Salary:</span>
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">{selectedCandidate.expectedSalary.toLocaleString()} AED</span>
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">{formatAmount(selectedCandidate.expectedSalary, 'AED')} AED</span>
                 </div>
                 <div>
                   <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Notice Period:</span>

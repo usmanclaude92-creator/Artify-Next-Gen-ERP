@@ -238,7 +238,7 @@ export const SupplierQuotationView: React.FC = () => {
                           <div className="text-[10px] text-slate-500 dark:text-slate-400">{q.paymentTerms}</div>
                         </td>
                         <td className="py-3 px-3 text-right font-medium text-slate-800 dark:text-slate-200">
-                          {q.currency} {q.totalAmount.toLocaleString()}
+                          {formatMoney(q.totalAmount, q.currency)}
                         </td>
                         <td className="py-3 px-3 text-right font-bold text-slate-900 dark:text-slate-100">
                           {formatOMR(q.totalAmountOMR)}

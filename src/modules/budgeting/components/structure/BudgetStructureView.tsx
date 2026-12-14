@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
 
+import { formatAmount } from '@/src/utils/money';
 export const BudgetStructureView: React.FC = () => {
   const {
     budgets,
@@ -259,7 +260,7 @@ export const BudgetStructureView: React.FC = () => {
                   <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/80 grid grid-cols-2 gap-2 text-xs">
                     <div>
                       <span className="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold">Allocated</span>
-                      <p className="font-mono font-bold text-slate-900 dark:text-white">{b.totalAllocated.toLocaleString()} {b.currency}</p>
+                      <p className="font-mono font-bold text-slate-900 dark:text-white">{formatAmount(b.totalAllocated, b.currency)} {b.currency}</p>
                     </div>
                     <div>
                       <span className="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold">Burn Rate</span>
@@ -318,25 +319,25 @@ export const BudgetStructureView: React.FC = () => {
               <div>
                 <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Total Authorized Budget</span>
                 <p className="text-base font-mono font-black text-slate-900 dark:text-white mt-0.5">
-                  {selectedBudget.totalAllocated.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{selectedBudget.currency}</span>
+                  {formatAmount(selectedBudget.totalAllocated, selectedBudget.currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{selectedBudget.currency}</span>
                 </p>
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Committed / Encumbered</span>
                 <p className="text-base font-mono font-black text-amber-700 dark:text-amber-400 mt-0.5">
-                  {selectedBudget.totalCommitted.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{selectedBudget.currency}</span>
+                  {formatAmount(selectedBudget.totalCommitted, selectedBudget.currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{selectedBudget.currency}</span>
                 </p>
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Actual Incurred (Posted)</span>
                 <p className="text-base font-mono font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
-                  {selectedBudget.totalActual.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{selectedBudget.currency}</span>
+                  {formatAmount(selectedBudget.totalActual, selectedBudget.currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{selectedBudget.currency}</span>
                 </p>
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Available Balance</span>
                 <p className="text-base font-mono font-black text-cyan-600 dark:text-cyan-400 mt-0.5">
-                  {(selectedBudget.totalAllocated - selectedBudget.totalCommitted - selectedBudget.totalActual).toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{selectedBudget.currency}</span>
+                  {formatAmount((selectedBudget.totalAllocated - selectedBudget.totalCommitted - selectedBudget.totalActual), selectedBudget.currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{selectedBudget.currency}</span>
                 </p>
               </div>
             </div>
@@ -409,13 +410,13 @@ export const BudgetStructureView: React.FC = () => {
                           {item.departmentName}
                         </td>
                         <td className="p-3 text-right font-bold text-slate-900 dark:text-white">
-                          {item.annualBudget.toLocaleString()}
+                          {formatAmount(item.annualBudget, currency)}
                         </td>
-                        <td className="p-3 text-right text-slate-600 dark:text-slate-400">{item.q1Amount.toLocaleString()}</td>
-                        <td className="p-3 text-right text-slate-600 dark:text-slate-400">{item.q2Amount.toLocaleString()}</td>
-                        <td className="p-3 text-right text-slate-600 dark:text-slate-400">{item.q3Amount.toLocaleString()}</td>
-                        <td className="p-3 text-right text-slate-600 dark:text-slate-400">{item.q4Amount.toLocaleString()}</td>
-                        <td className="p-3 text-right text-amber-700 dark:text-amber-400">{item.committedAmount.toLocaleString()}</td>
+                        <td className="p-3 text-right text-slate-600 dark:text-slate-400">{formatAmount(item.q1Amount, currency)}</td>
+                        <td className="p-3 text-right text-slate-600 dark:text-slate-400">{formatAmount(item.q2Amount, currency)}</td>
+                        <td className="p-3 text-right text-slate-600 dark:text-slate-400">{formatAmount(item.q3Amount, currency)}</td>
+                        <td className="p-3 text-right text-slate-600 dark:text-slate-400">{formatAmount(item.q4Amount, currency)}</td>
+                        <td className="p-3 text-right text-amber-700 dark:text-amber-400">{formatAmount(item.committedAmount, currency)}</td>
                         <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">{item.actualSpent.toLocaleString()}</td>
                         <td className="p-3 text-center">
                           <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
@@ -460,11 +461,11 @@ export const BudgetStructureView: React.FC = () => {
                 <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-3 text-xs">
                   <div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Authorized Budget</span>
-                    <p className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{dept.allocatedBudget.toLocaleString()} {currency}</p>
+                    <p className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{formatAmount(dept.allocatedBudget, currency)} {currency}</p>
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Remaining Balance</span>
-                    <p className="font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">{dept.availableBalance.toLocaleString()} {currency}</p>
+                    <p className="font-mono font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">{formatAmount(dept.availableBalance, currency)} {currency}</p>
                   </div>
                 </div>
 
@@ -533,12 +534,12 @@ export const BudgetStructureView: React.FC = () => {
                         <p className="text-slate-900 dark:text-white font-bold text-xs mt-0.5">{proj.projectName}</p>
                       </td>
                       <td className="p-3 font-sans text-slate-700 dark:text-slate-300">{proj.projectManager}</td>
-                      <td className="p-3 text-right font-bold text-slate-900 dark:text-white">{proj.totalContractValue.toLocaleString()} {currency}</td>
-                      <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">{proj.allocatedBudget.toLocaleString()} {currency}</td>
-                      <td className="p-3 text-right text-slate-600 dark:text-slate-400">{proj.contingencyReserve.toLocaleString()} {currency}</td>
-                      <td className="p-3 text-right text-amber-700 dark:text-amber-400">{proj.committedCost.toLocaleString()} {currency}</td>
-                      <td className="p-3 text-right text-purple-600 dark:text-purple-400">{proj.actualIncurred.toLocaleString()} {currency}</td>
-                      <td className="p-3 text-right font-bold text-cyan-600 dark:text-cyan-400">{proj.eacEstimatedAtCompletion.toLocaleString()} {currency}</td>
+                      <td className="p-3 text-right font-bold text-slate-900 dark:text-white">{formatAmount(proj.totalContractValue, currency)} {currency}</td>
+                      <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">{formatAmount(proj.allocatedBudget, currency)} {currency}</td>
+                      <td className="p-3 text-right text-slate-600 dark:text-slate-400">{formatAmount(proj.contingencyReserve, currency)} {currency}</td>
+                      <td className="p-3 text-right text-amber-700 dark:text-amber-400">{formatAmount(proj.committedCost, currency)} {currency}</td>
+                      <td className="p-3 text-right text-purple-600 dark:text-purple-400">{formatAmount(proj.actualIncurred, currency)} {currency}</td>
+                      <td className="p-3 text-right font-bold text-cyan-600 dark:text-cyan-400">{formatAmount(proj.eacEstimatedAtCompletion, currency)} {currency}</td>
                       <td className="p-3 text-center font-sans">
                         <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                           proj.health === 'On Track'
@@ -586,11 +587,11 @@ export const BudgetStructureView: React.FC = () => {
                 <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-3 text-xs font-mono">
                   <div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold">Allocated</span>
-                    <p className="font-bold text-slate-900 dark:text-white mt-0.5">{cc.allocatedBudget.toLocaleString()} {currency}</p>
+                    <p className="font-bold text-slate-900 dark:text-white mt-0.5">{formatAmount(cc.allocatedBudget, currency)} {currency}</p>
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold">Remaining</span>
-                    <p className="font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">{cc.remainingBudget.toLocaleString()} {currency}</p>
+                    <p className="font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">{formatAmount(cc.remainingBudget, currency)} {currency}</p>
                   </div>
                 </div>
 

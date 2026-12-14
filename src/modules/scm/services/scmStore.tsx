@@ -1191,32 +1191,19 @@ export const ScmProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateShipmentStatus = (shipmentId: string, newStatus: ShipmentTransitStatus, note?: string) => {
-    setFreightShipments(prev =>
-      prev.map(shp => {
-        if (shp.id !== shipmentId) return shp;
-        const updatedMilestones = shp.milestones.map(m => {
-          if (m.stage === newStatus) {
-            return {
-              ...m,
-              isCompleted: true,
-              timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
-              notes: note || m.notes
-            };
-          }
-          return m;
-        });
-
-        const updated = {
-          ...shp,
-          status: newStatus,
-          milestones: updatedMilestones
-        };
-        if (selectedShipment?.id === shipmentId) {
-          setSelectedShipment(updated);
-        }
-        return updated;
-      })
-    );
+    const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
+    const advance = (shp: FreightShipment): FreightShipment => ({
+      ...shp,
+      status: newStatus,
+      milestones: shp.milestones.map(m =>
+        m.stage === newStatus ? { ...m, isCompleted: true, timestamp, notes: note || m.notes } : m
+      )
+    });
+    // Update the selected shipment outside the list updater (React runs updaters twice in StrictMode).
+    if (selectedShipment?.id === shipmentId) {
+      setSelectedShipment(advance(selectedShipment));
+    }
+    setFreightShipments(prev => prev.map(shp => (shp.id === shipmentId ? advance(shp) : shp)));
   };
 
   const selectShipment = (shipment: FreightShipment | null) => {

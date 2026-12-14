@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
 
+import { formatAmount } from '@/src/utils/money';
 export const DemandPlanningView: React.FC = () => {
   const {
     demandForecasts,
@@ -477,7 +478,7 @@ export const DemandPlanningView: React.FC = () => {
                   <div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold font-sans">Est. Purchase Value</span>
                     <p className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                      {batch.estimatedPurchasingValue.toLocaleString()} {batch.currency}
+                      {formatAmount(batch.estimatedPurchasingValue, batch.currency)} {batch.currency}
                     </p>
                   </div>
                 </div>

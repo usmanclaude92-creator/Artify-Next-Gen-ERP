@@ -25,6 +25,7 @@ import {
 import { notify } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+import { formatMoney } from '@/src/utils/money';
 export const AssetDisposalView: React.FC = () => {
   const {
     assets,
@@ -228,16 +229,16 @@ export const AssetDisposalView: React.FC = () => {
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-700 dark:text-slate-300">
-                      {currency} {disp.netBookValueAtDisposal.toLocaleString()}
+                      {formatMoney(disp.netBookValueAtDisposal, currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">
-                      {currency} {disp.salvageRealizedAmount.toLocaleString()}
+                      {formatMoney(disp.salvageRealizedAmount, currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono font-black">
                       {disp.netGainLossOnDisposal >= 0 ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">+{currency} {disp.netGainLossOnDisposal.toLocaleString()}</span>
+                        <span className="text-emerald-600 dark:text-emerald-400">+{formatMoney(disp.netGainLossOnDisposal, currency)}</span>
                       ) : (
-                        <span className="text-rose-600 dark:text-rose-400">({currency} {Math.abs(disp.netGainLossOnDisposal).toLocaleString()})</span>
+                        <span className="text-rose-600 dark:text-rose-400">({formatMoney(Math.abs(disp.netGainLossOnDisposal), currency)})</span>
                       )}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-cyan-600 dark:text-cyan-400">{disp.disposalNumber}</td>
@@ -323,7 +324,7 @@ export const AssetDisposalView: React.FC = () => {
                 <div className="text-right">
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase">Total Sum Insured</div>
                   <div className="text-lg font-black font-mono text-emerald-600 dark:text-emerald-400">
-                    {currency} {pol.totalInsuredValue.toLocaleString()}
+                    {formatMoney(pol.totalInsuredValue, currency)}
                   </div>
                 </div>
               </div>
@@ -331,7 +332,7 @@ export const AssetDisposalView: React.FC = () => {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl">
                   <div className="text-slate-500 dark:text-slate-400">Annual Premium</div>
-                  <div className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{currency} {pol.annualPremium.toLocaleString()}</div>
+                  <div className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{formatMoney(pol.annualPremium, currency)}</div>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl">
                   <div className="text-slate-500 dark:text-slate-400">Policy Period</div>
@@ -339,7 +340,7 @@ export const AssetDisposalView: React.FC = () => {
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl">
                   <div className="text-slate-500 dark:text-slate-400">Excess / Deductible</div>
-                  <div className="font-mono text-slate-700 dark:text-slate-300 mt-0.5">{currency} {pol.deductibleAmount.toLocaleString()}</div>
+                  <div className="font-mono text-slate-700 dark:text-slate-300 mt-0.5">{formatMoney(pol.deductibleAmount, currency)}</div>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl">
                   <div className="text-slate-500 dark:text-slate-400">Covered Assets</div>
@@ -413,7 +414,7 @@ export const AssetDisposalView: React.FC = () => {
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
                 >
                   {assets.filter(a => a.status !== 'DISPOSED').map(a => (
-                    <option key={a.id} value={a.id}>{a.assetTag} — {a.name} (Carrying NBV: {currency} {a.netBookValue.toLocaleString()})</option>
+                    <option key={a.id} value={a.id}>{a.assetTag} — {a.name} (Carrying NBV: {formatMoney(a.netBookValue, currency)})</option>
                   ))}
                 </select>
               </div>

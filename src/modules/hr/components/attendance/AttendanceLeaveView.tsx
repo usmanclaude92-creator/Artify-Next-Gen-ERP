@@ -27,6 +27,7 @@ import {
   Zap
 } from 'lucide-react';
 
+import { formatAmount } from '@/src/utils/money';
 interface AttendanceLeaveViewProps {
   initialTab?: 'attendance' | 'leaves' | 'holidays' | 'overtime';
   onNavigate: (route: ERPRouteState) => void;
@@ -385,7 +386,7 @@ export const AttendanceLeaveView: React.FC<AttendanceLeaveViewProps> = ({
                 <div className="flex items-center gap-4 text-xs">
                   <div className="text-right">
                     <div className="text-slate-600 dark:text-slate-400">{ot.hours}h × {ot.multiplier}x multiplier</div>
-                    <div className="text-base font-bold text-emerald-600 dark:text-emerald-400">{ot.totalPayable.toFixed(2)} {ot.currency}</div>
+                    <div className="text-base font-bold text-emerald-600 dark:text-emerald-400">{formatAmount(ot.totalPayable, ot.currency)} {ot.currency}</div>
                   </div>
 
                   <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${

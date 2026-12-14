@@ -26,6 +26,7 @@ import {
   Sparkles
 } from 'lucide-react';
 
+import { formatAmount } from '@/src/utils/money';
 export const BudgetControlView: React.FC = () => {
   const {
     reallocationTransfers,
@@ -221,7 +222,7 @@ export const BudgetControlView: React.FC = () => {
                   <div className="flex items-center gap-4">
                     <div className="text-right font-mono">
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold block">Transfer Value</span>
-                      <span className="text-base font-black text-cyan-600 dark:text-cyan-400">{trn.transferAmount.toLocaleString()} {currency}</span>
+                      <span className="text-base font-black text-cyan-600 dark:text-cyan-400">{formatAmount(trn.transferAmount, currency)} {currency}</span>
                     </div>
 
                     {trn.status === 'Pending Approval' && (
@@ -262,7 +263,7 @@ export const BudgetControlView: React.FC = () => {
 
                   <div className="text-right font-mono">
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold block">Total Amount</span>
-                    <span className="text-lg font-black text-slate-900 dark:text-white">{wf.totalBudgetAmount.toLocaleString()} {currency}</span>
+                    <span className="text-lg font-black text-slate-900 dark:text-white">{formatAmount(wf.totalBudgetAmount, currency)} {currency}</span>
                   </div>
                 </div>
 
@@ -297,7 +298,7 @@ export const BudgetControlView: React.FC = () => {
 
                       <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-800 text-[10px]">
                         <span className="text-slate-500 dark:text-slate-400">Limit: </span>
-                        <span className="font-mono text-slate-700 dark:text-slate-300">Up to {step.thresholdMaxAmount.toLocaleString()} {currency}</span>
+                        <span className="font-mono text-slate-700 dark:text-slate-300">Up to {formatAmount(step.thresholdMaxAmount, currency)} {currency}</span>
                       </div>
 
                       {step.timestamp && (
@@ -357,19 +358,19 @@ export const BudgetControlView: React.FC = () => {
                       <div className="flex items-center gap-6 font-mono text-xs">
                         <div>
                           <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold block">Authorized</span>
-                          <span className="text-slate-900 dark:text-white font-bold">{cc.allocatedBudget.toLocaleString()} {currency}</span>
+                          <span className="text-slate-900 dark:text-white font-bold">{formatAmount(cc.allocatedBudget, currency)} {currency}</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold block">Encumbered</span>
-                          <span className="text-amber-700 dark:text-amber-400 font-bold">{cc.committedBudget.toLocaleString()} {currency}</span>
+                          <span className="text-amber-700 dark:text-amber-400 font-bold">{formatAmount(cc.committedBudget, currency)} {currency}</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold block">Actual Spent</span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-bold">{cc.actualSpent.toLocaleString()} {currency}</span>
+                          <span className="text-emerald-600 dark:text-emerald-400 font-bold">{formatAmount(cc.actualSpent, currency)} {currency}</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold block">Available</span>
-                          <span className="text-cyan-600 dark:text-cyan-400 font-bold">{cc.remainingBudget.toLocaleString()} {currency}</span>
+                          <span className="text-cyan-600 dark:text-cyan-400 font-bold">{formatAmount(cc.remainingBudget, currency)} {currency}</span>
                         </div>
                       </div>
                     </div>
@@ -489,12 +490,12 @@ export const BudgetControlView: React.FC = () => {
                 <div className="mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-800/60 grid grid-cols-3 gap-2 font-mono text-xs">
                   <div>
                     <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-sans block">Available Before</span>
-                    <span className="font-bold text-slate-900 dark:text-white">{simResult.availableBefore.toLocaleString()} {currency}</span>
+                    <span className="font-bold text-slate-900 dark:text-white">{formatAmount(simResult.availableBefore, currency)} {currency}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-sans block">Available After</span>
                     <span className={`font-bold ${simResult.availableAfter < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-cyan-600 dark:text-cyan-400'}`}>
-                      {simResult.availableAfter.toLocaleString()} {currency}
+                      {formatAmount(simResult.availableAfter, currency)} {currency}
                     </span>
                   </div>
                   <div>

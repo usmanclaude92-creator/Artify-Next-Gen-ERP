@@ -32,6 +32,7 @@ import {
   Share2
 } from 'lucide-react';
 
+import { formatAmount } from '@/src/utils/money';
 export const LogisticsManagementView: React.FC = () => {
   const {
     freightShipments,
@@ -407,13 +408,13 @@ export const LogisticsManagementView: React.FC = () => {
                 <div>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold">Cargo CIF Value</span>
                   <p className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    {activeShipment.cargoValue.toLocaleString()} {activeShipment.currency}
+                    {formatAmount(activeShipment.cargoValue, activeShipment.currency)} {activeShipment.currency}
                   </p>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-sans font-bold">Freight Expense</span>
                   <p className="font-bold text-slate-900 dark:text-white mt-0.5">
-                    {activeShipment.freightCost.toLocaleString()} {activeShipment.currency}
+                    {formatAmount(activeShipment.freightCost, activeShipment.currency)} {activeShipment.currency}
                   </p>
                 </div>
               </div>
@@ -468,7 +469,7 @@ export const LogisticsManagementView: React.FC = () => {
                         {shp.containerCount} x FCL
                       </td>
                       <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">
-                        {shp.cargoValue.toLocaleString()} {shp.currency}
+                        {formatAmount(shp.cargoValue, shp.currency)} {shp.currency}
                       </td>
                       <td className="py-3 px-4 text-center font-sans">
                         <span

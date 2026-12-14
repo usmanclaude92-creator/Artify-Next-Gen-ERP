@@ -23,6 +23,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 
+import { formatAmount } from '@/src/utils/money';
 export const OperatingBudgetView: React.FC = () => {
   const {
     revenueStreams,
@@ -165,7 +166,7 @@ export const OperatingBudgetView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Target Annual Sales Quota</span>
               <p className="text-xl font-mono font-black text-slate-900 dark:text-white mt-1">
-                {totalTargetRevenue.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount(totalTargetRevenue, currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <div className="flex items-center gap-1.5 mt-2 text-xs text-emerald-600 dark:text-emerald-400">
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -176,7 +177,7 @@ export const OperatingBudgetView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Actual YTD Recognized Sales</span>
               <p className="text-xl font-mono font-black text-emerald-600 dark:text-emerald-400 mt-1">
-                {totalActualRevenue.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount(totalActualRevenue, currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-slate-600 dark:text-slate-400 mt-2 block">
                 {Math.round((totalActualRevenue / totalTargetRevenue) * 100)}% YTD Quota Attainment
@@ -186,10 +187,10 @@ export const OperatingBudgetView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Full-Year Projected Forecast</span>
               <p className="text-xl font-mono font-black text-cyan-600 dark:text-cyan-400 mt-1">
-                {totalForecastRevenue.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount(totalForecastRevenue, currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 block font-semibold">
-                +{(totalForecastRevenue - totalTargetRevenue).toLocaleString()} {currency} Favorable
+                +{formatAmount((totalForecastRevenue - totalTargetRevenue), currency)} {currency} Favorable
               </span>
             </div>
 
@@ -237,16 +238,16 @@ export const OperatingBudgetView: React.FC = () => {
                         {stream.targetUnits.toLocaleString()}
                       </td>
                       <td className="p-3 text-right text-slate-700 dark:text-slate-300">
-                        {stream.unitPrice.toLocaleString()} {currency}
+                        {formatAmount(stream.unitPrice, currency)} {currency}
                       </td>
                       <td className="p-3 text-right font-bold text-slate-900 dark:text-white">
-                        {stream.targetAnnualRevenue.toLocaleString()} {currency}
+                        {formatAmount(stream.targetAnnualRevenue, currency)} {currency}
                       </td>
                       <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">
-                        {stream.actualYtdRevenue.toLocaleString()} {currency}
+                        {formatAmount(stream.actualYtdRevenue, currency)} {currency}
                       </td>
                       <td className="p-3 text-right font-bold text-cyan-600 dark:text-cyan-400">
-                        {stream.forecastYearEnd.toLocaleString()} {currency}
+                        {formatAmount(stream.forecastYearEnd, currency)} {currency}
                       </td>
                       <td className="p-3 text-center font-sans">
                         <div className="flex items-center justify-center gap-2">
@@ -274,7 +275,7 @@ export const OperatingBudgetView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Total Authorized OPEX</span>
               <p className="text-xl font-mono font-black text-slate-900 dark:text-white mt-1">
-                {totalOpexBudget.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount(totalOpexBudget, currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-slate-600 dark:text-slate-400 mt-2 block">General & Administrative + IT + Commercial</span>
             </div>
@@ -282,7 +283,7 @@ export const OperatingBudgetView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Committed & Spent YTD</span>
               <p className="text-xl font-mono font-black text-amber-700 dark:text-amber-400 mt-1">
-                {(totalOpexSpent + totalOpexCommitted).toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount((totalOpexSpent + totalOpexCommitted), currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-slate-600 dark:text-slate-400 mt-2 block">
                 {Math.round(((totalOpexSpent + totalOpexCommitted) / totalOpexBudget) * 100)}% Burn Rate
@@ -292,7 +293,7 @@ export const OperatingBudgetView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Available OPEX Buffer</span>
               <p className="text-xl font-mono font-black text-cyan-600 dark:text-cyan-400 mt-1">
-                {(totalOpexBudget - totalOpexSpent - totalOpexCommitted).toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount((totalOpexBudget - totalOpexSpent - totalOpexCommitted), currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 block font-semibold">Strict budget control active</span>
             </div>
@@ -328,10 +329,10 @@ export const OperatingBudgetView: React.FC = () => {
                             {item.costCenterCode}
                           </span>
                         </td>
-                        <td className="p-3 text-right font-bold text-slate-900 dark:text-white">{item.annualBudget.toLocaleString()} {currency}</td>
-                        <td className="p-3 text-right text-amber-700 dark:text-amber-400">{item.committedAmount.toLocaleString()} {currency}</td>
-                        <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">{item.actualSpent.toLocaleString()} {currency}</td>
-                        <td className="p-3 text-right font-bold text-cyan-600 dark:text-cyan-400">{remaining.toLocaleString()} {currency}</td>
+                        <td className="p-3 text-right font-bold text-slate-900 dark:text-white">{formatAmount(item.annualBudget, currency)} {currency}</td>
+                        <td className="p-3 text-right text-amber-700 dark:text-amber-400">{formatAmount(item.committedAmount, currency)} {currency}</td>
+                        <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">{formatAmount(item.actualSpent, currency)} {currency}</td>
+                        <td className="p-3 text-right font-bold text-cyan-600 dark:text-cyan-400">{formatAmount(remaining, currency)} {currency}</td>
                         <td className="p-3 text-center font-sans">
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                             Normal
@@ -354,7 +355,7 @@ export const OperatingBudgetView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Direct Production Budget (COGS)</span>
               <p className="text-xl font-mono font-black text-slate-900 dark:text-white mt-1">
-                {totalCogsBudget.toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount(totalCogsBudget, currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-slate-600 dark:text-slate-400 mt-2 block">Direct Steel, Alloys & Certified Manpower</span>
             </div>
@@ -362,7 +363,7 @@ export const OperatingBudgetView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">COGS Incurred + Open Orders</span>
               <p className="text-xl font-mono font-black text-amber-700 dark:text-amber-400 mt-1">
-                {(totalCogsSpent + totalCogsCommitted).toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount((totalCogsSpent + totalCogsCommitted), currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-slate-600 dark:text-slate-400 mt-2 block">
                 {Math.round(((totalCogsSpent + totalCogsCommitted) / totalCogsBudget) * 100)}% Consumed
@@ -372,7 +373,7 @@ export const OperatingBudgetView: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
               <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Available Production Balance</span>
               <p className="text-xl font-mono font-black text-cyan-600 dark:text-cyan-400 mt-1">
-                {(totalCogsBudget - totalCogsSpent - totalCogsCommitted).toLocaleString()} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
+                {formatAmount((totalCogsBudget - totalCogsSpent - totalCogsCommitted), currency)} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{currency}</span>
               </p>
               <span className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 block font-semibold">Raw steel hedge locked</span>
             </div>
@@ -408,10 +409,10 @@ export const OperatingBudgetView: React.FC = () => {
                             {item.costCenterCode}
                           </span>
                         </td>
-                        <td className="p-3 text-right font-bold text-slate-900 dark:text-white">{item.annualBudget.toLocaleString()} {currency}</td>
-                        <td className="p-3 text-right text-amber-700 dark:text-amber-400">{item.committedAmount.toLocaleString()} {currency}</td>
-                        <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">{item.actualSpent.toLocaleString()} {currency}</td>
-                        <td className="p-3 text-right font-bold text-cyan-600 dark:text-cyan-400">{remaining.toLocaleString()} {currency}</td>
+                        <td className="p-3 text-right font-bold text-slate-900 dark:text-white">{formatAmount(item.annualBudget, currency)} {currency}</td>
+                        <td className="p-3 text-right text-amber-700 dark:text-amber-400">{formatAmount(item.committedAmount, currency)} {currency}</td>
+                        <td className="p-3 text-right text-emerald-600 dark:text-emerald-400">{formatAmount(item.actualSpent, currency)} {currency}</td>
+                        <td className="p-3 text-right font-bold text-cyan-600 dark:text-cyan-400">{formatAmount(remaining, currency)} {currency}</td>
                         <td className="p-3 text-center font-sans">
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
                             Hard Block (100%)
@@ -496,7 +497,7 @@ export const OperatingBudgetView: React.FC = () => {
               <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-mono">
                 <span className="text-slate-600 dark:text-slate-400 font-sans">Calculated Annual Revenue Target: </span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                  {(newTargetUnits * newUnitPrice).toLocaleString()} {currency}
+                  {formatAmount((newTargetUnits * newUnitPrice), currency)} {currency}
                 </span>
               </div>
 

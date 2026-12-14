@@ -25,6 +25,7 @@ import {
 import { notify } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+import { formatMoney } from '@/src/utils/money';
 export const AssetTransferView: React.FC = () => {
   const {
     assets,
@@ -391,7 +392,7 @@ export const AssetTransferView: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-slate-500 dark:text-slate-400">Total Value: </span>
-                    <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400">{currency} {cust.totalAssetsValue.toLocaleString()}</span>
+                    <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400">{formatMoney(cust.totalAssetsValue, currency)}</span>
                   </div>
                 </div>
               </div>

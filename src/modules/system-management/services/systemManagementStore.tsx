@@ -2066,53 +2066,46 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
   };
 
   const updateUser = (id: string, patch: Partial<UserAccount>) => {
-    setUsers(prev =>
-      prev.map(u => {
-        if (u.id === id) {
-          const updated = { ...u, ...patch };
-          logAuditEvent({
-            userId: 'usr-admin',
-            userName: 'Administrator',
-            userRole: 'Super Admin',
-            action: 'UPDATE',
-            module: '01.02 User & Access Management',
-            entity: 'UserAccount',
-            recordId: id,
-            previousValue: `Role: ${u.roleName}, Status: ${u.status}`,
-            newValue: `Role: ${updated.roleName}, Status: ${updated.status}`,
-            result: 'SUCCESS',
-            details: `Modified access permissions or status for user ${u.username}`
-          });
-          return updated;
-        }
-        return u;
-      })
-    );
+    // Log from the current record, outside the state updater (React runs updaters twice in StrictMode).
+    const current = users.find(u => u.id === id);
+    if (current) {
+      const updated = { ...current, ...patch };
+      logAuditEvent({
+        userId: 'usr-admin',
+        userName: 'Administrator',
+        userRole: 'Super Admin',
+        action: 'UPDATE',
+        module: '01.02 User & Access Management',
+        entity: 'UserAccount',
+        recordId: id,
+        previousValue: `Role: ${current.roleName}, Status: ${current.status}`,
+        newValue: `Role: ${updated.roleName}, Status: ${updated.status}`,
+        result: 'SUCCESS',
+        details: `Modified access permissions or status for user ${current.username}`
+      });
+    }
+    setUsers(prev => prev.map(u => (u.id === id ? { ...u, ...patch } : u)));
     setBanner(`User profile updated.`);
   };
 
   const toggleUserLock = (id: string) => {
-    setUsers(prev =>
-      prev.map(u => {
-        if (u.id === id) {
-          const newStatus = u.status === 'Locked' ? 'Active' : 'Locked';
-          logAuditEvent({
-            userId: 'usr-admin',
-            userName: 'Administrator',
-            userRole: 'Super Admin',
-            action: newStatus === 'Locked' ? 'LOCK' : 'UNLOCK',
-            module: '01.02 User & Access Management',
-            entity: 'UserAccount',
-            recordId: id,
-            newValue: `status: ${newStatus}`,
-            result: 'SUCCESS',
-            details: `${newStatus === 'Locked' ? 'Locked' : 'Unlocked'} user account ${u.username}`
-          });
-          return { ...u, status: newStatus };
-        }
-        return u;
-      })
-    );
+    const current = users.find(u => u.id === id);
+    if (current) {
+      const newStatus = current.status === 'Locked' ? 'Active' : 'Locked';
+      logAuditEvent({
+        userId: 'usr-admin',
+        userName: 'Administrator',
+        userRole: 'Super Admin',
+        action: newStatus === 'Locked' ? 'LOCK' : 'UNLOCK',
+        module: '01.02 User & Access Management',
+        entity: 'UserAccount',
+        recordId: id,
+        newValue: `status: ${newStatus}`,
+        result: 'SUCCESS',
+        details: `${newStatus === 'Locked' ? 'Locked' : 'Unlocked'} user account ${current.username}`
+      });
+    }
+    setUsers(prev => prev.map(u => (u.id === id ? { ...u, status: u.status === 'Locked' ? 'Active' : 'Locked' } : u)));
     setBanner(`User account status updated.`);
   };
 
@@ -2151,38 +2144,31 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
   };
 
   const addSoDException = (ruleId: string, exception: { userId: string; userName: string; reason: string; expiresAt: string }) => {
-    setSodRules(prev =>
-      prev.map(r => {
-        if (r.id === ruleId) {
-          const newExc = {
-            id: `exc-${Date.now().toString().slice(-4)}`,
-            userId: exception.userId,
-            userName: exception.userName,
-            approvedBy: 'Sarah Jenkins (CFO Approval)',
-            reason: exception.reason,
-            expiresAt: exception.expiresAt,
-            status: 'Active' as const
-          };
-          logAuditEvent({
-            userId: 'usr-admin',
-            userName: 'Administrator',
-            userRole: 'Super Admin',
-            action: 'APPROVE',
-            module: '01.02 User & Access Management',
-            entity: 'SoDRule',
-            recordId: ruleId,
-            newValue: `Granted exception to ${exception.userName} until ${exception.expiresAt}`,
-            result: 'SUCCESS',
-            details: `Approved Segregation of Duties waiver for ${r.code}: ${exception.reason}`
-          });
-          return {
-            ...r,
-            exceptions: [...r.exceptions, newExc]
-          };
-        }
-        return r;
-      })
-    );
+    const rule = sodRules.find(r => r.id === ruleId);
+    const newExc = {
+      id: `exc-${Date.now().toString().slice(-4)}`,
+      userId: exception.userId,
+      userName: exception.userName,
+      approvedBy: 'Sarah Jenkins (CFO Approval)',
+      reason: exception.reason,
+      expiresAt: exception.expiresAt,
+      status: 'Active' as const
+    };
+    if (rule) {
+      logAuditEvent({
+        userId: 'usr-admin',
+        userName: 'Administrator',
+        userRole: 'Super Admin',
+        action: 'APPROVE',
+        module: '01.02 User & Access Management',
+        entity: 'SoDRule',
+        recordId: ruleId,
+        newValue: `Granted exception to ${exception.userName} until ${exception.expiresAt}`,
+        result: 'SUCCESS',
+        details: `Approved Segregation of Duties waiver for ${rule.code}: ${exception.reason}`
+      });
+    }
+    setSodRules(prev => prev.map(r => (r.id === ruleId ? { ...r, exceptions: [...r.exceptions, newExc] } : r)));
     setBanner(`SoD Exception recorded and logged in compliance audit trail.`);
   };
 
@@ -2329,73 +2315,61 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
     ledgerKey: 'gl' | 'ap' | 'ar' | 'inventory' | 'fixedAssets' | 'payroll',
     newStatus: 'Open' | 'Closed' | 'Locked'
   ) => {
+    const period = postingPeriods.find(p => p.id === periodId);
+    if (period) {
+      logAuditEvent({
+        userId: 'usr-cfo',
+        userName: 'Sarah Jenkins',
+        userRole: 'CFO / Group Financial Officer',
+        action: newStatus === 'Open' ? 'UNLOCK' : 'LOCK',
+        module: '01.04 Financial & Period Controls',
+        entity: 'PostingPeriod',
+        recordId: periodId,
+        previousValue: `${ledgerKey}: ${period.subLedgers[ledgerKey]}`,
+        newValue: `${ledgerKey}: ${newStatus}`,
+        result: 'SUCCESS',
+        details: `Modified sub-ledger ${ledgerKey.toUpperCase()} posting status for ${period.periodName} to ${newStatus}`
+      });
+    }
     setPostingPeriods(prev =>
       prev.map(p => {
-        if (p.id === periodId) {
-          const updatedLedgers = { ...p.subLedgers, [ledgerKey]: newStatus };
-          const allClosed = Object.values(updatedLedgers).every(s => s === 'Closed');
-          const allLocked = Object.values(updatedLedgers).every(s => s === 'Locked');
-          const updatedOverall = allLocked ? 'Locked' : allClosed ? 'Closed' : 'Open';
-
-          logAuditEvent({
-            userId: 'usr-cfo',
-            userName: 'Sarah Jenkins',
-            userRole: 'CFO / Group Financial Officer',
-            action: newStatus === 'Open' ? 'UNLOCK' : 'LOCK',
-            module: '01.04 Financial & Period Controls',
-            entity: 'PostingPeriod',
-            recordId: periodId,
-            previousValue: `${ledgerKey}: ${p.subLedgers[ledgerKey]}`,
-            newValue: `${ledgerKey}: ${newStatus}`,
-            result: 'SUCCESS',
-            details: `Modified sub-ledger ${ledgerKey.toUpperCase()} posting status for ${p.periodName} to ${newStatus}`
-          });
-
-          return {
-            ...p,
-            subLedgers: updatedLedgers,
-            overallStatus: updatedOverall
-          };
-        }
-        return p;
+        if (p.id !== periodId) return p;
+        const updatedLedgers = { ...p.subLedgers, [ledgerKey]: newStatus };
+        const allClosed = Object.values(updatedLedgers).every(s => s === 'Closed');
+        const allLocked = Object.values(updatedLedgers).every(s => s === 'Locked');
+        return { ...p, subLedgers: updatedLedgers, overallStatus: allLocked ? 'Locked' : allClosed ? 'Closed' : 'Open' };
       })
     );
     setBanner(`Sub-ledger ${ledgerKey.toUpperCase()} updated for period ${periodId}.`);
   };
 
   const lockOrUnlockPeriod = (periodId: string, action: 'lock' | 'unlock', reason: string) => {
+    const newStatus = action === 'lock' ? 'Locked' : 'Open';
+    const period = postingPeriods.find(p => p.id === periodId);
+    if (period) {
+      logAuditEvent({
+        userId: 'usr-cfo',
+        userName: 'Sarah Jenkins',
+        userRole: 'CFO / Group Financial Officer',
+        action: action === 'lock' ? 'LOCK' : 'UNLOCK',
+        module: '01.04 Financial & Period Controls',
+        entity: 'PostingPeriod',
+        recordId: periodId,
+        newValue: `overallStatus: ${newStatus}`,
+        result: 'SUCCESS',
+        details: `${action.toUpperCase()} period ${period.periodName}. Reason: ${reason}`
+      });
+    }
     setPostingPeriods(prev =>
-      prev.map(p => {
-        if (p.id === periodId) {
-          const newStatus = action === 'lock' ? 'Locked' : 'Open';
-          const newLedgerStatus = action === 'lock' ? 'Locked' : 'Open';
-          logAuditEvent({
-            userId: 'usr-cfo',
-            userName: 'Sarah Jenkins',
-            userRole: 'CFO / Group Financial Officer',
-            action: action === 'lock' ? 'LOCK' : 'UNLOCK',
-            module: '01.04 Financial & Period Controls',
-            entity: 'PostingPeriod',
-            recordId: periodId,
-            newValue: `overallStatus: ${newStatus}`,
-            result: 'SUCCESS',
-            details: `${action.toUpperCase()} period ${p.periodName}. Reason: ${reason}`
-          });
-          return {
-            ...p,
-            overallStatus: newStatus,
-            subLedgers: {
-              gl: newLedgerStatus,
-              ap: newLedgerStatus,
-              ar: newLedgerStatus,
-              inventory: newLedgerStatus,
-              fixedAssets: newLedgerStatus,
-              payroll: newLedgerStatus
+      prev.map(p =>
+        p.id === periodId
+          ? {
+              ...p,
+              overallStatus: newStatus,
+              subLedgers: { gl: newStatus, ap: newStatus, ar: newStatus, inventory: newStatus, fixedAssets: newStatus, payroll: newStatus }
             }
-          };
-        }
-        return p;
-      })
+          : p
+      )
     );
     setBanner(`Period ${periodId} successfully ${action === 'lock' ? 'locked' : 'unlocked'}.`);
   };
@@ -2412,22 +2386,19 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
   };
 
   const updatePostingControls = (patch: Partial<PostingControl>) => {
-    setPostingControls(prev => {
-      const updated = { ...prev, ...patch };
-      logAuditEvent({
-        userId: 'usr-cfo',
-        userName: 'Sarah Jenkins',
-        userRole: 'CFO / Group Financial Officer',
-        action: 'CONFIG_CHANGE',
-        module: '01.04 Financial & Period Controls',
-        entity: 'PostingControl',
-        recordId: prev.id,
-        newValue: JSON.stringify(patch),
-        result: 'SUCCESS',
-        details: `Updated General Ledger posting control policies.`
-      });
-      return updated;
+    logAuditEvent({
+      userId: 'usr-cfo',
+      userName: 'Sarah Jenkins',
+      userRole: 'CFO / Group Financial Officer',
+      action: 'CONFIG_CHANGE',
+      module: '01.04 Financial & Period Controls',
+      entity: 'PostingControl',
+      recordId: postingControls.id,
+      newValue: JSON.stringify(patch),
+      result: 'SUCCESS',
+      details: `Updated General Ledger posting control policies.`
     });
+    setPostingControls(prev => ({ ...prev, ...patch }));
     setBanner(`General Ledger posting controls updated.`);
   };
 
@@ -2522,30 +2493,22 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
   };
 
   const processMdmApproval = (id: string, action: 'Approved' | 'Rejected', comments?: string) => {
-    setMdmApprovals(prev =>
-      prev.map(a => {
-        if (a.id === id) {
-          logAuditEvent({
-            userId: 'usr-cfo',
-            userName: 'Sarah Jenkins',
-            userRole: 'CFO / Group Financial Officer',
-            action: action === 'Approved' ? 'APPROVE' : 'REJECT',
-            module: '01.05 Master Data Management',
-            entity: 'MasterDataApproval',
-            recordId: id,
-            newValue: `status: ${action}, comments: ${comments || 'None'}`,
-            result: 'SUCCESS',
-            details: `${action} master data golden record creation request for ${a.recordIdentifier}`
-          });
-          return {
-            ...a,
-            status: action,
-            comments: comments || a.comments
-          };
-        }
-        return a;
-      })
-    );
+    const request = mdmApprovals.find(a => a.id === id);
+    if (request) {
+      logAuditEvent({
+        userId: 'usr-cfo',
+        userName: 'Sarah Jenkins',
+        userRole: 'CFO / Group Financial Officer',
+        action: action === 'Approved' ? 'APPROVE' : 'REJECT',
+        module: '01.05 Master Data Management',
+        entity: 'MasterDataApproval',
+        recordId: id,
+        newValue: `status: ${action}, comments: ${comments || 'None'}`,
+        result: 'SUCCESS',
+        details: `${action} master data golden record creation request for ${request.recordIdentifier}`
+      });
+    }
+    setMdmApprovals(prev => prev.map(a => (a.id === id ? { ...a, status: action, comments: comments || a.comments } : a)));
     setBanner(`Master data request ${id} marked as ${action}.`);
   };
 
@@ -2597,27 +2560,23 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
   };
 
   const toggleApiClientStatus = (id: string) => {
-    setApiClients(prev =>
-      prev.map(c => {
-        if (c.id === id) {
-          const newStatus = c.status === 'Active' ? 'Suspended' : 'Active';
-          logAuditEvent({
-            userId: 'usr-admin',
-            userName: 'Administrator',
-            userRole: 'Super Admin',
-            action: 'UPDATE',
-            module: '01.08 Integration & API Management',
-            entity: 'ApiClient',
-            recordId: id,
-            newValue: `status: ${newStatus}`,
-            result: 'SUCCESS',
-            details: `Toggled API client ${c.name} status to ${newStatus}`
-          });
-          return { ...c, status: newStatus };
-        }
-        return c;
-      })
-    );
+    const client = apiClients.find(c => c.id === id);
+    if (client) {
+      const newStatus = client.status === 'Active' ? 'Suspended' : 'Active';
+      logAuditEvent({
+        userId: 'usr-admin',
+        userName: 'Administrator',
+        userRole: 'Super Admin',
+        action: 'UPDATE',
+        module: '01.08 Integration & API Management',
+        entity: 'ApiClient',
+        recordId: id,
+        newValue: `status: ${newStatus}`,
+        result: 'SUCCESS',
+        details: `Toggled API client ${client.name} status to ${newStatus}`
+      });
+    }
+    setApiClients(prev => prev.map(c => (c.id === id ? { ...c, status: c.status === 'Active' ? 'Suspended' : 'Active' } : c)));
     setBanner(`API client token status changed.`);
   };
 
@@ -2710,47 +2669,40 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode }> =
 
   // 01.10 Security Handlers
   const updatePasswordPolicy = (patch: Partial<PasswordPolicy>) => {
-    setPasswordPolicy(prev => {
-      const updated = { ...prev, ...patch };
+    logAuditEvent({
+      userId: 'usr-admin',
+      userName: 'Administrator',
+      userRole: 'Super Admin',
+      action: 'CONFIG_CHANGE',
+      module: '01.10 Security Management',
+      entity: 'PasswordPolicy',
+      recordId: 'pwd-policy-global',
+      newValue: JSON.stringify(patch),
+      result: 'SUCCESS',
+      details: `Updated enterprise password complexity and rotation policies.`
+    });
+    setPasswordPolicy(prev => ({ ...prev, ...patch }));
+    setBanner(`Password security policy updated.`);
+  };
+
+  const toggleSecurityPolicy = (id: string) => {
+    const policy = securityPolicies.find(p => p.id === id);
+    if (policy) {
+      const newStatus = policy.status === 'Enforced' ? 'Draft' : 'Enforced';
       logAuditEvent({
         userId: 'usr-admin',
         userName: 'Administrator',
         userRole: 'Super Admin',
         action: 'CONFIG_CHANGE',
         module: '01.10 Security Management',
-        entity: 'PasswordPolicy',
-        recordId: 'pwd-policy-global',
-        newValue: JSON.stringify(patch),
+        entity: 'SecurityPolicy',
+        recordId: id,
+        newValue: `status: ${newStatus}`,
         result: 'SUCCESS',
-        details: `Updated enterprise password complexity and rotation policies.`
+        details: `Toggled policy "${policy.policyName}" enforcement to ${newStatus}`
       });
-      return updated;
-    });
-    setBanner(`Password security policy updated.`);
-  };
-
-  const toggleSecurityPolicy = (id: string) => {
-    setSecurityPolicies(prev =>
-      prev.map(p => {
-        if (p.id === id) {
-          const newStatus = p.status === 'Enforced' ? 'Draft' : 'Enforced';
-          logAuditEvent({
-            userId: 'usr-admin',
-            userName: 'Administrator',
-            userRole: 'Super Admin',
-            action: 'CONFIG_CHANGE',
-            module: '01.10 Security Management',
-            entity: 'SecurityPolicy',
-            recordId: id,
-            newValue: `status: ${newStatus}`,
-            result: 'SUCCESS',
-            details: `Toggled policy "${p.policyName}" enforcement to ${newStatus}`
-          });
-          return { ...p, status: newStatus };
-        }
-        return p;
-      })
-    );
+    }
+    setSecurityPolicies(prev => prev.map(p => (p.id === id ? { ...p, status: p.status === 'Enforced' ? 'Draft' : 'Enforced' } : p)));
     setBanner(`Security policy enforcement changed.`);
   };
 

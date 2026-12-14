@@ -39,6 +39,7 @@ import { MODULE_RUNNERS } from './navigation/moduleRegistry';
 import { routeToPath, pathToRoute, routeTitle } from './navigation/routeUrl';
 import { useLocale } from './i18n/LocaleContext';
 import { ModalA11yHost } from './components/common/ModalA11yHost';
+import { HeadingOutlineHost } from './components/common/HeadingOutlineHost';
 
 export default function App() {
   // The URL is the source of truth on load; navigateTo keeps it in sync afterwards.
@@ -399,6 +400,7 @@ export default function App() {
       />
 
       <ModalA11yHost />
+      <HeadingOutlineHost />
 
       {/* Enterprise Permissions & RBAC Inspector Modal */}
       <PermissionsModal

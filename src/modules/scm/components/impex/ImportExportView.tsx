@@ -274,7 +274,7 @@ export const ImportExportView: React.FC = () => {
                   <div className="text-right font-mono">
                     <span className="text-slate-600 dark:text-slate-400 text-xs">Total Duty & VAT Payable: </span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-black text-sm">
-                      {dec.totalPayable.toLocaleString()} {dec.currency}
+                      {formatAmount(dec.totalPayable, dec.currency)} {dec.currency}
                     </span>
                   </div>
                 </div>

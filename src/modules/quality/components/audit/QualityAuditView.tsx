@@ -195,8 +195,8 @@ export const QualityAuditView: React.FC = () => {
                     </span>
                   </div>
 
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-snug">{audit.standardScope}</h4>
-                  <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Target: {audit.targetDepartmentOrVendor}</div>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-snug">{audit.standardScope ?? audit.title ?? audit.standardReference ?? audit.auditNumber}</h4>
+                  <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Target: {audit.targetDepartmentOrVendor ?? audit.auditedDepartmentOrSupplier ?? '—'}</div>
 
                   <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 mt-3 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
                     <span className="text-amber-700 dark:text-amber-400 font-medium">

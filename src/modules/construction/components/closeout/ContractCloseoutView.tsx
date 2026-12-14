@@ -19,6 +19,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 
+import { formatMoney } from '@/src/utils/money';
 export const ContractCloseoutView: React.FC = () => {
   const {
     selectedContractId,
@@ -55,7 +56,7 @@ export const ContractCloseoutView: React.FC = () => {
         <div className="bg-slate-100/80 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 p-4 rounded-xl text-right">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Final Account Agreed Sum</span>
           <p className="text-2xl font-bold text-teal-600 dark:text-teal-400 font-mono mt-0.5">
-            {currency} {(finalAgreedSum / 1000000).toFixed(2)}M
+            {formatMoney((finalAgreedSum / 1000000), currency)}M
           </p>
           <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">100% Reconciled</p>
         </div>
@@ -127,11 +128,11 @@ export const ContractCloseoutView: React.FC = () => {
           <div className="space-y-3 text-xs">
             <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
               <span className="font-semibold text-slate-700 dark:text-slate-300">1. Original Contract Sum</span>
-              <span className="font-mono font-bold text-slate-900 dark:text-white">{currency} {origVal.toLocaleString()}</span>
+              <span className="font-mono font-bold text-slate-900 dark:text-white">{formatMoney(origVal, currency)}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
               <span className="font-semibold text-slate-700 dark:text-slate-300">2. Net Value of Approved Variation Orders (VO 01 to 03)</span>
-              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">+{currency} {vosVal.toLocaleString()}</span>
+              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">+{formatMoney(vosVal, currency)}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
               <span className="font-semibold text-slate-700 dark:text-slate-300">3. Prime Cost & Provisional Sums Adjustments</span>
@@ -148,7 +149,7 @@ export const ContractCloseoutView: React.FC = () => {
 
             <div className="flex justify-between py-3 bg-teal-50/50 dark:bg-teal-950/40 px-4 rounded-xl font-bold text-sm text-slate-900 dark:text-white mt-4">
               <span>FINAL AGREED CONTRACT SETTLEMENT VALUE</span>
-              <span className="font-mono text-teal-600 dark:text-teal-400">{currency} {finalAgreedSum.toLocaleString()}</span>
+              <span className="font-mono text-teal-600 dark:text-teal-400">{formatMoney(finalAgreedSum, currency)}</span>
             </div>
           </div>
         </div>
@@ -191,7 +192,7 @@ export const ContractCloseoutView: React.FC = () => {
             </div>
             <h4 className="text-base font-bold text-slate-900 dark:text-white">Taking-Over Retention Release</h4>
             <p className="text-xl font-mono font-bold text-slate-900 dark:text-white">
-              {currency} {stage1Release.toLocaleString()}
+              {formatMoney(stage1Release, currency)}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Released upon issuance of Taking-Over Certificate and clearance of minor snags.
@@ -205,7 +206,7 @@ export const ContractCloseoutView: React.FC = () => {
             </div>
             <h4 className="text-base font-bold text-slate-900 dark:text-white">Final Retention Release</h4>
             <p className="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400">
-              {currency} {stage2Release.toLocaleString()}
+              {formatMoney(stage2Release, currency)}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Released upon issuance of the Final Performance Certificate after 24 months.

@@ -1355,20 +1355,20 @@ export const AssetProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Complete Work Order
   const completeWorkOrder = (woId: string, actionTaken: string, actualCost: number) => {
-    setWorkOrders(prev => prev.map(w => {
-      if (w.id === woId) {
-        // Return asset to in service
-        updateAsset(w.assetId, { status: 'IN_SERVICE' });
-        return {
-          ...w,
-          status: 'COMPLETED',
-          actionTaken,
-          completedDate: new Date().toISOString().split('T')[0],
-          totalCost: actualCost || w.totalCost
-        };
-      }
-      return w;
-    }));
+    // Return the asset to service outside the state updater (React runs updaters twice in StrictMode).
+    const workOrder = workOrders.find(w => w.id === woId);
+    if (workOrder) updateAsset(workOrder.assetId, { status: 'IN_SERVICE' });
+    setWorkOrders(prev => prev.map(w =>
+      w.id === woId
+        ? {
+            ...w,
+            status: 'COMPLETED',
+            actionTaken,
+            completedDate: new Date().toISOString().split('T')[0],
+            totalCost: actualCost || w.totalCost
+          }
+        : w
+    ));
   };
 
   // Dispose Asset

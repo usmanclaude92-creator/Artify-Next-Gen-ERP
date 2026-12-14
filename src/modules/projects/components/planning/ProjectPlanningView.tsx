@@ -23,6 +23,7 @@ import {
   BarChart3
 } from 'lucide-react';
 
+import { formatMoney } from '@/src/utils/money';
 export const ProjectPlanningView: React.FC = () => {
   const {
     selectedProject,
@@ -365,7 +366,7 @@ export const ProjectPlanningView: React.FC = () => {
               <p className="text-xs text-slate-600 dark:text-slate-400">Baseline vs. committed vs. actual expenditures per cost code line</p>
             </div>
             <div className="text-xs text-slate-700 dark:text-slate-300 font-mono">
-              Total Budget: <strong className="text-emerald-600 dark:text-emerald-400">{selectedProject.currency} {selectedProject.totalBudget.toLocaleString()}</strong>
+              Total Budget: <strong className="text-emerald-600 dark:text-emerald-400">{formatMoney(selectedProject.totalBudget, selectedProject.currency)}</strong>
             </div>
           </div>
 
@@ -404,19 +405,19 @@ export const ProjectPlanningView: React.FC = () => {
                         {bgt.phaseName}
                       </td>
                       <td className="py-3 px-4 text-right text-slate-800 dark:text-slate-200">
-                        {selectedProject.currency} {bgt.baselineBudget.toLocaleString()}
+                        {formatMoney(bgt.baselineBudget, selectedProject.currency)}
                       </td>
                       <td className="py-3 px-4 text-right text-blue-600 dark:text-blue-400">
-                        {selectedProject.currency} {bgt.committedCost.toLocaleString()}
+                        {formatMoney(bgt.committedCost, selectedProject.currency)}
                       </td>
                       <td className="py-3 px-4 text-right text-amber-700 dark:text-amber-400 font-bold">
-                        {selectedProject.currency} {bgt.actualCost.toLocaleString()}
+                        {formatMoney(bgt.actualCost, selectedProject.currency)}
                       </td>
                       <td className={`py-3 px-4 text-right font-bold ${isOver ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                        {selectedProject.currency} {bgt.varianceAmount.toLocaleString()} ({bgt.variancePercent}%)
+                        {formatMoney(bgt.varianceAmount, selectedProject.currency)} ({bgt.variancePercent}%)
                       </td>
                       <td className="py-3 px-4 text-right text-purple-700 dark:text-purple-300 font-bold">
-                        {selectedProject.currency} {bgt.forecastAtCompletion.toLocaleString()}
+                        {formatMoney(bgt.forecastAtCompletion, selectedProject.currency)}
                       </td>
                     </tr>
                   );
@@ -467,28 +468,28 @@ export const ProjectPlanningView: React.FC = () => {
                       {m.month}
                     </td>
                     <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">
-                      {selectedProject.currency} {m.plannedMat.toLocaleString()}
+                      {formatMoney(m.plannedMat, selectedProject.currency)}
                     </td>
                     <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">
-                      {selectedProject.currency} {m.plannedLab.toLocaleString()}
+                      {formatMoney(m.plannedLab, selectedProject.currency)}
                     </td>
                     <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">
-                      {selectedProject.currency} {m.plannedCapex.toLocaleString()}
+                      {formatMoney(m.plannedCapex, selectedProject.currency)}
                     </td>
                     <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">
-                      {selectedProject.currency} {m.plannedSub.toLocaleString()}
+                      {formatMoney(m.plannedSub, selectedProject.currency)}
                     </td>
                     <td className="py-3 px-4 text-right text-rose-600 dark:text-rose-400 font-bold">
-                      {selectedProject.currency} {m.totalOut.toLocaleString()}
+                      {formatMoney(m.totalOut, selectedProject.currency)}
                     </td>
                     <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">
-                      {selectedProject.currency} {m.inflow.toLocaleString()}
+                      {formatMoney(m.inflow, selectedProject.currency)}
                     </td>
                     <td className="py-3 px-4 text-right text-slate-900 dark:text-white font-bold">
-                      +{selectedProject.currency} {m.net.toLocaleString()}
+                      +{formatMoney(m.net, selectedProject.currency)}
                     </td>
                     <td className="py-3 px-4 text-right text-purple-600 dark:text-purple-400 font-extrabold text-sm">
-                      {selectedProject.currency} {m.cum.toLocaleString()}
+                      {formatMoney(m.cum, selectedProject.currency)}
                     </td>
                   </tr>
                 ))}

@@ -59,6 +59,7 @@ import { confirmAction } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
 
+import { formatMoney } from '@/src/utils/money';
 interface ProjectMasterViewProps {
   onNavigateToPlanning?: (projectId: string) => void;
   onNavigateToCosting?: (projectId: string) => void;
@@ -1131,10 +1132,10 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                         {/* Contract Value */}
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-xs">
-                            {project.currency} {project.contractValue?.toLocaleString()}
+                            {formatMoney(project.contractValue, project.currency)}
                           </div>
                           <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                            Budget: {project.currency} {project.totalBudget?.toLocaleString()}
+                            Budget: {formatMoney(project.totalBudget, project.currency)}
                           </div>
                         </td>
 
@@ -1329,7 +1330,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                     <div className="bg-slate-50/40 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800/60 p-2.5 rounded-xl">
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Contract Value</span>
                       <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">
-                        {project.currency} {(project.contractValue / 1000).toLocaleString()}k
+                        {formatMoney((project.contractValue / 1000), project.currency)}k
                       </span>
                     </div>
                     <div className="bg-slate-50/40 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800/60 p-2.5 rounded-xl">
@@ -2066,13 +2067,13 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                       <div>
                         <span className="text-slate-500 dark:text-slate-400 text-[11px] block">Contract Revenue:</span>
                         <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                          {formData.currency} {formData.contractValue?.toLocaleString()}
+                          {formatMoney(formData.contractValue, formData.currency)}
                         </span>
                       </div>
                       <div>
                         <span className="text-slate-500 dark:text-slate-400 text-[11px] block">Baseline Budget:</span>
                         <span className="font-mono text-blue-700 dark:text-blue-300 font-bold">
-                          {formData.currency} {formData.totalBudget?.toLocaleString()}
+                          {formatMoney(formData.totalBudget, formData.currency)}
                         </span>
                       </div>
                       <div>
@@ -2187,13 +2188,13 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                   <div>
                     <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Awarded Contract Value:</span>
                     <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      {drawerProject.currency} {drawerProject.contractValue?.toLocaleString()}
+                      {formatMoney(drawerProject.contractValue, drawerProject.currency)}
                     </span>
                   </div>
                   <div>
                     <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Baseline Cost Budget:</span>
                     <span className="font-mono font-bold text-blue-700 dark:text-blue-300">
-                      {drawerProject.currency} {drawerProject.totalBudget?.toLocaleString()}
+                      {formatMoney(drawerProject.totalBudget, drawerProject.currency)}
                     </span>
                   </div>
                   <div>
@@ -2262,7 +2263,7 @@ export const ProjectMasterView: React.FC<ProjectMasterViewProps> = ({
                           />
                         </div>
                         <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
-                          <span>Budget: {drawerProject.currency} {phase.budgetAllocated.toLocaleString()}</span>
+                          <span>Budget: {formatMoney(phase.budgetAllocated, drawerProject.currency)}</span>
                           <span>Weight: {phase.weightagePercent}%</span>
                         </div>
                       </div>

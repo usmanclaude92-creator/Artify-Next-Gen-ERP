@@ -37,6 +37,7 @@ import {
 import { notify } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+import { formatAmount } from '@/src/utils/money';
 interface EmployeeManagementViewProps {
   initialTab?: 'master' | 'docs' | 'orgchart' | 'contracts';
   onNavigate: (route: ERPRouteState) => void;
@@ -283,7 +284,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                   <div className="text-slate-600 dark:text-slate-400">
                     <span>Leave: <strong className="text-slate-800 dark:text-slate-200">{emp.leaveBalanceDays}d</strong></span>
                     <span className="mx-1.5">•</span>
-                    <span>Comp: <strong className="text-rose-600 dark:text-rose-400">{(emp.totalCompensation).toLocaleString()} {emp.currency}</strong></span>
+                    <span>Comp: <strong className="text-rose-600 dark:text-rose-400">{formatAmount((emp.totalCompensation), emp.currency)} {emp.currency}</strong></span>
                   </div>
 
                   <button
@@ -532,7 +533,7 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                   </div>
                   <div>
                     <span className="text-slate-600 dark:text-slate-400 text-[11px] block">Basic Salary:</span>
-                    <span className="font-semibold text-rose-600 dark:text-rose-400">{ctr.basicSalary.toLocaleString()} {ctr.currency}</span>
+                    <span className="font-semibold text-rose-600 dark:text-rose-400">{formatAmount(ctr.basicSalary, ctr.currency)} {ctr.currency}</span>
                   </div>
                   <div>
                     <span className="text-slate-600 dark:text-slate-400 text-[11px] block">Start Date:</span>
@@ -650,11 +651,11 @@ export const EmployeeManagementView: React.FC<EmployeeManagementViewProps> = ({
                 <div className="grid grid-cols-2 gap-2 text-slate-700 dark:text-slate-300">
                   <div>
                     <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Basic Salary:</span>
-                    <span className="font-semibold text-slate-900 dark:text-white">{selectedEmployee.basicSalary.toLocaleString()} {selectedEmployee.currency}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{formatAmount(selectedEmployee.basicSalary, selectedEmployee.currency)} {selectedEmployee.currency}</span>
                   </div>
                   <div>
                     <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Total Package:</span>
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">{selectedEmployee.totalCompensation.toLocaleString()} {selectedEmployee.currency}</span>
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">{formatAmount(selectedEmployee.totalCompensation, selectedEmployee.currency)} {selectedEmployee.currency}</span>
                   </div>
                   <div className="col-span-2">
                     <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Bank / IBAN:</span>

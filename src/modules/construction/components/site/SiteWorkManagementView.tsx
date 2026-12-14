@@ -25,6 +25,7 @@ import {
   FileText
 } from 'lucide-react';
 
+import { formatMoney } from '@/src/utils/money';
 export const SiteWorkManagementView: React.FC = () => {
   const {
     sites,
@@ -407,7 +408,7 @@ export const SiteWorkManagementView: React.FC = () => {
                   <td className="py-3.5 px-4 font-mono text-slate-500 dark:text-slate-400">{ms.actualDate || '—'}</td>
                   <td className="py-3.5 px-4 text-center font-bold">{ms.weightagePct}%</td>
                   <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">
-                    {currency} {ms.associatedPaymentRelease.toLocaleString()}
+                    {formatMoney(ms.associatedPaymentRelease, currency)}
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     {ms.isCriticalPath ? (

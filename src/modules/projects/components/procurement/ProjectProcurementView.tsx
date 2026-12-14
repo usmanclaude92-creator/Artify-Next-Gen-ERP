@@ -22,6 +22,7 @@ import {
   DollarSign
 } from 'lucide-react';
 
+import { formatMoney } from '@/src/utils/money';
 export const ProjectProcurementView: React.FC = () => {
   const {
     selectedProject,
@@ -244,8 +245,8 @@ export const ProjectProcurementView: React.FC = () => {
                         <td className="py-2.5 px-3 font-sans text-slate-900 dark:text-white">{item.itemDescription}</td>
                         <td className="py-2.5 px-3 font-sans text-slate-700 dark:text-slate-300">{item.costCodeNumber}</td>
                         <td className="py-2.5 px-3 text-right text-slate-900 dark:text-white font-bold">{item.requiredQuantity} {item.uom}</td>
-                        <td className="py-2.5 px-3 text-right text-slate-700 dark:text-slate-300">{pr.currency} {item.estimatedUnitPrice.toLocaleString()}</td>
-                        <td className="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-extrabold">{pr.currency} {item.estimatedTotal.toLocaleString()}</td>
+                        <td className="py-2.5 px-3 text-right text-slate-700 dark:text-slate-300">{formatMoney(item.estimatedUnitPrice, pr.currency)}</td>
+                        <td className="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-extrabold">{formatMoney(item.estimatedTotal, pr.currency)}</td>
                         <td className="py-2.5 px-3 font-sans">
                           <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold">
                             PASSED BOQ
@@ -304,10 +305,10 @@ export const ProjectProcurementView: React.FC = () => {
                       {po.expectedDeliveryDate}
                     </td>
                     <td className="py-3.5 px-4 text-right text-slate-700 dark:text-slate-300">
-                      {po.currency} {po.subtotalAmount.toLocaleString()}
+                      {formatMoney(po.subtotalAmount, po.currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400 font-extrabold">
-                      {po.currency} {po.totalPoAmount.toLocaleString()}
+                      {formatMoney(po.totalPoAmount, po.currency)}
                     </td>
                     <td className="py-3.5 px-4 font-sans text-slate-600 dark:text-slate-400">
                       {po.deliverySiteLocation}
@@ -368,10 +369,10 @@ export const ProjectProcurementView: React.FC = () => {
                       {inv.currentStockOnSite} {inv.uom}
                     </td>
                     <td className="py-3.5 px-4 text-right text-slate-700 dark:text-slate-300">
-                      {inv.currency} {inv.unitValue.toLocaleString()}
+                      {formatMoney(inv.unitValue, inv.currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">
-                      {inv.currency} {inv.totalInventoryValuation.toLocaleString()}
+                      {formatMoney(inv.totalInventoryValuation, inv.currency)}
                     </td>
                     <td className="py-3.5 px-4 font-sans text-slate-700 dark:text-slate-300">
                       {inv.siteStorageLocation}
@@ -419,31 +420,31 @@ export const ProjectProcurementView: React.FC = () => {
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Contract Value</span>
                   <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                    {sub.currency} {sub.contractTotalValue.toLocaleString()}
+                    {formatMoney(sub.contractTotalValue, sub.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Certified Work</span>
                   <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    {sub.currency} {sub.totalCertifiedWorkDone.toLocaleString()}
+                    {formatMoney(sub.totalCertifiedWorkDone, sub.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Retention Deducted (10%)</span>
                   <p className="text-sm font-bold text-amber-700 dark:text-amber-400 mt-0.5">
-                    {sub.currency} {sub.totalRetentionDeducted.toLocaleString()}
+                    {formatMoney(sub.totalRetentionDeducted, sub.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Net Billed to Date</span>
                   <p className="text-sm font-bold text-blue-600 dark:text-blue-400 mt-0.5">
-                    {sub.currency} {sub.netBilledToDate.toLocaleString()}
+                    {formatMoney(sub.netBilledToDate, sub.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Paid Disbursements</span>
                   <p className="text-sm font-bold text-purple-600 dark:text-purple-400 mt-0.5">
-                    {sub.currency} {sub.totalPaidToDate.toLocaleString()}
+                    {formatMoney(sub.totalPaidToDate, sub.currency)}
                   </p>
                 </div>
               </div>

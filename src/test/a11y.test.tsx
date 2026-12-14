@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { FormModal } from '@/src/components/common/FormModal';
 import { FeedbackHost, confirmAction } from '@/src/components/common/Feedback';
 import { ModalA11yHost } from '@/src/components/common/ModalA11yHost';
+import { HeadingOutlineHost, normalizeHeadingLevels } from '@/src/components/common/HeadingOutlineHost';
 import App from '@/src/App';
 import { ThemeProvider } from '@/src/context/ThemeContext';
 
@@ -136,5 +137,40 @@ describe('legacy pop-up overlays (ModalA11yHost)', () => {
     fireEvent.keyDown(document, { key: 'Tab' });
     expect(dialog.contains(document.activeElement)).toBe(true);
     expect(document.activeElement).toBe(screen.getByLabelText('Close'));
+  });
+});
+
+describe('heading outline (HeadingOutlineHost)', () => {
+  it('caps each level one deeper than the heading before it', () => {
+    expect(normalizeHeadingLevels([1, 3, 4, 2, 4])).toEqual([1, 2, 3, 2, 3]);
+    expect(normalizeHeadingLevels([2, 4])).toEqual([2, 3]);
+    expect(normalizeHeadingLevels([])).toEqual([]);
+  });
+
+  it('sets aria-level on skipped headings, leaves good ones alone, and undoes it when the page changes', async () => {
+    const { rerender, container } = render(
+      <>
+        <h1>Page</h1>
+        <h3>Section</h3>
+        <h5>Detail</h5>
+        <h2>Other</h2>
+        <HeadingOutlineHost />
+      </>
+    );
+    await waitFor(() => expect(container.querySelector('h3')!.getAttribute('aria-level')).toBe('2'));
+    expect(container.querySelector('h5')!.getAttribute('aria-level')).toBe('3');
+    expect(container.querySelector('h1')!.hasAttribute('aria-level')).toBe(false);
+    expect(container.querySelector('h2')!.hasAttribute('aria-level')).toBe(false);
+
+    rerender(
+      <>
+        <h1>Page</h1>
+        <h2>Section</h2>
+        <h5>Detail</h5>
+        <HeadingOutlineHost />
+      </>
+    );
+    await waitFor(() => expect(container.querySelector('h5')!.getAttribute('aria-level')).toBe('3'));
+    expect(container.querySelector('h2')!.hasAttribute('aria-level')).toBe(false);
   });
 });

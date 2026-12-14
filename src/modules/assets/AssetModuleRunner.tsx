@@ -31,6 +31,7 @@ import {
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
 import type { ERPFunctionalArea, ERPModule, ERPProcess, ERPRouteState, ERPTransaction, ERPUserRole } from '@/src/types/erp';
 
+import { formatMoney } from '@/src/utils/money';
 const AssetDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSection = '13.01' }) => {
   const { assets, cwipProjects, workOrders, currency } = useAssetStore();
   const [selectedSection, setSelectedSection] = useState<string>(activeSection);
@@ -133,7 +134,7 @@ const AssetDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSec
             <DollarSign className="w-4 h-4 text-amber-700 dark:text-amber-400" />
           </div>
           <div className="text-2xl font-black font-mono text-slate-900 dark:text-white">
-            {currency} {totalCostBasis.toLocaleString()}
+            {formatMoney(totalCostBasis, currency)}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400">
             Across <span className="text-slate-700 dark:text-slate-300 font-bold">{assets.length}</span> registered fixed assets
@@ -147,7 +148,7 @@ const AssetDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSec
             <TrendingUp className="w-4 h-4 text-rose-600 dark:text-rose-400" />
           </div>
           <div className="text-2xl font-black font-mono text-rose-600 dark:text-rose-400">
-            ({currency} {totalAccumDepreciation.toLocaleString()})
+            ({formatMoney(totalAccumDepreciation, currency)})
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400">
             Depreciation Ratio: <span className="text-rose-600 dark:text-rose-400 font-bold">{Math.round((totalAccumDepreciation / totalCostBasis) * 100)}%</span>
@@ -161,7 +162,7 @@ const AssetDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSec
             <PieChart className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
-            {currency} {totalNetBookValue.toLocaleString()}
+            {formatMoney(totalNetBookValue, currency)}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400">
             Balance Sheet Carrying Value (IAS 16)
@@ -175,7 +176,7 @@ const AssetDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSec
             <HardHat className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
           </div>
           <div className="text-2xl font-black font-mono text-cyan-600 dark:text-cyan-400">
-            {currency} {totalCwipValue.toLocaleString()}
+            {formatMoney(totalCwipValue, currency)}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400">
             <span className="text-cyan-700 dark:text-cyan-300 font-bold">{cwipProjects.filter(p => p.status !== 'CAPITALIZED').length}</span> construction projects in progress

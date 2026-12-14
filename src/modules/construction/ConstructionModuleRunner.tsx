@@ -34,6 +34,7 @@ import {
 import { BrandWatermark } from '@/src/components/common/BrandWatermark';
 import type { ERPFunctionalArea, ERPModule, ERPProcess, ERPRouteState, ERPTransaction, ERPUserRole } from '@/src/types/erp';
 
+import { formatMoney } from '@/src/utils/money';
 const ConstructionDashboardContent: React.FC<{ activeSection?: string }> = ({ activeSection = '15.01' }) => {
   const {
     contracts,
@@ -181,13 +182,13 @@ const ConstructionDashboardContent: React.FC<{ activeSection?: string }> = ({ ac
           <div className="space-y-0.5">
             <span className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider">Retention Withheld in Escrow</span>
             <div className="text-xl font-black font-mono text-amber-700 dark:text-amber-400">
-              {currency} {((kpis?.cumulativeRetentionHeldInPortfolio || 0) / 1000000).toFixed(2)}M
+              {formatMoney(((kpis?.cumulativeRetentionHeldInPortfolio || 0) / 1000000), currency)}M
             </div>
           </div>
           <div className="space-y-0.5">
             <span className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider">Active Performance Bonds</span>
             <div className="text-xl font-black font-mono text-indigo-600 dark:text-indigo-400">
-              {currency} {((kpis?.activeBondsExposureValue || 0) / 1000000).toFixed(2)}M
+              {formatMoney(((kpis?.activeBondsExposureValue || 0) / 1000000), currency)}M
             </div>
           </div>
         </div>

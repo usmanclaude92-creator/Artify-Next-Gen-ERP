@@ -23,6 +23,7 @@ import {
   Maximize2
 } from 'lucide-react';
 
+import { formatMoney } from '@/src/utils/money';
 export const BOQManagementView: React.FC = () => {
   const {
     boqItems,
@@ -171,7 +172,7 @@ export const BOQManagementView: React.FC = () => {
           <div>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Tender BOQ Value</span>
             <p className="text-xl font-bold text-slate-900 dark:text-white font-mono mt-0.5">
-              {currency} {totalTenderValue.toLocaleString()}
+              {formatMoney(totalTenderValue, currency)}
             </p>
           </div>
         </div>
@@ -183,7 +184,7 @@ export const BOQManagementView: React.FC = () => {
           <div>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Revised BOQ Value (with IFC Revs)</span>
             <p className="text-xl font-bold text-slate-900 dark:text-white font-mono mt-0.5">
-              {currency} {totalRevisedValue.toLocaleString()}
+              {formatMoney(totalRevisedValue, currency)}
             </p>
           </div>
         </div>
@@ -195,7 +196,7 @@ export const BOQManagementView: React.FC = () => {
           <div>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Executed Value to Date</span>
             <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
-              {currency} {totalExecutedValue.toLocaleString()}
+              {formatMoney(totalExecutedValue, currency)}
             </p>
           </div>
         </div>
@@ -316,7 +317,7 @@ export const BOQManagementView: React.FC = () => {
                     {item.unitRate.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </td>
                   <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">
-                    {currency} {item.totalRevisedAmount.toLocaleString()}
+                    {formatMoney(item.totalRevisedAmount, currency)}
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <button
@@ -348,7 +349,7 @@ export const BOQManagementView: React.FC = () => {
             </div>
             {selectedBoqItemForRate && (
               <span className="text-base font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-3 py-1 rounded-xl">
-                {currency} {selectedBoqItemForRate.unitRate.toFixed(2)} / {selectedBoqItemForRate.unitOfMeasure}
+                {formatMoney(selectedBoqItemForRate.unitRate, currency)} / {selectedBoqItemForRate.unitOfMeasure}
               </span>
             )}
           </div>
@@ -359,35 +360,35 @@ export const BOQManagementView: React.FC = () => {
                 <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Material Cost</span>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">
-                    {currency} {selectedBoqItemForRate.rateBreakdown.materialRate.toFixed(2)}
+                    {formatMoney(selectedBoqItemForRate.rateBreakdown.materialRate, currency)}
                   </p>
                   <p className="text-[11px] text-slate-600 dark:text-slate-400">Direct raw materials</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Direct Labor Cost</span>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">
-                    {currency} {selectedBoqItemForRate.rateBreakdown.laborRate.toFixed(2)}
+                    {formatMoney(selectedBoqItemForRate.rateBreakdown.laborRate, currency)}
                   </p>
                   <p className="text-[11px] text-slate-600 dark:text-slate-400">Gang rate & productivity</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Plant & Equipment</span>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">
-                    {currency} {selectedBoqItemForRate.rateBreakdown.equipmentRate.toFixed(2)}
+                    {formatMoney(selectedBoqItemForRate.rateBreakdown.equipmentRate, currency)}
                   </p>
                   <p className="text-[11px] text-slate-600 dark:text-slate-400">Fuel & mobilization</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Trade Subcontractor</span>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">
-                    {currency} {selectedBoqItemForRate.rateBreakdown.subcontractorRate.toFixed(2)}
+                    {formatMoney(selectedBoqItemForRate.rateBreakdown.subcontractorRate, currency)}
                   </p>
                   <p className="text-[11px] text-slate-600 dark:text-slate-400">Specialist package</p>
                 </div>
                 <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Overhead & Profit</span>
                   <p className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                    {currency} {selectedBoqItemForRate.rateBreakdown.overheadProfitRate.toFixed(2)}
+                    {formatMoney(selectedBoqItemForRate.rateBreakdown.overheadProfitRate, currency)}
                   </p>
                   <p className="text-[11px] text-slate-600 dark:text-slate-400">Site prelims + 12% margin</p>
                 </div>
@@ -424,7 +425,7 @@ export const BOQManagementView: React.FC = () => {
                 <div className="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
                   <span className="text-slate-500 dark:text-slate-400">Net Value Change:</span>
                   <span className={`font-mono font-bold ${rev.netFinancialImpact >= 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                    {rev.netFinancialImpact >= 0 ? '+' : ''}{currency} {rev.netFinancialImpact.toLocaleString()}
+                    {rev.netFinancialImpact >= 0 ? '+' : ''}{formatMoney(rev.netFinancialImpact, currency)}
                   </span>
                 </div>
               </div>

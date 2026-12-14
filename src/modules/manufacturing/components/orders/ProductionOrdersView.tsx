@@ -373,7 +373,7 @@ export const ProductionOrdersView: React.FC<ProductionOrdersViewProps> = ({
                               op.status === 'COMPLETED'
                                 ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
                                 : op.status === 'RUNNING'
-                                ? 'bg-orange-500/20 text-orange-800 dark:text-orange-300 animate-pulse'
+                                ? 'bg-orange-500/20 text-orange-800 dark:text-orange-300'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                             }`}
                           >

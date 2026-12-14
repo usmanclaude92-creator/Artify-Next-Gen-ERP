@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+import { formatMoney } from '@/src/utils/money';
 export const ProjectCostingView: React.FC = () => {
   const {
     selectedProject,
@@ -203,7 +204,7 @@ export const ProjectCostingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Direct Materials Incurred</span>
           <p className="text-lg font-bold text-slate-900 dark:text-white font-mono mt-1">
-            {selectedProject.currency} {totalMatCost.toLocaleString()}
+            {formatMoney(totalMatCost, selectedProject.currency)}
           </p>
           <span className="text-[11px] text-purple-600 dark:text-purple-400">{currentProjectMaterials.length} Issues Posted</span>
         </div>
@@ -211,7 +212,7 @@ export const ProjectCostingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Direct Site Labor Cost</span>
           <p className="text-lg font-bold text-slate-900 dark:text-white font-mono mt-1">
-            {selectedProject.currency} {totalLabCost.toLocaleString()}
+            {formatMoney(totalLabCost, selectedProject.currency)}
           </p>
           <span className="text-[11px] text-blue-600 dark:text-blue-400">{currentProjectLabor.length} Timesheet Batches</span>
         </div>
@@ -219,7 +220,7 @@ export const ProjectCostingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Plant & Heavy Equipment</span>
           <p className="text-lg font-bold text-slate-900 dark:text-white font-mono mt-1">
-            {selectedProject.currency} {totalEqpCost.toLocaleString()}
+            {formatMoney(totalEqpCost, selectedProject.currency)}
           </p>
           <span className="text-[11px] text-amber-700 dark:text-amber-400">{currentProjectEquipment.length} Plant Logs Charged</span>
         </div>
@@ -227,7 +228,7 @@ export const ProjectCostingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Total Direct Job Cost</span>
           <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1">
-            {selectedProject.currency} {(totalMatCost + totalLabCost + totalEqpCost).toLocaleString()}
+            {formatMoney((totalMatCost + totalLabCost + totalEqpCost), selectedProject.currency)}
           </p>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Excludes Subcontract Retention</span>
         </div>
@@ -325,10 +326,10 @@ export const ProjectCostingView: React.FC = () => {
                       {m.quantityIssued} {m.uom}
                     </td>
                     <td className="py-3.5 px-4 text-right text-slate-700 dark:text-slate-300">
-                      {m.currency} {m.unitCost.toLocaleString()}
+                      {formatMoney(m.unitCost, m.currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400 font-extrabold">
-                      {m.currency} {m.totalCost.toLocaleString()}
+                      {formatMoney(m.totalCost, m.currency)}
                     </td>
                     <td className="py-3.5 px-4 font-sans text-slate-700 dark:text-slate-300">
                       {m.receivedBySiteStaff}
@@ -393,7 +394,7 @@ export const ProjectCostingView: React.FC = () => {
                       {l.overtimeHoursWorked}h @ {l.overtimeHourlyRate}
                     </td>
                     <td className="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400 font-extrabold">
-                      {l.currency} {l.totalLaborCost.toLocaleString()}
+                      {formatMoney(l.totalLaborCost, l.currency)}
                     </td>
                     <td className="py-3.5 px-4 font-sans text-slate-700 dark:text-slate-300">
                       {l.approvedBySiteForeman}
@@ -458,7 +459,7 @@ export const ProjectCostingView: React.FC = () => {
                       {eq.currency} {eq.fuelAndMaintenanceCharge}
                     </td>
                     <td className="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400 font-extrabold">
-                      {eq.currency} {eq.totalCost.toLocaleString()}
+                      {formatMoney(eq.totalCost, eq.currency)}
                     </td>
                     <td className="py-3.5 px-4 font-sans text-slate-700 dark:text-slate-300">
                       {eq.operatorName}

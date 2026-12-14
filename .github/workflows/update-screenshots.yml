@@ -1,0 +1,50 @@
+name: Update screenshots
+
+# Run from the Actions tab after an intentional visual change. It regenerates the Playwright
+# baselines on the same runner type CI uses (fonts differ on other machines) and commits them.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: Regenerate baselines
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      # The spec skips itself when the snapshots folder doesn't exist yet, so create it first.
+      - name: Regenerate baselines
+        run: |
+          mkdir -p e2e/screenshots.spec.ts-snapshots
+          CI=true npx playwright test e2e/screenshots.spec.ts --update-snapshots
+
+      - name: Commit baselines
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add e2e/screenshots.spec.ts-snapshots
+          if git diff --cached --quiet; then
+            echo "Baselines unchanged."
+          else
+            git commit -m "chore: update screenshot baselines"
+            git push
+          fi

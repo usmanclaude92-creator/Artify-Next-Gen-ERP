@@ -344,8 +344,8 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
                 ))}
                 <tr className="bg-slate-100 dark:bg-slate-800 font-bold border-t-2 border-slate-300 dark:border-slate-600 text-sm">
                   <td colSpan={3} className="py-3 px-4 font-sans uppercase">Total Trial Balance Proof:</td>
-                  <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400">{currency} {formatAmount(totalDebit)}</td>
-                  <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400">{currency} {formatAmount(totalCredit)}</td>
+                  <td className="py-3 px-4 text-right text-emerald-700 dark:text-emerald-400">{currency} {formatAmount(totalDebit)}</td>
+                  <td className="py-3 px-4 text-right text-emerald-700 dark:text-emerald-400">{currency} {formatAmount(totalCredit)}</td>
                   <td className="py-3 px-4 text-right text-rose-600 dark:text-rose-400">✓ Balanced</td>
                 </tr>
               </tbody>

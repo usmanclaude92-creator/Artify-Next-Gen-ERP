@@ -23,6 +23,7 @@ import {
   Calendar
 } from 'lucide-react';
 
+import { formatMoney } from '@/src/utils/money';
 export const ProgressBillingView: React.FC = () => {
   const {
     ipcs,
@@ -197,7 +198,7 @@ export const ProgressBillingView: React.FC = () => {
                   <div className="flex justify-between font-bold pt-1 border-t border-slate-100 dark:border-slate-800">
                     <span>Net Payable (with VAT):</span>
                     <span className="font-mono text-slate-900 dark:text-white">
-                      {currency} {ipc.totalNetPayableWithVat.toLocaleString()}
+                      {formatMoney(ipc.totalNetPayableWithVat, currency)}
                     </span>
                   </div>
                 </div>
@@ -247,19 +248,19 @@ export const ProgressBillingView: React.FC = () => {
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
                     <span className="font-medium text-slate-600 dark:text-slate-400">1. Gross Work Executed This Period (Joint Measurement)</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">{currency} {selectedIpc.grossWorkExecutedThisPeriod.toLocaleString()}</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white">{formatMoney(selectedIpc.grossWorkExecutedThisPeriod, currency)}</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
                     <span className="font-medium text-slate-600 dark:text-slate-400">2. Materials on Site (MOS) Advancement (80% Invoice Value)</span>
-                    <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">{currency} {selectedIpc.materialsOnSiteAdvancement.toLocaleString()}</span>
+                    <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">{formatMoney(selectedIpc.materialsOnSiteAdvancement, currency)}</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
                     <span className="font-medium text-slate-600 dark:text-slate-400">3. Approved Variation Orders Certified This Period</span>
-                    <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">{currency} {selectedIpc.approvedVariationsThisPeriod.toLocaleString()}</span>
+                    <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">{formatMoney(selectedIpc.approvedVariationsThisPeriod, currency)}</span>
                   </div>
                   <div className="flex justify-between py-2 bg-slate-50 dark:bg-slate-800/50 px-3 rounded-xl font-bold">
                     <span className="text-slate-900 dark:text-white">A. Cumulative Gross Work Certified to Date</span>
-                    <span className="font-mono text-slate-900 dark:text-white">{currency} {selectedIpc.grossCertifiedCumulativeTotal.toLocaleString()}</span>
+                    <span className="font-mono text-slate-900 dark:text-white">{formatMoney(selectedIpc.grossCertifiedCumulativeTotal, currency)}</span>
                   </div>
 
                   {/* Deductions Section */}
@@ -268,30 +269,30 @@ export const ProgressBillingView: React.FC = () => {
                   </div>
                   <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800 text-rose-600 dark:text-rose-400">
                     <span>4. Less: Mobilization Advance Payment Recovery (10%)</span>
-                    <span className="font-mono font-semibold">({currency} {selectedIpc.advancePaymentRecoveryThisPeriod.toLocaleString()})</span>
+                    <span className="font-mono font-semibold">({formatMoney(selectedIpc.advancePaymentRecoveryThisPeriod, currency)})</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800 text-rose-600 dark:text-rose-400">
                     <span>5. Less: Retention Money Deducted This Period (5% Cap Reached)</span>
-                    <span className="font-mono font-semibold">({currency} {selectedIpc.retentionDeductedThisPeriod.toLocaleString()})</span>
+                    <span className="font-mono font-semibold">({formatMoney(selectedIpc.retentionDeductedThisPeriod, currency)})</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                     <span>6. Less: Previous Certificates Certified & Paid</span>
-                    <span className="font-mono font-semibold">({currency} {selectedIpc.previousCertificatesCumulativePaid.toLocaleString()})</span>
+                    <span className="font-mono font-semibold">({formatMoney(selectedIpc.previousCertificatesCumulativePaid, currency)})</span>
                   </div>
 
                   {/* Final Net Payable */}
                   <div className="pt-2 space-y-2">
                     <div className="flex justify-between py-2 bg-blue-50/50 dark:bg-blue-950/40 px-3 rounded-xl font-bold text-slate-900 dark:text-white">
                       <span>Net Amount Payable Before VAT</span>
-                      <span className="font-mono text-blue-600 dark:text-blue-400">{currency} {selectedIpc.netPayableBeforeVat.toLocaleString()}</span>
+                      <span className="font-mono text-blue-600 dark:text-blue-400">{formatMoney(selectedIpc.netPayableBeforeVat, currency)}</span>
                     </div>
                     <div className="flex justify-between py-2 px-3 text-slate-600 dark:text-slate-400">
                       <span>Value Added Tax (VAT 5.0%)</span>
-                      <span className="font-mono font-semibold">{currency} {selectedIpc.vatTaxAmount.toLocaleString()}</span>
+                      <span className="font-mono font-semibold">{formatMoney(selectedIpc.vatTaxAmount, currency)}</span>
                     </div>
                     <div className="flex justify-between py-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-4 rounded-xl font-bold text-sm">
                       <span>TOTAL NET AMOUNT CERTIFIED & PAYABLE (INCL. VAT)</span>
-                      <span className="font-mono text-emerald-600 dark:text-emerald-400">{currency} {selectedIpc.totalNetPayableWithVat.toLocaleString()}</span>
+                      <span className="font-mono text-emerald-600 dark:text-emerald-400">{formatMoney(selectedIpc.totalNetPayableWithVat, currency)}</span>
                     </div>
                   </div>
                 </div>
@@ -332,9 +333,9 @@ export const ProgressBillingView: React.FC = () => {
                   <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-white">{inv.clientName}</td>
                   <td className="py-3.5 px-4 font-mono">{inv.invoiceDate}</td>
                   <td className="py-3.5 px-4 font-mono">{inv.paymentDueDate}</td>
-                  <td className="py-3.5 px-4 text-right font-mono font-semibold">{currency} {inv.taxableCertifiedAmount.toLocaleString()}</td>
-                  <td className="py-3.5 px-4 text-right font-mono text-slate-500 dark:text-slate-400">{currency} {inv.vatAmount.toLocaleString()}</td>
-                  <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">{currency} {inv.totalInvoiceAmount.toLocaleString()}</td>
+                  <td className="py-3.5 px-4 text-right font-mono font-semibold">{formatMoney(inv.taxableCertifiedAmount, currency)}</td>
+                  <td className="py-3.5 px-4 text-right font-mono text-slate-500 dark:text-slate-400">{formatMoney(inv.vatAmount, currency)}</td>
+                  <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">{formatMoney(inv.totalInvoiceAmount, currency)}</td>
                   <td className="py-3.5 px-4">
                     <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                       inv.paymentStatus === 'PAID'

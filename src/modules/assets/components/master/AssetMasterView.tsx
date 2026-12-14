@@ -37,6 +37,7 @@ import {
 import { notify } from '@/src/components/common/Feedback';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+import { formatMoney } from '@/src/utils/money';
 export const AssetMasterView: React.FC = () => {
   const {
     assets,
@@ -336,14 +337,14 @@ export const AssetMasterView: React.FC = () => {
                   <div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Net Book Value (NBV)</div>
                     <div className="text-sm font-black text-slate-900 dark:text-white font-mono">
-                      {currency} {asset.netBookValue.toLocaleString()}
+                      {formatMoney(asset.netBookValue, currency)}
                     </div>
                   </div>
 
                   <div className="text-right">
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Original Cost</div>
                     <div className="text-xs text-slate-600 dark:text-slate-400 font-mono">
-                      {currency} {(asset.originalCost + asset.additionalCosts).toLocaleString()}
+                      {formatMoney((asset.originalCost + asset.additionalCosts), currency)}
                     </div>
                   </div>
                 </div>
@@ -399,7 +400,7 @@ export const AssetMasterView: React.FC = () => {
                     <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-400">{cat.assetGlAccount}</td>
                     <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-400">{cat.depreciationExpenseGlAccount}</td>
                     <td className="py-3.5 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      {currency} {cat.totalNBV.toLocaleString()}
+                      {formatMoney(cat.totalNBV, currency)}
                     </td>
                   </tr>
                 ))}
@@ -451,7 +452,7 @@ export const AssetMasterView: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-3 font-mono text-slate-600 dark:text-slate-400">{a.acquisitionDate}</td>
                     <td className="py-3.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
-                      {currency} {(a.originalCost + a.additionalCosts).toLocaleString()}
+                      {formatMoney((a.originalCost + a.additionalCosts), currency)}
                     </td>
                     <td className="py-3.5 px-3 text-right font-mono text-cyan-600 dark:text-cyan-400">
                       {a.revaluationsTotal > 0 ? `+${a.revaluationsTotal.toLocaleString()}` : '—'}
@@ -460,7 +461,7 @@ export const AssetMasterView: React.FC = () => {
                       ({a.accumulatedDepreciation.toLocaleString()})
                     </td>
                     <td className="py-3.5 px-3 text-right font-mono font-black text-emerald-600 dark:text-emerald-400">
-                      {currency} {a.netBookValue.toLocaleString()}
+                      {formatMoney(a.netBookValue, currency)}
                     </td>
                     <td className="py-3.5 px-3">
                       <div className="text-slate-700 dark:text-slate-300">{a.locationName}</div>

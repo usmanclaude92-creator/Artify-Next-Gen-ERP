@@ -27,6 +27,7 @@ import {
   FileText
 } from 'lucide-react';
 
+import { formatAmount } from '@/src/utils/money';
 interface BenefitsViewProps {
   initialTab?: 'plans' | 'loans' | 'advances' | 'insurance';
   onNavigate: (route: ERPRouteState) => void;
@@ -210,7 +211,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
 
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
                   <span className="text-slate-600 dark:text-slate-400">Target Grades: <strong className="text-slate-900 dark:text-white">{pkg.eligibleGrades.join(', ')}</strong></span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">{pkg.annualAllowanceValue.toLocaleString()} {pkg.currency}/yr</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">{formatAmount(pkg.annualAllowanceValue, pkg.currency)} {pkg.currency}/yr</span>
                 </div>
               </div>
             ))}
@@ -249,15 +250,15 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
                   <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/60 dark:border-slate-700/60 text-xs mt-3">
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Principal:</span>
-                      <span className="font-bold text-slate-900 dark:text-white">{loan.principalAmount.toLocaleString()} {loan.currency}</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{formatAmount(loan.principalAmount, loan.currency)} {loan.currency}</span>
                     </div>
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Monthly Deduct:</span>
-                      <span className="font-bold text-rose-600 dark:text-rose-400">{loan.monthlyDeduction.toLocaleString()} {loan.currency}</span>
+                      <span className="font-bold text-rose-600 dark:text-rose-400">{formatAmount(loan.monthlyDeduction, loan.currency)} {loan.currency}</span>
                     </div>
                     <div>
                       <span className="text-slate-600 dark:text-slate-400 block text-[11px]">Remaining Bal:</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{loan.remainingBalance.toLocaleString()} {loan.currency}</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatAmount(loan.remainingBalance, loan.currency)} {loan.currency}</span>
                     </div>
                   </div>
 
@@ -313,7 +314,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
                   <div className="flex items-center gap-4 text-xs">
                     <div className="text-right">
                       <span className="text-slate-600 dark:text-slate-400 text-[11px] block">Advance Amount:</span>
-                      <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">{adv.amount.toLocaleString()} {adv.currency}</span>
+                      <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">{formatAmount(adv.amount, adv.currency)} {adv.currency}</span>
                     </div>
 
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
@@ -362,7 +363,7 @@ export const BenefitsView: React.FC<BenefitsViewProps> = ({
                   <div className="mt-4 p-3 rounded-xl bg-slate-100/60 dark:bg-slate-800/60 border border-slate-300/60 dark:border-slate-700/60 text-xs space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-600 dark:text-slate-400">Annual Limit:</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{pol.annualLimitPerMember.toLocaleString()} {pol.currency}</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatAmount(pol.annualLimitPerMember, pol.currency)} {pol.currency}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-600 dark:text-slate-400">Co-Pay / Deductible:</span>

@@ -23,6 +23,7 @@ import {
   Percent
 } from 'lucide-react';
 
+import { formatMoney } from '@/src/utils/money';
 export const VariationsClaimsView: React.FC = () => {
   const {
     variations,
@@ -164,7 +165,7 @@ export const VariationsClaimsView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Approved Variations Value</span>
           <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-            {currency} {totalApprovedVos.toLocaleString()}
+            {formatMoney(totalApprovedVos, currency)}
           </p>
           <p className="text-[11px] text-slate-600 dark:text-slate-400">Added to baseline contract sum</p>
         </div>
@@ -260,9 +261,9 @@ export const VariationsClaimsView: React.FC = () => {
                       <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">{vo.technicalJustification}</div>
                     </td>
                     <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400">{vo.originatingParty.replace(/_/g, ' ')}</td>
-                    <td className="py-3.5 px-4 text-right font-mono font-semibold">{currency} {vo.contractorProposedAmount.toLocaleString()}</td>
-                    <td className="py-3.5 px-4 text-right font-mono text-blue-600 dark:text-blue-400 font-semibold">{currency} {vo.engineerEvaluatedAmount.toLocaleString()}</td>
-                    <td className="py-3.5 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">{currency} {vo.finalAgreedAmount.toLocaleString()}</td>
+                    <td className="py-3.5 px-4 text-right font-mono font-semibold">{formatMoney(vo.contractorProposedAmount, currency)}</td>
+                    <td className="py-3.5 px-4 text-right font-mono text-blue-600 dark:text-blue-400 font-semibold">{formatMoney(vo.engineerEvaluatedAmount, currency)}</td>
+                    <td className="py-3.5 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">{formatMoney(vo.finalAgreedAmount, currency)}</td>
                     <td className="py-3.5 px-4 text-center font-bold font-mono">+{vo.extensionOfTimeDaysGranted} d</td>
                     <td className="py-3.5 px-4">
                       <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
@@ -306,7 +307,7 @@ export const VariationsClaimsView: React.FC = () => {
                   <div>
                     <span className="text-slate-500 dark:text-slate-400">Claimed Cost</span>
                     <p className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">
-                      {currency} {claim.claimedFinancialQuantum.toLocaleString()}
+                      {formatMoney(claim.claimedFinancialQuantum, currency)}
                     </p>
                   </div>
                   <div>
@@ -318,7 +319,7 @@ export const VariationsClaimsView: React.FC = () => {
                   <div>
                     <span className="text-slate-500 dark:text-slate-400">Engineer Assessed</span>
                     <p className="font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                      {currency} {claim.engineerDeterminedAmount.toLocaleString()}
+                      {formatMoney(claim.engineerDeterminedAmount, currency)}
                     </p>
                   </div>
                   <div>
@@ -381,21 +382,21 @@ export const VariationsClaimsView: React.FC = () => {
             <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800 space-y-1">
               <span className="text-slate-500 dark:text-slate-400">Daily Liquidated Damages Penalty</span>
               <p className="text-xl font-bold font-mono text-rose-600 dark:text-rose-400">
-                {currency} {ldPerDay.toLocaleString()} / Day
+                {formatMoney(ldPerDay, currency)} / Day
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">As stipulated in Contract Appendix</p>
             </div>
             <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800 space-y-1">
               <span className="text-slate-500 dark:text-slate-400">Maximum Liquidated Damages Cap (10%)</span>
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-white">
-                {currency} {maxLdCap.toLocaleString()}
+                {formatMoney(maxLdCap, currency)}
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">Statutory FIDIC liability ceiling</p>
             </div>
             <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800 space-y-1">
               <span className="text-slate-500 dark:text-slate-400">Current Delay Exposure</span>
               <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                {currency} {currentLdExposure.toLocaleString()}
+                {formatMoney(currentLdExposure, currency)}
               </p>
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400">0 days critical path unauthorized delay</p>
             </div>

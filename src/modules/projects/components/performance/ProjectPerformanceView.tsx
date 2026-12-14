@@ -22,6 +22,7 @@ import {
   Sparkles
 } from 'lucide-react';
 
+import { formatAmount, formatMoney } from '@/src/utils/money';
 export const ProjectPerformanceView: React.FC = () => {
   const {
     selectedProject,
@@ -115,9 +116,9 @@ export const ProjectPerformanceView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Estimate at Completion (EAC)</span>
           <p className="text-2xl font-extrabold text-purple-600 dark:text-purple-400 font-mono mt-1">
-            {evm.currency} {evm.estimateAtCompletion.toLocaleString()}
+            {formatMoney(evm.estimateAtCompletion, evm.currency)}
           </p>
-          <span className="text-[11px] text-slate-600 dark:text-slate-400">Variance at Completion (VAC): +{evm.currency} {evm.varianceAtCompletion.toLocaleString()}</span>
+          <span className="text-[11px] text-slate-600 dark:text-slate-400">Variance at Completion (VAC): +{formatMoney(evm.varianceAtCompletion, evm.currency)}</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
@@ -125,7 +126,7 @@ export const ProjectPerformanceView: React.FC = () => {
           <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono mt-1">
             {pnl.grossProfitMarginPercent}%
           </p>
-          <span className="text-[11px] text-slate-600 dark:text-slate-400">Gross Profit: {selectedProject.currency} {pnl.grossProfitAmount.toLocaleString()}</span>
+          <span className="text-[11px] text-slate-600 dark:text-slate-400">Gross Profit: {formatMoney(pnl.grossProfitAmount, selectedProject.currency)}</span>
         </div>
       </div>
 
@@ -202,19 +203,19 @@ export const ProjectPerformanceView: React.FC = () => {
               <div className="space-y-2 text-xs font-mono">
                 <div className="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Budget At Completion (BAC):</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{evm.currency} {evm.budgetAtCompletion.toLocaleString()}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{formatMoney(evm.budgetAtCompletion, evm.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Planned Value (PV / BCWS):</span>
-                  <span className="font-bold text-blue-600 dark:text-blue-400">{evm.currency} {evm.plannedValue.toLocaleString()}</span>
+                  <span className="font-bold text-blue-600 dark:text-blue-400">{formatMoney(evm.plannedValue, evm.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Earned Value (EV / BCWP):</span>
-                  <span className="font-bold text-purple-600 dark:text-purple-400">{evm.currency} {evm.earnedValue.toLocaleString()}</span>
+                  <span className="font-bold text-purple-600 dark:text-purple-400">{formatMoney(evm.earnedValue, evm.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Actual Cost (AC / ACWP):</span>
-                  <span className="font-bold text-amber-700 dark:text-amber-400">{evm.currency} {evm.actualCost.toLocaleString()}</span>
+                  <span className="font-bold text-amber-700 dark:text-amber-400">{formatMoney(evm.actualCost, evm.currency)}</span>
                 </div>
               </div>
             </div>
@@ -225,18 +226,18 @@ export const ProjectPerformanceView: React.FC = () => {
                 <div className="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Cost Variance (CV = EV - AC):</span>
                   <span className={`font-bold ${evm.costVariance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                    {evm.costVariance >= 0 ? '+' : ''}{evm.currency} {evm.costVariance.toLocaleString()}
+                    {evm.costVariance >= 0 ? '+' : ''}{formatMoney(evm.costVariance, evm.currency)}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Schedule Variance (SV = EV - PV):</span>
                   <span className={`font-bold ${evm.scheduleVariance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
-                    {evm.scheduleVariance >= 0 ? '+' : ''}{evm.currency} {evm.scheduleVariance.toLocaleString()}
+                    {evm.scheduleVariance >= 0 ? '+' : ''}{formatMoney(evm.scheduleVariance, evm.currency)}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Variance at Completion (VAC):</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">+{evm.currency} {evm.varianceAtCompletion.toLocaleString()}</span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400">+{formatMoney(evm.varianceAtCompletion, evm.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">TCPI Target:</span>
@@ -250,11 +251,11 @@ export const ProjectPerformanceView: React.FC = () => {
               <div className="space-y-2 text-xs font-mono">
                 <div className="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Estimate at Completion (EAC):</span>
-                  <span className="font-extrabold text-purple-600 dark:text-purple-400">{evm.currency} {evm.estimateAtCompletion.toLocaleString()}</span>
+                  <span className="font-extrabold text-purple-600 dark:text-purple-400">{formatMoney(evm.estimateAtCompletion, evm.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Estimate to Complete (ETC):</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">{evm.currency} {evm.estimateToComplete.toLocaleString()}</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">{formatMoney(evm.estimateToComplete, evm.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Project Physical Progress:</span>
@@ -290,7 +291,7 @@ export const ProjectPerformanceView: React.FC = () => {
               <div className="space-y-3 text-xs">
                 <div>
                   <div className="flex justify-between text-slate-700 dark:text-slate-300 mb-1">
-                    <span>Direct Materials ({selectedProject.currency} {pnl.materialDirectCost.toLocaleString()})</span>
+                    <span>Direct Materials ({formatMoney(pnl.materialDirectCost, selectedProject.currency)})</span>
                     <span className="font-mono font-bold">
                       {pnl.totalCostOfWorkDone > 0 ? Math.round((pnl.materialDirectCost / pnl.totalCostOfWorkDone) * 100) : 0}%
                     </span>
@@ -302,7 +303,7 @@ export const ProjectPerformanceView: React.FC = () => {
 
                 <div>
                   <div className="flex justify-between text-slate-700 dark:text-slate-300 mb-1">
-                    <span>Direct Site Labor ({selectedProject.currency} {pnl.laborDirectCost.toLocaleString()})</span>
+                    <span>Direct Site Labor ({formatMoney(pnl.laborDirectCost, selectedProject.currency)})</span>
                     <span className="font-mono font-bold">
                       {pnl.totalCostOfWorkDone > 0 ? Math.round((pnl.laborDirectCost / pnl.totalCostOfWorkDone) * 100) : 0}%
                     </span>
@@ -314,7 +315,7 @@ export const ProjectPerformanceView: React.FC = () => {
 
                 <div>
                   <div className="flex justify-between text-slate-700 dark:text-slate-300 mb-1">
-                    <span>Heavy Equipment Plant ({selectedProject.currency} {pnl.equipmentDirectCost.toLocaleString()})</span>
+                    <span>Heavy Equipment Plant ({formatMoney(pnl.equipmentDirectCost, selectedProject.currency)})</span>
                     <span className="font-mono font-bold">
                       {pnl.totalCostOfWorkDone > 0 ? Math.round((pnl.equipmentDirectCost / pnl.totalCostOfWorkDone) * 100) : 0}%
                     </span>
@@ -326,7 +327,7 @@ export const ProjectPerformanceView: React.FC = () => {
 
                 <div>
                   <div className="flex justify-between text-slate-700 dark:text-slate-300 mb-1">
-                    <span>Specialist Subcontractors ({selectedProject.currency} {pnl.subcontractorDirectCost.toLocaleString()})</span>
+                    <span>Specialist Subcontractors ({formatMoney(pnl.subcontractorDirectCost, selectedProject.currency)})</span>
                     <span className="font-mono font-bold">
                       {pnl.totalCostOfWorkDone > 0 ? Math.round((pnl.subcontractorDirectCost / pnl.totalCostOfWorkDone) * 100) : 0}%
                     </span>
@@ -344,15 +345,15 @@ export const ProjectPerformanceView: React.FC = () => {
               <div className="space-y-3 text-xs font-mono">
                 <div className="flex justify-between py-1.5 border-b border-slate-200 dark:border-slate-800">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Earned Revenue Recognized:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{selectedProject.currency} {pnl.contractRevenueRecognized.toLocaleString()}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{formatMoney(pnl.contractRevenueRecognized, selectedProject.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-slate-200 dark:border-slate-800">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Total Cost of Work Done (COWD):</span>
-                  <span className="font-bold text-amber-700 dark:text-amber-400">-{selectedProject.currency} {pnl.totalCostOfWorkDone.toLocaleString()}</span>
+                  <span className="font-bold text-amber-700 dark:text-amber-400">-{formatMoney(pnl.totalCostOfWorkDone, selectedProject.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-slate-200 dark:border-slate-800">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Gross Profit:</span>
-                  <span className="font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">+{selectedProject.currency} {pnl.grossProfitAmount.toLocaleString()}</span>
+                  <span className="font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">+{formatMoney(pnl.grossProfitAmount, selectedProject.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1.5">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Net Contribution Margin %:</span>
@@ -384,54 +385,54 @@ export const ProjectPerformanceView: React.FC = () => {
               <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/60 font-mono">
                 <tr className="bg-slate-50/40 dark:bg-slate-950/40">
                   <td className="py-3 px-4 font-sans font-bold text-slate-900 dark:text-white">1. Contract Revenue (POCM Basis)</td>
-                  <td className="py-3 px-4 text-right font-extrabold text-emerald-600 dark:text-emerald-400">{pnl.contractRevenueRecognized.toLocaleString()}</td>
+                  <td className="py-3 px-4 text-right font-extrabold text-emerald-600 dark:text-emerald-400">{formatAmount(pnl.contractRevenueRecognized, selectedProject.currency)}</td>
                   <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">100.0%</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 px-4 pl-8 font-sans text-slate-700 dark:text-slate-300">Direct Material Consumption (CC-MAT)</td>
-                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({pnl.materialDirectCost.toLocaleString()})</td>
+                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({formatAmount(pnl.materialDirectCost, selectedProject.currency)})</td>
                   <td className="py-2.5 px-4 text-right text-slate-600 dark:text-slate-400">
                     {pnl.contractRevenueRecognized > 0 ? (Math.round((pnl.materialDirectCost / pnl.contractRevenueRecognized) * 1000) / 10) : 0}%
                   </td>
                 </tr>
                 <tr>
                   <td className="py-2.5 px-4 pl-8 font-sans text-slate-700 dark:text-slate-300">Direct Site Labor & Timesheets (CC-LAB)</td>
-                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({pnl.laborDirectCost.toLocaleString()})</td>
+                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({formatAmount(pnl.laborDirectCost, selectedProject.currency)})</td>
                   <td className="py-2.5 px-4 text-right text-slate-600 dark:text-slate-400">
                     {pnl.contractRevenueRecognized > 0 ? (Math.round((pnl.laborDirectCost / pnl.contractRevenueRecognized) * 1000) / 10) : 0}%
                   </td>
                 </tr>
                 <tr>
                   <td className="py-2.5 px-4 pl-8 font-sans text-slate-700 dark:text-slate-300">Heavy Equipment & Plant Hire (CC-EQP)</td>
-                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({pnl.equipmentDirectCost.toLocaleString()})</td>
+                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({formatAmount(pnl.equipmentDirectCost, selectedProject.currency)})</td>
                   <td className="py-2.5 px-4 text-right text-slate-600 dark:text-slate-400">
                     {pnl.contractRevenueRecognized > 0 ? (Math.round((pnl.equipmentDirectCost / pnl.contractRevenueRecognized) * 1000) / 10) : 0}%
                   </td>
                 </tr>
                 <tr>
                   <td className="py-2.5 px-4 pl-8 font-sans text-slate-700 dark:text-slate-300">Specialist Subcontractor Work (CC-SUB)</td>
-                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({pnl.subcontractorDirectCost.toLocaleString()})</td>
+                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({formatAmount(pnl.subcontractorDirectCost, selectedProject.currency)})</td>
                   <td className="py-2.5 px-4 text-right text-slate-600 dark:text-slate-400">
                     {pnl.contractRevenueRecognized > 0 ? (Math.round((pnl.subcontractorDirectCost / pnl.contractRevenueRecognized) * 1000) / 10) : 0}%
                   </td>
                 </tr>
                 <tr>
                   <td className="py-2.5 px-4 pl-8 font-sans text-slate-700 dark:text-slate-300">Allocated Site Overhead (CC-GEN)</td>
-                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({pnl.siteOverheadAllocated.toLocaleString()})</td>
+                  <td className="py-2.5 px-4 text-right text-rose-700 dark:text-rose-300">({formatAmount(pnl.siteOverheadAllocated, selectedProject.currency)})</td>
                   <td className="py-2.5 px-4 text-right text-slate-600 dark:text-slate-400">
                     {pnl.contractRevenueRecognized > 0 ? (Math.round((pnl.siteOverheadAllocated / pnl.contractRevenueRecognized) * 1000) / 10) : 0}%
                   </td>
                 </tr>
                 <tr className="bg-slate-50 dark:bg-slate-950">
                   <td className="py-3 px-4 font-sans font-bold text-amber-700 dark:text-amber-400">Total Cost of Work Done (COWD)</td>
-                  <td className="py-3 px-4 text-right font-bold text-amber-700 dark:text-amber-400">({pnl.totalCostOfWorkDone.toLocaleString()})</td>
+                  <td className="py-3 px-4 text-right font-bold text-amber-700 dark:text-amber-400">({formatAmount(pnl.totalCostOfWorkDone, selectedProject.currency)})</td>
                   <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">
                     {pnl.contractRevenueRecognized > 0 ? (Math.round((pnl.totalCostOfWorkDone / pnl.contractRevenueRecognized) * 1000) / 10) : 0}%
                   </td>
                 </tr>
                 <tr className="bg-purple-50 dark:bg-purple-950/40 border-t-2 border-purple-500">
                   <td className="py-3.5 px-4 font-sans font-extrabold text-slate-900 dark:text-white text-sm">Project Gross Profit</td>
-                  <td className="py-3.5 px-4 text-right font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">{pnl.grossProfitAmount.toLocaleString()}</td>
+                  <td className="py-3.5 px-4 text-right font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">{formatAmount(pnl.grossProfitAmount, selectedProject.currency)}</td>
                   <td className="py-3.5 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400 text-sm">{pnl.grossProfitMarginPercent}%</td>
                 </tr>
               </tbody>
@@ -449,7 +450,7 @@ export const ProjectPerformanceView: React.FC = () => {
               <p className="text-xs text-slate-600 dark:text-slate-400">Cash received from client vs. disbursements to suppliers and labor</p>
             </div>
             <span className="text-xs px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold">
-              Net Project Liquidity: +{selectedProject.currency} {cashFlow.cumulativeProjectLiquidity.toLocaleString()}
+              Net Project Liquidity: +{formatMoney(cashFlow.cumulativeProjectLiquidity, selectedProject.currency)}
             </span>
           </div>
 
@@ -460,11 +461,11 @@ export const ProjectPerformanceView: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Mobilization Advance Collected:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{selectedProject.currency} {cashFlow.inflows.advancePaymentCollected.toLocaleString()}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{formatMoney(cashFlow.inflows.advancePaymentCollected, selectedProject.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Progress Claim Invoices Received:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{selectedProject.currency} {cashFlow.inflows.progressClaimsReceived.toLocaleString()}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{formatMoney(cashFlow.inflows.progressClaimsReceived, selectedProject.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Retention Released:</span>
@@ -472,7 +473,7 @@ export const ProjectPerformanceView: React.FC = () => {
                 </div>
                 <div className="flex justify-between pt-2 border-t border-emerald-800/80 font-bold text-emerald-600 dark:text-emerald-400 text-sm">
                   <span className="font-sans">Total Cash Inflows:</span>
-                  <span>+{selectedProject.currency} {cashFlow.inflows.totalCashInflows.toLocaleString()}</span>
+                  <span>+{formatMoney(cashFlow.inflows.totalCashInflows, selectedProject.currency)}</span>
                 </div>
               </div>
             </div>
@@ -483,23 +484,23 @@ export const ProjectPerformanceView: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Vendor Material Payments:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">-{selectedProject.currency} {cashFlow.outflows.vendorMaterialPayments.toLocaleString()}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">-{formatMoney(cashFlow.outflows.vendorMaterialPayments, selectedProject.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Site Labor Payroll & Wages:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">-{selectedProject.currency} {cashFlow.outflows.siteLaborPayroll.toLocaleString()}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">-{formatMoney(cashFlow.outflows.siteLaborPayroll, selectedProject.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Equipment Rental Disbursements:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">-{selectedProject.currency} {cashFlow.outflows.equipmentRentalPayments.toLocaleString()}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">-{formatMoney(cashFlow.outflows.equipmentRentalPayments, selectedProject.currency)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800">
                   <span className="text-slate-600 dark:text-slate-400 font-sans">Subcontractor Progress Payments:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">-{selectedProject.currency} {cashFlow.outflows.subcontractorDisbursements.toLocaleString()}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">-{formatMoney(cashFlow.outflows.subcontractorDisbursements, selectedProject.currency)}</span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-rose-800/80 font-bold text-rose-600 dark:text-rose-400 text-sm">
                   <span className="font-sans">Total Cash Outflows:</span>
-                  <span>-{selectedProject.currency} {cashFlow.outflows.totalCashOutflows.toLocaleString()}</span>
+                  <span>-{formatMoney(cashFlow.outflows.totalCashOutflows, selectedProject.currency)}</span>
                 </div>
               </div>
             </div>
@@ -513,7 +514,7 @@ export const ProjectPerformanceView: React.FC = () => {
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">Committed & Encumbered Cost Tracking</h2>
             <span className="text-xs text-slate-700 dark:text-slate-300 font-mono">
-              Total Committed: <strong className="text-purple-600 dark:text-purple-400">{selectedProject.currency} {(totalPoCommitment + totalSubCommitment).toLocaleString()}</strong>
+              Total Committed: <strong className="text-purple-600 dark:text-purple-400">{formatMoney((totalPoCommitment + totalSubCommitment), selectedProject.currency)}</strong>
             </span>
           </div>
 
@@ -521,7 +522,7 @@ export const ProjectPerformanceView: React.FC = () => {
             <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
               <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Open Purchase Orders</span>
               <p className="text-lg font-bold text-slate-900 dark:text-white font-mono mt-1">
-                {selectedProject.currency} {totalPoCommitment.toLocaleString()}
+                {formatMoney(totalPoCommitment, selectedProject.currency)}
               </p>
               <span className="text-[11px] text-blue-600 dark:text-blue-400">{openPos.length} Active POs with Suppliers</span>
             </div>
@@ -529,7 +530,7 @@ export const ProjectPerformanceView: React.FC = () => {
             <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
               <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Subcontract Packages</span>
               <p className="text-lg font-bold text-slate-900 dark:text-white font-mono mt-1">
-                {selectedProject.currency} {totalSubCommitment.toLocaleString()}
+                {formatMoney(totalSubCommitment, selectedProject.currency)}
               </p>
               <span className="text-[11px] text-purple-600 dark:text-purple-400">{openSubs.length} Executed Subcontract Agreements</span>
             </div>
@@ -537,7 +538,7 @@ export const ProjectPerformanceView: React.FC = () => {
             <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
               <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Pending Requisitions</span>
               <p className="text-lg font-bold text-amber-700 dark:text-amber-400 font-mono mt-1">
-                {selectedProject.currency} {totalPrCommitment.toLocaleString()}
+                {formatMoney(totalPrCommitment, selectedProject.currency)}
               </p>
               <span className="text-[11px] text-slate-600 dark:text-slate-400">{pendingPrs.length} PRs in Approval Pipeline</span>
             </div>

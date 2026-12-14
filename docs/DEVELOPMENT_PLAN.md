@@ -429,17 +429,17 @@ The full suite is roughly 12–18 months of work for this team; the MVP is rough
 - [x] Cross-check Financial Statements (16.10) against the seed ledger: the ledger did not balance and the balance sheet, P&L opex lines and cash flow were partly hardcoded. Fixed the seed, moved statement maths into `services/financialStatements.ts` with tests.
 - [x] Central money helper (`src/utils/money.ts`); OMR shown with 3 decimals in all local formatters, every explicit "OMR …" display and the whole Financial Accounting module.
 - [x] Guard test (`src/test/moneyFormatting.test.ts`) fails on raw `toFixed`/`toLocaleString` on any `*OMR` field; the last 12 were converted.
-- [ ] Convert the remaining unlabelled amount cells in other modules once each amount carries its currency (some modules hold AED/USD amounts).
-- [x] "Reset demo data" action clears all saved module state (user menu). Still open: decide whether to keep the partial persistence or remove it until the API exists.
-- [ ] 12 System Management actions write audit-log entries from inside state updaters, so development builds (StrictMode) log them twice (`systemManagementStore.tsx`: updateUser, toggleUserLock, SoD rules, posting periods, posting controls, MDM approvals, API clients, password and security policies). Production is unaffected; move the log call outside the updater.
+- [x] Amounts shown next to a currency code now use `formatMoney`/`formatAmount` (about 330 cells in Projects, Budgeting, Assets, Construction, HR, SCM) so each currency gets its own decimals. Not converted on purpose: counts, quantities and compact forms such as `1.2M`; a few cells with no currency in scope (SCM import/export duty, Construction earned value, Finance FX exposure) need the data model to carry a currency first.
+- [x] "Reset demo data" action clears all saved module state (user menu). Decision: keep the partial persistence until the API exists (removing it would change behaviour for anyone using the demo); revisit when a module moves to the `http` repository.
+- [x] State updaters that logged audit events, updated the ledger or other state are now pure (10 System Management actions, Projects delete, SCM shipment status, Assets work-order completion); `src/test/pureUpdaters.test.ts` guards the pattern and `smAudit.test.tsx` checks one audit entry per action.
 
 ### Priority 2: UI polish
 - [x] Projects (10) and Budgeting (11) headers wrap their titles into a narrow column.
 - [ ] Replace the logo artwork with an AFE-branded vector (SVG) source; current logos are raster and read "NEXT GEN ERP SYSTEM".
-- [ ] Screenshot tests for both themes (Playwright `toHaveScreenshot`; baselines must be generated on the CI runner so fonts match).
+- [x] Screenshot tests (`e2e/screenshots.spec.ts`: 5 pages x 2 themes, Arabic and phone dashboards). Skipped until baselines exist; run the "Update screenshots" workflow once from the Actions tab to create them (they must come from the CI runner so fonts match).
 - [x] Accessibility pass (focus, keyboard, contrast).
 - [x] Module pop-ups: Escape, focus trap and focus return for all of them (`ModalA11yHost`).
-- [ ] Axe leftovers on deeper pages: heading order (KPI numbers are `h3` under an `h1`, 125 pages, moderate) and a few contrast cases on tinted panels.
+- [x] Axe leftovers: heading order and missing `h1` fixed (`HeadingOutlineHost`; an axe scan of all 124 area pages in light theme shows only 3 contrast notes, since fixed), empty Quality audit headings fixed, pulsing text badges made static.
 
 ### Priority 3: maintainability
 - [x] Module registry to shrink `App.tsx` (Phase A, task A2): 1,857 → about 400 lines.

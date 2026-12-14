@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
 
+import { formatMoney } from '@/src/utils/money';
 export const ProjectBillingView: React.FC = () => {
   const {
     selectedProject,
@@ -113,7 +114,7 @@ export const ProjectBillingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Total Contract Value</span>
           <p className="text-lg font-bold text-slate-900 dark:text-white font-mono mt-1">
-            {selectedProject.currency} {selectedProject.contractValue.toLocaleString()}
+            {formatMoney(selectedProject.contractValue, selectedProject.currency)}
           </p>
           <span className="text-[11px] text-purple-600 dark:text-purple-400">Method: {selectedProject.billingMethod}</span>
         </div>
@@ -121,7 +122,7 @@ export const ProjectBillingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Cumulative Billed to Client</span>
           <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1">
-            {selectedProject.currency} {selectedProject.totalBilledAmount.toLocaleString()}
+            {formatMoney(selectedProject.totalBilledAmount, selectedProject.currency)}
           </p>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">
             {Math.round((selectedProject.totalBilledAmount / selectedProject.contractValue) * 100)}% of Contract
@@ -131,7 +132,7 @@ export const ProjectBillingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Collected Cash Receipts</span>
           <p className="text-lg font-bold text-blue-600 dark:text-blue-400 font-mono mt-1">
-            {selectedProject.currency} {selectedProject.totalReceivedAmount.toLocaleString()}
+            {formatMoney(selectedProject.totalReceivedAmount, selectedProject.currency)}
           </p>
           <span className="text-[11px] text-emerald-600 dark:text-emerald-400">Settled via AR Bank Clearing</span>
         </div>
@@ -139,7 +140,7 @@ export const ProjectBillingView: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl">
           <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Retention Withheld (10%)</span>
           <p className="text-lg font-bold text-amber-700 dark:text-amber-400 font-mono mt-1">
-            {selectedProject.currency} {(selectedProject.totalBilledAmount * 0.10).toLocaleString()}
+            {formatMoney((selectedProject.totalBilledAmount * 0.10), selectedProject.currency)}
           </p>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">Released upon Final PAC Handover</span>
         </div>
@@ -228,37 +229,37 @@ export const ProjectBillingView: React.FC = () => {
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Gross Work Done</span>
                   <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                    {ipc.currency} {ipc.certifiedWorkAmount.toLocaleString()}
+                    {formatMoney(ipc.certifiedWorkAmount, ipc.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Retention ({ipc.retentionDeductionPercent}%)</span>
                   <p className="text-sm font-bold text-amber-700 dark:text-amber-400 mt-0.5">
-                    -{ipc.currency} {ipc.retentionDeductionAmount.toLocaleString()}
+                    -{formatMoney(ipc.retentionDeductionAmount, ipc.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Advance Recovery</span>
                   <p className="text-sm font-bold text-rose-600 dark:text-rose-400 mt-0.5">
-                    -{ipc.currency} {ipc.mobilizationAdvanceRecoveryAmount.toLocaleString()}
+                    -{formatMoney(ipc.mobilizationAdvanceRecoveryAmount, ipc.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Material on Site</span>
                   <p className="text-sm font-bold text-blue-600 dark:text-blue-400 mt-0.5">
-                    +{ipc.currency} {ipc.materialOnSiteCertifiedAmount.toLocaleString()}
+                    +{formatMoney(ipc.materialOnSiteCertifiedAmount, ipc.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Net Certified</span>
                   <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    {ipc.currency} {ipc.netPayableAmount.toLocaleString()}
+                    {formatMoney(ipc.netPayableAmount, ipc.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Total Client Payable (+VAT)</span>
                   <p className="text-sm font-extrabold text-purple-600 dark:text-purple-400 mt-0.5">
-                    {ipc.currency} {ipc.totalClientPayable.toLocaleString()}
+                    {formatMoney(ipc.totalClientPayable, ipc.currency)}
                   </p>
                 </div>
               </div>
@@ -309,13 +310,13 @@ export const ProjectBillingView: React.FC = () => {
                       {inv.paymentDueDate}
                     </td>
                     <td className="py-3.5 px-4 text-right text-slate-800 dark:text-slate-200">
-                      {inv.currency} {inv.netAmount.toLocaleString()}
+                      {formatMoney(inv.netAmount, inv.currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right text-slate-600 dark:text-slate-400">
-                      {inv.currency} {inv.vatAmount.toLocaleString()}
+                      {formatMoney(inv.vatAmount, inv.currency)}
                     </td>
                     <td className="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400 font-extrabold text-sm">
-                      {inv.currency} {inv.totalGrossInvoiceAmount.toLocaleString()}
+                      {formatMoney(inv.totalGrossInvoiceAmount, inv.currency)}
                     </td>
                     <td className="py-3.5 px-4 font-sans">
                       <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[10px] font-bold">
@@ -354,13 +355,13 @@ export const ProjectBillingView: React.FC = () => {
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Cumulative Cost Incurred</span>
                   <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                    {rev.currency} {rev.cumulativeCostIncurred.toLocaleString()}
+                    {formatMoney(rev.cumulativeCostIncurred, rev.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Estimated Cost at Completion</span>
                   <p className="text-sm font-bold text-slate-700 dark:text-slate-300 mt-0.5">
-                    {rev.currency} {rev.estimatedTotalCostAtCompletion.toLocaleString()}
+                    {formatMoney(rev.estimatedTotalCostAtCompletion, rev.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
@@ -372,13 +373,13 @@ export const ProjectBillingView: React.FC = () => {
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Cumulative Recognized</span>
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                    {rev.currency} {rev.cumulativeRecognizedRevenue.toLocaleString()}
+                    {formatMoney(rev.cumulativeRecognizedRevenue, rev.currency)}
                   </p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
                   <span className="text-slate-500 dark:text-slate-400 font-sans">Period Revenue to Post</span>
                   <p className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    {rev.currency} {rev.currentPeriodRevenueToRecognize.toLocaleString()}
+                    {formatMoney(rev.currentPeriodRevenueToRecognize, rev.currency)}
                   </p>
                 </div>
               </div>
