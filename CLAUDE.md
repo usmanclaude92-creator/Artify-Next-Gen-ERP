@@ -113,6 +113,7 @@ New modules or features should follow this same shape rather than introducing a 
 
 ## Security rules
 
+- Security headers (CSP with `frame-ancestors 'none'`, nosniff, referrer, permissions, COOP, HSTS) live in `vercel.json` and are explained in `docs/security/security-headers.md`. The CSP has no `'unsafe-inline'` or `'unsafe-eval'`: never use `eval`/`new Function`, inline `<script>`/`<style>` in `index.html`, or `fetch`/WebSocket outside `src/services/dataSource.ts`; when the app needs a new remote origin (an API, Supabase, images), add that exact origin to the matching CSP directive in `vercel.json` and to `src/test/securityPolicy.ts` in the same commit. Check a deployment with `npm run check:headers -- <url>`.
 - `.env*` is gitignored except `.env.example` — never commit real values for `GEMINI_API_KEY` or `APP_URL`.
 - `GEMINI_API_KEY` is meant to be injected by the AI Studio runtime from secrets; if you wire up real Gemini calls, never hardcode the key or place it in client-bundled code — route calls through a server context if one is added.
 - All financial/HR/customer data currently in the codebase is fictional seed data for the demo. Don't add real customer, employee, or financial data to mock/data files.
