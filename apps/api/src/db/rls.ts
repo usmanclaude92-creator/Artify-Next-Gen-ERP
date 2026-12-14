@@ -20,6 +20,8 @@ export interface RlsScope {
   companyId?: string;
 }
 
+const PROBE_DONE = new Error('SET ROLE probe finished');
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Runs `fn` in a transaction restricted to `scope`. Everything `fn` reads or writes goes through the RLS policies. */
@@ -45,6 +47,18 @@ export async function assertRlsReady(db: Database): Promise<void> {
   const roleRows = (role as unknown as { rows: { rolbypassrls: boolean; rolsuper: boolean }[] }).rows;
   if (roleRows.length === 0) throw new Error(`Row-level security is not set up: role ${RLS_ROLE} is missing. Apply migration 0003_rls_tenant_isolation.`);
   if (roleRows[0]!.rolbypassrls || roleRows[0]!.rolsuper) throw new Error(`Role ${RLS_ROLE} must not be able to bypass row-level security.`);
+  // The connecting role must be allowed to switch to afe_app: try it, inside a transaction that is rolled back.
+  try {
+    await db.transaction(async tx => {
+      await tx.execute(sql.raw(`set local role ${RLS_ROLE}`));
+      await tx.execute(sql`select 1`);
+      throw PROBE_DONE;
+    });
+  } catch (error) {
+    if (error !== PROBE_DONE) {
+      throw new Error(`The connecting database role cannot switch to ${RLS_ROLE} (SET ROLE failed). Grant it: GRANT ${RLS_ROLE} TO <connecting role>.`, { cause: error });
+    }
+  }
   const tables = await db.execute(sql`select relname from pg_class where relkind = 'r' and relrowsecurity and relname in (${sql.join(RLS_TABLES.map(t => sql`${t}`), sql`, `)})`);
   const enabled = new Set((tables as unknown as { rows: { relname: string }[] }).rows.map(r => r.relname));
   const missing = RLS_TABLES.filter(t => !enabled.has(t));

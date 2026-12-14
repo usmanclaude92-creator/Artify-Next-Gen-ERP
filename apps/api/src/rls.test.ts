@@ -63,6 +63,18 @@ describe('the database is ready', () => {
     await h.conn.db.execute(sql`alter table attachments enable row level security`);
   });
 
+  it('refuses to start when the connecting role cannot switch to afe_app', async () => {
+    // Needs a real server where the connecting role can be revoked; the embedded database connects as a superuser.
+    const me = (await h.conn.db.execute(sql`select current_user as u, (select rolsuper from pg_roles where rolname = current_user) as su`)) as unknown as { rows: { u: string; su: boolean }[] };
+    if (me.rows[0]!.su) return;
+    await h.conn.db.execute(sql.raw(`revoke afe_app from "${me.rows[0]!.u}"`));
+    try {
+      await expect(assertRlsReady(h.conn.db)).rejects.toThrow(/SET ROLE/);
+    } finally {
+      await h.conn.db.execute(sql.raw(`grant afe_app to "${me.rows[0]!.u}"`));
+    }
+  });
+
   it('has RLS on every table in the public schema, so a new table cannot be added without it', async () => {
     const res = (await h.conn.db.execute(sql`select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity`)) as unknown as { rows: { relname: string }[] };
     expect(res.rows.map(r => r.relname)).toEqual([]);

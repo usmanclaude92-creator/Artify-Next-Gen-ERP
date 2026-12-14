@@ -85,4 +85,5 @@ CI also runs the API tests on PostgreSQL 16, where the same role mechanism is ex
 1. Review this document and the SQL. Decide D-02 (hosting/region/plan) and the uncertain rules above.
 2. Rehearse on a disposable PostgreSQL 17 database (same major version as Supabase): run migrations 0000 to 0003 with the same connecting role.
 3. On Supabase: confirm role creation rights, back up (paid plan), apply via the one migration runner (`AUTO_MIGRATE` or `npm run api:migrate`), run `assertRlsReady`, run the isolation tests against it.
-4. Rollback: `0003` only adds a role, functions, policies and grants; reverting means dropping those and `ALTER TABLE ... DISABLE ROW LEVEL SECURITY` (write a down script before applying).
+4. Rollback: `0003` only adds a role, functions, policies and grants; the hand-run script `apps/api/rollback/0003_rls_tenant_isolation.down.sql` drops the policies and functions, disables RLS, revokes the grants and leaves the (unused) role; it is tested by `rlsRollback.test.ts`. It does not restore the privileges revoked from `anon`/`authenticated` and is not part of the drizzle journal. Stop the T-09 API first: it refuses to start without RLS.
+5. Start-up check: `assertRlsReady` also tries `SET ROLE afe_app` in a rolled-back transaction, so a connecting role that was not granted `afe_app` stops the API at start instead of failing every request.
