@@ -36,6 +36,42 @@ AFE API: verify signature (JWKS), issuer, audience, expiry, role=authenticated, 
 5. **Add the exact Supabase and API origins to `connect-src` in `vercel.json`** and to `src/test/securityPolicy.ts` in the same commit (CSP is `connect-src 'self'` today, so sign-in cannot reach Supabase until this is done).
 6. Test on a Preview deployment first.
 
+## CSP origins required to enable sign-in (not applied)
+
+Production sends `connect-src 'self'` (T-04), so a browser cannot reach Supabase or the API from another origin. Enabling real sign-in
+needs exactly two origins added to `connect-src` in `vercel.json`, in the same commit as the change to `src/test/securityPolicy.ts`
+(its `only('connect-src', ...)` expectation) and after a Preview test:
+
+| Origin | Used for | Example |
+| --- | --- | --- |
+| The Supabase project URL | Password sign-in, token refresh, second-factor challenge and verify, sign-out (`@supabase/auth-js`, plain `fetch`) | `https://<project-ref>.supabase.co` |
+| The AFE API origin | `GET /v1/me` and every later API call | `https://<api-host>` |
+
+Resulting directive: `connect-src 'self' https://<project-ref>.supabase.co https://<api-host>`. Rules: exact origins only (the tests reject `*`,
+`https:`, `http:`, `ws:`, `wss:`); no realtime or storage is used, so no `wss:` origin is needed; the API must also list the web origin in
+its `CORS_ORIGINS`. Until the project ref and API host are decided (D-02), the values stay unknown and nothing is changed.
+
+## Second-factor (MFA) enrolment requirement
+
+- **Server rule:** in production the API requires a second factor by default (`REQUIRE_MFA`), accepting `aal2` or a `totp`/`webauthn`/`mfa` method.
+  A session that has only a password is refused with `mfa_required`.
+- **Browser behaviour today:** a user with an enrolled TOTP factor sees the code screen after the password. A user **without** a factor sees "No access: a
+  second factor is required and none is set up", and the API is not called. The app has **no enrolment screen**, so a new user cannot enrol by themselves.
+- **Before the first real user can sign in, one of these must be chosen (owner decision, D-03/D-13):**
+  1. *Administrator-assisted:* enrol each user's TOTP factor through Supabase (dashboard or admin API) before first sign-in. No new screen.
+  2. *Self-service enrolment screen:* a follow-up task using `auth.mfa.enroll` (QR code and secret), `challengeAndVerify`, plus recovery codes or an admin reset path.
+- **Also decide:** whether TOTP is the only method (WebAuthn is accepted by the API), what happens when a device is lost, and whether Supabase MFA enforcement is switched on.
+- **Development only:** `REQUIRE_MFA=false` on the API together with `VITE_AUTH_REQUIRE_MFA=false` in the web build skips the factor; never in production.
+
+## Enabling checklist (all steps need owner approval; none done)
+
+1. Decisions D-02 (API hosting and region), D-03 (identity provider, MFA method), D-13 (Supabase hardening).
+2. Supabase: invite-only sign-up, password policy, MFA enforcement; create users; AFE `users` and `memberships` rows for the same subjects.
+3. API environment: `OIDC_ISSUER`, `OIDC_AUDIENCE=authenticated`, `OIDC_JWKS_URI`, `CORS_ORIGINS`; apply migrations to the database.
+4. Web environment: `VITE_AUTH_MODE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL`.
+5. CSP origins as above, with the test expectation.
+6. Verify on a Preview deployment (`npm run check:headers -- <url>`), then production.
+
 ## Not done, on purpose (reported, not fixed)
 
 | Item | Why |

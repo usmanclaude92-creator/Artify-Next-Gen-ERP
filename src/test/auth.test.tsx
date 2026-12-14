@@ -266,6 +266,22 @@ describe('real sign-in', () => {
   }, 20000);
 });
 
+describe('authentication stays dormant until it is deliberately enabled', () => {
+  it('defaults to demo mode with nothing configured', () => {
+    expect(getAuthConfig({})).toEqual({ mode: 'demo' });
+  });
+
+  it('ships no auth variables: .env.example has them commented out and vercel.json has no origins for them', async () => {
+    const { readFileSync } = await import('node:fs');
+    const env = readFileSync('.env.example', 'utf8');
+    const active = env.split('\n').filter(l => /^VITE_(AUTH|SUPABASE)/.test(l));
+    expect(active).toEqual([]);
+    const vercel = readFileSync('vercel.json', 'utf8');
+    expect(vercel).not.toMatch(/supabase/i);
+    expect(vercel).toContain("connect-src 'self';");
+  });
+});
+
 describe('translations', () => {
   it('has an Arabic string for every sign-in message', () => {
     const keys = Object.keys(MESSAGES.en).filter(k => k.startsWith('auth.') || k.startsWith('top.signed') || k === 'top.signOut' || k === 'top.demoPersonaNote');
