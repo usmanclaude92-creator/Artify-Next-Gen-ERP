@@ -39,7 +39,7 @@ audit report 02, no phase can be classed "Completed" without acceptance criteria
 
 ## Task register T-01 to T-33
 
-Status is as of `main` at `dbca261`. "Branch" means work exists on a branch that the owner has not yet approved for merge.
+Status is as of `main` at `c9b138b`. "Branch" means work exists on a branch that the owner has not yet approved for merge.
 
 | Task | Title (audit roadmap) | Status | Evidence |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Status is as of `main` at `dbca261`. "Branch" means work exists on a branch that
 | T-02 | Finance journal validation and reversal | **Merged** (`9696c97`); front-end store only, no server ledger | `src/test/financeValidation.test.tsx` |
 | T-03 | HR Employee Lifecycle crash | **Merged** (earlier, before Phase 0 baseline) | Phase 0 report section 9 |
 | T-04 | Security headers | **Merged** (`dbca261`) | `vercel.json`, `docs/security/security-headers.md` |
-| T-05 | Dependency security and AI labels | **Branch** `chore/t05-dependency-security-ai-labels`, awaiting approval | 0 audit advisories; AI surfaces labelled |
+| T-05 | Dependency security and AI labels | **Merged** (`c9b138b`, PR #2) | `bun audit`: 0 advisories; AI surfaces labelled; `src/test/aiLabels.test.tsx` |
 | T-06 | Governance documentation | **This branch** `docs/t06-governance-architecture`, awaiting approval; owner-supplied documents still missing | this folder |
 | T-07 | Users sign in; API decides permissions | Not started (blocked by D-03) | |
 | T-08 | Company and branch context in every module and call | Not started | |

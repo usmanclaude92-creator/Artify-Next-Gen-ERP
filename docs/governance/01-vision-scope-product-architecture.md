@@ -19,7 +19,7 @@ document therefore does not write one; the owner should supply it (D-01).
 | --- | --- | --- | --- |
 | Web app | React 19, TypeScript 5.9, Vite 8, Tailwind 4 single-page app on Vercel at https://erp.artifysols.com. All 17 modules open; 795 routes resolve. | VERIFIED | audit reports 04, 11; `package.json` |
 | Data | Every module runs on fictional in-browser seed data; nine stores also keep parts of their state in `localStorage` (`artify_*` keys). | VERIFIED | `CLAUDE.md`, audit report 03 |
-| Backend | `apps/api` (Fastify, Drizzle, PostgreSQL) with 7 routes: companies, audit log, identity. No web screen calls it. Not deployed. | VERIFIED | Phase 0 report sections 2 and 5 |
+| Backend | `apps/api` (Fastify, Drizzle, PostgreSQL) with endpoints for identity, companies, the audit log and system status. No web screen calls it. Not deployed. | VERIFIED | Phase 0 report sections 2 and 5 |
 | Domain rules | `packages/domain`: exact decimal maths, approval and segregation-of-duties policy, gapless numbering. | VERIFIED | `packages/domain`, ADR 0001 |
 | Finance posting rules | Validated, balanced, reversible postings exist **in the front-end store only** (T-02). | VERIFIED | `src/modules/finance/services/financeValidation.ts` |
 | Integration between modules | None: 0 code imports cross a module boundary; navigation links are not integration. | VERIFIED | audit report 06 |

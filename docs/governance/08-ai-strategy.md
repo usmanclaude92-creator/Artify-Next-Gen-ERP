@@ -7,7 +7,7 @@
 | No AI model, AI SDK, AI key or AI network call exists in the application. The only code that calls `fetch` is the data-source seam. | audit report 08; `src/test/securityHeaders.test.ts` (network calls only in `dataSource.ts`) |
 | Every "AI" feature (AI Command Center, five copilot modals, AI panels, scores, scans) is scripted text or computed from the sample data. | audit report 08 |
 | The CSP allows no AI provider origin (`connect-src 'self'`). | `vercel.json` |
-| On the **unmerged T-05 branch**: `@google/genai` removed; false claims such as "Gemini Flash 2.5" removed; every AI surface labelled "Demo · simulated"; `src/test/aiLabels.test.tsx` guards this. On `main` these claims may still be present until T-05 is approved. | T-05 branch |
+| T-05 (merged): `@google/genai` removed; false claims such as "Gemini Flash 2.5" removed; every AI surface labelled "Demo · simulated"; `src/test/aiLabels.test.tsx` guards this. | `src/components/common/SimulatedAI.tsx`, `CLAUDE.md` |
 
 ## Strategy
 
@@ -16,7 +16,7 @@ proposed plan (Phase D) and the audit and are **PROPOSED**; the product decision
 
 | # | Principle | Level |
 | --- | --- | --- |
-| 1 | **Honesty first.** Anything not backed by a live model is labelled as a demonstration. The label may be removed only for a feature that really calls a model. | VERIFIED rule on T-05 branch (`CLAUDE.md`) once merged |
+| 1 | **Honesty first.** Anything not backed by a live model is labelled as a demonstration. The label may be removed only for a feature that really calls a model. | VERIFIED rule (`CLAUDE.md`, enforced by test) |
 | 2 | **No new AI integration or cost without owner approval.** | OWNER (task briefs) |
 | 3 | **Server-side only.** Model calls go through a gateway in the API; keys never reach the browser; the CSP `connect-src` is extended only for the API origin. | PROPOSED |
 | 4 | **Respect scope.** The assistant sees only what the signed-in user may see (company, role, SoD); context building is permission-checked. | PROPOSED |

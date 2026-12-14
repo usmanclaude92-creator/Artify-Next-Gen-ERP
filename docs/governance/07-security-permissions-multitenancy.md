@@ -29,7 +29,7 @@ The first six are VERIFIED as accepted rules (ADR 0001 and `CLAUDE.md`). The res
 | Implicit tenant-admin role | Grants all permissions (F-031) | VERIFIED | audit F-031 |
 | Rate limiting | None; `trustProxy` set unconditionally | VERIFIED | audit F-017 |
 | Browser security headers | CSP with `frame-ancestors 'none'`, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, HSTS (no preload) | VERIFIED | `docs/security/security-headers.md` |
-| Dependency advisories | `main` still carries advisories; the fix is on the unmerged T-05 branch (0 advisories on that branch) | VERIFIED | `bun audit`, T-05 branch |
+| Dependency advisories | `bun audit` reports 0 advisories (T-05: unused `@google/genai` and `autoprefixer` removed, `source-map-js` updated, flat `esbuild` override) | VERIFIED | `bun audit`, T-05 branch |
 | Supabase Auth | Sign-up open, password minimum 6, captcha off, MFA (TOTP) enabled, site URL `http://localhost:3000`, custom access-token hook off | VERIFIED 2026-12-14 | Phase 0 section 4 |
 | Secrets | None committed. A Supabase management token used to create the project is stored in the session environment of the tooling; revoke when no longer needed (D-11) | VERIFIED | Phase 0 section 6 |
 | Segregation-of-duties data | SoD screens in modules 01 and 17 are mock data; no server rule set exists | VERIFIED | audit reports 03, 09 |
