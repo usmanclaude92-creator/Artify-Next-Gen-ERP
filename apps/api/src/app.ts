@@ -14,7 +14,7 @@ import { registerRoutes, type AnyRoute } from './route.ts';
 import { auditRoutes } from './routes/audit.ts';
 import { companyRoutes } from './routes/companies.ts';
 import { meRoute } from './routes/me.ts';
-import { healthRoute } from './routes/system.ts';
+import { healthRoute, readyRoute } from './routes/system.ts';
 
 export interface AppDeps {
   config: Config;
@@ -22,15 +22,18 @@ export interface AppDeps {
   verify: TokenVerifier;
 }
 
+/** Privacy-safe operational logging (T-11): credentials never reach the log; bodies are not logged at all (Fastify's default request log has none). */
+export const LOGGER_OPTIONS = { level: 'info', redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers["x-api-key"]', 'res.headers["set-cookie"]'] };
+
 const SAFE_REQUEST_ID = /^[A-Za-z0-9._-]{1,100}$/;
 
 export function allRoutes(db: Database): AnyRoute[] {
-  return [healthRoute(db), meRoute(db), ...companyRoutes(db), ...auditRoutes(db)] as AnyRoute[];
+  return [healthRoute(db), readyRoute(db), meRoute(db), ...companyRoutes(db), ...auditRoutes(db)] as AnyRoute[];
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
-    logger: deps.config.NODE_ENV === 'test' ? false : { level: 'info', redact: ['req.headers.authorization'] },
+    logger: deps.config.NODE_ENV === 'test' ? false : LOGGER_OPTIONS,
     // A hop count becomes "trust the nearest N proxies"; false (the default) ignores X-Forwarded-For entirely.
     trustProxy: typeof deps.config.TRUST_PROXY === 'number' ? (_address: string, hop: number) => hop < (deps.config.TRUST_PROXY as number) : deps.config.TRUST_PROXY,
     genReqId: req => {
@@ -70,6 +73,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.setErrorHandler((error, req, reply) => {
     reply.type('application/problem+json');
     if (error instanceof AppError) {
+      if (error.status >= 500) req.log.error({ code: error.code }, 'Service error'); // visible to log-based alerts
       if (error.status === 429 && typeof error.extra?.retryAfter === 'number') reply.header('Retry-After', String(error.extra.retryAfter));
       return reply.code(error.status).send(problem(error.status, error.code, error.title, req.id, error.message, error.extra));
     }
