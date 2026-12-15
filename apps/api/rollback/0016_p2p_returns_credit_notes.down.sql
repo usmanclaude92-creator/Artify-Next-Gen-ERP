@@ -1,0 +1,13 @@
+-- ROLLBACK for migration 0016_p2p_returns_credit_notes (plan T-17d). DESTRUCTIVE: it deletes purchase returns, supplier credit and
+-- debit notes and their AP open items. Run only after the 0017 down script, only when the rows were exported, and only with the
+-- owner's written approval. Also delete the 0016 row from drizzle.__drizzle_migrations.
+--   DELETE FROM ap_open_items WHERE credit_note_id IS NOT NULL;  -- needs the append-only and guard triggers disabled by the owner
+--   ALTER TABLE ap_open_items DROP CONSTRAINT ap_open_items_source_ck;
+--   ALTER TABLE ap_open_items DROP COLUMN credit_note_id;
+--   ALTER TABLE ap_open_items ALTER COLUMN invoice_id SET NOT NULL;
+--   DROP TABLE supplier_credit_note_lines;
+--   DROP TABLE supplier_credit_notes;
+--   DROP TABLE purchase_return_lines;
+--   DROP TABLE purchase_returns;
+--   DROP TYPE supplier_note_kind;
+SELECT 'destructive statements are commented out on purpose' AS note;

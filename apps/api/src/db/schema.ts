@@ -694,9 +694,9 @@ export const apOpenItems = pgTable(
     supplierId: uuid('supplier_id')
       .notNull()
       .references(() => suppliers.id),
-    invoiceId: uuid('invoice_id')
-      .notNull()
-      .references(() => supplierInvoices.id),
+    /** Exactly one of invoice_id and credit_note_id (T-17d, D-64): an invoice opens a positive item, a credit or debit note a negative one. */
+    invoiceId: uuid('invoice_id').references(() => supplierInvoices.id),
+    creditNoteId: uuid('credit_note_id').references((): AnyPgColumn => supplierCreditNotes.id),
     documentDate: date('document_date').notNull(),
     dueDate: date('due_date').notNull(),
     currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
@@ -705,7 +705,12 @@ export const apOpenItems = pgTable(
     status: openItemStatus('status').notNull().default('OPEN'),
     createdAt: createdAt()
   },
-  t => [uniqueIndex('ap_open_items_invoice_uq').on(t.invoiceId), index('ap_open_items_company_due_idx').on(t.companyId, t.status, t.dueDate)]
+  t => [
+    uniqueIndex('ap_open_items_invoice_uq').on(t.invoiceId),
+    uniqueIndex('ap_open_items_credit_note_uq').on(t.creditNoteId),
+    index('ap_open_items_company_due_idx').on(t.companyId, t.status, t.dueDate),
+    check('ap_open_items_source_ck', sql`(${t.invoiceId} IS NULL) <> (${t.creditNoteId} IS NULL)`)
+  ]
 );
 
 /**
@@ -790,4 +795,148 @@ export const purchaseRequisitionLines = pgTable(
     costCenterId: uuid('cost_center_id').references(() => financeDimensions.id)
   },
   t => [uniqueIndex('purchase_requisition_lines_line_uq').on(t.requisitionId, t.lineNo), check('purchase_requisition_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.estimatedUnitPrice} >= 0`)]
+);
+
+// ---------- purchase returns, supplier credit notes and debit notes (plan T-17d, defaults D-60 to D-67) ----------
+
+/** Goods sent back to the supplier against a posted goods receipt (D-60, D-61). Posts the receipt in reverse at the PO price. */
+export const purchaseReturns = pgTable(
+  'purchase_returns',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    poId: uuid('po_id')
+      .notNull()
+      .references(() => purchaseOrders.id),
+    receiptId: uuid('receipt_id')
+      .notNull()
+      .references(() => goodsReceipts.id),
+    returnDate: date('return_date').notNull(),
+    reason: text('reason').notNull(),
+    status: p2pDocumentStatus('status').notNull().default('DRAFT'),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('purchase_returns_company_number_uq').on(t.companyId, t.number), index('purchase_returns_receipt_idx').on(t.receiptId), check('purchase_returns_reason_ck', sql`length(trim(${t.reason})) > 0`)]
+);
+
+export const purchaseReturnLines = pgTable(
+  'purchase_return_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    returnId: uuid('return_id')
+      .notNull()
+      .references(() => purchaseReturns.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    receiptLineId: uuid('receipt_line_id')
+      .notNull()
+      .references(() => goodsReceiptLines.id),
+    poLineId: uuid('po_line_id')
+      .notNull()
+      .references(() => purchaseOrderLines.id),
+    quantity: qty('quantity').notNull(),
+    /** Returned quantity at the PO price, set when the return is posted. */
+    value: money('value').notNull().default('0')
+  },
+  t => [uniqueIndex('purchase_return_lines_return_line_uq').on(t.returnId, t.lineNo), check('purchase_return_lines_qty_ck', sql`${t.quantity} > 0`)]
+);
+
+export const supplierNoteKind = pgEnum('supplier_note_kind', ['CREDIT_NOTE', 'DEBIT_NOTE']);
+
+/**
+ * A supplier's credit note, or a debit note we raise on the supplier (D-62, D-63): always against one posted invoice, it reduces
+ * what we owe. Same accounting for both kinds; a credit note carries the supplier's own number and figures.
+ */
+export const supplierCreditNotes = pgTable(
+  'supplier_credit_notes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    kind: supplierNoteKind('kind').notNull(),
+    supplierId: uuid('supplier_id')
+      .notNull()
+      .references(() => suppliers.id),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => supplierInvoices.id),
+    poId: uuid('po_id')
+      .notNull()
+      .references(() => purchaseOrders.id),
+    /** The supplier's credit note number; empty for a debit note we raise. */
+    supplierDocumentNo: text('supplier_document_no').notNull().default(''),
+    documentDate: date('document_date').notNull(),
+    postingDate: date('posting_date').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    reason: text('reason').notNull(),
+    statedNet: money('stated_net').notNull(),
+    statedVat: money('stated_vat').notNull(),
+    statedGross: money('stated_gross').notNull(),
+    status: p2pDocumentStatus('status').notNull().default('DRAFT'),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('supplier_credit_notes_company_number_uq').on(t.companyId, t.number),
+    // One live credit note per supplier document number, as invoices (D-49).
+    uniqueIndex('supplier_credit_notes_supplier_no_uq').on(t.companyId, t.supplierId, t.supplierDocumentNo).where(sql`${t.kind} = 'CREDIT_NOTE' AND ${t.status} <> 'CANCELLED'`),
+    index('supplier_credit_notes_invoice_idx').on(t.invoiceId),
+    check('supplier_credit_notes_amounts_ck', sql`${t.statedNet} >= 0 AND ${t.statedVat} >= 0 AND ${t.statedGross} > 0 AND ${t.statedGross} = ${t.statedNet} + ${t.statedVat}`),
+    check('supplier_credit_notes_document_ck', sql`${t.kind} = 'DEBIT_NOTE' OR length(trim(${t.supplierDocumentNo})) > 0`),
+    check('supplier_credit_notes_reason_ck', sql`length(trim(${t.reason})) > 0`)
+  ]
+);
+
+export const supplierCreditNoteLines = pgTable(
+  'supplier_credit_note_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    noteId: uuid('note_id')
+      .notNull()
+      .references(() => supplierCreditNotes.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    invoiceLineId: uuid('invoice_line_id')
+      .notNull()
+      .references(() => supplierInvoiceLines.id),
+    poLineId: uuid('po_line_id')
+      .notNull()
+      .references(() => purchaseOrderLines.id),
+    description: text('description').notNull(),
+    /** Quantity credited; 0 for a price-only credit (D-62). */
+    quantity: qty('quantity').notNull(),
+    taxCodeId: uuid('tax_code_id')
+      .notNull()
+      .references(() => taxCodes.id),
+    /** The original invoice line's rate (D-65). */
+    vatRate: numeric('vat_rate', { precision: 7, scale: 4 }).notNull(),
+    netAmount: money('net_amount').notNull(),
+    vatAmount: money('vat_amount').notNull(),
+    /** GR/IR amount the line puts back, set when the note is posted. */
+    clearing: money('clearing').notNull().default('0')
+  },
+  t => [
+    uniqueIndex('supplier_credit_note_lines_note_line_uq').on(t.noteId, t.lineNo),
+    check('supplier_credit_note_lines_amounts_ck', sql`${t.quantity} >= 0 AND ${t.netAmount} >= 0 AND ${t.vatAmount} >= 0 AND (${t.quantity} > 0 OR ${t.netAmount} > 0)`)
+  ]
 );

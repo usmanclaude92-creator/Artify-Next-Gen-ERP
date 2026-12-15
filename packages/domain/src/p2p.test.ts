@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canP2P,
+  creditNotePostingLines,
   dueDate,
   invoicePostingLines,
   lineAmounts,
@@ -9,6 +10,7 @@ import {
   percentOf,
   prepareJournalLines,
   receiptPostingLines,
+  returnPostingLines,
   sumDecimal,
   type JournalContext,
   type MatchLineInput
@@ -112,6 +114,31 @@ describe('posting rules', () => {
       ['2010', '0', '268.800']
     ]);
     expect(sumDecimal(lines.map(l => l.debit), 3)).toBe('268.800');
+    expect(prepareJournalLines(lines, ctx, { post: true, voucherType: 'AP_INVOICE' }).ok).toBe(true);
+  });
+
+  it('posts a return as Dr GR/IR, Cr the line account (T-17d)', () => {
+    const lines = returnPostingLines([{ accountCode: '6040', value: '85.000', description: 'Laptops' }], '2015', 'PRET-2026-0001', 3);
+    expect(lines.map(l => [l.accountCode, l.debit, l.credit])).toEqual([
+      ['2015', '85.000', '0'],
+      ['6040', '0', '85.000']
+    ]);
+    expect(prepareJournalLines(lines, ctx, { post: true, voucherType: 'GOODS_RECEIPT' }).ok).toBe(true);
+  });
+
+  it('posts a credit note as the invoice in reverse, balanced (T-17d)', () => {
+    const lines = creditNotePostingLines(
+      { lines: [{ accountCode: '6040', clearing: '85.000', net: '90.000', description: 'Laptops' }, { accountCode: '6040', clearing: '0', net: '10.000', description: 'Price' }], vat: [{ accountCode: '1050', amount: '5.000' }], grirAccountCode: '2015', apAccountCode: '2010', gross: '105.000', reference: 'PCN-2026-0001', supplier: 'S' },
+      3
+    );
+    expect(lines.map(l => [l.accountCode, l.debit, l.credit])).toEqual([
+      ['2010', '105.000', '0'],
+      ['2015', '0', '85.000'],
+      ['6040', '0', '5.000'],
+      ['6040', '0', '10.000'],
+      ['1050', '0', '5.000']
+    ]);
+    expect(sumDecimal(lines.map(l => l.credit), 3)).toBe('105.000');
     expect(prepareJournalLines(lines, ctx, { post: true, voucherType: 'AP_INVOICE' }).ok).toBe(true);
   });
 

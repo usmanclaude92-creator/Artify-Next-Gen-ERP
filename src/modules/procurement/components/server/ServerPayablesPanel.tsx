@@ -54,7 +54,7 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
     <div className={panel}>
       <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">AP sub-ledger (server)</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">Open items from posted supplier invoices. Payments are not on the server yet (Wave 4).</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Open items from posted supplier invoices and credit or debit notes. Payments are not on the server yet (Wave 4).</p>
       </div>
       {reconciliation && (
         <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -85,7 +85,7 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
         <table className="w-full min-w-[720px]">
           <thead className="bg-slate-50 dark:bg-slate-800/60">
             <tr>
-              <th className={th}>Invoice</th>
+              <th className={th}>Document</th>
               <th className={th}>Supplier</th>
               <th className={th}>Supplier ref.</th>
               <th className={th}>Document date</th>
@@ -104,7 +104,10 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
             )}
             {openItems.map(o => (
               <tr key={o.id}>
-                <td className={`${td} font-mono`}>{o.invoiceNumber}</td>
+                <td className={`${td} font-mono whitespace-nowrap`}>
+                  {o.documentNumber ?? o.invoiceNumber}
+                  {o.documentType && o.documentType !== 'INVOICE' && <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">{o.documentType === 'CREDIT_NOTE' ? 'Credit note' : 'Debit note'} on {o.invoiceNumber}</div>}
+                </td>
                 <td className={td}>{o.supplierName}</td>
                 <td className={td}>{o.supplierInvoiceNo}</td>
                 <td className={td}>{o.documentDate}</td>

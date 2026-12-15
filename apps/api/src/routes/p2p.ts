@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Database } from '../db/connect.ts';
 import { canP2P } from '@artify/domain';
-import { p2pDocumentStatus, purchaseOrderStatus, purchaseRequisitionStatus, supplierStatus } from '../db/schema.ts';
+import { p2pDocumentStatus, purchaseOrderStatus, supplierNoteKind, purchaseRequisitionStatus, supplierStatus } from '../db/schema.ts';
 import { p2pCompany } from '../p2p/common.ts';
 import { cancelRequisition, convertRequisition, createRequisition, decideRequisition, getRequisition, listRequisitions, prDto, submitRequisition, updateRequisition } from '../p2p/requisitions.ts';
 import {
@@ -38,6 +38,7 @@ import {
   updatePurchaseOrder,
   updateSupplier
 } from '../p2p/purchasing.ts';
+import { cancelNote, cancelReturn, createNote, createReturn, getNoteDto, getReturnDto, listNotes, listReturns, postNote, postReturn, reverseNote, reverseReturn } from '../p2p/returns.ts';
 import { defineRoute } from '../route.ts';
 import { idParams, isoDate } from './finance.ts';
 
@@ -232,9 +233,12 @@ const matchDto = z.object({
 });
 const openItemDto = z.object({
   id: z.uuid(),
+  documentType: z.enum(['INVOICE', 'CREDIT_NOTE', 'DEBIT_NOTE']),
   invoiceId: z.uuid(),
   invoiceNumber: z.string(),
   supplierInvoiceNo: z.string(),
+  creditNoteId: z.uuid().nullable(),
+  documentNumber: z.string(),
   supplierId: z.uuid(),
   supplierName: z.string(),
   documentDate: isoDate,
@@ -243,6 +247,70 @@ const openItemDto = z.object({
   amount: z.string(),
   status: z.enum(['OPEN', 'CLOSED', 'REVERSED']),
   onHold: z.boolean()
+});
+// Purchase returns and supplier credit / debit notes (plan T-17d, defaults D-60 to D-67).
+const returnInput = z.object({
+  receiptId: z.uuid(),
+  returnDate: isoDate,
+  reason: z.string().trim().min(3).max(500),
+  lines: z.array(z.object({ receiptLineId: z.uuid(), quantity })).min(1).max(200)
+});
+const returnDto = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  poId: z.uuid(),
+  poNumber: z.string(),
+  receiptId: z.uuid(),
+  receiptNumber: z.string(),
+  returnDate: isoDate,
+  reason: z.string(),
+  status: z.enum(p2pDocumentStatus.enumValues),
+  journalId: z.uuid().nullable(),
+  reversalJournalId: z.uuid().nullable(),
+  createdByLabel: z.string(),
+  postedByLabel: z.string().nullable(),
+  value: z.string(),
+  lines: z.array(z.object({ id: z.uuid(), lineNo: z.number(), receiptLineId: z.uuid(), poLineId: z.uuid(), poLineNo: z.number(), description: z.string(), unitPrice: z.string(), quantity: z.string(), value: z.string() }))
+});
+const noteInput = z.object({
+  kind: z.enum(supplierNoteKind.enumValues),
+  invoiceId: z.uuid(),
+  supplierDocumentNo: z.string().trim().max(50).optional(),
+  documentDate: isoDate,
+  postingDate: isoDate.optional(),
+  reason: z.string().trim().min(3).max(500),
+  statedNet: money.optional(),
+  statedVat: money.optional(),
+  statedGross: money.optional(),
+  lines: z.array(z.object({ invoiceLineId: z.uuid(), quantity, netAmount: money })).min(1).max(200)
+});
+const noteDto = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  kind: z.enum(supplierNoteKind.enumValues),
+  supplierId: z.uuid(),
+  supplierName: z.string(),
+  invoiceId: z.uuid(),
+  invoiceNumber: z.string(),
+  supplierInvoiceNo: z.string(),
+  poId: z.uuid(),
+  poNumber: z.string(),
+  supplierDocumentNo: z.string(),
+  documentDate: isoDate,
+  postingDate: isoDate,
+  currency: z.string(),
+  reason: z.string(),
+  statedNet: z.string(),
+  statedVat: z.string(),
+  statedGross: z.string(),
+  status: z.enum(p2pDocumentStatus.enumValues),
+  journalId: z.uuid().nullable(),
+  reversalJournalId: z.uuid().nullable(),
+  createdByLabel: z.string(),
+  postedByLabel: z.string().nullable(),
+  lines: z.array(
+    z.object({ id: z.uuid(), lineNo: z.number(), invoiceLineId: z.uuid(), invoiceLineNo: z.number(), poLineId: z.uuid(), description: z.string(), quantity: z.string(), taxCode: z.string(), vatRate: z.string(), netAmount: z.string(), vatAmount: z.string(), clearing: z.string() })
+  )
 });
 const reconciliationDto = z.object({
   currency: z.string(),
@@ -762,6 +830,142 @@ export const p2pRoutes = (_db: Database) => [
     body: reasonBody,
     success: { status: 200, schema: invoiceDto },
     handler: async ({ session, db, params, body }) => cancelInvoice(db, session, p2pCompany(session, 'invoice.enter'), params.id, body.reason)
+  }),
+
+  // ---------- purchase returns (T-17d) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/procurement/returns',
+    tag: TAG,
+    summary: 'Purchase returns of the active company, optionally of one receipt',
+    auth: 'user',
+    query: z.object({ receiptId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(returnDto) }) },
+    handler: async ({ session, db, query }) => ({ data: await listReturns(db, p2pCompany(session, 'view'), query.receiptId) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/procurement/returns/:id',
+    tag: TAG,
+    summary: 'A purchase return',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: returnDto },
+    handler: async ({ session, db, params }) => getReturnDto(db, p2pCompany(session, 'view'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/returns',
+    tag: TAG,
+    summary: 'Record a draft return of goods against a posted receipt (default D-60)',
+    auth: 'user',
+    idempotent: true,
+    body: returnInput,
+    success: { status: 201, schema: returnDto },
+    handler: async ({ session, db, body }) => createReturn(db, session, p2pCompany(session, 'receipt.post'), body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/returns/:id/post',
+    tag: TAG,
+    summary: 'Post a return: Dr GR/IR, Cr expense or asset at the order price (rule P2P-RET-1); exactly once',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: returnDto },
+    handler: async ({ session, db, params }) => postReturn(db, session, p2pCompany(session, 'receipt.post'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/returns/:id/reverse',
+    tag: TAG,
+    summary: 'Reverse a posted return',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: returnDto },
+    handler: async ({ session, db, params, body }) => reverseReturn(db, session, p2pCompany(session, 'reverse'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/returns/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a draft return',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: returnDto },
+    handler: async ({ session, db, params, body }) => cancelReturn(db, session, p2pCompany(session, 'receipt.post'), params.id, body.reason)
+  }),
+
+  // ---------- supplier credit notes and our debit notes (T-17d) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/credit-notes',
+    tag: TAG,
+    summary: 'Supplier credit notes and debit notes of the active company, newest first',
+    auth: 'user',
+    query: z.object({ invoiceId: z.uuid().optional(), kind: z.enum(supplierNoteKind.enumValues).optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(noteDto) }) },
+    handler: async ({ session, db, query }) => ({ data: await listNotes(db, p2pCompany(session, 'view'), query) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/credit-notes/:id',
+    tag: TAG,
+    summary: 'A credit or debit note',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: noteDto },
+    handler: async ({ session, db, params }) => getNoteDto(db, p2pCompany(session, 'view'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/credit-notes',
+    tag: TAG,
+    summary: "Enter a draft supplier credit note or raise a debit note against a posted invoice (defaults D-62, D-66)",
+    auth: 'user',
+    idempotent: true,
+    body: noteInput,
+    success: { status: 201, schema: noteDto },
+    handler: async ({ session, db, body }) => createNote(db, session, p2pCompany(session, 'invoice.enter'), body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/credit-notes/:id/post',
+    tag: TAG,
+    summary: 'Post a note: Dr AP, Cr GR/IR and input VAT, opens a negative AP item (rule P2P-CRN-1); exactly once; not by its creator',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: noteDto },
+    handler: async ({ session, db, params }) => postNote(db, session, p2pCompany(session, 'invoice.post'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/credit-notes/:id/reverse',
+    tag: TAG,
+    summary: 'Reverse a posted, unsettled note',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: noteDto },
+    handler: async ({ session, db, params, body }) => reverseNote(db, session, p2pCompany(session, 'reverse'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/credit-notes/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a draft note (a credit note number can then be entered again)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: noteDto },
+    handler: async ({ session, db, params, body }) => cancelNote(db, session, p2pCompany(session, 'invoice.enter'), params.id, body.reason)
   }),
 
   // ---------- AP sub-ledger and posting events ----------

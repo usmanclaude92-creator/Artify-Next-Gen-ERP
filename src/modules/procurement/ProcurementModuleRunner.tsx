@@ -12,6 +12,7 @@ import { ServerRequisitionsView } from './components/server/ServerRequisitionsVi
 import { ServerPurchaseOrdersView } from './components/server/ServerPurchaseOrdersView';
 import { ServerGoodsReceiptsView } from './components/server/ServerGoodsReceiptsView';
 import { ServerSupplierInvoicesView } from './components/server/ServerSupplierInvoicesView';
+import { ServerReturnsView } from './components/server/ServerReturnsView';
 import { ProcurementDashboardView } from './components/dashboard/ProcurementDashboardView';
 import { PurchasePlanningView } from './components/planning/PurchasePlanningView';
 import { PurchaseRequisitionView } from './components/requisition/PurchaseRequisitionView';
@@ -42,8 +43,8 @@ interface ProcurementModuleRunnerProps {
   branchId?: string;
 }
 
-/** The areas whose documents live on the server when the module runs against the API (plans T-17b, T-17c). */
-const SERVER_AREAS = ['purchase-requisition', 'purchase-orders', 'purchasing-receipts', 'purchase-invoice'];
+/** The areas whose documents live on the server when the module runs against the API (plans T-17b to T-17d). */
+const SERVER_AREAS = ['purchase-requisition', 'purchase-orders', 'purchasing-receipts', 'purchase-invoice', 'purchase-returns'];
 
 /** The server screen when the module runs against the API, the demo screen otherwise. */
 const ServerOrDemo: React.FC<{ server: React.ReactNode; demo: React.ReactNode }> = ({ server, demo }) => {
@@ -67,7 +68,7 @@ const DataSourceNotice: React.FC<{ areaId?: string }> = ({ areaId }) => {
     >
       {onServer
         ? 'This screen reads from and writes to the server. Every rule (approval, segregation of duties, matching, posting) is decided there.'
-        : 'Purchase requisitions (05.02), purchase orders (05.05), goods receipts (05.06) and supplier invoices (05.07) are on the server. This screen still shows demo data and is read-only.'}
+        : 'Purchase requisitions (05.02), purchase orders (05.05), goods receipts (05.06), supplier invoices (05.07) and returns, credit and debit notes (05.08) are on the server. This screen still shows demo data and is read-only.'}
     </div>
   );
 };
@@ -125,7 +126,7 @@ export const ProcurementModuleRunner: React.FC<ProcurementModuleRunnerProps> = (
       case 'purchase-invoice':
         return <ServerOrDemo server={<ServerSupplierInvoicesView />} demo={<PurchaseInvoiceView />} />;
       case 'purchase-returns':
-        return <PurchaseReturnsView />;
+        return <ServerOrDemo server={<ServerReturnsView />} demo={<PurchaseReturnsView />} />;
       case 'supplier-mgmt':
         return <SupplierManagementView />;
       default:

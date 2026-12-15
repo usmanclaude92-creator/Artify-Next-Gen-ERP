@@ -31,6 +31,8 @@ import {
   journalLines,
   postingEvents,
   purchaseOrderLines,
+  purchaseReturns,
+  supplierCreditNotes,
   supplierInvoiceLines,
   supplierInvoices,
   suppliers,
@@ -54,19 +56,19 @@ type PoLine = typeof purchaseOrderLines.$inferSelect;
 
 const QTY = 3;
 
-async function dimensionCodes(db: Database, ids: (string | null)[]) {
+export async function dimensionCodes(db: Database, ids: (string | null)[]) {
   const wanted = [...new Set(ids.filter((x): x is string => !!x))];
   const rows = wanted.length ? await db.select({ id: financeDimensions.id, code: financeDimensions.code }).from(financeDimensions).where(inArray(financeDimensions.id, wanted)) : [];
   return (id: string | null) => (id ? rows.find(r => r.id === id)?.code : undefined);
 }
 
-async function accountCodes(db: Database, companyId: string) {
+export async function accountCodes(db: Database, companyId: string) {
   const rows = await db.select({ id: glAccounts.id, code: glAccounts.code }).from(glAccounts).where(eq(glAccounts.companyId, companyId));
   return (id: string) => rows.find(r => r.id === id)!.code;
 }
 
 /** The period a P2P document posts to: the one containing its date, which must be open (default D-53). */
-async function openPeriodFor(db: Database, companyId: string, date: string) {
+export async function openPeriodFor(db: Database, companyId: string, date: string) {
   const period = (await loadPeriods(db, companyId)).find(p => date >= p.startsOn && date <= p.endsOn);
   const errors = checkPostingPeriod(date, period);
   if (errors.length || !period) throw p2pRefused(errors);
@@ -74,7 +76,7 @@ async function openPeriodFor(db: Database, companyId: string, date: string) {
 }
 
 /** Reversals post in the earliest open period, on today's date when it falls inside it (as journal reversals do). */
-async function reversalPeriod(db: Database, companyId: string) {
+export async function reversalPeriod(db: Database, companyId: string) {
   const period = currentPostingPeriod(await loadPeriods(db, companyId));
   if (!period) throw p2pRefused(['There is no open fiscal period to post the reversal to']);
   return { period, date: postingDateFor(period, today()) };
@@ -112,7 +114,7 @@ async function receiptDto(db: Database, r: Receipt) {
   };
 }
 
-async function getReceipt(db: Database, companyId: string, id: string, lock = false) {
+export async function getReceipt(db: Database, companyId: string, id: string, lock = false) {
   const query = db.select().from(goodsReceipts).where(and(eq(goodsReceipts.id, id), eq(goodsReceipts.companyId, companyId)));
   const [row] = lock ? await query.for('update') : await query;
   if (!row) throw notFound('Goods receipt');
@@ -211,6 +213,8 @@ export async function reverseReceipt(db: Database, session: Session, companyId: 
   return db.transaction(async tx => {
     const receipt = await getReceipt(tx, companyId, id, true);
     if (receipt.status !== 'POSTED' || !receipt.journalId) throw p2pRefused([`${receipt.number} is ${receipt.status.toLowerCase()}; only a posted receipt can be reversed`]);
+    const [posted] = await tx.select({ number: purchaseReturns.number }).from(purchaseReturns).where(and(eq(purchaseReturns.receiptId, id), eq(purchaseReturns.status, 'POSTED'))).limit(1);
+    if (posted) throw p2pRefused([`${receipt.number} has a posted return (${posted.number}); reverse the return first`]);
     const pl = await poLines(tx, receipt.poId, true);
     const lines = await tx.select().from(goodsReceiptLines).where(eq(goodsReceiptLines.receiptId, id));
     const errors: string[] = [];
@@ -311,7 +315,7 @@ async function invoiceDto(db: Database, inv: Invoice) {
   };
 }
 
-async function getInvoice(db: Database, companyId: string, id: string, lock = false) {
+export async function getInvoice(db: Database, companyId: string, id: string, lock = false) {
   const query = db.select().from(supplierInvoices).where(and(eq(supplierInvoices.id, id), eq(supplierInvoices.companyId, companyId)));
   const [row] = lock ? await query.for('update') : await query;
   if (!row) throw notFound('Supplier invoice');
@@ -543,6 +547,8 @@ export async function reverseInvoice(db: Database, session: Session, companyId: 
     if (inv.status !== 'POSTED' || !inv.journalId) throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}; only a posted invoice can be reversed`]);
     const [item] = await tx.select().from(apOpenItems).where(eq(apOpenItems.invoiceId, id)).for('update');
     if (!item || item.status !== 'OPEN') throw p2pRefused([`${inv.number} has been paid or settled and cannot be reversed`]);
+    const [note] = await tx.select({ number: supplierCreditNotes.number }).from(supplierCreditNotes).where(and(eq(supplierCreditNotes.invoiceId, id), eq(supplierCreditNotes.status, 'POSTED'))).limit(1);
+    if (note) throw p2pRefused([`${inv.number} has a posted credit or debit note (${note.number}); reverse the note first`]);
     const pl = await poLines(tx, inv.poId, true);
     const lines = await tx.select().from(supplierInvoiceLines).where(eq(supplierInvoiceLines.invoiceId, id));
     const { period, date } = await reversalPeriod(tx, companyId);
@@ -605,10 +611,12 @@ export const getInvoiceDto = async (db: Database, companyId: string, id: string)
 // ---------- AP sub-ledger ----------
 
 export async function listOpenItems(db: Database, companyId: string, filter: { status?: 'OPEN' | 'CLOSED' | 'REVERSED' | undefined; dueBy?: string | undefined; readyOnly?: boolean }) {
+  // A credit or debit note's item (T-17d, D-64) is listed with the invoice it reduces: it is ready for payment when that invoice is.
   const rows = await db
-    .select({ item: apOpenItems, invoice: supplierInvoices, supplier: suppliers })
+    .select({ item: apOpenItems, invoice: supplierInvoices, note: supplierCreditNotes, supplier: suppliers })
     .from(apOpenItems)
-    .innerJoin(supplierInvoices, eq(supplierInvoices.id, apOpenItems.invoiceId))
+    .leftJoin(supplierCreditNotes, eq(supplierCreditNotes.id, apOpenItems.creditNoteId))
+    .innerJoin(supplierInvoices, eq(supplierInvoices.id, sql`coalesce(${apOpenItems.invoiceId}, ${supplierCreditNotes.invoiceId})`))
     .innerJoin(suppliers, eq(suppliers.id, apOpenItems.supplierId))
     .where(
       and(
@@ -618,12 +626,15 @@ export async function listOpenItems(db: Database, companyId: string, filter: { s
         filter.readyOnly ? and(eq(apOpenItems.status, 'OPEN'), eq(supplierInvoices.status, 'POSTED'), eq(supplierInvoices.onHold, false)) : undefined
       )
     )
-    .orderBy(asc(apOpenItems.dueDate), asc(supplierInvoices.number));
+    .orderBy(asc(apOpenItems.dueDate), asc(supplierInvoices.number), asc(apOpenItems.createdAt));
   return rows.map(r => ({
     id: r.item.id,
+    documentType: (r.note ? r.note.kind : 'INVOICE') as 'INVOICE' | 'CREDIT_NOTE' | 'DEBIT_NOTE',
     invoiceId: r.invoice.id,
     invoiceNumber: r.invoice.number,
     supplierInvoiceNo: r.invoice.supplierInvoiceNo,
+    creditNoteId: r.note?.id ?? null,
+    documentNumber: r.note?.number ?? r.invoice.number,
     supplierId: r.supplier.id,
     supplierName: r.supplier.name,
     documentDate: r.item.documentDate,

@@ -46,6 +46,10 @@ export async function seedP2PDemo(db: Database, tenantId: string, companyId: str
     await tx.insert(numberSeries).values({ companyId, documentType: 'PINV', prefix: 'PINV', padding: 4 }).onConflictDoNothing();
     // Purchase requisitions (plan T-17c, D-56).
     await tx.insert(numberSeries).values({ companyId, documentType: 'PR', prefix: 'PR', padding: 4 }).onConflictDoNothing();
+    // Purchase returns, supplier credit notes and our debit notes (plan T-17d, D-60, D-62).
+    await tx.insert(numberSeries).values({ companyId, documentType: 'PRET', prefix: 'PRET', padding: 4 }).onConflictDoNothing();
+    await tx.insert(numberSeries).values({ companyId, documentType: 'PCN', prefix: 'PCN', padding: 4 }).onConflictDoNothing();
+    await tx.insert(numberSeries).values({ companyId, documentType: 'PDN', prefix: 'PDN', padding: 4 }).onConflictDoNothing();
     await tx
       .insert(suppliers)
       .values(DEMO_SUPPLIERS.map(s => ({ tenantId, companyId, ...s, country: 'Oman', currency: 'OMR', createdByLabel: SEED_LABEL })))
