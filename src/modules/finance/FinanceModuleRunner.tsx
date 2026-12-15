@@ -48,6 +48,7 @@ const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
 }) => {
   const {
     dataStatus,
+    ledgerOnServer,
     currency,
     chartOfAccounts,
     supplierInvoices,
@@ -153,6 +154,15 @@ const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
           {dataStatus === 'error'
             ? 'Financial data could not be loaded from the server. Check the connection and reload the page.'
             : 'Loading financial data…'}
+        </div>
+      )}
+      {ledgerOnServer && dataStatus === 'ready' && (
+        <div
+          role="note"
+          className="px-4 py-3 rounded-2xl border text-sm bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200"
+        >
+          The general ledger (chart of accounts, fiscal periods and journal vouchers) is read from and posted to the server. The other
+          Finance screens still show demo data and cannot post until they move to the server.
         </div>
       )}
       {/* Enterprise Module Header Strip */}

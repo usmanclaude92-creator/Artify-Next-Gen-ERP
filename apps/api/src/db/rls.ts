@@ -8,7 +8,7 @@ import type { Database } from './connect.ts';
 export const RLS_ROLE = 'afe_app';
 
 /** Tables that must have RLS enabled; assertRlsReady checks them at start-up. */
-export const RLS_TABLES = ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'idempotency_keys', 'attachments', 'currencies', 'approval_requests'];
+export const RLS_TABLES = ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'idempotency_keys', 'attachments', 'currencies', 'approval_requests', 'gl_accounts', 'journal_entries', 'journal_lines'];
 
 export interface RlsScope {
   tenantId: string;

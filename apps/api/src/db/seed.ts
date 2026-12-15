@@ -1,5 +1,6 @@
 import type { Database } from './connect.ts';
 import { companies, fiscalPeriods, memberships, numberSeries, tenants, users } from './schema.ts';
+import { FINANCE_DEMO_COMPANY, seedFinanceDemo } from './seedFinance.ts';
 
 /**
  * The "Demo Holding" tenant (plan B8): the same fictional companies and people the web demo shows,
@@ -90,6 +91,8 @@ export async function seedDemo(db: Database) {
       )
     )
     .onConflictDoNothing();
+
+  await seedFinanceDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
 
   return { tenantId: tenant.id };
 }

@@ -41,10 +41,12 @@ export const GeneralLedgerView: React.FC<{ /** The tab the current URL selects (
     journalEntries,
     recurringJournals,
     fiscalPeriods,
-    addJournalEntry,
-    postJournalEntry,
-    reverseJournalEntry
+    createJournal,
+    postJournal,
+    reverseJournal
   } = useFinanceStore();
+  // One posting at a time: the buttons wait for the server's answer, so a double click cannot post twice.
+  const [busy, setBusy] = useState(false);
 
   const [activeTab, setActiveTab] = useRouteTab(routeTab, ['coa', 'journals', 'recurring', 'gl-inquiry'] as const, 'journals');
   const [searchTerm, setSearchTerm] = useState('');
@@ -73,17 +75,17 @@ export const GeneralLedgerView: React.FC<{ /** The tab the current URL selects (
     setLines(prev => prev.filter((_, i) => i !== idx));
   };
 
-  const handleSubmitJournal = (e: React.FormEvent) => {
+  const handleSubmitJournal = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isBalanced) return;
+    if (!isBalanced || busy) return;
 
     const jvLines: JournalLine[] = lines.map((l, idx) => {
-      const coa = chartOfAccounts.find(c => c.code === l.accountCode) || chartOfAccounts[0];
+      const coa: ChartOfAccount | undefined = chartOfAccounts.find(c => c.code === l.accountCode) || chartOfAccounts[0];
       return {
         id: `jl-new-${idx}`,
-        accountId: coa.id,
-        accountCode: coa.code,
-        accountName: coa.name,
+        accountId: coa?.id ?? '',
+        accountCode: coa?.code ?? l.accountCode,
+        accountName: coa?.name ?? '',
         debit: Number(l.debit) || 0,
         credit: Number(l.credit) || 0,
         currency,
@@ -102,7 +104,8 @@ export const GeneralLedgerView: React.FC<{ /** The tab the current URL selects (
     }
     const postingDate = postingDateFor(period);
 
-    const result = addJournalEntry({
+    setBusy(true);
+    const result = await createJournal({
       voucherDate: postingDate,
       postingDate,
       period: period.periodCode,
@@ -118,6 +121,7 @@ export const GeneralLedgerView: React.FC<{ /** The tab the current URL selects (
       postedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
       lines: jvLines
     });
+    setBusy(false);
     if (result.ok === false) {
       notify(describeRefusal(result.errors), 'error');
       return; // keep the form open so the entry can be corrected
@@ -128,14 +132,20 @@ export const GeneralLedgerView: React.FC<{ /** The tab the current URL selects (
     setReference('');
   };
 
-  const handlePost = (id: string) => {
-    const result = postJournalEntry(id);
+  const handlePost = async (id: string) => {
+    if (busy) return;
+    setBusy(true);
+    const result = await postJournal(id);
+    setBusy(false);
     if (result.ok === false) notify(describeRefusal(result.errors), 'error');
   };
 
   const handleReverse = async (id: string, voucherNumber: string) => {
     if (!(await confirmAction(`Reverse ${voucherNumber}? An equal and opposite voucher is posted in the current open period; the original is kept.`))) return;
-    const result = reverseJournalEntry(id, 'manual reversal');
+    if (busy) return;
+    setBusy(true);
+    const result = await reverseJournal(id, 'manual reversal');
+    setBusy(false);
     if (result.ok === false) notify(describeRefusal(result.errors).replace('Not posted', 'Not reversed'), 'error');
     else notify(`${voucherNumber} reversed by ${result.entry.voucherNumber}`);
   };
@@ -309,6 +319,7 @@ export const GeneralLedgerView: React.FC<{ /** The tab the current URL selects (
                     {jv.status === 'POSTED' && !jv.reversedBy && !jv.reversalOf && (
                       <button
                         onClick={() => handleReverse(jv.id, jv.voucherNumber)}
+                        disabled={busy}
                         className="px-3 py-1 text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl cursor-pointer"
                       >
                         Reverse
@@ -317,6 +328,7 @@ export const GeneralLedgerView: React.FC<{ /** The tab the current URL selects (
                     {jv.status !== 'POSTED' && (
                       <button
                         onClick={() => handlePost(jv.id)}
+                        disabled={busy}
                         className="px-3 py-1 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow cursor-pointer"
                       >
                         Post to GL
@@ -756,10 +768,10 @@ export const GeneralLedgerView: React.FC<{ /** The tab the current URL selects (
                 </button>
                 <button
                   type="submit"
-                  disabled={!isBalanced || !narration}
+                  disabled={!isBalanced || !narration || busy}
                   className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg cursor-pointer"
                 >
-                  Commit & Post to GL
+                  {busy ? 'Posting…' : 'Commit & Post to GL'}
                 </button>
               </div>
             </form>

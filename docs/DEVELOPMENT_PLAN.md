@@ -231,6 +231,8 @@ Built and tested (`apps/api`, `packages/domain`, decisions in `docs/adr/0001-bac
 - **B7:** problem+json errors, cursor pagination, idempotency keys, request ids, OpenAPI 3.1 generated from route definitions (`/openapi.json`).
 - **B8/B9 slice:** "Demo Holding" seed (4 companies, 7 people with roles and limits, number series, FY2026 periods); `/v1/me`, `/v1/companies` (list, create, rename/status) and `/v1/audit-log`.
 
+**Wave 1 started (T-16a, December 2026):** the general ledger core is on the server for the demo company HOLD-01: chart of accounts, journals and lines in PostgreSQL, posting rules enforced by the API and again by database triggers, immutable posted journals corrected only by reversal, trial balance, row-level security; the web General Ledger screen posts through it in http mode. Plan and remaining slices: `docs/adr/0005-t16-finance-on-the-database-plan.md`.
+
 Still to do in Phase B: web sign-in and typed client, `http` repositories for System Management, the rest of module 01 (users, roles, workflow, integrations, security), workflow engine and worker (B6), observability and backups (B10), moving the web app into `apps/web`.
 
 Local run: `DATABASE_URL=pglite://./.data/dev AUTH_DEV_SECRET=<32+ chars> npm run api:seed && npm run api:dev`, then `npm run dev-token -w @artify/api -- demo-cfo` for a token.

@@ -50,6 +50,27 @@
       "when": 1797282551241,
       "tag": "0006_approval_requests_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797318255429,
+      "tag": "0007_finance_ledger_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797318256598,
+      "tag": "0008_finance_ledger_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797318257636,
+      "tag": "0009_finance_ledger_rls",
+      "breakpoints": true
     }
   ]
 }

@@ -23,10 +23,30 @@ export interface RepositoryScope {
 }
 export const scopeHeaders = (scope?: RepositoryScope): Record<string, string> => (scope?.companyId ? { 'X-Company-Id': scope.companyId } : {});
 
+/** What an API error body (problem+json) says: `code`, a human `title` and `detail`, and one message per refused field or rule. */
+export interface ProblemDetails {
+  code?: string;
+  title?: string;
+  detail?: string;
+  errors?: { message: string }[];
+}
+
 /** An API call that came back with an error status; `code` is the problem+json `code` when the body has one. */
 export class HttpError extends Error {
-  constructor(public readonly status: number, public readonly code: string | undefined, url: string) {
+  constructor(
+    public readonly status: number,
+    public readonly code: string | undefined,
+    url: string,
+    public readonly problem: ProblemDetails = {}
+  ) {
     super(`Request to ${url} failed with ${status}`);
+  }
+
+  /** The reasons to show the user: the API's own messages when it gave any, otherwise its title or detail. */
+  get reasons(): string[] {
+    const listed = (this.problem.errors ?? []).map(e => e.message).filter(Boolean);
+    if (listed.length > 0) return listed;
+    return [this.problem.detail || this.problem.title || this.message];
   }
 }
 
@@ -38,7 +58,7 @@ export const setAuthHooks = (hooks: { getAccessToken: (() => Promise<string | nu
   unauthorizedHandler = hooks.onUnauthorized;
 };
 
-/** GET a JSON resource from the API; throws an HttpError with the status on failure. Sends the signed-in user's token when there is one. */
+/** Calls the API and returns its JSON (GET by default; pass method and body to send); throws an HttpError with the status on failure. Sends the signed-in user's token when there is one. */
 export const fetchJson = async <T>(url: string, init?: RequestInit): Promise<T> => {
   const token = accessTokenProvider ? await accessTokenProvider() : null;
   const res = await fetch(url, {
@@ -47,13 +67,13 @@ export const fetchJson = async <T>(url: string, init?: RequestInit): Promise<T> 
   });
   if (!res.ok) {
     if (res.status === 401) unauthorizedHandler?.();
-    let code: string | undefined;
+    let problem: ProblemDetails = {};
     try {
-      code = ((await res.json()) as { code?: string }).code;
+      problem = (await res.json()) as ProblemDetails;
     } catch {
       /* the body is not JSON */
     }
-    throw new HttpError(res.status, code, url);
+    throw new HttpError(res.status, problem.code, url, problem);
   }
   return (await res.json()) as T;
 };
