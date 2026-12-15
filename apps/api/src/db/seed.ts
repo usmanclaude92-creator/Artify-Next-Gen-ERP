@@ -1,6 +1,7 @@
 import type { Database } from './connect.ts';
 import { companies, fiscalPeriods, memberships, numberSeries, tenants, users } from './schema.ts';
 import { FINANCE_DEMO_COMPANY, seedFinanceDemo } from './seedFinance.ts';
+import { seedP2PDemo } from './seedP2P.ts';
 
 /**
  * The "Demo Holding" tenant (plan B8): the same fictional companies and people the web demo shows,
@@ -26,7 +27,11 @@ export const DEMO_USERS = [
   { subject: 'demo-finance', fullName: 'Zaid Al-Habsi', email: 'zaid.alhabsi@demo.artify.test', admin: false, role: 'finance_manager', limit: '250000.000', in: ['HOLD-01', 'IND-02'] as CompanyCode[] },
   { subject: 'demo-procurement', fullName: 'Hamad Al-Lawati', email: 'hamad.allawati@demo.artify.test', admin: false, role: 'procurement_manager', limit: '150000.000', in: ['IND-02', 'CON-03'] as CompanyCode[] },
   { subject: 'demo-projects', fullName: 'Eng. Salem Al-Maamari', email: 'salem.almaamari@demo.artify.test', admin: false, role: 'project_director', limit: '500000.000', in: ['CON-03'] as CompanyCode[] },
-  { subject: 'demo-auditor', fullName: 'Dr. Evelyn Reed', email: 'evelyn.reed@demo.artify.test', admin: false, role: 'auditor', limit: null, in: ALL }
+  { subject: 'demo-auditor', fullName: 'Dr. Evelyn Reed', email: 'evelyn.reed@demo.artify.test', admin: false, role: 'auditor', limit: null, in: ALL },
+  // Procure-to-pay personas (plan T-17a, D-45, D-55): fictional, in the finance demo company only.
+  { subject: 'demo-buyer', fullName: 'Aisha Al-Rawahi', email: 'aisha.alrawahi@demo.artify.test', admin: false, role: 'buyer', limit: null, in: ['HOLD-01'] as CompanyCode[] },
+  { subject: 'demo-receiver', fullName: 'Khalid Al-Siyabi', email: 'khalid.alsiyabi@demo.artify.test', admin: false, role: 'receiver', limit: null, in: ['HOLD-01'] as CompanyCode[] },
+  { subject: 'demo-ap', fullName: 'Maryam Al-Kindi', email: 'maryam.alkindi@demo.artify.test', admin: false, role: 'ap_clerk', limit: null, in: ['HOLD-01'] as CompanyCode[] }
 ] as const;
 
 const SERIES = [
@@ -93,6 +98,7 @@ export async function seedDemo(db: Database) {
     .onConflictDoNothing();
 
   await seedFinanceDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
+  await seedP2PDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
 
   return { tenantId: tenant.id };
 }

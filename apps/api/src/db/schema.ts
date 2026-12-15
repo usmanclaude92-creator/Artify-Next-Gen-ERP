@@ -225,7 +225,9 @@ export const approvalRequests = pgTable(
 
 export const accountClass = pgEnum('account_class', ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE']);
 export const journalStatus = pgEnum('journal_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED']);
-export const journalType = pgEnum('journal_type', ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END']);
+export const journalType = pgEnum('journal_type', ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT']);
+/** Sub-ledger control accounts (plan T-17a, default D-50): posted only by their sub-ledger's postings or by a reversal. */
+export const controlKind = pgEnum('control_kind', ['AP', 'GRIR']);
 
 /** A company's chart of accounts. An account with sub-accounts is a header or control account and is never posted to. */
 export const glAccounts = pgTable(
@@ -245,6 +247,7 @@ export const glAccounts = pgTable(
     isReconcilable: boolean('is_reconcilable').notNull().default(false),
     isActive: boolean('is_active').notNull().default(true),
     description: text('description'),
+    controlKind: controlKind('control_kind'),
     createdAt: createdAt()
   },
   t => [
@@ -425,4 +428,303 @@ export const journalLines = pgTable(
     check('journal_lines_one_side_ck', sql`NOT (${t.debit} > 0 AND ${t.credit} > 0) AND NOT (${t.baseDebit} > 0 AND ${t.baseCredit} > 0)`),
     check('journal_lines_rate_ck', sql`${t.rate} > 0`)
   ]
+);
+
+// ---------- Procure-to-pay (plan T-17a, docs/adr/0006-t17-procure-to-pay-plan.md, defaults D-40 to D-55) ----------
+// Purchase orders, goods receipts and supplier invoices of a company, the AP sub-ledger and the posting events that link each
+// document to its journal (first slice of T-26). Nothing is deleted: drafts are cancelled, posted documents are reversed.
+
+export const supplierStatus = pgEnum('supplier_status', ['ACTIVE', 'BLOCKED', 'INACTIVE']);
+export const purchaseOrderStatus = pgEnum('purchase_order_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'ISSUED', 'CLOSED', 'CANCELLED']);
+export const p2pDocumentStatus = pgEnum('p2p_document_status', ['DRAFT', 'POSTED', 'REVERSED', 'CANCELLED']);
+export const openItemStatus = pgEnum('open_item_status', ['OPEN', 'CLOSED', 'REVERSED']);
+
+const qty = (name: string) => numeric(name, { precision: 18, scale: 3 });
+const money = (name: string) => numeric(name, { precision: 18, scale: 3 });
+
+/** Supplier master of a company (default D-46): VAT number unique per company when given; bank details wait for Wave 4. */
+export const suppliers = pgTable(
+  'suppliers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    nameAr: text('name_ar'),
+    vatNumber: text('vat_number'),
+    crNumber: text('cr_number'),
+    country: text('country').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    paymentTermsDays: smallint('payment_terms_days').notNull(),
+    status: supplierStatus('status').notNull().default('ACTIVE'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('suppliers_company_code_uq').on(t.companyId, t.code),
+    uniqueIndex('suppliers_company_vat_uq').on(t.companyId, t.vatNumber).where(sql`${t.vatNumber} IS NOT NULL`),
+    check('suppliers_terms_ck', sql`${t.paymentTermsDays} BETWEEN 0 AND 365`)
+  ]
+);
+
+/** Per-company P2P settings: the GR/IR and AP control accounts and the match tolerances (default D-42: zero). */
+export const procurementSettings = pgTable(
+  'procurement_settings',
+  {
+    companyId: uuid('company_id')
+      .primaryKey()
+      .references(() => companies.id),
+    grirAccountId: uuid('grir_account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    apAccountId: uuid('ap_account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    pricePercent: numeric('price_tolerance_percent', { precision: 7, scale: 4 }).notNull().default('0'),
+    quantityPercent: numeric('quantity_tolerance_percent', { precision: 7, scale: 4 }).notNull().default('0'),
+    vatAmount: money('vat_tolerance_amount').notNull().default('0'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  t => [check('procurement_settings_tolerances_ck', sql`${t.pricePercent} >= 0 AND ${t.quantityPercent} >= 0 AND ${t.vatAmount} >= 0`)]
+);
+
+export const purchaseOrders = pgTable(
+  'purchase_orders',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    supplierId: uuid('supplier_id')
+      .notNull()
+      .references(() => suppliers.id),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    orderDate: date('order_date').notNull(),
+    status: purchaseOrderStatus('status').notNull().default('DRAFT'),
+    netTotal: money('net_total').notNull(),
+    vatTotal: money('vat_total').notNull(),
+    grossTotal: money('gross_total').notNull(),
+    notes: text('notes').notNull().default(''),
+    approvalRequestId: uuid('approval_request_id').references(() => approvalRequests.id),
+    approvedBy: uuid('approved_by').references(() => users.id),
+    approvedByLabel: text('approved_by_label'),
+    issuedAt: timestamp('issued_at', { withTimezone: true }),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('purchase_orders_company_number_uq').on(t.companyId, t.number), index('purchase_orders_company_status_idx').on(t.companyId, t.status)]
+);
+
+export const purchaseOrderLines = pgTable(
+  'purchase_order_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    poId: uuid('po_id')
+      .notNull()
+      .references(() => purchaseOrders.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    description: text('description').notNull(),
+    quantity: qty('quantity').notNull(),
+    uom: text('uom').notNull(),
+    unitPrice: numeric('unit_price', { precision: 18, scale: 6 }).notNull(),
+    netAmount: money('net_amount').notNull(),
+    taxCodeId: uuid('tax_code_id')
+      .notNull()
+      .references(() => taxCodes.id),
+    /** The tax code's rate on the order date, in percent. */
+    vatRate: numeric('vat_rate', { precision: 7, scale: 4 }).notNull(),
+    vatAmount: money('vat_amount').notNull(),
+    /** The expense or asset account the receipt is charged to (default D-41: no stock items until Wave 5). */
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    costCenterId: uuid('cost_center_id').references(() => financeDimensions.id),
+    profitCenterId: uuid('profit_center_id').references(() => financeDimensions.id),
+    /** Maintained only by posting and reversing receipts and invoices, under a row lock. */
+    receivedQty: qty('received_qty').notNull().default('0'),
+    receivedValue: money('received_value').notNull().default('0'),
+    invoicedQty: qty('invoiced_qty').notNull().default('0'),
+    clearedValue: money('cleared_value').notNull().default('0')
+  },
+  t => [
+    uniqueIndex('purchase_order_lines_po_line_uq').on(t.poId, t.lineNo),
+    check('purchase_order_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.unitPrice} >= 0`),
+    check('purchase_order_lines_received_ck', sql`${t.receivedQty} >= 0 AND ${t.receivedQty} <= ${t.quantity} AND ${t.invoicedQty} >= 0`)
+  ]
+);
+
+export const goodsReceipts = pgTable(
+  'goods_receipts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    poId: uuid('po_id')
+      .notNull()
+      .references(() => purchaseOrders.id),
+    receiptDate: date('receipt_date').notNull(),
+    deliveryNote: text('delivery_note').notNull().default(''),
+    status: p2pDocumentStatus('status').notNull().default('DRAFT'),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('goods_receipts_company_number_uq').on(t.companyId, t.number), index('goods_receipts_po_idx').on(t.poId)]
+);
+
+export const goodsReceiptLines = pgTable(
+  'goods_receipt_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    receiptId: uuid('receipt_id')
+      .notNull()
+      .references(() => goodsReceipts.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    poLineId: uuid('po_line_id')
+      .notNull()
+      .references(() => purchaseOrderLines.id),
+    quantityAccepted: qty('quantity_accepted').notNull(),
+    quantityRejected: qty('quantity_rejected').notNull().default('0'),
+    /** Accepted quantity × PO unit price, set when the receipt is posted. */
+    value: money('value').notNull().default('0')
+  },
+  t => [uniqueIndex('goods_receipt_lines_receipt_line_uq').on(t.receiptId, t.lineNo), check('goods_receipt_lines_qty_ck', sql`${t.quantityAccepted} >= 0 AND ${t.quantityRejected} >= 0`)]
+);
+
+export const supplierInvoices = pgTable(
+  'supplier_invoices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    supplierId: uuid('supplier_id')
+      .notNull()
+      .references(() => suppliers.id),
+    poId: uuid('po_id')
+      .notNull()
+      .references(() => purchaseOrders.id),
+    supplierInvoiceNo: text('supplier_invoice_no').notNull(),
+    invoiceDate: date('invoice_date').notNull(),
+    postingDate: date('posting_date').notNull(),
+    dueDate: date('due_date'),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    /** The supplier's figures as printed on the invoice. */
+    statedNet: money('stated_net').notNull(),
+    statedVat: money('stated_vat').notNull(),
+    statedGross: money('stated_gross').notNull(),
+    status: p2pDocumentStatus('status').notNull().default('DRAFT'),
+    /** Snapshot of the three-way match at posting. */
+    matchOutcome: text('match_outcome'),
+    matchResult: jsonb('match_result'),
+    overrideRequestId: uuid('override_request_id').references(() => approvalRequests.id),
+    onHold: boolean('on_hold').notNull().default(false),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('supplier_invoices_company_number_uq').on(t.companyId, t.number),
+    // Default D-49: one live invoice per supplier invoice number (a cancelled draft frees the number).
+    uniqueIndex('supplier_invoices_supplier_no_uq').on(t.companyId, t.supplierId, t.supplierInvoiceNo).where(sql`${t.status} <> 'CANCELLED'`),
+    index('supplier_invoices_po_idx').on(t.poId),
+    check('supplier_invoices_amounts_ck', sql`${t.statedNet} >= 0 AND ${t.statedVat} >= 0 AND ${t.statedGross} = ${t.statedNet} + ${t.statedVat}`)
+  ]
+);
+
+export const supplierInvoiceLines = pgTable(
+  'supplier_invoice_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => supplierInvoices.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    poLineId: uuid('po_line_id')
+      .notNull()
+      .references(() => purchaseOrderLines.id),
+    description: text('description').notNull(),
+    quantity: qty('quantity').notNull(),
+    unitPrice: numeric('unit_price', { precision: 18, scale: 6 }).notNull(),
+    taxCodeId: uuid('tax_code_id')
+      .notNull()
+      .references(() => taxCodes.id),
+    vatRate: numeric('vat_rate', { precision: 7, scale: 4 }).notNull(),
+    netAmount: money('net_amount').notNull(),
+    vatAmount: money('vat_amount').notNull(),
+    /** GR/IR amount the line cleared, set when the invoice is posted. */
+    clearing: money('clearing').notNull().default('0')
+  },
+  t => [uniqueIndex('supplier_invoice_lines_invoice_line_uq').on(t.invoiceId, t.lineNo), check('supplier_invoice_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.unitPrice} >= 0`)]
+);
+
+/** The AP sub-ledger: one open item per posted supplier invoice. Payments (Wave 4) close them. */
+export const apOpenItems = pgTable(
+  'ap_open_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    supplierId: uuid('supplier_id')
+      .notNull()
+      .references(() => suppliers.id),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => supplierInvoices.id),
+    documentDate: date('document_date').notNull(),
+    dueDate: date('due_date').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    amount: money('amount').notNull(),
+    baseAmount: money('base_amount').notNull(),
+    status: openItemStatus('status').notNull().default('OPEN'),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('ap_open_items_invoice_uq').on(t.invoiceId), index('ap_open_items_company_due_idx').on(t.companyId, t.status, t.dueDate)]
+);
+
+/**
+ * Posting events (plan T-26, first slice): which journal a document event produced, under which posting rule. Append-only;
+ * at most one per document and event, so a document posts exactly once.
+ */
+export const postingEvents = pgTable(
+  'posting_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    sourceType: text('source_type').notNull(),
+    sourceId: uuid('source_id').notNull(),
+    eventType: text('event_type').notNull(),
+    ruleId: text('rule_id').notNull(),
+    journalId: uuid('journal_id')
+      .notNull()
+      .references(() => journalEntries.id),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('posting_events_source_event_uq').on(t.companyId, t.sourceType, t.sourceId, t.eventType), uniqueIndex('posting_events_journal_uq').on(t.journalId)]
 );

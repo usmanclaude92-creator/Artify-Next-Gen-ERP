@@ -6,11 +6,19 @@ import { compareDecimal, decimalPlaces, formatDecimal, isDecimal, isZeroDecimal,
 // refuse the same vouchers for the same reasons. Pure functions: the API feeds them database state.
 
 /** Every voucher type the ledger knows (the same list as the web app). */
-export const JOURNAL_TYPES = ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END'] as const;
+export const JOURNAL_TYPES = ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT'] as const;
 export type JournalType = (typeof JOURNAL_TYPES)[number];
 
-/** The voucher types a person can choose on the manual journal form today; the others are created by system postings. */
-export const MANUAL_JOURNAL_TYPES = ['GENERAL', 'ACCRUAL', 'AP_INVOICE', 'AR_INVOICE', 'FX_REVALUATION'] as const satisfies readonly JournalType[];
+/**
+ * The voucher types a person can choose on the manual journal form; the others are created by system postings. AP_INVOICE is
+ * not one of them since T-17a (default D-50): supplier invoices post from the AP sub-ledger only.
+ */
+export const MANUAL_JOURNAL_TYPES = ['GENERAL', 'ACCRUAL', 'AR_INVOICE', 'FX_REVALUATION'] as const satisfies readonly JournalType[];
+
+/** Sub-ledger control accounts (plan T-17a, default D-50): posted only by the sub-ledger's own voucher types or by a reversal. */
+export const CONTROL_KINDS = ['AP', 'GRIR'] as const;
+export type ControlKind = (typeof CONTROL_KINDS)[number];
+export const CONTROL_VOUCHER_TYPES: Record<ControlKind, readonly JournalType[]> = { AP: ['AP_INVOICE'], GRIR: ['GOODS_RECEIPT', 'AP_INVOICE'] };
 
 export const JOURNAL_STATUSES = ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED'] as const;
 export type JournalStatus = (typeof JOURNAL_STATUSES)[number];
@@ -26,6 +34,8 @@ export interface LedgerAccount {
   childCodes: readonly string[];
   /** The currency the account is kept in; null or absent means the base currency. */
   currency?: string | null;
+  /** Set on a sub-ledger control account (AP control, GR/IR clearing). */
+  controlKind?: ControlKind | null;
 }
 
 export interface JournalLineInput {
@@ -84,7 +94,7 @@ export type JournalCheck = { ok: true; lines: PreparedLine[]; totalDebit: string
  * Checked when `post` is true: at least two lines with amounts; debits equal credits in the base currency, exactly.
  * Blank lines (both sides zero) are dropped. Base amounts and totals are computed here, never taken from the caller.
  */
-export function prepareJournalLines(input: readonly JournalLineInput[], ctx: JournalContext, options: { post: boolean; voucherType?: JournalType }): JournalCheck {
+export function prepareJournalLines(input: readonly JournalLineInput[], ctx: JournalContext, options: { post: boolean; voucherType?: JournalType; reversal?: boolean }): JournalCheck {
   const errors: string[] = [];
   const base = ctx.baseCurrency;
   const baseScale = ctx.currencyScale(base) ?? 3;
@@ -123,6 +133,12 @@ export function prepareJournalLines(input: readonly JournalLineInput[], ctx: Jou
       }
       if (account.childCodes.length > 0) {
         errors.push(`${where}: account ${account.code} ${account.name} is a header/control account; post to a sub-account (${account.childCodes.join(', ')})`);
+        valid = false;
+      }
+      const kind = account.controlKind;
+      if (kind && !options.reversal && !(options.voucherType && CONTROL_VOUCHER_TYPES[kind].includes(options.voucherType))) {
+        const by = kind === 'AP' ? 'supplier invoices' : 'goods receipts and supplier invoices';
+        errors.push(`${where}: account ${account.code} ${account.name} is a sub-ledger control account; it is posted only from ${by}`);
         valid = false;
       }
     }

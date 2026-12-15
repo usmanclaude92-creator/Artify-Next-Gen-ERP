@@ -1,0 +1,712 @@
+import { and, asc, desc, eq, inArray, lte, sql } from 'drizzle-orm';
+import {
+  INVOICE_RULE,
+  RECEIPT_RULE,
+  addDecimal,
+  checkPostingPeriod,
+  compareDecimal,
+  currentPostingPeriod,
+  decideApproval,
+  dueDate,
+  invoicePostingLines,
+  lineAmounts,
+  matchInvoice,
+  multiplyAndRound,
+  postingDateFor,
+  receiptPostingLines,
+  subtractDecimal,
+  sumDecimal,
+  type MatchResult
+} from '@artify/domain';
+import type { Database } from '../db/connect.ts';
+import { allocateNumber } from '../db/numbering.ts';
+import {
+  apOpenItems,
+  approvalRequests,
+  financeDimensions,
+  glAccounts,
+  goodsReceiptLines,
+  goodsReceipts,
+  journalEntries,
+  journalLines,
+  postingEvents,
+  purchaseOrderLines,
+  supplierInvoiceLines,
+  supplierInvoices,
+  suppliers,
+  taxCodes
+} from '../db/schema.ts';
+import { AppError, conflict, forbidden, notFound } from '../errors.ts';
+import { getJournal, loadPeriods, postReversal, postSystemJournal } from '../finance/ledger.ts';
+import type { Session } from '../session.ts';
+import { baseCurrencyOf, findPostingEvent, p2pAudit, p2pRefused, pgCode, recordPostingEvent, settingsOf, sodRefused, today, yearOf } from './common.ts';
+import { getPurchaseOrder, poLines } from './purchasing.ts';
+
+// Goods receipts, supplier invoices and the AP sub-ledger (plan T-17a, defaults D-40, D-42, D-43, D-45, D-47 to D-53), posted
+// through the first slice of the posting layer (plan T-26): a document event posts exactly once, under a named rule, and the
+// journal it produced is recorded in posting_events in the same transaction.
+
+export const OVERRIDE_APPROVAL_TYPE = 'supplier_invoice_override';
+
+type Receipt = typeof goodsReceipts.$inferSelect;
+type Invoice = typeof supplierInvoices.$inferSelect;
+type PoLine = typeof purchaseOrderLines.$inferSelect;
+
+const QTY = 3;
+
+async function dimensionCodes(db: Database, ids: (string | null)[]) {
+  const wanted = [...new Set(ids.filter((x): x is string => !!x))];
+  const rows = wanted.length ? await db.select({ id: financeDimensions.id, code: financeDimensions.code }).from(financeDimensions).where(inArray(financeDimensions.id, wanted)) : [];
+  return (id: string | null) => (id ? rows.find(r => r.id === id)?.code : undefined);
+}
+
+async function accountCodes(db: Database, companyId: string) {
+  const rows = await db.select({ id: glAccounts.id, code: glAccounts.code }).from(glAccounts).where(eq(glAccounts.companyId, companyId));
+  return (id: string) => rows.find(r => r.id === id)!.code;
+}
+
+/** The period a P2P document posts to: the one containing its date, which must be open (default D-53). */
+async function openPeriodFor(db: Database, companyId: string, date: string) {
+  const period = (await loadPeriods(db, companyId)).find(p => date >= p.startsOn && date <= p.endsOn);
+  const errors = checkPostingPeriod(date, period);
+  if (errors.length || !period) throw p2pRefused(errors);
+  return period;
+}
+
+/** Reversals post in the earliest open period, on today's date when it falls inside it (as journal reversals do). */
+async function reversalPeriod(db: Database, companyId: string) {
+  const period = currentPostingPeriod(await loadPeriods(db, companyId));
+  if (!period) throw p2pRefused(['There is no open fiscal period to post the reversal to']);
+  return { period, date: postingDateFor(period, today()) };
+}
+
+// ---------- goods receipts ----------
+
+export interface ReceiptInput {
+  poId: string;
+  receiptDate: string;
+  deliveryNote?: string | undefined;
+  lines: { poLineId: string; quantityAccepted: string; quantityRejected?: string | undefined }[];
+}
+
+async function receiptDto(db: Database, r: Receipt) {
+  const lines = await db.select().from(goodsReceiptLines).where(eq(goodsReceiptLines.receiptId, r.id)).orderBy(asc(goodsReceiptLines.lineNo));
+  const po = await getPurchaseOrder(db, r.companyId, r.poId);
+  const pl = await poLines(db, r.poId);
+  return {
+    id: r.id,
+    number: r.number,
+    poId: r.poId,
+    poNumber: po.number,
+    receiptDate: r.receiptDate,
+    deliveryNote: r.deliveryNote,
+    status: r.status,
+    journalId: r.journalId,
+    reversalJournalId: r.reversalJournalId,
+    createdByLabel: r.createdByLabel,
+    postedByLabel: r.postedByLabel,
+    lines: lines.map(l => {
+      const p = pl.find(x => x.id === l.poLineId);
+      return { id: l.id, lineNo: l.lineNo, poLineId: l.poLineId, poLineNo: p?.lineNo ?? 0, description: p?.description ?? '', quantityAccepted: l.quantityAccepted, quantityRejected: l.quantityRejected, value: l.value };
+    })
+  };
+}
+
+async function getReceipt(db: Database, companyId: string, id: string, lock = false) {
+  const query = db.select().from(goodsReceipts).where(and(eq(goodsReceipts.id, id), eq(goodsReceipts.companyId, companyId)));
+  const [row] = lock ? await query.for('update') : await query;
+  if (!row) throw notFound('Goods receipt');
+  return row;
+}
+
+export async function createReceipt(db: Database, session: Session, companyId: string, input: ReceiptInput) {
+  const po = await getPurchaseOrder(db, companyId, input.poId);
+  if (po.status !== 'ISSUED') throw p2pRefused([`${po.number} is ${po.status.toLowerCase()}; goods are received only against an issued order`]);
+  const lines = await poLines(db, po.id);
+  const errors: string[] = [];
+  input.lines.forEach((l, i) => {
+    if (!lines.some(p => p.id === l.poLineId)) errors.push(`Line ${i + 1}: the purchase order line is not on ${po.number}`);
+    if (compareDecimal(l.quantityAccepted, '0', QTY) <= 0 && compareDecimal(l.quantityRejected ?? '0', '0', QTY) <= 0) errors.push(`Line ${i + 1}: enter an accepted or rejected quantity`);
+  });
+  if (new Set(input.lines.map(l => l.poLineId)).size !== input.lines.length) errors.push('Each purchase order line may appear once in a receipt');
+  if (errors.length) throw p2pRefused(errors);
+  return db.transaction(async tx => {
+    const number = await allocateNumber(tx, companyId, 'GRN', yearOf(input.receiptDate));
+    const [r] = await tx
+      .insert(goodsReceipts)
+      .values({ tenantId: session.tenantId, companyId, number, poId: po.id, receiptDate: input.receiptDate, deliveryNote: input.deliveryNote ?? '', createdBy: session.user.id, createdByLabel: session.actorLabel })
+      .returning();
+    await tx.insert(goodsReceiptLines).values(input.lines.map((l, i) => ({ receiptId: r!.id, companyId, lineNo: i + 1, poLineId: l.poLineId, quantityAccepted: l.quantityAccepted, quantityRejected: l.quantityRejected ?? '0' })));
+    const dto = await receiptDto(tx, r!);
+    await p2pAudit(tx, session, companyId, 'goods_receipt', r!.id, 'CREATE', null, dto);
+    return dto;
+  });
+}
+
+/**
+ * Posts a goods receipt (rule P2P-GRN-1, default D-40): Dr each PO line's account, Cr GR/IR, at the PO price. Exactly once: the
+ * receipt row is locked, an existing posting event returns the receipt as it is, and the unique index on posting_events is the
+ * backstop. The receiver must not be the order's creator (D-45); no line may be received beyond its ordered quantity.
+ */
+export async function postReceipt(db: Database, session: Session, companyId: string, id: string) {
+  const settings = await settingsOf(db, companyId);
+  const base = await baseCurrencyOf(db, companyId);
+  return db.transaction(async tx => {
+    const receipt = await getReceipt(tx, companyId, id, true);
+    if (await findPostingEvent(tx, companyId, 'goods_receipt', id, 'GOODS_RECEIPT_POSTED')) return receiptDto(tx, receipt);
+    if (receipt.status !== 'DRAFT') throw p2pRefused([`${receipt.number} is ${receipt.status.toLowerCase()}`]);
+    const po = await getPurchaseOrder(tx, companyId, receipt.poId, true);
+    if (session.user.id === po.createdBy) throw sodRefused(`You created ${po.number}; someone else must record the goods received against it (segregation of duties)`);
+    if (po.status !== 'ISSUED') throw p2pRefused([`${po.number} is ${po.status.toLowerCase()}; goods are received only against an issued order`]);
+    const period = await openPeriodFor(tx, companyId, receipt.receiptDate);
+    const pl = await poLines(tx, po.id, true);
+    const lines = await tx.select().from(goodsReceiptLines).where(eq(goodsReceiptLines.receiptId, id)).orderBy(asc(goodsReceiptLines.lineNo));
+    const dim = await dimensionCodes(tx, pl.flatMap(l => [l.costCenterId, l.profitCenterId]));
+    const code = await accountCodes(tx, companyId);
+    const errors: string[] = [];
+    const valued = lines.map(l => {
+      const p = pl.find(x => x.id === l.poLineId)!;
+      const open = subtractDecimal(p.quantity, p.receivedQty, QTY);
+      if (compareDecimal(l.quantityAccepted, open, QTY) > 0) errors.push(`Line ${l.lineNo}: ${l.quantityAccepted} accepted is more than the ${open} still open on PO line ${p.lineNo}`);
+      return { line: l, po: p, value: multiplyAndRound(l.quantityAccepted, p.unitPrice, base.scale) };
+    });
+    if (errors.length) throw p2pRefused(errors);
+    const postingLines = receiptPostingLines(
+      valued.map(v => ({ accountCode: code(v.po.accountId), value: v.value, description: `${receipt.number} ${v.po.description}`, costCenter: dim(v.po.costCenterId), profitCenter: dim(v.po.profitCenterId) })),
+      settings.grirAccountCode,
+      receipt.number,
+      base.scale
+    );
+    const total = sumDecimal(valued.map(v => v.value), base.scale);
+    if (compareDecimal(total, '0', base.scale) === 0) throw p2pRefused([`${receipt.number} has no accepted value to post`]);
+    const journal = await postSystemJournal(
+      tx,
+      session,
+      companyId,
+      { voucherType: 'GOODS_RECEIPT', date: receipt.receiptDate, period, reference: receipt.number, narration: `Goods received against ${po.number}` },
+      postingLines,
+      'POST',
+      { source: 'goods_receipt', number: receipt.number, rule: RECEIPT_RULE }
+    );
+    for (const v of valued) {
+      await tx.update(goodsReceiptLines).set({ value: v.value }).where(eq(goodsReceiptLines.id, v.line.id));
+      await tx
+        .update(purchaseOrderLines)
+        .set({ receivedQty: addDecimal(v.po.receivedQty, v.line.quantityAccepted, QTY), receivedValue: addDecimal(v.po.receivedValue, v.value, base.scale) })
+        .where(eq(purchaseOrderLines.id, v.po.id));
+    }
+    const [after] = await tx
+      .update(goodsReceipts)
+      .set({ status: 'POSTED', journalId: journal.id, postedBy: session.user.id, postedByLabel: session.actorLabel, postedAt: new Date() })
+      .where(eq(goodsReceipts.id, id))
+      .returning();
+    await recordPostingEvent(tx, session, companyId, { sourceType: 'goods_receipt', sourceId: id, eventType: 'GOODS_RECEIPT_POSTED', ruleId: RECEIPT_RULE, journalId: journal.id });
+    await p2pAudit(tx, session, companyId, 'goods_receipt', id, 'POST', { status: receipt.status }, { status: 'POSTED', journal: journal.number, value: total });
+    return receiptDto(tx, after!);
+  });
+}
+
+/** Reverses a posted receipt with an equal and opposite journal; refused once any of its quantity has been invoiced. */
+export async function reverseReceipt(db: Database, session: Session, companyId: string, id: string, reason: string) {
+  return db.transaction(async tx => {
+    const receipt = await getReceipt(tx, companyId, id, true);
+    if (receipt.status !== 'POSTED' || !receipt.journalId) throw p2pRefused([`${receipt.number} is ${receipt.status.toLowerCase()}; only a posted receipt can be reversed`]);
+    const pl = await poLines(tx, receipt.poId, true);
+    const lines = await tx.select().from(goodsReceiptLines).where(eq(goodsReceiptLines.receiptId, id));
+    const errors: string[] = [];
+    for (const l of lines) {
+      const p = pl.find(x => x.id === l.poLineId)!;
+      if (compareDecimal(subtractDecimal(p.receivedQty, l.quantityAccepted, QTY), p.invoicedQty, QTY) < 0) errors.push(`PO line ${p.lineNo} has been invoiced; reverse the supplier invoice first`);
+    }
+    if (errors.length) throw p2pRefused(errors);
+    const { period, date } = await reversalPeriod(tx, companyId);
+    const original = await getJournal(tx, companyId, receipt.journalId);
+    const reversal = await postReversal(tx, session, companyId, original, period, date, reason);
+    for (const l of lines) {
+      const p = pl.find(x => x.id === l.poLineId)!;
+      await tx
+        .update(purchaseOrderLines)
+        .set({ receivedQty: subtractDecimal(p.receivedQty, l.quantityAccepted, QTY), receivedValue: subtractDecimal(p.receivedValue, l.value, 3) })
+        .where(eq(purchaseOrderLines.id, p.id));
+      p.receivedQty = subtractDecimal(p.receivedQty, l.quantityAccepted, QTY);
+      p.receivedValue = subtractDecimal(p.receivedValue, l.value, 3);
+    }
+    const [after] = await tx.update(goodsReceipts).set({ status: 'REVERSED', reversalJournalId: reversal.id }).where(eq(goodsReceipts.id, id)).returning();
+    await recordPostingEvent(tx, session, companyId, { sourceType: 'goods_receipt', sourceId: id, eventType: 'GOODS_RECEIPT_REVERSED', ruleId: RECEIPT_RULE, journalId: reversal.id });
+    await p2pAudit(tx, session, companyId, 'goods_receipt', id, 'REVERSE', { status: 'POSTED' }, { status: 'REVERSED', journal: reversal.number, reason });
+    return receiptDto(tx, after!);
+  });
+}
+
+export async function listReceipts(db: Database, companyId: string, poId?: string) {
+  const rows = await db
+    .select()
+    .from(goodsReceipts)
+    .where(and(eq(goodsReceipts.companyId, companyId), poId ? eq(goodsReceipts.poId, poId) : undefined))
+    .orderBy(desc(goodsReceipts.createdAt))
+    .limit(200);
+  return Promise.all(rows.map(r => receiptDto(db, r)));
+}
+
+export const getReceiptDto = async (db: Database, companyId: string, id: string) => receiptDto(db, await getReceipt(db, companyId, id));
+
+// ---------- supplier invoices ----------
+
+export interface InvoiceInput {
+  poId: string;
+  supplierInvoiceNo: string;
+  invoiceDate: string;
+  postingDate?: string | undefined;
+  statedNet: string;
+  statedVat: string;
+  statedGross: string;
+  lines: { poLineId: string; quantity: string; unitPrice: string; taxCode?: string | undefined }[];
+}
+
+async function invoiceDto(db: Database, inv: Invoice) {
+  const lines = await db.select().from(supplierInvoiceLines).where(eq(supplierInvoiceLines.invoiceId, inv.id)).orderBy(asc(supplierInvoiceLines.lineNo));
+  const [supplier] = await db.select().from(suppliers).where(eq(suppliers.id, inv.supplierId));
+  const po = await getPurchaseOrder(db, inv.companyId, inv.poId);
+  const taxIds = [...new Set(lines.map(l => l.taxCodeId))];
+  const taxes = taxIds.length ? await db.select({ id: taxCodes.id, code: taxCodes.code }).from(taxCodes).where(inArray(taxCodes.id, taxIds)) : [];
+  let overrideStatus: string | null = null;
+  if (inv.overrideRequestId) overrideStatus = (await db.select({ status: approvalRequests.status }).from(approvalRequests).where(eq(approvalRequests.id, inv.overrideRequestId)))[0]?.status ?? null;
+  return {
+    id: inv.id,
+    number: inv.number,
+    supplierId: inv.supplierId,
+    supplierName: supplier?.name ?? '',
+    poId: inv.poId,
+    poNumber: po.number,
+    supplierInvoiceNo: inv.supplierInvoiceNo,
+    invoiceDate: inv.invoiceDate,
+    postingDate: inv.postingDate,
+    dueDate: inv.dueDate,
+    currency: inv.currency.trim(),
+    statedNet: inv.statedNet,
+    statedVat: inv.statedVat,
+    statedGross: inv.statedGross,
+    status: inv.status,
+    onHold: inv.onHold,
+    matchOutcome: inv.matchOutcome,
+    overrideRequestId: inv.overrideRequestId,
+    overrideStatus,
+    journalId: inv.journalId,
+    reversalJournalId: inv.reversalJournalId,
+    createdByLabel: inv.createdByLabel,
+    postedByLabel: inv.postedByLabel,
+    lines: lines.map(l => ({
+      id: l.id,
+      lineNo: l.lineNo,
+      poLineId: l.poLineId,
+      description: l.description,
+      quantity: l.quantity,
+      unitPrice: l.unitPrice,
+      taxCode: taxes.find(t => t.id === l.taxCodeId)?.code ?? '',
+      vatRate: l.vatRate,
+      netAmount: l.netAmount,
+      vatAmount: l.vatAmount,
+      clearing: l.clearing
+    }))
+  };
+}
+
+async function getInvoice(db: Database, companyId: string, id: string, lock = false) {
+  const query = db.select().from(supplierInvoices).where(and(eq(supplierInvoices.id, id), eq(supplierInvoices.companyId, companyId)));
+  const [row] = lock ? await query.for('update') : await query;
+  if (!row) throw notFound('Supplier invoice');
+  return row;
+}
+
+export async function createInvoice(db: Database, session: Session, companyId: string, input: InvoiceInput) {
+  const base = await baseCurrencyOf(db, companyId);
+  const po = await getPurchaseOrder(db, companyId, input.poId);
+  if (po.status !== 'ISSUED' && po.status !== 'CLOSED') throw p2pRefused([`${po.number} is ${po.status.toLowerCase()}; invoices are matched only to an issued order (no invoices without an order, default D-43)`]);
+  const [supplier] = await db.select().from(suppliers).where(eq(suppliers.id, po.supplierId));
+  if (!supplier || supplier.status === 'BLOCKED') throw p2pRefused([`Supplier ${supplier?.code ?? ''} is blocked`]);
+  const pl = await poLines(db, po.id);
+  const taxes = await db.select().from(taxCodes).where(eq(taxCodes.companyId, companyId));
+  const date = input.postingDate ?? input.invoiceDate;
+  const errors: string[] = [];
+  const lines = input.lines.map((l, i) => {
+    const where = `Line ${i + 1}`;
+    const p = pl.find(x => x.id === l.poLineId);
+    if (!p) errors.push(`${where}: the purchase order line is not on ${po.number}`);
+    const tax = l.taxCode ? taxes.find(t => t.code === l.taxCode) : taxes.find(t => t.id === p?.taxCodeId);
+    if (!tax) errors.push(`${where}: tax code ${l.taxCode ?? ''} does not exist`);
+    else if (!tax.isActive || tax.effectiveFrom > input.invoiceDate || (tax.effectiveTo !== null && tax.effectiveTo < input.invoiceDate)) errors.push(`${where}: tax code ${tax.code} is not in force on ${input.invoiceDate}`);
+    else if (tax.treatment === 'REVERSE_CHARGE') errors.push(`${where}: reverse-charge invoices are not supported yet (default D-47)`);
+    const vatRate = tax?.rate ?? '0';
+    const amounts = lineAmounts({ quantity: l.quantity, unitPrice: l.unitPrice, vatRate }, base.scale);
+    return { lineNo: i + 1, poLineId: l.poLineId, description: p?.description ?? '', quantity: l.quantity, unitPrice: l.unitPrice, taxCodeId: tax?.id ?? '', vatRate, netAmount: amounts.net, vatAmount: amounts.vat };
+  });
+  if (new Set(input.lines.map(l => l.poLineId)).size !== input.lines.length) errors.push('Each purchase order line may appear once in an invoice');
+  if (compareDecimal(addDecimal(input.statedNet, input.statedVat, base.scale), input.statedGross, base.scale) !== 0) errors.push(`The invoice does not add up: net ${input.statedNet} + VAT ${input.statedVat} is not the gross ${input.statedGross}`);
+  if (errors.length) throw p2pRefused(errors);
+  try {
+    return await db.transaction(async tx => {
+      const number = await allocateNumber(tx, companyId, 'PINV', yearOf(input.invoiceDate));
+      const [inv] = await tx
+        .insert(supplierInvoices)
+        .values({
+          tenantId: session.tenantId,
+          companyId,
+          number,
+          supplierId: po.supplierId,
+          poId: po.id,
+          supplierInvoiceNo: input.supplierInvoiceNo,
+          invoiceDate: input.invoiceDate,
+          postingDate: date,
+          currency: base.code,
+          statedNet: input.statedNet,
+          statedVat: input.statedVat,
+          statedGross: input.statedGross,
+          createdBy: session.user.id,
+          createdByLabel: session.actorLabel
+        })
+        .returning();
+      await tx.insert(supplierInvoiceLines).values(lines.map(l => ({ ...l, invoiceId: inv!.id, companyId })));
+      const dto = await invoiceDto(tx, inv!);
+      await p2pAudit(tx, session, companyId, 'supplier_invoice', inv!.id, 'CREATE', null, dto);
+      return dto;
+    });
+  } catch (error) {
+    if (pgCode(error) === '23505') throw conflict('duplicate_supplier_invoice', `Invoice ${input.supplierInvoiceNo} of this supplier has already been entered (default D-49)`);
+    throw error;
+  }
+}
+
+/** The three-way match of a draft invoice against the current state of its order (dry run; nothing changes). */
+async function runMatch(db: Database, companyId: string, inv: Invoice, pl: PoLine[]): Promise<MatchResult> {
+  const settings = await settingsOf(db, companyId);
+  const base = await baseCurrencyOf(db, companyId);
+  const lines = await db.select().from(supplierInvoiceLines).where(eq(supplierInvoiceLines.invoiceId, inv.id)).orderBy(asc(supplierInvoiceLines.lineNo));
+  return matchInvoice({
+    lines: lines.map(l => {
+      const p = pl.find(x => x.id === l.poLineId)!;
+      return { lineNo: l.lineNo, quantity: l.quantity, unitPrice: l.unitPrice, vatRate: l.vatRate, po: { unitPrice: p.unitPrice, acceptedQty: p.receivedQty, invoicedQty: p.invoicedQty } };
+    }),
+    stated: { net: inv.statedNet, vat: inv.statedVat, gross: inv.statedGross },
+    tolerances: settings.tolerances,
+    scale: base.scale
+  });
+}
+
+export async function matchDraftInvoice(db: Database, companyId: string, id: string) {
+  const inv = await getInvoice(db, companyId, id);
+  if (inv.status !== 'DRAFT') return { outcome: inv.matchOutcome ?? 'MATCHED', ...(inv.matchResult as Omit<MatchResult, 'outcome'>) } as MatchResult;
+  return runMatch(db, companyId, inv, await poLines(db, inv.poId));
+}
+
+/** Asks for an override of a match exception: one approval by someone other than the invoice's creator (D-42, D-45). */
+export async function submitOverride(db: Database, session: Session, companyId: string, id: string, reason: string) {
+  return db.transaction(async tx => {
+    const inv = await getInvoice(tx, companyId, id, true);
+    if (inv.status !== 'DRAFT') throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}`]);
+    const match = await runMatch(tx, companyId, inv, await poLines(tx, inv.poId));
+    if (match.errors.length) throw p2pRefused(match.errors);
+    if (match.outcome !== 'EXCEPTION') throw p2pRefused([`${inv.number} matches; it needs no override`]);
+    if (inv.overrideRequestId) {
+      const [existing] = await tx.select().from(approvalRequests).where(eq(approvalRequests.id, inv.overrideRequestId));
+      if (existing && existing.status !== 'REJECTED' && existing.status !== 'CANCELLED') throw conflict('approval_already_pending', `${inv.number} already has an override request`);
+    }
+    const [request] = await tx
+      .insert(approvalRequests)
+      .values({ tenantId: session.tenantId, companyId, documentType: OVERRIDE_APPROVAL_TYPE, documentId: inv.id, description: `Override of ${inv.number}: ${reason}. ${match.exceptions.join('; ')}`.slice(0, 500), amount: inv.statedGross, currency: inv.currency, requestedBy: session.user.id })
+      .returning();
+    const [after] = await tx.update(supplierInvoices).set({ overrideRequestId: request!.id }).where(eq(supplierInvoices.id, id)).returning();
+    await p2pAudit(tx, session, companyId, 'supplier_invoice', id, 'REQUEST_OVERRIDE', null, { approvalRequestId: request!.id, reason, exceptions: match.exceptions });
+    return invoiceDto(tx, after!);
+  });
+}
+
+export async function decideOverride(db: Database, session: Session, companyId: string, id: string, approve: boolean, note: string | undefined) {
+  return db.transaction(async tx => {
+    const inv = await getInvoice(tx, companyId, id, true);
+    if (inv.status !== 'DRAFT' || !inv.overrideRequestId) throw p2pRefused([`${inv.number} has no override request waiting`]);
+    const [request] = await tx.select().from(approvalRequests).where(eq(approvalRequests.id, inv.overrideRequestId)).for('update');
+    if (!request || request.status !== 'PENDING') throw conflict('approval_not_pending', 'This request has already been decided or cancelled');
+    const base = await baseCurrencyOf(tx, companyId);
+    if (request.currency.trim() !== base.code) throw new AppError(422, 'approval_currency_unsupported', `Approval limits are in ${base.code}`);
+    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: OVERRIDE_APPROVAL_TYPE, amount: inv.statedGross, createdBy: inv.createdBy });
+    if (decision.allowed === false) throw forbidden(decision.code.toLowerCase(), decision.message);
+    await tx.update(approvalRequests).set({ status: approve ? 'APPROVED' : 'REJECTED', decidedBy: session.user.id, decidedAt: new Date(), decisionNote: note ?? null }).where(eq(approvalRequests.id, request.id));
+    await p2pAudit(tx, session, companyId, 'approval_request', request.id, approve ? 'APPROVE' : 'REJECT', { status: 'PENDING' }, { status: approve ? 'APPROVED' : 'REJECTED', decisionNote: note ?? null });
+    return invoiceDto(tx, inv);
+  });
+}
+
+/**
+ * Posts a supplier invoice (rule P2P-INV-1, defaults D-40, D-42, D-47, D-52, D-53): Dr GR/IR for the received value of the
+ * quantity invoiced, the price difference to the PO line's account, Dr input VAT, Cr AP control for the gross; opens the AP item.
+ * An EXCEPTION needs an approved override for exactly this gross by someone other than the invoice's creator. The poster must
+ * not be the person who approved the order (D-45). Exactly once, as receipts.
+ */
+export async function postInvoice(db: Database, session: Session, companyId: string, id: string) {
+  const settings = await settingsOf(db, companyId);
+  const base = await baseCurrencyOf(db, companyId);
+  const s = base.scale;
+  return db.transaction(async tx => {
+    const inv = await getInvoice(tx, companyId, id, true);
+    if (await findPostingEvent(tx, companyId, 'supplier_invoice', id, 'SUPPLIER_INVOICE_POSTED')) return invoiceDto(tx, inv);
+    if (inv.status !== 'DRAFT') throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}`]);
+    const po = await getPurchaseOrder(tx, companyId, inv.poId, true);
+    if (po.approvedBy && po.approvedBy === session.user.id) throw sodRefused(`You approved ${po.number}; someone else must post invoices against it (segregation of duties)`);
+    const period = await openPeriodFor(tx, companyId, inv.postingDate);
+    const pl = await poLines(tx, po.id, true);
+    const match = await runMatch(tx, companyId, inv, pl);
+    if (match.errors.length) throw p2pRefused(match.errors);
+    if (match.outcome === 'EXCEPTION') {
+      const [request] = inv.overrideRequestId ? await tx.select().from(approvalRequests).where(eq(approvalRequests.id, inv.overrideRequestId)) : [];
+      if (!request || request.status !== 'APPROVED' || request.documentType !== OVERRIDE_APPROVAL_TYPE || request.documentId !== inv.id || compareDecimal(request.amount, inv.statedGross) !== 0 || request.decidedBy === inv.createdBy) {
+        throw new AppError(422, 'match_exception', 'The invoice does not match its order and receipts', match.exceptions.join('; '), { errors: match.exceptions.map(message => ({ in: 'body', path: '', message })), match });
+      }
+    }
+    const lines = await tx.select().from(supplierInvoiceLines).where(eq(supplierInvoiceLines.invoiceId, id)).orderBy(asc(supplierInvoiceLines.lineNo));
+    const dim = await dimensionCodes(tx, pl.flatMap(l => [l.costCenterId, l.profitCenterId]));
+    const code = await accountCodes(tx, companyId);
+    // GR/IR clearing per line: the PO price of the quantity invoiced, capped at what is still uncleared; the line that brings the
+    // invoiced quantity up to the received quantity clears the exact remainder, so GR/IR goes back to zero without rounding residue.
+    const cleared = lines.map(l => {
+      const p = pl.find(x => x.id === l.poLineId)!;
+      const remaining = subtractDecimal(p.receivedValue, p.clearedValue, s);
+      const invoiced = addDecimal(p.invoicedQty, l.quantity, QTY);
+      let clearing = compareDecimal(invoiced, p.receivedQty, QTY) >= 0 ? remaining : multiplyAndRound(l.quantity, p.unitPrice, s);
+      if (compareDecimal(clearing, remaining, s) > 0) clearing = remaining;
+      if (compareDecimal(clearing, '0', s) < 0) clearing = '0';
+      return { line: l, po: p, clearing: addDecimal(clearing, '0', s) };
+    });
+    // Input VAT per account from the tax codes; a stated-vs-computed difference (only possible with an approved override) goes
+    // to the largest VAT group so AP carries exactly the supplier's gross.
+    const taxes = await tx.select().from(taxCodes).where(eq(taxCodes.companyId, companyId));
+    const vatGroups = new Map<string, string>();
+    for (const l of lines) {
+      const tax = taxes.find(t => t.id === l.taxCodeId)!;
+      if (compareDecimal(l.vatAmount, '0', s) === 0) continue;
+      if (!tax.inputAccountId) throw p2pRefused([`Line ${l.lineNo}: tax code ${tax.code} has no input VAT account`]);
+      const acc = code(tax.inputAccountId);
+      vatGroups.set(acc, addDecimal(vatGroups.get(acc) ?? '0', l.vatAmount, s));
+    }
+    const vatDiff = subtractDecimal(inv.statedVat, match.computed.vat, s);
+    if (compareDecimal(vatDiff, '0', s) !== 0) {
+      const largest = [...vatGroups.entries()].sort((a, b) => compareDecimal(b[1], a[1], s))[0];
+      if (!largest) throw p2pRefused(['The invoice states VAT but none of its lines carries an input VAT tax code']);
+      vatGroups.set(largest[0], addDecimal(largest[1], vatDiff, s));
+    }
+    const [supplier] = await tx.select().from(suppliers).where(eq(suppliers.id, inv.supplierId));
+    const postingLines = invoicePostingLines(
+      {
+        lines: cleared.map(c => ({ accountCode: code(c.po.accountId), clearing: c.clearing, net: c.line.netAmount, description: `${inv.number} ${c.line.description}`, costCenter: dim(c.po.costCenterId), profitCenter: dim(c.po.profitCenterId) })),
+        vat: [...vatGroups.entries()].map(([accountCode, amount]) => ({ accountCode, amount })),
+        grirAccountCode: settings.grirAccountCode,
+        apAccountCode: settings.apAccountCode,
+        gross: inv.statedGross,
+        reference: `${inv.number} (${inv.supplierInvoiceNo})`,
+        supplier: supplier!.name
+      },
+      s
+    );
+    const journal = await postSystemJournal(
+      tx,
+      session,
+      companyId,
+      { voucherType: 'AP_INVOICE', date: inv.postingDate, period, reference: inv.number, narration: `Supplier invoice ${inv.supplierInvoiceNo} of ${supplier!.name}, ${po.number}` },
+      postingLines,
+      'POST',
+      { source: 'supplier_invoice', number: inv.number, rule: INVOICE_RULE }
+    );
+    for (const c of cleared) {
+      await tx.update(supplierInvoiceLines).set({ clearing: c.clearing }).where(eq(supplierInvoiceLines.id, c.line.id));
+      await tx
+        .update(purchaseOrderLines)
+        .set({ invoicedQty: addDecimal(c.po.invoicedQty, c.line.quantity, QTY), clearedValue: addDecimal(c.po.clearedValue, c.clearing, s) })
+        .where(eq(purchaseOrderLines.id, c.po.id));
+    }
+    const due = dueDate(inv.invoiceDate, supplier!.paymentTermsDays);
+    const { outcome, ...rest } = match;
+    const [after] = await tx
+      .update(supplierInvoices)
+      .set({ status: 'POSTED', journalId: journal.id, dueDate: due, matchOutcome: outcome, matchResult: rest, postedBy: session.user.id, postedByLabel: session.actorLabel, postedAt: new Date() })
+      .where(eq(supplierInvoices.id, id))
+      .returning();
+    await tx.insert(apOpenItems).values({ tenantId: session.tenantId, companyId, supplierId: inv.supplierId, invoiceId: id, documentDate: inv.invoiceDate, dueDate: due, currency: base.code, amount: inv.statedGross, baseAmount: inv.statedGross });
+    await recordPostingEvent(tx, session, companyId, { sourceType: 'supplier_invoice', sourceId: id, eventType: 'SUPPLIER_INVOICE_POSTED', ruleId: INVOICE_RULE, journalId: journal.id });
+    await p2pAudit(tx, session, companyId, 'supplier_invoice', id, 'POST', { status: inv.status }, { status: 'POSTED', journal: journal.number, match: outcome, dueDate: due, gross: inv.statedGross });
+    return invoiceDto(tx, after!);
+  });
+}
+
+/** Reverses a posted, unpaid invoice: equal and opposite journal, its PO quantities and GR/IR clearing restored, AP item reversed. */
+export async function reverseInvoice(db: Database, session: Session, companyId: string, id: string, reason: string) {
+  return db.transaction(async tx => {
+    const inv = await getInvoice(tx, companyId, id, true);
+    if (inv.status !== 'POSTED' || !inv.journalId) throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}; only a posted invoice can be reversed`]);
+    const [item] = await tx.select().from(apOpenItems).where(eq(apOpenItems.invoiceId, id)).for('update');
+    if (!item || item.status !== 'OPEN') throw p2pRefused([`${inv.number} has been paid or settled and cannot be reversed`]);
+    const pl = await poLines(tx, inv.poId, true);
+    const lines = await tx.select().from(supplierInvoiceLines).where(eq(supplierInvoiceLines.invoiceId, id));
+    const { period, date } = await reversalPeriod(tx, companyId);
+    const original = await getJournal(tx, companyId, inv.journalId);
+    const reversal = await postReversal(tx, session, companyId, original, period, date, reason);
+    for (const l of lines) {
+      const p = pl.find(x => x.id === l.poLineId)!;
+      await tx
+        .update(purchaseOrderLines)
+        .set({ invoicedQty: subtractDecimal(p.invoicedQty, l.quantity, QTY), clearedValue: subtractDecimal(p.clearedValue, l.clearing, 3) })
+        .where(eq(purchaseOrderLines.id, p.id));
+      p.invoicedQty = subtractDecimal(p.invoicedQty, l.quantity, QTY);
+      p.clearedValue = subtractDecimal(p.clearedValue, l.clearing, 3);
+    }
+    await tx.update(apOpenItems).set({ status: 'REVERSED' }).where(eq(apOpenItems.id, item.id));
+    const [after] = await tx.update(supplierInvoices).set({ status: 'REVERSED', reversalJournalId: reversal.id }).where(eq(supplierInvoices.id, id)).returning();
+    await recordPostingEvent(tx, session, companyId, { sourceType: 'supplier_invoice', sourceId: id, eventType: 'SUPPLIER_INVOICE_REVERSED', ruleId: INVOICE_RULE, journalId: reversal.id });
+    await p2pAudit(tx, session, companyId, 'supplier_invoice', id, 'REVERSE', { status: 'POSTED' }, { status: 'REVERSED', journal: reversal.number, reason });
+    return invoiceDto(tx, after!);
+  });
+}
+
+/** Puts a posted invoice on hold (not ready for payment) or releases it (default D-52). */
+export async function holdInvoice(db: Database, session: Session, companyId: string, id: string, onHold: boolean, reason: string | undefined) {
+  return db.transaction(async tx => {
+    const inv = await getInvoice(tx, companyId, id, true);
+    if (inv.status !== 'POSTED') throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}; only a posted invoice can be held or released`]);
+    if (inv.onHold === onHold) throw p2pRefused([`${inv.number} is already ${onHold ? 'on hold' : 'released'}`]);
+    const [after] = await tx.update(supplierInvoices).set({ onHold }).where(eq(supplierInvoices.id, id)).returning();
+    await p2pAudit(tx, session, companyId, 'supplier_invoice', id, onHold ? 'HOLD' : 'RELEASE', { onHold: inv.onHold }, { onHold, reason: reason ?? null });
+    return invoiceDto(tx, after!);
+  });
+}
+
+export async function cancelInvoice(db: Database, session: Session, companyId: string, id: string, reason: string) {
+  return db.transaction(async tx => {
+    const inv = await getInvoice(tx, companyId, id, true);
+    if (inv.status !== 'DRAFT') throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}; only a draft can be cancelled (reverse a posted invoice)`]);
+    if (inv.overrideRequestId) {
+      await tx.update(approvalRequests).set({ status: 'CANCELLED', decidedBy: session.user.id, decidedAt: new Date(), decisionNote: reason }).where(and(eq(approvalRequests.id, inv.overrideRequestId), eq(approvalRequests.status, 'PENDING')));
+    }
+    const [after] = await tx.update(supplierInvoices).set({ status: 'CANCELLED' }).where(eq(supplierInvoices.id, id)).returning();
+    await p2pAudit(tx, session, companyId, 'supplier_invoice', id, 'CANCEL', { status: inv.status }, { status: 'CANCELLED', reason });
+    return invoiceDto(tx, after!);
+  });
+}
+
+export async function listInvoices(db: Database, companyId: string, status?: Invoice['status']) {
+  const rows = await db
+    .select()
+    .from(supplierInvoices)
+    .where(and(eq(supplierInvoices.companyId, companyId), status ? eq(supplierInvoices.status, status) : undefined))
+    .orderBy(desc(supplierInvoices.createdAt))
+    .limit(200);
+  return Promise.all(rows.map(r => invoiceDto(db, r)));
+}
+
+export const getInvoiceDto = async (db: Database, companyId: string, id: string) => invoiceDto(db, await getInvoice(db, companyId, id));
+
+// ---------- AP sub-ledger ----------
+
+export async function listOpenItems(db: Database, companyId: string, filter: { status?: 'OPEN' | 'CLOSED' | 'REVERSED' | undefined; dueBy?: string | undefined; readyOnly?: boolean }) {
+  const rows = await db
+    .select({ item: apOpenItems, invoice: supplierInvoices, supplier: suppliers })
+    .from(apOpenItems)
+    .innerJoin(supplierInvoices, eq(supplierInvoices.id, apOpenItems.invoiceId))
+    .innerJoin(suppliers, eq(suppliers.id, apOpenItems.supplierId))
+    .where(
+      and(
+        eq(apOpenItems.companyId, companyId),
+        filter.status ? eq(apOpenItems.status, filter.status) : undefined,
+        filter.dueBy ? lte(apOpenItems.dueDate, filter.dueBy) : undefined,
+        filter.readyOnly ? and(eq(apOpenItems.status, 'OPEN'), eq(supplierInvoices.status, 'POSTED'), eq(supplierInvoices.onHold, false)) : undefined
+      )
+    )
+    .orderBy(asc(apOpenItems.dueDate), asc(supplierInvoices.number));
+  return rows.map(r => ({
+    id: r.item.id,
+    invoiceId: r.invoice.id,
+    invoiceNumber: r.invoice.number,
+    supplierInvoiceNo: r.invoice.supplierInvoiceNo,
+    supplierId: r.supplier.id,
+    supplierName: r.supplier.name,
+    documentDate: r.item.documentDate,
+    dueDate: r.item.dueDate,
+    currency: r.item.currency.trim(),
+    amount: r.item.amount,
+    status: r.item.status,
+    onHold: r.invoice.onHold
+  }));
+}
+
+/**
+ * Sub-ledger to ledger reconciliation (ADR 0006 acceptance criterion): the AP control movements posted by the sub-ledger equal
+ * the open items, and the GR/IR balance equals the received value not yet cleared by invoices. The AP control account also carries
+ * the demo's opening balance, which predates the sub-ledger; it is reported separately, not hidden.
+ */
+export async function reconciliation(db: Database, companyId: string) {
+  const settings = await settingsOf(db, companyId);
+  const base = await baseCurrencyOf(db, companyId);
+  const s = base.scale;
+  const balance = async (accountId: string, fromSubLedger: boolean) => {
+    const [row] = await db
+      .select({ total: sql<string>`coalesce(sum(${journalLines.baseCredit} - ${journalLines.baseDebit}), 0)::text` })
+      .from(journalLines)
+      .innerJoin(journalEntries, eq(journalEntries.id, journalLines.entryId))
+      .where(
+        and(
+          eq(journalLines.accountId, accountId),
+          eq(journalEntries.status, 'POSTED'),
+          fromSubLedger ? sql`exists (select 1 from ${postingEvents} pe where pe.journal_id = ${journalEntries.id})` : undefined
+        )
+      );
+    return addDecimal(row!.total, '0', s);
+  };
+  const [open] = await db.select({ total: sql<string>`coalesce(sum(${apOpenItems.baseAmount}), 0)::text` }).from(apOpenItems).where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.status, 'OPEN')));
+  const [grir] = await db
+    .select({ total: sql<string>`coalesce(sum(${purchaseOrderLines.receivedValue} - ${purchaseOrderLines.clearedValue}), 0)::text` })
+    .from(purchaseOrderLines)
+    .where(eq(purchaseOrderLines.companyId, companyId));
+  const apGl = await balance(settings.apAccountId, false);
+  const apFromSubLedger = await balance(settings.apAccountId, true);
+  const apItems = addDecimal(open!.total, '0', s);
+  const grirGl = await balance(settings.grirAccountId, false);
+  const grirOpen = addDecimal(grir!.total, '0', s);
+  return {
+    currency: base.code,
+    payables: {
+      accountCode: settings.apAccountCode,
+      ledgerBalance: apGl,
+      postedBySubLedger: apFromSubLedger,
+      balanceBeforeSubLedger: subtractDecimal(apGl, apFromSubLedger, s),
+      openItems: apItems,
+      difference: subtractDecimal(apFromSubLedger, apItems, s),
+      reconciled: compareDecimal(apFromSubLedger, apItems, s) === 0
+    },
+    goodsReceivedNotInvoiced: {
+      accountCode: settings.grirAccountCode,
+      ledgerBalance: grirGl,
+      receivedNotCleared: grirOpen,
+      difference: subtractDecimal(grirGl, grirOpen, s),
+      reconciled: compareDecimal(grirGl, grirOpen, s) === 0
+    }
+  };
+}
+
+export async function listPostingEvents(db: Database, companyId: string, filter: { sourceType?: string | undefined; sourceId?: string | undefined }) {
+  const rows = await db
+    .select({ event: postingEvents, number: journalEntries.number })
+    .from(postingEvents)
+    .innerJoin(journalEntries, eq(journalEntries.id, postingEvents.journalId))
+    .where(and(eq(postingEvents.companyId, companyId), filter.sourceType ? eq(postingEvents.sourceType, filter.sourceType) : undefined, filter.sourceId ? eq(postingEvents.sourceId, filter.sourceId) : undefined))
+    .orderBy(desc(postingEvents.createdAt))
+    .limit(200);
+  return rows.map(r => ({
+    id: r.event.id,
+    sourceType: r.event.sourceType,
+    sourceId: r.event.sourceId,
+    eventType: r.event.eventType,
+    ruleId: r.event.ruleId,
+    journalId: r.event.journalId,
+    journalNumber: r.number,
+    createdByLabel: r.event.createdByLabel,
+    createdAt: r.event.createdAt.toISOString()
+  }));
+}
+

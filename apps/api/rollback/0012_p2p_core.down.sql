@@ -1,0 +1,23 @@
+-- ROLLBACK for migration 0012_p2p_core (plan T-17a). DESTRUCTIVE: it deletes suppliers, purchase orders, goods receipts,
+-- supplier invoices, AP open items and posting events, and the control-account marker on accounts. Journals posted from them
+-- stay in the ledger (posted journals cannot be deleted, 0008). Run only after the 0013 down script, only when the rows were
+-- exported, and only with the owner's written approval. A value cannot be removed from an enum: GOODS_RECEIPT stays in
+-- journal_type. Also delete the 0012 row from drizzle.__drizzle_migrations so drizzle can re-apply it later (its
+-- ADD VALUE would then need IF NOT EXISTS).
+--   DROP TABLE posting_events;
+--   DROP TABLE ap_open_items;
+--   DROP TABLE supplier_invoice_lines;
+--   DROP TABLE supplier_invoices;
+--   DROP TABLE goods_receipt_lines;
+--   DROP TABLE goods_receipts;
+--   DROP TABLE purchase_order_lines;
+--   DROP TABLE purchase_orders;
+--   DROP TABLE procurement_settings;
+--   DROP TABLE suppliers;
+--   ALTER TABLE gl_accounts DROP COLUMN control_kind;
+--   DROP TYPE control_kind;
+--   DROP TYPE open_item_status;
+--   DROP TYPE p2p_document_status;
+--   DROP TYPE purchase_order_status;
+--   DROP TYPE supplier_status;
+SELECT 'destructive statements are commented out on purpose' AS note;
