@@ -1,0 +1,130 @@
+// ==========================================
+// MODULE 05: PROCUREMENT. Repository (plan T-17b, default D-54).
+// Where the procure-to-pay screens get their data. In demo mode (the default) there is no server: the store keeps its
+// fictional seed and browser storage, unchanged. With the API (VITE_DATA_SOURCE=http) suppliers, purchase orders, goods
+// receipts, supplier invoices and the AP sub-ledger come from the server, every action is decided there, and nothing is
+// written to localStorage. Every call carries the active company (T-08 scope headers).
+// ==========================================
+
+import { fetchJson, getDataSourceConfig, scopeHeaders, type DataSourceKind, type RepositoryScope } from '@/src/services/dataSource';
+import type {
+  ApiAccountOption,
+  ApiGoodsReceipt,
+  ApiMatchResult,
+  ApiOpenItem,
+  ApiPurchaseOrder,
+  ApiReconciliation,
+  ApiSupplier,
+  ApiSupplierInvoice,
+  ApiTaxCodeOption,
+  GoodsReceiptDraft,
+  P2PSnapshot,
+  PurchaseOrderDraft,
+  SupplierInvoiceDraft
+} from '../types/p2pApi';
+
+/** The procure-to-pay documents on the server. Each action returns the document as the server stored it. */
+export interface P2PApi {
+  load(scope?: RepositoryScope): Promise<P2PSnapshot>;
+  /** The AP sub-ledger alone (open items and reconciliation), for the Finance payables screen. */
+  loadPayables(scope?: RepositoryScope): Promise<Pick<P2PSnapshot, 'openItems' | 'reconciliation'>>;
+
+  createPurchaseOrder(draft: PurchaseOrderDraft, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
+  submitPurchaseOrder(id: string, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
+  approvePurchaseOrder(id: string, note: string | undefined, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
+  rejectPurchaseOrder(id: string, note: string, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
+  issuePurchaseOrder(id: string, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
+  cancelPurchaseOrder(id: string, reason: string, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
+
+  createReceipt(draft: GoodsReceiptDraft, scope?: RepositoryScope): Promise<ApiGoodsReceipt>;
+  postReceipt(id: string, scope?: RepositoryScope): Promise<ApiGoodsReceipt>;
+  reverseReceipt(id: string, reason: string, scope?: RepositoryScope): Promise<ApiGoodsReceipt>;
+
+  createInvoice(draft: SupplierInvoiceDraft, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+  matchInvoice(id: string, scope?: RepositoryScope): Promise<ApiMatchResult>;
+  submitOverride(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+  approveOverride(id: string, note: string | undefined, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+  rejectOverride(id: string, note: string, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+  postInvoice(id: string, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+  reverseInvoice(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+  holdInvoice(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+  releaseInvoice(id: string, note: string | undefined, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+  cancelInvoice(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+}
+
+export interface ProcurementRepository {
+  readonly kind: DataSourceKind;
+  /** Present when the procure-to-pay documents live on the server; absent for the demo data. */
+  readonly p2p?: P2PApi;
+}
+
+export const mockProcurementRepository: ProcurementRepository = { kind: 'mock' };
+
+const newIdempotencyKey = () => globalThis.crypto.randomUUID();
+const id = (value: string) => encodeURIComponent(value);
+
+export const createHttpProcurementRepository = (apiBaseUrl: string): ProcurementRepository => {
+  const get = <T,>(path: string, scope?: RepositoryScope) => fetchJson<T>(`${apiBaseUrl}${path}`, { headers: scopeHeaders(scope) });
+  const post = <T,>(path: string, scope: RepositoryScope | undefined, body: unknown) =>
+    fetchJson<T>(`${apiBaseUrl}${path}`, {
+      method: 'POST',
+      headers: { ...scopeHeaders(scope), 'Content-Type': 'application/json', 'Idempotency-Key': newIdempotencyKey() },
+      body: JSON.stringify(body ?? {})
+    });
+  const list = <T,>(path: string, scope?: RepositoryScope) => get<{ data: T[] }>(path, scope).then(r => r.data);
+  // The PO form offers the Finance VAT codes and posting accounts. A user without Finance access still sees the
+  // procurement documents; the form then takes the codes as typed, and the server checks them.
+  const optional = <T,>(path: string, scope?: RepositoryScope) => list<T>(path, scope).catch((): T[] => []);
+  const note = (text: string | undefined) => (text && text.trim() ? { note: text.trim() } : {});
+
+  const loadPayables = async (scope?: RepositoryScope) => {
+    const [openItems, reconciliation] = await Promise.all([list<ApiOpenItem>('/v1/payables/open-items', scope), get<ApiReconciliation>('/v1/payables/reconciliation', scope)]);
+    return { openItems, reconciliation };
+  };
+
+  const p2p: P2PApi = {
+    load: async scope => {
+      const today = new Date().toISOString().slice(0, 10);
+      const [suppliers, purchaseOrders, receipts, invoices, payables, taxCodes, accounts] = await Promise.all([
+        list<ApiSupplier>('/v1/suppliers', scope),
+        list<ApiPurchaseOrder>('/v1/procurement/purchase-orders', scope),
+        list<ApiGoodsReceipt>('/v1/procurement/goods-receipts', scope),
+        list<ApiSupplierInvoice>('/v1/payables/invoices', scope),
+        loadPayables(scope),
+        optional<ApiTaxCodeOption>(`/v1/finance/tax-codes?on=${today}`, scope),
+        optional<ApiAccountOption>('/v1/finance/accounts', scope)
+      ]);
+      return { suppliers, purchaseOrders, receipts, invoices, ...payables, taxCodes, accounts };
+    },
+    loadPayables,
+
+    createPurchaseOrder: (draft, scope) => post('/v1/procurement/purchase-orders', scope, draft),
+    submitPurchaseOrder: (poId, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/submit`, scope, {}),
+    approvePurchaseOrder: (poId, text, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/approve`, scope, note(text)),
+    rejectPurchaseOrder: (poId, text, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/reject`, scope, { note: text }),
+    issuePurchaseOrder: (poId, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/issue`, scope, {}),
+    cancelPurchaseOrder: (poId, reason, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/cancel`, scope, { reason }),
+
+    createReceipt: (draft, scope) => post('/v1/procurement/goods-receipts', scope, draft),
+    postReceipt: (receiptId, scope) => post(`/v1/procurement/goods-receipts/${id(receiptId)}/post`, scope, {}),
+    reverseReceipt: (receiptId, reason, scope) => post(`/v1/procurement/goods-receipts/${id(receiptId)}/reverse`, scope, { reason }),
+
+    createInvoice: (draft, scope) => post('/v1/payables/invoices', scope, draft),
+    matchInvoice: (invoiceId, scope) => get(`/v1/payables/invoices/${id(invoiceId)}/match`, scope),
+    submitOverride: (invoiceId, reason, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/submit-override`, scope, { reason }),
+    approveOverride: (invoiceId, text, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/override/approve`, scope, note(text)),
+    rejectOverride: (invoiceId, text, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/override/reject`, scope, { note: text }),
+    postInvoice: (invoiceId, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/post`, scope, {}),
+    reverseInvoice: (invoiceId, reason, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/reverse`, scope, { reason }),
+    holdInvoice: (invoiceId, reason, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/hold`, scope, { reason }),
+    releaseInvoice: (invoiceId, text, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/release`, scope, note(text)),
+    cancelInvoice: (invoiceId, reason, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/cancel`, scope, { reason })
+  };
+
+  return { kind: 'http', p2p };
+};
+
+export const getProcurementRepository = (): ProcurementRepository => {
+  const config = getDataSourceConfig();
+  return config.kind === 'http' && config.apiBaseUrl ? createHttpProcurementRepository(config.apiBaseUrl) : mockProcurementRepository;
+};

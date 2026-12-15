@@ -47,6 +47,8 @@ interface FinanceContextType {
   dataStatus: 'ready' | 'loading' | 'error';
   /** True when the general ledger (chart, periods, journals) lives on the server (plan T-16a); other screens then show demo data and cannot post. */
   ledgerOnServer: boolean;
+  /** The company the module acts for (T-08); other server-backed panels (the AP sub-ledger, T-17b) load for it. */
+  companyId?: string;
   chartOfAccounts: ChartOfAccount[];
   journalEntries: JournalEntry[];
   recurringJournals: RecurringJournal[];
@@ -651,6 +653,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
     dataSourceKind: repository.kind,
     dataStatus,
     ledgerOnServer: !!ledger,
+    companyId,
     chartOfAccounts,
     journalEntries,
     recurringJournals,

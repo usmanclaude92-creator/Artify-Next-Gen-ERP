@@ -2,7 +2,7 @@
 
 Status: **T-17a APPROVED and built (2026-12-15)** with the recommendations of section 11 as changeable defaults D-40 to D-55
 (owner decisions register); where a recommendation left a value open, the most conservative one was taken (zero tolerances, a new
-fictional GR/IR account 2015). T-17b to T-17g are not started. Migrations 0012 and 0013 exist in the repository and have not been
+fictional GR/IR account 2015). T-17b (the web screens on the API in http mode, default D-54) is built; T-17c to T-17g are not started. Migrations 0012 and 0013 exist in the repository and have not been
 applied to any hosted database; no production setting was touched and real sign-in stays dormant. The assessment below is as
 inspected on 2026-12-15, `main` at `3a738dc`.
 

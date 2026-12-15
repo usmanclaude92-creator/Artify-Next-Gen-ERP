@@ -1,0 +1,250 @@
+// Procurement on the AFE API (plan T-17b, default D-54): the repository's http calls, the store in http mode (loading,
+// error, company switch, no localStorage) and the demo-only screens refusing changes. Demo mode stays as it was.
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createHttpProcurementRepository, getProcurementRepository, mockProcurementRepository, type P2PApi, type ProcurementRepository } from '@/src/modules/procurement/services/procurementRepository';
+import { DEMO_READ_ONLY_MESSAGE, ProcurementProvider, useProcurement } from '@/src/modules/procurement/services/procurementStore';
+import { ServerPurchaseOrdersView } from '@/src/modules/procurement/components/server/ServerPurchaseOrdersView';
+import { ServerSupplierInvoicesView } from '@/src/modules/procurement/components/server/ServerSupplierInvoicesView';
+import { FeedbackHost } from '@/src/components/common/Feedback';
+import { EMPTY_P2P_SNAPSHOT, type ApiPurchaseOrder, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+const po = (number: string, over: Partial<ApiPurchaseOrder> = {}): ApiPurchaseOrder => ({
+  id: `00000000-0000-4000-8000-${number.replace(/\D/g, '').padStart(12, '0')}`,
+  number,
+  supplierId: 's-1',
+  supplierName: 'Sahil Office Supplies LLC (demo)',
+  currency: 'OMR',
+  orderDate: '2026-12-01',
+  status: 'SUBMITTED',
+  netTotal: '1000.000',
+  vatTotal: '50.000',
+  grossTotal: '1050.000',
+  notes: '',
+  approvalRequestId: null,
+  approvedByLabel: null,
+  issuedAt: null,
+  createdByLabel: 'Aisha',
+  lines: [],
+  ...over
+});
+
+const snapshot = (over: Partial<P2PSnapshot> = {}): P2PSnapshot => ({
+  ...EMPTY_P2P_SNAPSHOT,
+  suppliers: [{ id: 's-1', code: 'SUP-0001', name: 'Sahil Office Supplies LLC (demo)', nameAr: null, vatNumber: null, crNumber: null, country: 'Oman', currency: 'OMR', paymentTermsDays: 30, status: 'ACTIVE' }],
+  purchaseOrders: [po('PO-2026-0001')],
+  reconciliation: {
+    currency: 'OMR',
+    payables: { accountCode: '2010', ledgerBalance: '5131050.000', postedBySubLedger: '1050.000', balanceBeforeSubLedger: '5130000.000', openItems: '1050.000', difference: '0.000', reconciled: true },
+    goodsReceivedNotInvoiced: { accountCode: '2015', ledgerBalance: '0.000', receivedNotCleared: '0.000', difference: '0.000', reconciled: true }
+  },
+  ...over
+});
+
+/** A stand-in for the server: records the calls and answers from `data`. */
+const fakeApi = (data: (companyId?: string) => P2PSnapshot, refuse?: string[]) => {
+  const calls: string[] = [];
+  const answer = async (name: string) => {
+    calls.push(name);
+    if (refuse) {
+      const { HttpError } = await import('@/src/services/dataSource');
+      throw new HttpError(403, 'forbidden', '/x', { errors: refuse.map(message => ({ message })) });
+    }
+    return {} as never;
+  };
+  const api = new Proxy({} as P2PApi, {
+    get: (_t, prop: string) => {
+      if (prop === 'load') return async (scope?: { companyId?: string }) => (calls.push(`load:${scope?.companyId ?? ''}`), data(scope?.companyId));
+      if (prop === 'loadPayables') return async () => ({ openItems: [], reconciliation: null });
+      return (...args: unknown[]) => answer(`${prop}:${String(args[0])}`);
+    }
+  });
+  const repository: ProcurementRepository = { kind: 'http', p2p: api };
+  return { repository, calls };
+};
+
+describe('procurement repository', () => {
+  it('is demo data unless the API is configured', () => {
+    expect(getProcurementRepository()).toBe(mockProcurementRepository);
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    expect(getProcurementRepository().kind).toBe('http');
+  });
+
+  it('loads every document list with the company header, and tolerates no Finance access', async () => {
+    const seen: { url: string; company: string | null }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        seen.push({ url, company: new Headers(init?.headers).get('X-Company-Id') });
+        if (url.includes('/v1/finance/')) return json({ code: 'forbidden' }, 403);
+        if (url.endsWith('/v1/payables/reconciliation')) return json(snapshot().reconciliation);
+        if (url.endsWith('/v1/procurement/purchase-orders')) return json({ data: [po('PO-2026-0001')] });
+        return json({ data: [] });
+      })
+    );
+    const data = await createHttpProcurementRepository('https://api.test').p2p!.load({ companyId: 'c-1' });
+    expect(data.purchaseOrders.map(p => p.number)).toEqual(['PO-2026-0001']);
+    expect(data.taxCodes).toEqual([]);
+    expect(data.accounts).toEqual([]);
+    expect(data.reconciliation?.payables.reconciled).toBe(true);
+    expect(seen.every(s => s.company === 'c-1')).toBe(true);
+    expect(seen.map(s => new URL(s.url).pathname).sort()).toEqual(
+      ['/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/payables/invoices', '/v1/payables/open-items', '/v1/payables/reconciliation', '/v1/procurement/goods-receipts', '/v1/procurement/purchase-orders', '/v1/suppliers'].sort()
+    );
+  });
+
+  it('sends actions as idempotent POSTs with decimal strings and the reasons the API needs', async () => {
+    const sent: { url: string; body: unknown; key: string | null; company: string | null }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const headers = new Headers(init?.headers);
+        sent.push({ url: String(input), body: init?.body ? JSON.parse(String(init.body)) : undefined, key: headers.get('Idempotency-Key'), company: headers.get('X-Company-Id') });
+        return json(po('PO-2026-0001'), 201);
+      })
+    );
+    const api = createHttpProcurementRepository('https://api.test').p2p!;
+    const scope = { companyId: 'c-1' };
+    await api.createPurchaseOrder({ supplierId: 's-1', orderDate: '2026-12-01', lines: [{ description: 'Paper', quantity: '100', uom: 'BOX', unitPrice: '10.000', taxCode: 'VAT-STD', accountCode: '6020' }] }, scope);
+    await api.approvePurchaseOrder('p 1', '  ', scope);
+    await api.rejectPurchaseOrder('p1', 'Over budget', scope);
+    await api.reverseInvoice('i1', 'Duplicate', scope);
+    expect(sent.map(s => s.url)).toEqual([
+      'https://api.test/v1/procurement/purchase-orders',
+      'https://api.test/v1/procurement/purchase-orders/p%201/approve',
+      'https://api.test/v1/procurement/purchase-orders/p1/reject',
+      'https://api.test/v1/payables/invoices/i1/reverse'
+    ]);
+    expect(sent[0].body).toMatchObject({ lines: [{ quantity: '100', unitPrice: '10.000' }] });
+    expect(sent[1].body).toEqual({});
+    expect(sent[2].body).toEqual({ note: 'Over budget' });
+    expect(sent[3].body).toEqual({ reason: 'Duplicate' });
+    expect(new Set(sent.map(s => s.key)).size).toBe(4);
+    expect(sent.every(s => s.company === 'c-1')).toBe(true);
+  });
+});
+
+const Probe: React.FC = () => {
+  const { dataSource, server, createRequisition, purchaseOrders } = useProcurement();
+  return (
+    <div>
+      <p data-testid="probe">{`${dataSource}|${server?.status ?? 'none'}|${server?.data.purchaseOrders.map(p => p.number).join(',') ?? ''}|demo POs ${purchaseOrders.length > 0}`}</p>
+      <button type="button" onClick={() => createRequisition({} as never)}>
+        demo change
+      </button>
+    </div>
+  );
+};
+
+describe('procurement store against the API', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('loads from the server, keeps demo screens read-only and writes nothing to localStorage', async () => {
+    const { repository, calls } = fakeApi(() => snapshot());
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    render(
+      <>
+        <FeedbackHost />
+        <ProcurementProvider repository={repository} companyId="c-1">
+          <Probe />
+        </ProcurementProvider>
+      </>
+    );
+    expect(screen.getByTestId('probe').textContent).toContain('http|loading');
+    await waitFor(() => expect(screen.getByTestId('probe').textContent).toBe('http|ready|PO-2026-0001|demo POs true'));
+    expect(calls).toEqual(['load:c-1']);
+    fireEvent.click(screen.getByText('demo change'));
+    expect(await screen.findByText(DEMO_READ_ONLY_MESSAGE)).toBeTruthy();
+    expect(setItem.mock.calls.filter(([key]) => String(key).startsWith('artify_erp_procurement'))).toEqual([]);
+    setItem.mockRestore();
+  });
+
+  it('starts empty and reloads when the company changes, and shows a load error', async () => {
+    const { repository, calls } = fakeApi(companyId => (companyId === 'c-2' ? snapshot({ purchaseOrders: [po('PO-2026-0101')] }) : snapshot()));
+    const { rerender } = render(
+      <ProcurementProvider repository={repository} companyId="c-1">
+        <Probe />
+      </ProcurementProvider>
+    );
+    await waitFor(() => expect(screen.getByTestId('probe').textContent).toContain('PO-2026-0001'));
+    rerender(
+      <ProcurementProvider repository={repository} companyId="c-2">
+        <Probe />
+      </ProcurementProvider>
+    );
+    await waitFor(() => expect(screen.getByTestId('probe').textContent).toContain('ready|PO-2026-0101|'));
+    expect(calls).toEqual(['load:c-1', 'load:c-2']);
+
+    const failing: ProcurementRepository = { kind: 'http', p2p: { ...({} as P2PApi), load: async () => Promise.reject(new Error('down')) } as P2PApi };
+    render(
+      <ProcurementProvider repository={failing}>
+        <ServerPurchaseOrdersView />
+      </ProcurementProvider>
+    );
+    expect(await screen.findByText('Procurement documents could not be loaded from the server.')).toBeTruthy();
+  });
+
+  it('keeps the demo data in demo mode', async () => {
+    render(
+      <ProcurementProvider repository={mockProcurementRepository}>
+        <Probe />
+      </ProcurementProvider>
+    );
+    expect(screen.getByTestId('probe').textContent).toBe('mock|none||demo POs true');
+  });
+});
+
+describe('server screens', () => {
+  it('approves a purchase order on the server and shows its refusal reasons', async () => {
+    const { repository, calls } = fakeApi(() => snapshot());
+    render(
+      <ProcurementProvider repository={repository} companyId="c-1">
+        <ServerPurchaseOrdersView />
+      </ProcurementProvider>
+    );
+    await screen.findByText('PO-2026-0001');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    });
+    await waitFor(() => expect(calls).toContain(`approvePurchaseOrder:${po('PO-2026-0001').id}`));
+    expect(calls.filter(c => c.startsWith('load:'))).toHaveLength(2);
+
+    const refused = fakeApi(() => snapshot(), ['You cannot approve a purchase order you created (segregation of duties).']);
+    render(
+      <>
+        <FeedbackHost />
+        <ProcurementProvider repository={refused.repository} companyId="c-1">
+          <ServerPurchaseOrdersView />
+        </ProcurementProvider>
+      </>
+    );
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Approve' })).toHaveLength(2));
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('button', { name: 'Approve' })[1]);
+    });
+    expect(await screen.findByText('You cannot approve a purchase order you created (segregation of duties).')).toBeTruthy();
+  });
+
+  it('shows the AP sub-ledger reconciliation under the supplier invoices', async () => {
+    const { repository } = fakeApi(() => snapshot());
+    render(
+      <ProcurementProvider repository={repository} companyId="c-1">
+        <ServerSupplierInvoicesView />
+      </ProcurementProvider>
+    );
+    expect(await screen.findByText('AP sub-ledger (server)')).toBeTruthy();
+    expect(screen.getAllByText('Reconciled')).toHaveLength(2);
+    expect(screen.getByText('No supplier invoices yet.')).toBeTruthy();
+  });
+});
