@@ -9,3 +9,4 @@ export * from './recurring.ts';
 export * from './chart.ts';
 export * from './p2p.ts';
 export * from './payables.ts';
+export * from './o2c.ts';

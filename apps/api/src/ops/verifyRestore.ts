@@ -13,7 +13,7 @@ export interface Check {
 }
 
 /** Tables every AFE database must have (kept in step with src/db/schema.ts by a test). */
-export const EXPECTED_TABLES = ['ap_open_items', 'approval_requests', 'attachments', 'audit_log', 'companies', 'currencies', 'exchange_rates', 'finance_dimensions', 'finance_settings', 'fiscal_periods', 'gl_accounts', 'goods_receipt_lines', 'goods_receipts', 'idempotency_keys', 'journal_entries', 'journal_lines', 'memberships', 'number_series', 'posting_events', 'procurement_settings', 'purchase_order_lines', 'purchase_orders', 'purchase_requisition_lines', 'purchase_requisitions', 'purchase_return_lines', 'purchase_returns', 'recurring_journals', 'supplier_credit_note_lines', 'supplier_credit_notes', 'supplier_invoice_lines', 'supplier_invoices', 'suppliers', 'tax_codes', 'tenants', 'users'];
+export const EXPECTED_TABLES = ['ap_open_items', 'approval_requests', 'ar_open_items', 'attachments', 'audit_log', 'companies', 'currencies', 'customer_invoice_lines', 'customer_invoices', 'customers', 'delivery_note_lines', 'delivery_notes', 'exchange_rates', 'finance_dimensions', 'finance_settings', 'fiscal_periods', 'gl_accounts', 'goods_receipt_lines', 'goods_receipts', 'idempotency_keys', 'journal_entries', 'journal_lines', 'memberships', 'number_series', 'posting_events', 'procurement_settings', 'purchase_order_lines', 'purchase_orders', 'purchase_requisition_lines', 'purchase_requisitions', 'purchase_return_lines', 'purchase_returns', 'recurring_journals', 'sales_order_lines', 'sales_orders', 'sales_settings', 'supplier_credit_note_lines', 'supplier_credit_notes', 'supplier_invoice_lines', 'supplier_invoices', 'suppliers', 'tax_codes', 'tenants', 'users'];
 
 const rows = <T>(result: unknown) => (result as { rows: T[] }).rows;
 

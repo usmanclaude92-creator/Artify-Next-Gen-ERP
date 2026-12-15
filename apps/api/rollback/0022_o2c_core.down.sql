@@ -1,0 +1,19 @@
+-- ROLLBACK for migration 0022_o2c_core (plan T-18a). DESTRUCTIVE: it deletes customers, sales orders, delivery notes, customer
+-- invoices and AR open items. Journals posted from them stay in the ledger (posted journals cannot be deleted, 0008). Run only
+-- after the 0023 down script, only when the rows were exported, and only with the owner's written approval. A value cannot be
+-- removed from an enum: AR stays in control_kind (clear the marker on the AR account instead). Also delete the 0022 row from
+-- drizzle.__drizzle_migrations so drizzle can re-apply it later (its ADD VALUE would then need IF NOT EXISTS).
+--   UPDATE gl_accounts SET control_kind = NULL WHERE control_kind = 'AR';
+--   DROP TABLE ar_open_items;
+--   DROP TABLE customer_invoice_lines;
+--   DROP TABLE customer_invoices;
+--   DROP TABLE delivery_note_lines;
+--   DROP TABLE delivery_notes;
+--   DROP TABLE sales_order_lines;
+--   DROP TABLE sales_orders;
+--   DROP TABLE sales_settings;
+--   DROP TABLE customers;
+--   DROP TYPE sales_line_type;
+--   DROP TYPE sales_order_status;
+--   DROP TYPE customer_status;
+SELECT 'destructive statements are commented out on purpose' AS note;

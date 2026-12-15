@@ -1,0 +1,554 @@
+import { z } from 'zod';
+import type { Database } from '../db/connect.ts';
+import { customerStatus, openItemStatus, p2pDocumentStatus, salesLineType, salesOrderStatus } from '../db/schema.ts';
+import { o2cCompany } from '../o2c/common.ts';
+import { changeCredit, createCustomer, getCustomer, listCustomers, updateCustomer } from '../o2c/customers.ts';
+import { cancelDelivery, createDelivery, deliveryDto, getDelivery, listDeliveries, postDelivery, reverseDelivery } from '../o2c/deliveries.ts';
+import { cancelInvoice, createInvoice, getInvoice, invoiceDto, listArOpenItems, listInvoices, postInvoice, receivablesReconciliation, reverseInvoice } from '../o2c/invoices.ts';
+import { cancelOrder, closeOrder, createOrder, customerCredit, decideCreditRelease, getOrder, listOrders, orderDto, releaseOrder, submitOrder, updateOrder } from '../o2c/orders.ts';
+import { defineRoute } from '../route.ts';
+import { idParams, isoDate } from './finance.ts';
+
+// Plan T-18a (docs/adr/0007-t18-order-to-cash-plan.md, defaults D-89 to D-99): customers with credit limits and holds, sales
+// orders with the server's credit check and hold release, delivery notes (quantities only), customer invoices posted to the AR
+// control account, the AR sub-ledger and its reconciliation. Every action is authorised from the session's roles in the active
+// company (O2C_ROLE_ACTIONS) and audited in its transaction. OMR only (D-99).
+
+const TAG = 'Order to cash';
+const money = z.string().regex(/^\d{1,15}(\.\d{1,3})?$/, 'Use an amount with at most 3 decimals, for example 1000.000');
+const quantity = z.string().regex(/^\d{1,15}(\.\d{1,3})?$/, 'Use a quantity with at most 3 decimals (default D-97)');
+const price = z.string().regex(/^\d{1,12}(\.\d{1,6})?$/, 'Use a unit price with at most 6 decimals (default D-97)');
+const percent = z.string().regex(/^\d{1,3}(\.\d{1,4})?$/, 'Use a percentage with at most 4 decimals, for example 7.5');
+const code = z.string().trim().min(1).max(40);
+const reasonBody = z.object({ reason: z.string().trim().min(3).max(500) });
+const noteBody = z.object({ note: z.string().trim().max(500).optional() });
+const rejectBody = z.object({ note: z.string().trim().min(3).max(500) });
+
+const customerInput = z.object({
+  code: z.string().trim().min(1).max(20),
+  name: z.string().trim().min(1).max(200),
+  nameAr: z.string().trim().max(200).optional(),
+  vatNumber: z.string().trim().min(3).max(30).optional(),
+  crNumber: z.string().trim().max(30).optional(),
+  country: z.string().trim().min(2).max(60),
+  paymentTermsDays: z.number().int().min(0).max(365),
+  /** Only a credit.manage holder may set it; otherwise the customer starts at zero (D-90). */
+  creditLimit: money.optional()
+});
+const customerPatch = z.object({
+  name: z.string().trim().min(1).max(200).optional(),
+  nameAr: z.string().trim().max(200).optional(),
+  vatNumber: z.string().trim().min(3).max(30).optional(),
+  crNumber: z.string().trim().max(30).optional(),
+  paymentTermsDays: z.number().int().min(0).max(365).optional(),
+  status: z.enum(customerStatus.enumValues).optional()
+});
+const creditInput = z.object({ creditLimit: money.optional(), creditHold: z.boolean().optional(), reason: z.string().trim().min(3).max(500) });
+const customerDto = z.object({
+  id: z.uuid(),
+  code: z.string(),
+  name: z.string(),
+  nameAr: z.string().nullable(),
+  vatNumber: z.string().nullable(),
+  crNumber: z.string().nullable(),
+  country: z.string(),
+  currency: z.string(),
+  paymentTermsDays: z.number().int(),
+  creditLimit: z.string(),
+  creditHold: z.boolean(),
+  creditHoldReason: z.string().nullable(),
+  creditChangedAt: z.string().nullable(),
+  status: z.enum(customerStatus.enumValues)
+});
+const creditDto = z.object({
+  customerId: z.uuid(),
+  currency: z.string(),
+  creditLimit: z.string(),
+  openItems: z.string(),
+  openOrders: z.string(),
+  exposure: z.string(),
+  available: z.string(),
+  creditHold: z.boolean(),
+  creditHoldReason: z.string().nullable()
+});
+
+const orderInput = z.object({
+  customerId: z.uuid(),
+  orderDate: isoDate,
+  customerReference: z.string().trim().max(100).optional(),
+  notes: z.string().trim().max(1000).optional(),
+  lines: z
+    .array(
+      z.object({
+        lineType: z.enum(salesLineType.enumValues).optional(),
+        description: z.string().trim().min(1).max(300),
+        quantity,
+        uom: z.string().trim().min(1).max(20),
+        unitPrice: price,
+        discountPercent: percent.optional(),
+        taxCode: code,
+        accountCode: code,
+        costCenter: code.optional(),
+        profitCenter: code.optional()
+      })
+    )
+    .min(1)
+    .max(200)
+});
+const creditCheckDto = z.object({ exposure: z.string(), available: z.string(), withinLimit: z.boolean(), reasons: z.array(z.string()) });
+const orderDtoSchema = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  customerId: z.uuid(),
+  customerName: z.string(),
+  currency: z.string(),
+  orderDate: z.string(),
+  customerReference: z.string(),
+  status: z.enum(salesOrderStatus.enumValues),
+  netTotal: z.string(),
+  vatTotal: z.string(),
+  grossTotal: z.string(),
+  uninvoicedGross: z.string(),
+  notes: z.string(),
+  creditExposure: z.string().nullable(),
+  creditLimitChecked: z.string().nullable(),
+  creditCheckedAt: z.string().nullable(),
+  creditRequestId: z.uuid().nullable(),
+  releasedByLabel: z.string().nullable(),
+  releasedAt: z.string().nullable(),
+  closedByLabel: z.string().nullable(),
+  closedAt: z.string().nullable(),
+  closeReason: z.string().nullable(),
+  createdByLabel: z.string(),
+  creditCheck: creditCheckDto.optional(),
+  lines: z.array(
+    z.object({
+      id: z.uuid(),
+      lineNo: z.number().int(),
+      lineType: z.enum(salesLineType.enumValues),
+      description: z.string(),
+      quantity: z.string(),
+      uom: z.string(),
+      unitPrice: z.string(),
+      discountPercent: z.string(),
+      taxCode: z.string(),
+      vatRate: z.string(),
+      netAmount: z.string(),
+      vatAmount: z.string(),
+      accountCode: z.string(),
+      costCenter: z.string().nullable(),
+      profitCenter: z.string().nullable(),
+      deliveredQty: z.string(),
+      invoicedQty: z.string()
+    })
+  )
+});
+
+const docLines = z.array(z.object({ orderLineId: z.uuid(), quantity })).min(1).max(200);
+const deliveryInput = z.object({ orderId: z.uuid(), deliveryDate: isoDate, shipTo: z.string().trim().max(300).optional(), lines: docLines });
+const deliveryDtoSchema = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  orderId: z.uuid(),
+  orderNumber: z.string(),
+  deliveryDate: z.string(),
+  shipTo: z.string(),
+  status: z.enum(p2pDocumentStatus.enumValues),
+  createdByLabel: z.string(),
+  postedByLabel: z.string().nullable(),
+  postedAt: z.string().nullable(),
+  reversedAt: z.string().nullable(),
+  lines: z.array(z.object({ id: z.uuid(), lineNo: z.number().int(), orderLineId: z.uuid(), description: z.string(), uom: z.string(), quantity: z.string() }))
+});
+
+const invoiceInput = z.object({ orderId: z.uuid(), invoiceDate: isoDate, notes: z.string().trim().max(1000).optional(), lines: docLines });
+const invoiceDtoSchema = z.object({
+  id: z.uuid(),
+  number: z.string().nullable(),
+  customerId: z.uuid(),
+  customerName: z.string(),
+  orderId: z.uuid(),
+  orderNumber: z.string(),
+  invoiceDate: z.string(),
+  dueDate: z.string(),
+  currency: z.string(),
+  netTotal: z.string(),
+  vatTotal: z.string(),
+  grossTotal: z.string(),
+  notes: z.string(),
+  status: z.enum(p2pDocumentStatus.enumValues),
+  journalId: z.uuid().nullable(),
+  journalNumber: z.string().nullable(),
+  reversalJournalId: z.uuid().nullable(),
+  reversalJournalNumber: z.string().nullable(),
+  createdByLabel: z.string(),
+  postedByLabel: z.string().nullable(),
+  postedAt: z.string().nullable(),
+  lines: z.array(
+    z.object({
+      id: z.uuid(),
+      lineNo: z.number().int(),
+      orderLineId: z.uuid(),
+      description: z.string(),
+      quantity: z.string(),
+      unitPrice: z.string(),
+      discountPercent: z.string(),
+      taxCode: z.string(),
+      vatRate: z.string(),
+      netAmount: z.string(),
+      vatAmount: z.string()
+    })
+  )
+});
+const openItemDto = z.object({
+  id: z.uuid(),
+  invoiceId: z.uuid(),
+  invoiceNumber: z.string(),
+  customerId: z.uuid(),
+  customerName: z.string(),
+  documentDate: z.string(),
+  dueDate: z.string(),
+  currency: z.string(),
+  amount: z.string(),
+  baseAmount: z.string(),
+  status: z.enum(openItemStatus.enumValues)
+});
+const reconciliationDto = z.object({
+  currency: z.string(),
+  accountCode: z.string(),
+  ledgerBalance: z.string(),
+  postedBySubLedger: z.string(),
+  balanceBeforeSubLedger: z.string(),
+  openItems: z.string(),
+  difference: z.string(),
+  reconciled: z.boolean()
+});
+
+export const o2cRoutes = (_db: Database) => [
+  // ---------- customers (D-90) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/customers',
+    tag: TAG,
+    summary: 'Customers of the active company',
+    auth: 'user',
+    success: { status: 200, schema: z.object({ data: z.array(customerDto) }) },
+    handler: async ({ session, db }) => ({ data: await listCustomers(db, o2cCompany(session, 'view')) })
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/customers',
+    tag: TAG,
+    summary: 'Add a customer (VAT number unique in the company; a credit limit only by a credit.manage holder, default D-90)',
+    auth: 'user',
+    idempotent: true,
+    body: customerInput,
+    success: { status: 201, schema: customerDto },
+    handler: async ({ session, db, body }) => createCustomer(db, session, o2cCompany(session, 'customer.manage'), body)
+  }),
+  defineRoute({
+    method: 'patch',
+    url: '/v1/customers/:id',
+    tag: TAG,
+    summary: 'Change a customer, or block or deactivate it (not its credit limit or hold)',
+    auth: 'user',
+    params: idParams,
+    body: customerPatch,
+    success: { status: 200, schema: customerDto },
+    handler: async ({ session, db, params, body }) => updateCustomer(db, session, o2cCompany(session, 'customer.manage'), params.id, body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/customers/:id/credit',
+    tag: TAG,
+    summary: 'Change the credit limit or the manual credit hold, with a reason (credit.manage, audited before and after)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: creditInput,
+    success: { status: 200, schema: customerDto },
+    handler: async ({ session, db, params, body }) => changeCredit(db, session, o2cCompany(session, 'credit.manage'), params.id, body)
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/customers/:id/credit',
+    tag: TAG,
+    summary: 'Credit exposure of a customer: open AR items plus the uninvoiced gross of approved and released orders (D-91)',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: creditDto },
+    handler: async ({ session, db, params }) => {
+      const companyId = o2cCompany(session, 'view');
+      return customerCredit(db, companyId, await getCustomer(db, companyId, params.id));
+    }
+  }),
+
+  // ---------- sales orders (D-89, D-91, D-92, D-97) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/sales/orders',
+    tag: TAG,
+    summary: 'Sales orders of the active company, newest first',
+    auth: 'user',
+    query: z.object({ status: z.enum(salesOrderStatus.enumValues).optional(), customerId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(orderDtoSchema) }) },
+    handler: async ({ session, db, query }) => ({ data: await listOrders(db, o2cCompany(session, 'view'), query) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/sales/orders/:id',
+    tag: TAG,
+    summary: 'A sales order with its lines, delivered and invoiced quantities and last credit check',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: orderDtoSchema },
+    handler: async ({ session, db, params }) => orderDto(db, await getOrder(db, o2cCompany(session, 'view'), params.id))
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/orders',
+    tag: TAG,
+    summary: 'Create a draft sales order (free-text lines with a revenue account and a tax code, OMR)',
+    auth: 'user',
+    idempotent: true,
+    body: orderInput,
+    success: { status: 201, schema: orderDtoSchema },
+    handler: async ({ session, db, body }) => createOrder(db, session, o2cCompany(session, 'so.create'), body)
+  }),
+  defineRoute({
+    method: 'patch',
+    url: '/v1/sales/orders/:id',
+    tag: TAG,
+    summary: 'Replace a draft sales order',
+    auth: 'user',
+    params: idParams,
+    body: orderInput,
+    success: { status: 200, schema: orderDtoSchema },
+    handler: async ({ session, db, params, body }) => updateOrder(db, session, o2cCompany(session, 'so.create'), params.id, body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/orders/:id/submit',
+    tag: TAG,
+    summary: 'Submit a draft: the server checks credit; within the limit the order is APPROVED, otherwise ON_CREDIT_HOLD with a release request',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: orderDtoSchema },
+    handler: async ({ session, db, params }) => submitOrder(db, session, o2cCompany(session, 'so.create'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/orders/:id/release',
+    tag: TAG,
+    summary: 'Release an approved order for delivery and invoicing; credit is checked again and an order over the limit goes on hold',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: orderDtoSchema },
+    handler: async ({ session, db, params }) => releaseOrder(db, session, o2cCompany(session, 'so.release'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/orders/:id/approve-credit',
+    tag: TAG,
+    summary: 'Release a credit hold: one approval by a credit.release holder who is not the creator, within their limit (D-91)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: noteBody,
+    success: { status: 200, schema: orderDtoSchema },
+    handler: async ({ session, db, params, body }) => decideCreditRelease(db, session, o2cCompany(session, 'credit.release'), params.id, true, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/orders/:id/reject-credit',
+    tag: TAG,
+    summary: 'Refuse the credit release of an order on hold; it goes back to DRAFT',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: rejectBody,
+    success: { status: 200, schema: orderDtoSchema },
+    handler: async ({ session, db, params, body }) => decideCreditRelease(db, session, o2cCompany(session, 'credit.release'), params.id, false, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/orders/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel an order with nothing delivered or invoiced',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: orderDtoSchema },
+    handler: async ({ session, db, params, body }) => cancelOrder(db, session, o2cCompany(session, 'so.create'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/orders/:id/close',
+    tag: TAG,
+    summary: 'Close a released order; what is not delivered or invoiced is short-closed (refused while goods are delivered but not invoiced)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: orderDtoSchema },
+    handler: async ({ session, db, params, body }) => closeOrder(db, session, o2cCompany(session, 'so.release'), params.id, body.reason)
+  }),
+
+  // ---------- delivery notes (D-93) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/sales/deliveries',
+    tag: TAG,
+    summary: 'Delivery notes, newest first',
+    auth: 'user',
+    query: z.object({ orderId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(deliveryDtoSchema) }) },
+    handler: async ({ session, db, query }) => ({ data: await listDeliveries(db, o2cCompany(session, 'view'), query.orderId) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/sales/deliveries/:id',
+    tag: TAG,
+    summary: 'A delivery note with its lines',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: deliveryDtoSchema },
+    handler: async ({ session, db, params }) => deliveryDto(db, await getDelivery(db, o2cCompany(session, 'view'), params.id))
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/deliveries',
+    tag: TAG,
+    summary: 'Record a draft delivery of goods lines of a released order (quantities only, no over-delivery)',
+    auth: 'user',
+    idempotent: true,
+    body: deliveryInput,
+    success: { status: 201, schema: deliveryDtoSchema },
+    handler: async ({ session, db, body }) => createDelivery(db, session, o2cCompany(session, 'delivery.post'), body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/deliveries/:id/post',
+    tag: TAG,
+    summary: 'Post a delivery: the delivered quantities can then be invoiced; nothing is posted to the ledger before Wave 5 (D-93)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: deliveryDtoSchema },
+    handler: async ({ session, db, params }) => postDelivery(db, session, o2cCompany(session, 'delivery.post'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/deliveries/:id/reverse',
+    tag: TAG,
+    summary: 'Reverse a posted delivery whose quantities are not yet invoiced',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: deliveryDtoSchema },
+    handler: async ({ session, db, params, body }) => reverseDelivery(db, session, o2cCompany(session, 'delivery.post'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/deliveries/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a draft delivery',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: deliveryDtoSchema },
+    handler: async ({ session, db, params, body }) => cancelDelivery(db, session, o2cCompany(session, 'delivery.post'), params.id, body.reason)
+  }),
+
+  // ---------- customer invoices and the AR sub-ledger (D-89, D-95, D-96, D-98) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/invoices',
+    tag: TAG,
+    summary: 'Customer invoices, newest first',
+    auth: 'user',
+    query: z.object({ status: z.enum(p2pDocumentStatus.enumValues).optional(), orderId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(invoiceDtoSchema) }) },
+    handler: async ({ session, db, query }) => ({ data: await listInvoices(db, o2cCompany(session, 'view'), query) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/invoices/:id',
+    tag: TAG,
+    summary: 'A customer invoice with its lines and journals',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: invoiceDtoSchema },
+    handler: async ({ session, db, params }) => invoiceDto(db, await getInvoice(db, o2cCompany(session, 'view'), params.id))
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/invoices',
+    tag: TAG,
+    summary: 'Register a draft invoice on a released order: goods from posted deliveries, services directly; VAT from the tax codes on the invoice date',
+    auth: 'user',
+    idempotent: true,
+    body: invoiceInput,
+    success: { status: 201, schema: invoiceDtoSchema },
+    handler: async ({ session, db, body }) => createInvoice(db, session, o2cCompany(session, 'invoice.enter'), body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/invoices/:id/post',
+    tag: TAG,
+    summary: 'Post an invoice once (rule O2C-INV-1: Dr AR control, Cr revenue, Cr output VAT); its number is allocated now, without gaps',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: invoiceDtoSchema },
+    handler: async ({ session, db, params }) => postInvoice(db, session, o2cCompany(session, 'invoice.post'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/invoices/:id/reverse',
+    tag: TAG,
+    summary: 'Reverse a posted, unsettled invoice: reversal journal, invoiced quantities restored, open item reversed',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: invoiceDtoSchema },
+    handler: async ({ session, db, params, body }) => reverseInvoice(db, session, o2cCompany(session, 'reverse'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/invoices/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a draft invoice (it never had a number)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: invoiceDtoSchema },
+    handler: async ({ session, db, params, body }) => cancelInvoice(db, session, o2cCompany(session, 'invoice.enter'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/open-items',
+    tag: TAG,
+    summary: 'The AR sub-ledger: one item per posted invoice, with its due date',
+    auth: 'user',
+    query: z.object({ status: z.enum(openItemStatus.enumValues).optional(), customerId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(openItemDto) }) },
+    handler: async ({ session, db, query }) => ({ data: await listArOpenItems(db, o2cCompany(session, 'view'), query) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/reconciliation',
+    tag: TAG,
+    summary: 'AR control account against the AR sub-ledger: what the sub-ledger posted equals its open items',
+    auth: 'user',
+    success: { status: 200, schema: reconciliationDto },
+    handler: async ({ session, db }) => receivablesReconciliation(db, o2cCompany(session, 'view'))
+  })
+];

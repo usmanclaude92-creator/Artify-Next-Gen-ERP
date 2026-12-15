@@ -1,7 +1,8 @@
 # ADR 0007: T-18 Wave 3, Order-to-Cash on the database (assessment and plan)
 
-Status: **PROPOSED, awaiting owner approval (2026-12-15).** Assessment only: nothing in this document is built, no migration
-exists and no hosted database, production setting or deployment was touched. Every proposal below is marked PROPOSED; every
+Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; T-18b to T-18h remain PROPOSED. The owner approved the T-18a plan
+with the recommended answers as changeable defaults (D-89 to D-99, section 15). No hosted database, production setting or
+deployment was touched; migrations 0022-0023 are not applied anywhere hosted. Sections 1 to 14 are the original assessment. Every proposal below is marked PROPOSED; every
 question the owner must answer is in section 11 (S-1 to S-18) and marked DECISION NEEDED. Where a recommendation leaves a value
 open, the plan does not invent one. The assessment is as inspected on 2026-12-15, `main` at `6e24006` (Wave 2 merged, PR #25).
 
@@ -225,7 +226,7 @@ the baisa; demo mode unchanged.
 | Permissions still global, not per module | Separate `O2C_ROLE_ACTIONS`, as P2P; module-scoped permissions remain an open platform item |
 | Migrations not applied to any hosted database | Unchanged rule: nothing applied without owner approval |
 
-## 13. Governance corrections (proposed here, not applied)
+## 13. Governance corrections (applied 2026-12-15 with the approval of T-18a)
 
 The task register [04](../governance/04-phases-and-task-tracking.md) says "Status is as of `main` at `f5cef7b`" and lists T-17f and
 T-17g as built on a branch; PR #25 merged both (`main` at `6e24006`). Proposed text, to be applied with the owner's approval of
@@ -243,3 +244,29 @@ this plan:
 - Branch `feature/t16a-domain-posting-rules` is still on the remote although T-16a merged (PR #17).
 - Permissions are global per role, not per module (open since T-17).
 - The local e2e run cannot reach `images.unsplash.com` (demo avatars); CI is unaffected.
+
+## 15. T-18a: what was built (2026-12-15, defaults D-89 to D-99)
+
+Answers applied as defaults (each **Owner may change** in the [owner decisions register](../governance/09-owner-decisions-register.md)):
+S-1 → D-89, S-4 → D-90, S-3 → D-91, S-5 → D-92, S-2 → D-93, S-6 → D-94 and D-95, S-7 → D-96 (to confirm with a tax advisor),
+S-13 → D-97, S-8 → D-98, S-10 and S-11 → D-99. Everything else in section 11 stays open.
+
+- **Domain** (`packages/domain/src/o2c.ts`): `O2C_ROLE_ACTIONS` and `canO2C`, `salesLineAmounts` (per-line rounding),
+  `creditCheck` (exposure and reasons), `customerInvoicePostingLines` (rule `O2C-INV-1`). `CONTROL_KINDS` gains `AR`;
+  `AR_INVOICE` leaves `MANUAL_JOURNAL_TYPES`; `credit_controller` gets VIEW and APPROVE in the role catalogue.
+- **Database**: migration 0022 (tables `customers`, `sales_settings`, `sales_orders`, `sales_order_lines`, `delivery_notes`,
+  `delivery_note_lines`, `customer_invoices`, `customer_invoice_lines`, `ar_open_items`, RLS tables 36 to 44; `control_kind` value
+  `AR`; CHECKs: no over-delivery, no over-invoicing, goods invoiced only up to delivered, a draft invoice has no number) and 0023
+  (RLS, column grants, guards: order lifecycle and the credit-release backstop, lines frozen after DRAFT and counters moving only on
+  a released order, posted deliveries and invoices immutable, invoice number set once at posting, open items immutable, AR control
+  lines only from AR_INVOICE vouchers or reversals). Rollback scripts in `apps/api/rollback/`.
+- **API** (`apps/api/src/o2c/`, `routes/o2c.ts`): `/v1/customers` (and `/:id/credit` to change or read credit), `/v1/sales/orders`
+  (submit, release, approve-credit, reject-credit, cancel, close), `/v1/sales/deliveries` (post, reverse, cancel),
+  `/v1/receivables/invoices` (post, reverse, cancel), `/v1/receivables/open-items`, `/v1/receivables/reconciliation`. Credit
+  releases use their own routes; `/v1/approvals` refuses the `sales_order_credit_release` type.
+- **Seed**: 1020 marked AR, sales settings, DN series, three fictional customers, four fictional personas (HOLD-01 only).
+- **Tests**: `apps/api/src/o2c.test.ts` (reconciliation after every step, hold never released without an approved release in the
+  service and the database, SoD, self-approval and limits, company isolation, manual journal to 1020 refused, VAT from tax codes,
+  gap-free numbering, reversal, immutability) and `packages/domain/src/o2c.test.ts`.
+- **Not built**: the web (T-18b; demo and mock mode unchanged), receipts and allocation, credit notes, quotations, dunning, CRM,
+  foreign currency (T-18c to T-18h).

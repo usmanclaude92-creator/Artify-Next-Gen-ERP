@@ -227,8 +227,8 @@ export const approvalRequests = pgTable(
 export const accountClass = pgEnum('account_class', ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE']);
 export const journalStatus = pgEnum('journal_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED']);
 export const journalType = pgEnum('journal_type', ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT']);
-/** Sub-ledger control accounts (plan T-17a, default D-50): posted only by their sub-ledger's postings or by a reversal. */
-export const controlKind = pgEnum('control_kind', ['AP', 'GRIR']);
+/** Sub-ledger control accounts (plan T-17a, default D-50; AR since T-18a, D-95): posted only by their sub-ledger's postings or by a reversal. */
+export const controlKind = pgEnum('control_kind', ['AP', 'GRIR', 'AR']);
 
 /** A company's chart of accounts. An account with sub-accounts is a header or control account and is never posted to. */
 export const glAccounts = pgTable(
@@ -974,4 +974,281 @@ export const supplierCreditNoteLines = pgTable(
     uniqueIndex('supplier_credit_note_lines_note_line_uq').on(t.noteId, t.lineNo),
     check('supplier_credit_note_lines_amounts_ck', sql`${t.quantity} >= 0 AND ${t.netAmount} >= 0 AND ${t.vatAmount} >= 0 AND (${t.quantity} > 0 OR ${t.netAmount} > 0)`)
   ]
+);
+
+// ---------- order-to-cash (plan T-18a, docs/adr/0007-t18-order-to-cash-plan.md, defaults D-89 to D-99) ----------
+
+export const customerStatus = pgEnum('customer_status', ['ACTIVE', 'BLOCKED', 'INACTIVE']);
+/** D-92: no order approval except a credit hold; an order is APPROVED by the credit check and RELEASED for delivery and invoicing. */
+export const salesOrderStatus = pgEnum('sales_order_status', ['DRAFT', 'APPROVED', 'ON_CREDIT_HOLD', 'RELEASED', 'CLOSED', 'CANCELLED']);
+/** D-89: goods lines are invoiced from posted deliveries, service lines directly. */
+export const salesLineType = pgEnum('sales_line_type', ['GOODS', 'SERVICE']);
+
+/** Customer master of a company (D-90): VAT number unique per company when given; credit limit and manual hold in base currency. */
+export const customers = pgTable(
+  'customers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    nameAr: text('name_ar'),
+    vatNumber: text('vat_number'),
+    crNumber: text('cr_number'),
+    country: text('country').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    paymentTermsDays: smallint('payment_terms_days').notNull(),
+    creditLimit: money('credit_limit').notNull().default('0'),
+    creditHold: boolean('credit_hold').notNull().default(false),
+    creditHoldReason: text('credit_hold_reason'),
+    creditChangedBy: uuid('credit_changed_by').references(() => users.id),
+    creditChangedAt: timestamp('credit_changed_at', { withTimezone: true }),
+    status: customerStatus('status').notNull().default('ACTIVE'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('customers_company_code_uq').on(t.companyId, t.code),
+    uniqueIndex('customers_company_vat_uq').on(t.companyId, t.vatNumber).where(sql`${t.vatNumber} IS NOT NULL`),
+    check('customers_terms_ck', sql`${t.paymentTermsDays} BETWEEN 0 AND 365`),
+    check('customers_credit_ck', sql`${t.creditLimit} >= 0`)
+  ]
+);
+
+/** Per-company O2C settings: the AR control account (D-95). Maintained by migrations and the seed only in T-18a. */
+export const salesSettings = pgTable('sales_settings', {
+  companyId: uuid('company_id')
+    .primaryKey()
+    .references(() => companies.id),
+  arAccountId: uuid('ar_account_id')
+    .notNull()
+    .references(() => glAccounts.id),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+});
+
+export const salesOrders = pgTable(
+  'sales_orders',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    orderDate: date('order_date').notNull(),
+    customerReference: text('customer_reference').notNull().default(''),
+    status: salesOrderStatus('status').notNull().default('DRAFT'),
+    netTotal: money('net_total').notNull(),
+    vatTotal: money('vat_total').notNull(),
+    grossTotal: money('gross_total').notNull(),
+    notes: text('notes').notNull().default(''),
+    /** The last credit check (D-91): exposure including this order, and the limit it was measured against. */
+    creditExposure: money('credit_exposure'),
+    creditLimitChecked: money('credit_limit_checked'),
+    creditCheckedAt: timestamp('credit_checked_at', { withTimezone: true }),
+    /** D-91: the approval request that released a credit hold. */
+    creditRequestId: uuid('credit_request_id').references(() => approvalRequests.id),
+    releasedBy: uuid('released_by').references(() => users.id),
+    releasedByLabel: text('released_by_label'),
+    releasedAt: timestamp('released_at', { withTimezone: true }),
+    closedBy: uuid('closed_by').references(() => users.id),
+    closedByLabel: text('closed_by_label'),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    closeReason: text('close_reason'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('sales_orders_company_number_uq').on(t.companyId, t.number),
+    index('sales_orders_company_status_idx').on(t.companyId, t.status),
+    index('sales_orders_customer_idx').on(t.customerId),
+    check('sales_orders_amounts_ck', sql`${t.netTotal} >= 0 AND ${t.vatTotal} >= 0 AND ${t.grossTotal} = ${t.netTotal} + ${t.vatTotal}`)
+  ]
+);
+
+export const salesOrderLines = pgTable(
+  'sales_order_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => salesOrders.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    lineType: salesLineType('line_type').notNull().default('GOODS'),
+    description: text('description').notNull(),
+    quantity: qty('quantity').notNull(),
+    uom: text('uom').notNull(),
+    unitPrice: numeric('unit_price', { precision: 18, scale: 6 }).notNull(),
+    discountPercent: numeric('discount_percent', { precision: 7, scale: 4 }).notNull().default('0'),
+    taxCodeId: uuid('tax_code_id')
+      .notNull()
+      .references(() => taxCodes.id),
+    /** The tax code's rate on the order date, in percent (the invoice takes the rate on its own date, D-96). */
+    vatRate: numeric('vat_rate', { precision: 7, scale: 4 }).notNull(),
+    netAmount: money('net_amount').notNull(),
+    vatAmount: money('vat_amount').notNull(),
+    /** The revenue account the line is invoiced to (D-89). */
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    costCenterId: uuid('cost_center_id').references(() => financeDimensions.id),
+    profitCenterId: uuid('profit_center_id').references(() => financeDimensions.id),
+    /** Maintained only by posting and reversing deliveries and invoices, under a row lock. */
+    deliveredQty: qty('delivered_qty').notNull().default('0'),
+    invoicedQty: qty('invoiced_qty').notNull().default('0')
+  },
+  t => [
+    uniqueIndex('sales_order_lines_order_line_uq').on(t.orderId, t.lineNo),
+    check('sales_order_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.unitPrice} >= 0 AND ${t.discountPercent} >= 0 AND ${t.discountPercent} <= 100`),
+    // No over-delivery, no over-invoicing, and a goods line is invoiced only up to what was delivered (D-89, D-93).
+    check(
+      'sales_order_lines_progress_ck',
+      sql`${t.deliveredQty} >= 0 AND ${t.deliveredQty} <= ${t.quantity} AND ${t.invoicedQty} >= 0 AND ${t.invoicedQty} <= ${t.quantity} AND (${t.lineType} = 'SERVICE' OR ${t.invoicedQty} <= ${t.deliveredQty}) AND (${t.lineType} = 'GOODS' OR ${t.deliveredQty} = 0)`
+    )
+  ]
+);
+
+/** A delivery of goods against a released order: quantities only, nothing is posted to the ledger before Wave 5 (D-93). */
+export const deliveryNotes = pgTable(
+  'delivery_notes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => salesOrders.id),
+    deliveryDate: date('delivery_date').notNull(),
+    shipTo: text('ship_to').notNull().default(''),
+    status: p2pDocumentStatus('status').notNull().default('DRAFT'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    reversedBy: uuid('reversed_by').references(() => users.id),
+    reversedAt: timestamp('reversed_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('delivery_notes_company_number_uq').on(t.companyId, t.number), index('delivery_notes_order_idx').on(t.orderId)]
+);
+
+export const deliveryNoteLines = pgTable(
+  'delivery_note_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    deliveryId: uuid('delivery_id')
+      .notNull()
+      .references(() => deliveryNotes.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    orderLineId: uuid('order_line_id')
+      .notNull()
+      .references(() => salesOrderLines.id),
+    quantity: qty('quantity').notNull()
+  },
+  t => [uniqueIndex('delivery_note_lines_delivery_line_uq').on(t.deliveryId, t.lineNo), check('delivery_note_lines_qty_ck', sql`${t.quantity} > 0`)]
+);
+
+/** A customer invoice against a released order. Its number is allocated only when it posts, so posted numbers have no gaps (D-98). */
+export const customerInvoices = pgTable(
+  'customer_invoices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number'),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => salesOrders.id),
+    /** D-96: the invoice date is the tax and posting date. */
+    invoiceDate: date('invoice_date').notNull(),
+    dueDate: date('due_date').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    netTotal: money('net_total').notNull(),
+    vatTotal: money('vat_total').notNull(),
+    grossTotal: money('gross_total').notNull(),
+    notes: text('notes').notNull().default(''),
+    status: p2pDocumentStatus('status').notNull().default('DRAFT'),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('customer_invoices_company_number_uq').on(t.companyId, t.number),
+    index('customer_invoices_order_idx').on(t.orderId),
+    check('customer_invoices_number_ck', sql`(${t.number} IS NULL) = (${t.status} IN ('DRAFT', 'CANCELLED'))`),
+    check('customer_invoices_amounts_ck', sql`${t.netTotal} >= 0 AND ${t.vatTotal} >= 0 AND ${t.grossTotal} = ${t.netTotal} + ${t.vatTotal}`)
+  ]
+);
+
+export const customerInvoiceLines = pgTable(
+  'customer_invoice_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => customerInvoices.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    orderLineId: uuid('order_line_id')
+      .notNull()
+      .references(() => salesOrderLines.id),
+    description: text('description').notNull(),
+    quantity: qty('quantity').notNull(),
+    unitPrice: numeric('unit_price', { precision: 18, scale: 6 }).notNull(),
+    discountPercent: numeric('discount_percent', { precision: 7, scale: 4 }).notNull(),
+    taxCodeId: uuid('tax_code_id')
+      .notNull()
+      .references(() => taxCodes.id),
+    vatRate: numeric('vat_rate', { precision: 7, scale: 4 }).notNull(),
+    netAmount: money('net_amount').notNull(),
+    vatAmount: money('vat_amount').notNull()
+  },
+  t => [uniqueIndex('customer_invoice_lines_invoice_line_uq').on(t.invoiceId, t.lineNo), check('customer_invoice_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.netAmount} >= 0 AND ${t.vatAmount} >= 0`)]
+);
+
+/** The AR sub-ledger: one open item per posted customer invoice. Receipts (T-18c) close them. */
+export const arOpenItems = pgTable(
+  'ar_open_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => customerInvoices.id),
+    documentDate: date('document_date').notNull(),
+    dueDate: date('due_date').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    amount: money('amount').notNull(),
+    baseAmount: money('base_amount').notNull(),
+    status: openItemStatus('status').notNull().default('OPEN'),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('ar_open_items_invoice_uq').on(t.invoiceId), index('ar_open_items_company_due_idx').on(t.companyId, t.status, t.dueDate), index('ar_open_items_customer_idx').on(t.customerId, t.status)]
 );

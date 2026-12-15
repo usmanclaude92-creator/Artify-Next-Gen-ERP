@@ -17,6 +17,8 @@ export const ROLE_PERMISSIONS: RolePermissions = {
   project_director: ['VIEW', 'CREATE', 'EDIT', 'APPROVE'],
   auditor: ['VIEW', 'EXPORT', 'PRINT', 'ADMIN'],
   accountant: ['VIEW', 'CREATE', 'EDIT', 'EXPORT', 'PRINT'],
+  // T-18a (D-94): a credit controller releases credit holds through approval requests, within their limit.
+  credit_controller: ['VIEW', 'APPROVE'],
   viewer: ['VIEW']
 };
 
