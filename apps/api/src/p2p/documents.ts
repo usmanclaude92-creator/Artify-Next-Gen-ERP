@@ -6,6 +6,9 @@ import {
   addDecimal,
   checkPostingPeriod,
   compareDecimal,
+  convertToBase,
+  foreignInvoicePostingLines,
+  proportionalBase,
   currentPostingPeriod,
   decideApproval,
   dueDate,
@@ -25,6 +28,7 @@ import {
   apOpenItems,
   approvalRequests,
   financeDimensions,
+  financeSettings,
   glAccounts,
   goodsReceiptLines,
   goodsReceipts,
@@ -42,7 +46,7 @@ import {
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import { getJournal, loadPeriods, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
-import { baseCurrencyOf, findPostingEvent, p2pAudit, p2pRefused, pgCode, recordPostingEvent, settingsOf, sodRefused, today, yearOf } from './common.ts';
+import { apAccountFor, baseCurrencyOf, currencyScaleOf, findPostingEvent, p2pAudit, p2pRefused, pgCode, rateInForce, recordPostingEvent, settingsOf, sodRefused, today, yearOf } from './common.ts';
 import { assertOrderOpen, getPurchaseOrder, poLines } from './purchasing.ts';
 
 // Goods receipts, supplier invoices and the AP sub-ledger (plan T-17a, defaults D-40, D-42, D-43, D-45, D-47 to D-53), posted
@@ -101,6 +105,8 @@ async function receiptDto(db: Database, r: Receipt) {
     number: r.number,
     poId: r.poId,
     poNumber: po.number,
+    currency: po.currency.trim(),
+    exchangeRate: r.exchangeRate,
     receiptDate: r.receiptDate,
     deliveryNote: r.deliveryNote,
     status: r.status,
@@ -120,6 +126,7 @@ async function receiptDto(db: Database, r: Receipt) {
         quantityAccepted: l.quantityAccepted,
         quantityRejected: l.quantityRejected,
         value: l.value,
+        baseValue: l.baseValue,
         inspection: l.inspection,
         inspectionNote: l.inspectionNote,
         inspectedByLabel: l.inspectedByLabel,
@@ -188,6 +195,11 @@ export async function postReceipt(db: Database, session: Session, companyId: str
     if (session.user.id === po.createdBy) throw sodRefused(`You created ${po.number}; someone else must record the goods received against it (segregation of duties)`);
     if (po.status !== 'ISSUED') throw p2pRefused([`${po.number} is ${po.status.toLowerCase()}; goods are received only against an issued order`]);
     const period = await openPeriodFor(tx, companyId, receipt.receiptDate);
+    // T-17f (D-79): an order in a foreign currency is received at the rate in force on the receipt date; GR/IR is kept in base.
+    const currency = po.currency.trim();
+    const foreign = currency !== base.code;
+    const ds = foreign ? await currencyScaleOf(tx, currency) : base.scale;
+    const rate = foreign ? await rateInForce(tx, companyId, currency, receipt.receiptDate, 'posting the receipt') : '1';
     const pl = await poLines(tx, po.id, true);
     const lines = await tx.select().from(goodsReceiptLines).where(eq(goodsReceiptLines.receiptId, id)).orderBy(asc(goodsReceiptLines.lineNo));
     const pending = lines.filter(l => l.inspection === 'PENDING').map(l => l.lineNo);
@@ -199,17 +211,18 @@ export async function postReceipt(db: Database, session: Session, companyId: str
       const p = pl.find(x => x.id === l.poLineId)!;
       const open = subtractDecimal(p.quantity, p.receivedQty, QTY);
       if (compareDecimal(l.quantityAccepted, open, QTY) > 0) errors.push(`Line ${l.lineNo}: ${l.quantityAccepted} accepted is more than the ${open} still open on PO line ${p.lineNo}`);
-      return { line: l, po: p, value: multiplyAndRound(l.quantityAccepted, p.unitPrice, base.scale) };
+      const value = multiplyAndRound(l.quantityAccepted, p.unitPrice, ds);
+      return { line: l, po: p, value, baseValue: foreign ? convertToBase(value, rate, base.scale) : value };
     });
     if (errors.length) throw p2pRefused(errors);
     const postingLines = receiptPostingLines(
-      valued.map(v => ({ accountCode: code(v.po.accountId), value: v.value, description: `${receipt.number} ${v.po.description}`, costCenter: dim(v.po.costCenterId), profitCenter: dim(v.po.profitCenterId) })),
+      valued.map(v => ({ accountCode: code(v.po.accountId), value: v.baseValue, description: `${receipt.number} ${v.po.description}${foreign ? ` (${currency} ${v.value} at ${rate})` : ''}`, costCenter: dim(v.po.costCenterId), profitCenter: dim(v.po.profitCenterId) })),
       settings.grirAccountCode,
       receipt.number,
       base.scale
     );
-    const total = sumDecimal(valued.map(v => v.value), base.scale);
-    if (compareDecimal(total, '0', base.scale) === 0) throw p2pRefused([`${receipt.number} has no accepted value to post`]);
+    const total = sumDecimal(valued.map(v => v.value), ds);
+    if (compareDecimal(total, '0', ds) === 0 || compareDecimal(sumDecimal(valued.map(v => v.baseValue), base.scale), '0', base.scale) === 0) throw p2pRefused([`${receipt.number} has no accepted value to post`]);
     const journal = await postSystemJournal(
       tx,
       session,
@@ -220,19 +233,19 @@ export async function postReceipt(db: Database, session: Session, companyId: str
       { source: 'goods_receipt', number: receipt.number, rule: RECEIPT_RULE }
     );
     for (const v of valued) {
-      await tx.update(goodsReceiptLines).set({ value: v.value }).where(eq(goodsReceiptLines.id, v.line.id));
+      await tx.update(goodsReceiptLines).set({ value: v.value, baseValue: v.baseValue }).where(eq(goodsReceiptLines.id, v.line.id));
       await tx
         .update(purchaseOrderLines)
-        .set({ receivedQty: addDecimal(v.po.receivedQty, v.line.quantityAccepted, QTY), receivedValue: addDecimal(v.po.receivedValue, v.value, base.scale) })
+        .set({ receivedQty: addDecimal(v.po.receivedQty, v.line.quantityAccepted, QTY), receivedValue: addDecimal(v.po.receivedValue, v.value, ds), receivedBase: addDecimal(v.po.receivedBase, v.baseValue, base.scale) })
         .where(eq(purchaseOrderLines.id, v.po.id));
     }
     const [after] = await tx
       .update(goodsReceipts)
-      .set({ status: 'POSTED', journalId: journal.id, postedBy: session.user.id, postedByLabel: session.actorLabel, postedAt: new Date() })
+      .set({ status: 'POSTED', exchangeRate: rate, journalId: journal.id, postedBy: session.user.id, postedByLabel: session.actorLabel, postedAt: new Date() })
       .where(eq(goodsReceipts.id, id))
       .returning();
     await recordPostingEvent(tx, session, companyId, { sourceType: 'goods_receipt', sourceId: id, eventType: 'GOODS_RECEIPT_POSTED', ruleId: RECEIPT_RULE, journalId: journal.id });
-    await p2pAudit(tx, session, companyId, 'goods_receipt', id, 'POST', { status: receipt.status }, { status: 'POSTED', journal: journal.number, value: total });
+    await p2pAudit(tx, session, companyId, 'goods_receipt', id, 'POST', { status: receipt.status }, { status: 'POSTED', journal: journal.number, value: total, currency, rate });
     return receiptDto(tx, after!);
   });
 }
@@ -300,10 +313,11 @@ export async function reverseReceipt(db: Database, session: Session, companyId: 
       const p = pl.find(x => x.id === l.poLineId)!;
       await tx
         .update(purchaseOrderLines)
-        .set({ receivedQty: subtractDecimal(p.receivedQty, l.quantityAccepted, QTY), receivedValue: subtractDecimal(p.receivedValue, l.value, 3) })
+        .set({ receivedQty: subtractDecimal(p.receivedQty, l.quantityAccepted, QTY), receivedValue: subtractDecimal(p.receivedValue, l.value, 3), receivedBase: subtractDecimal(p.receivedBase, l.baseValue, 3) })
         .where(eq(purchaseOrderLines.id, p.id));
       p.receivedQty = subtractDecimal(p.receivedQty, l.quantityAccepted, QTY);
       p.receivedValue = subtractDecimal(p.receivedValue, l.value, 3);
+      p.receivedBase = subtractDecimal(p.receivedBase, l.baseValue, 3);
     }
     const [after] = await tx.update(goodsReceipts).set({ status: 'REVERSED', reversalJournalId: reversal.id }).where(eq(goodsReceipts.id, id)).returning();
     await recordPostingEvent(tx, session, companyId, { sourceType: 'goods_receipt', sourceId: id, eventType: 'GOODS_RECEIPT_REVERSED', ruleId: RECEIPT_RULE, journalId: reversal.id });
@@ -371,6 +385,8 @@ async function invoiceDto(db: Database, inv: Invoice) {
     statedNet: inv.statedNet,
     statedVat: inv.statedVat,
     statedGross: inv.statedGross,
+    exchangeRate: inv.exchangeRate,
+    baseGross: inv.baseGross ?? inv.statedGross,
     status: inv.status,
     onHold: inv.onHold,
     matchOutcome: inv.matchOutcome,
@@ -391,7 +407,8 @@ async function invoiceDto(db: Database, inv: Invoice) {
       vatRate: l.vatRate,
       netAmount: l.netAmount,
       vatAmount: l.vatAmount,
-      clearing: l.clearing
+      clearing: l.clearing,
+      clearingBase: l.clearingBase
     }))
   };
 }
@@ -413,6 +430,11 @@ export async function createInvoice(db: Database, session: Session, companyId: s
   const pl = await poLines(db, po.id);
   const taxes = await db.select().from(taxCodes).where(eq(taxCodes.companyId, companyId));
   const date = input.postingDate ?? input.invoiceDate;
+  // T-17f (D-78): an invoice is in its order's currency, at the rate in force on its posting date, fixed when it is entered.
+  const currency = po.currency.trim();
+  const foreign = currency !== base.code;
+  const ds = foreign ? await currencyScaleOf(db, currency) : base.scale;
+  const rate = foreign ? await rateInForce(db, companyId, currency, date, 'entering the invoice') : '1';
   const errors: string[] = [];
   const lines = input.lines.map((l, i) => {
     const where = `Line ${i + 1}`;
@@ -423,11 +445,13 @@ export async function createInvoice(db: Database, session: Session, companyId: s
     else if (!tax.isActive || tax.effectiveFrom > input.invoiceDate || (tax.effectiveTo !== null && tax.effectiveTo < input.invoiceDate)) errors.push(`${where}: tax code ${tax.code} is not in force on ${input.invoiceDate}`);
     else if (tax.treatment === 'REVERSE_CHARGE') errors.push(`${where}: reverse-charge invoices are not supported yet (default D-47)`);
     const vatRate = tax?.rate ?? '0';
-    const amounts = lineAmounts({ quantity: l.quantity, unitPrice: l.unitPrice, vatRate }, base.scale);
+    const amounts = lineAmounts({ quantity: l.quantity, unitPrice: l.unitPrice, vatRate }, ds);
     return { lineNo: i + 1, poLineId: l.poLineId, description: p?.description ?? '', quantity: l.quantity, unitPrice: l.unitPrice, taxCodeId: tax?.id ?? '', vatRate, netAmount: amounts.net, vatAmount: amounts.vat };
   });
   if (new Set(input.lines.map(l => l.poLineId)).size !== input.lines.length) errors.push('Each purchase order line may appear once in an invoice');
-  if (compareDecimal(addDecimal(input.statedNet, input.statedVat, base.scale), input.statedGross, base.scale) !== 0) errors.push(`The invoice does not add up: net ${input.statedNet} + VAT ${input.statedVat} is not the gross ${input.statedGross}`);
+  const tooPrecise = [['net', input.statedNet], ['VAT', input.statedVat], ['gross', input.statedGross]].filter(([, value]) => value!.includes('.') && value!.split('.')[1]!.replace(/0+$/, '').length > ds);
+  for (const [label] of tooPrecise) errors.push(`The ${label} has more than ${ds} decimals; ${currency} amounts have at most ${ds}`);
+  if (tooPrecise.length === 0 && compareDecimal(addDecimal(input.statedNet, input.statedVat, ds), input.statedGross, ds) !== 0) errors.push(`The invoice does not add up: net ${input.statedNet} + VAT ${input.statedVat} is not the gross ${input.statedGross}`);
   if (errors.length) throw p2pRefused(errors);
   try {
     return await db.transaction(async tx => {
@@ -443,10 +467,12 @@ export async function createInvoice(db: Database, session: Session, companyId: s
           supplierInvoiceNo: input.supplierInvoiceNo,
           invoiceDate: input.invoiceDate,
           postingDate: date,
-          currency: base.code,
+          currency,
           statedNet: input.statedNet,
           statedVat: input.statedVat,
           statedGross: input.statedGross,
+          exchangeRate: rate,
+          baseGross: foreign ? convertToBase(input.statedGross, rate, base.scale) : input.statedGross,
           createdBy: session.user.id,
           createdByLabel: session.actorLabel
         })
@@ -465,7 +491,7 @@ export async function createInvoice(db: Database, session: Session, companyId: s
 /** The three-way match of a draft invoice against the current state of its order (dry run; nothing changes). */
 async function runMatch(db: Database, companyId: string, inv: Invoice, pl: PoLine[]): Promise<MatchResult> {
   const settings = await settingsOf(db, companyId);
-  const base = await baseCurrencyOf(db, companyId);
+  const scale = await currencyScaleOf(db, inv.currency.trim());
   const lines = await db.select().from(supplierInvoiceLines).where(eq(supplierInvoiceLines.invoiceId, inv.id)).orderBy(asc(supplierInvoiceLines.lineNo));
   return matchInvoice({
     lines: lines.map(l => {
@@ -474,7 +500,7 @@ async function runMatch(db: Database, companyId: string, inv: Invoice, pl: PoLin
     }),
     stated: { net: inv.statedNet, vat: inv.statedVat, gross: inv.statedGross },
     tolerances: settings.tolerances,
-    scale: base.scale
+    scale
   });
 }
 
@@ -483,6 +509,9 @@ export async function matchDraftInvoice(db: Database, companyId: string, id: str
   if (inv.status !== 'DRAFT') return { outcome: inv.matchOutcome ?? 'MATCHED', ...(inv.matchResult as Omit<MatchResult, 'outcome'>) } as MatchResult;
   return runMatch(db, companyId, inv, await poLines(db, inv.poId));
 }
+
+/** An override is approved for the invoice's gross in the base currency, at its fixed rate (T-17f, D-78; limits are in base, D-26). */
+const overrideAmount = (inv: Invoice) => inv.baseGross ?? inv.statedGross;
 
 /** Asks for an override of a match exception: one approval by someone other than the invoice's creator (D-42, D-45). */
 export async function submitOverride(db: Database, session: Session, companyId: string, id: string, reason: string) {
@@ -499,7 +528,7 @@ export async function submitOverride(db: Database, session: Session, companyId: 
     }
     const [request] = await tx
       .insert(approvalRequests)
-      .values({ tenantId: session.tenantId, companyId, documentType: OVERRIDE_APPROVAL_TYPE, documentId: inv.id, description: `Override of ${inv.number}: ${reason}. ${match.exceptions.join('; ')}`.slice(0, 500), amount: inv.statedGross, currency: inv.currency, requestedBy: session.user.id })
+      .values({ tenantId: session.tenantId, companyId, documentType: OVERRIDE_APPROVAL_TYPE, documentId: inv.id, description: `Override of ${inv.number}: ${reason}. ${match.exceptions.join('; ')}`.slice(0, 500), amount: overrideAmount(inv), currency: (await baseCurrencyOf(tx, companyId)).code, requestedBy: session.user.id })
       .returning();
     const [after] = await tx.update(supplierInvoices).set({ overrideRequestId: request!.id }).where(eq(supplierInvoices.id, id)).returning();
     await p2pAudit(tx, session, companyId, 'supplier_invoice', id, 'REQUEST_OVERRIDE', null, { approvalRequestId: request!.id, reason, exceptions: match.exceptions });
@@ -515,7 +544,7 @@ export async function decideOverride(db: Database, session: Session, companyId: 
     if (!request || request.status !== 'PENDING') throw conflict('approval_not_pending', 'This request has already been decided or cancelled');
     const base = await baseCurrencyOf(tx, companyId);
     if (request.currency.trim() !== base.code) throw new AppError(422, 'approval_currency_unsupported', `Approval limits are in ${base.code}`);
-    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: OVERRIDE_APPROVAL_TYPE, amount: inv.statedGross, createdBy: inv.createdBy });
+    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: OVERRIDE_APPROVAL_TYPE, amount: overrideAmount(inv), createdBy: inv.createdBy });
     if (decision.allowed === false) throw forbidden(decision.code.toLowerCase(), decision.message);
     await tx.update(approvalRequests).set({ status: approve ? 'APPROVED' : 'REJECTED', decidedBy: session.user.id, decidedAt: new Date(), decisionNote: note ?? null }).where(eq(approvalRequests.id, request.id));
     await p2pAudit(tx, session, companyId, 'approval_request', request.id, approve ? 'APPROVE' : 'REJECT', { status: 'PENDING' }, { status: approve ? 'APPROVED' : 'REJECTED', decisionNote: note ?? null });
@@ -532,10 +561,14 @@ export async function decideOverride(db: Database, session: Session, companyId: 
 export async function postInvoice(db: Database, session: Session, companyId: string, id: string) {
   const settings = await settingsOf(db, companyId);
   const base = await baseCurrencyOf(db, companyId);
-  const s = base.scale;
   return db.transaction(async tx => {
     const inv = await getInvoice(tx, companyId, id, true);
     if (await findPostingEvent(tx, companyId, 'supplier_invoice', id, 'SUPPLIER_INVOICE_POSTED')) return invoiceDto(tx, inv);
+    // T-17f (D-78 to D-81): amounts are in the invoice's currency at its decimals; GR/IR is cleared at the receipts' base value.
+    const currency = inv.currency.trim();
+    const foreign = currency !== base.code;
+    const s = foreign ? await currencyScaleOf(tx, currency) : base.scale;
+    const ap = await apAccountFor(tx, companyId, currency, base.code, settings);
     if (inv.status !== 'DRAFT') throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}`]);
     const po = await getPurchaseOrder(tx, companyId, inv.poId, true);
     if (po.approvedBy && po.approvedBy === session.user.id) throw sodRefused(`You approved ${po.number}; someone else must post invoices against it (segregation of duties)`);
@@ -545,7 +578,7 @@ export async function postInvoice(db: Database, session: Session, companyId: str
     if (match.errors.length) throw p2pRefused(match.errors);
     if (match.outcome === 'EXCEPTION') {
       const [request] = inv.overrideRequestId ? await tx.select().from(approvalRequests).where(eq(approvalRequests.id, inv.overrideRequestId)) : [];
-      if (!request || request.status !== 'APPROVED' || request.documentType !== OVERRIDE_APPROVAL_TYPE || request.documentId !== inv.id || compareDecimal(request.amount, inv.statedGross) !== 0 || request.decidedBy === inv.createdBy) {
+      if (!request || request.status !== 'APPROVED' || request.documentType !== OVERRIDE_APPROVAL_TYPE || request.documentId !== inv.id || compareDecimal(request.amount, overrideAmount(inv)) !== 0 || request.decidedBy === inv.createdBy) {
         throw new AppError(422, 'match_exception', 'The invoice does not match its order and receipts', match.exceptions.join('; '), { errors: match.exceptions.map(message => ({ in: 'body', path: '', message })), match });
       }
     }
@@ -561,7 +594,10 @@ export async function postInvoice(db: Database, session: Session, companyId: str
       let clearing = compareDecimal(invoiced, p.receivedQty, QTY) >= 0 ? remaining : multiplyAndRound(l.quantity, p.unitPrice, s);
       if (compareDecimal(clearing, remaining, s) > 0) clearing = remaining;
       if (compareDecimal(clearing, '0', s) < 0) clearing = '0';
-      return { line: l, po: p, clearing: addDecimal(clearing, '0', s) };
+      clearing = addDecimal(clearing, '0', s);
+      const remainingBase = subtractDecimal(p.receivedBase, p.clearedBase, base.scale);
+      const clearingBase = foreign ? proportionalBase(clearing, remaining, remainingBase, s, base.scale) : clearing;
+      return { line: l, po: p, clearing, clearingBase };
     });
     // Input VAT per account from the tax codes; a stated-vs-computed difference (only possible with an approved override) goes
     // to the largest VAT group so AP carries exactly the supplier's gross.
@@ -581,18 +617,21 @@ export async function postInvoice(db: Database, session: Session, companyId: str
       vatGroups.set(largest[0], addDecimal(largest[1], vatDiff, s));
     }
     const [supplier] = await tx.select().from(suppliers).where(eq(suppliers.id, inv.supplierId));
-    const postingLines = invoicePostingLines(
-      {
-        lines: cleared.map(c => ({ accountCode: code(c.po.accountId), clearing: c.clearing, net: c.line.netAmount, description: `${inv.number} ${c.line.description}`, costCenter: dim(c.po.costCenterId), profitCenter: dim(c.po.profitCenterId) })),
-        vat: [...vatGroups.entries()].map(([accountCode, amount]) => ({ accountCode, amount })),
-        grirAccountCode: settings.grirAccountCode,
-        apAccountCode: settings.apAccountCode,
-        gross: inv.statedGross,
-        reference: `${inv.number} (${inv.supplierInvoiceNo})`,
-        supplier: supplier!.name
-      },
-      s
-    );
+    const common = {
+      lines: cleared.map(c => ({ accountCode: code(c.po.accountId), clearing: c.clearing, clearingBase: c.clearingBase, net: c.line.netAmount, description: `${inv.number} ${c.line.description}`, costCenter: dim(c.po.costCenterId), profitCenter: dim(c.po.profitCenterId) })),
+      vat: [...vatGroups.entries()].map(([accountCode, amount]) => ({ accountCode, amount })),
+      grirAccountCode: settings.grirAccountCode,
+      apAccountCode: ap.code,
+      gross: inv.statedGross,
+      reference: `${inv.number} (${inv.supplierInvoiceNo})`,
+      supplier: supplier!.name
+    };
+    let postingLines;
+    if (foreign) {
+      const [fin] = await tx.select({ fx: financeSettings.fxGainLossAccountId }).from(financeSettings).where(eq(financeSettings.companyId, companyId));
+      if (!fin) throw p2pRefused(['Set the FX gain or loss account in the finance settings before posting invoices in a foreign currency (default D-80)']);
+      postingLines = foreignInvoicePostingLines({ ...common, fxAccountCode: code(fin.fx), currency, rate: inv.exchangeRate }, s, base.scale);
+    } else postingLines = invoicePostingLines(common, s);
     const journal = await postSystemJournal(
       tx,
       session,
@@ -603,10 +642,10 @@ export async function postInvoice(db: Database, session: Session, companyId: str
       { source: 'supplier_invoice', number: inv.number, rule: INVOICE_RULE }
     );
     for (const c of cleared) {
-      await tx.update(supplierInvoiceLines).set({ clearing: c.clearing }).where(eq(supplierInvoiceLines.id, c.line.id));
+      await tx.update(supplierInvoiceLines).set({ clearing: c.clearing, clearingBase: c.clearingBase }).where(eq(supplierInvoiceLines.id, c.line.id));
       await tx
         .update(purchaseOrderLines)
-        .set({ invoicedQty: addDecimal(c.po.invoicedQty, c.line.quantity, QTY), clearedValue: addDecimal(c.po.clearedValue, c.clearing, s) })
+        .set({ invoicedQty: addDecimal(c.po.invoicedQty, c.line.quantity, QTY), clearedValue: addDecimal(c.po.clearedValue, c.clearing, s), clearedBase: addDecimal(c.po.clearedBase, c.clearingBase, base.scale) })
         .where(eq(purchaseOrderLines.id, c.po.id));
     }
     const due = dueDate(inv.invoiceDate, supplier!.paymentTermsDays);
@@ -616,9 +655,9 @@ export async function postInvoice(db: Database, session: Session, companyId: str
       .set({ status: 'POSTED', journalId: journal.id, dueDate: due, matchOutcome: outcome, matchResult: rest, postedBy: session.user.id, postedByLabel: session.actorLabel, postedAt: new Date() })
       .where(eq(supplierInvoices.id, id))
       .returning();
-    await tx.insert(apOpenItems).values({ tenantId: session.tenantId, companyId, supplierId: inv.supplierId, invoiceId: id, documentDate: inv.invoiceDate, dueDate: due, currency: base.code, amount: inv.statedGross, baseAmount: inv.statedGross });
+    await tx.insert(apOpenItems).values({ tenantId: session.tenantId, companyId, supplierId: inv.supplierId, invoiceId: id, documentDate: inv.invoiceDate, dueDate: due, currency, amount: inv.statedGross, baseAmount: inv.baseGross ?? inv.statedGross });
     await recordPostingEvent(tx, session, companyId, { sourceType: 'supplier_invoice', sourceId: id, eventType: 'SUPPLIER_INVOICE_POSTED', ruleId: INVOICE_RULE, journalId: journal.id });
-    await p2pAudit(tx, session, companyId, 'supplier_invoice', id, 'POST', { status: inv.status }, { status: 'POSTED', journal: journal.number, match: outcome, dueDate: due, gross: inv.statedGross });
+    await p2pAudit(tx, session, companyId, 'supplier_invoice', id, 'POST', { status: inv.status }, { status: 'POSTED', journal: journal.number, match: outcome, dueDate: due, gross: inv.statedGross, currency, rate: inv.exchangeRate });
     return invoiceDto(tx, after!);
   });
 }
@@ -642,10 +681,11 @@ export async function reverseInvoice(db: Database, session: Session, companyId: 
       const p = pl.find(x => x.id === l.poLineId)!;
       await tx
         .update(purchaseOrderLines)
-        .set({ invoicedQty: subtractDecimal(p.invoicedQty, l.quantity, QTY), clearedValue: subtractDecimal(p.clearedValue, l.clearing, 3) })
+        .set({ invoicedQty: subtractDecimal(p.invoicedQty, l.quantity, QTY), clearedValue: subtractDecimal(p.clearedValue, l.clearing, 3), clearedBase: subtractDecimal(p.clearedBase, l.clearingBase, 3) })
         .where(eq(purchaseOrderLines.id, p.id));
       p.invoicedQty = subtractDecimal(p.invoicedQty, l.quantity, QTY);
       p.clearedValue = subtractDecimal(p.clearedValue, l.clearing, 3);
+      p.clearedBase = subtractDecimal(p.clearedBase, l.clearingBase, 3);
     }
     await tx.update(apOpenItems).set({ status: 'REVERSED' }).where(eq(apOpenItems.id, item.id));
     const [after] = await tx.update(supplierInvoices).set({ status: 'REVERSED', reversalJournalId: reversal.id }).where(eq(supplierInvoices.id, id)).returning();
@@ -725,6 +765,7 @@ export async function listOpenItems(db: Database, companyId: string, filter: { s
     dueDate: r.item.dueDate,
     currency: r.item.currency.trim(),
     amount: r.item.amount,
+    baseAmount: r.item.baseAmount,
     status: r.item.status,
     onHold: r.invoice.onHold
   }));
@@ -733,46 +774,79 @@ export async function listOpenItems(db: Database, companyId: string, filter: { s
 /**
  * Sub-ledger to ledger reconciliation (ADR 0006 acceptance criterion): the AP control movements posted by the sub-ledger equal
  * the open items, and the GR/IR balance equals the received value not yet cleared by invoices. The AP control account also carries
- * the demo's opening balance, which predates the sub-ledger; it is reported separately, not hidden.
+ * the demo's opening balance, which predates the sub-ledger; it is reported separately, not hidden. T-17f (D-81): every AP control
+ * account counts (one per currency); each one kept in a foreign currency is also reconciled in its own currency. Revaluation
+ * journals have no posting event, so they show in the ledger balance but not in what the sub-ledger posted.
  */
 export async function reconciliation(db: Database, companyId: string) {
   const settings = await settingsOf(db, companyId);
   const base = await baseCurrencyOf(db, companyId);
   const s = base.scale;
-  const balance = async (accountId: string, fromSubLedger: boolean) => {
+  const fromSubLedger = sql`exists (select 1 from ${postingEvents} pe where pe.journal_id = ${journalEntries.id})`;
+  const balance = async (accountIds: string[], subLedgerOnly: boolean) => {
+    if (!accountIds.length) return addDecimal('0', '0', s);
     const [row] = await db
       .select({ total: sql<string>`coalesce(sum(${journalLines.baseCredit} - ${journalLines.baseDebit}), 0)::text` })
       .from(journalLines)
       .innerJoin(journalEntries, eq(journalEntries.id, journalLines.entryId))
-      .where(
-        and(
-          eq(journalLines.accountId, accountId),
-          eq(journalEntries.status, 'POSTED'),
-          fromSubLedger ? sql`exists (select 1 from ${postingEvents} pe where pe.journal_id = ${journalEntries.id})` : undefined
-        )
-      );
+      .where(and(inArray(journalLines.accountId, accountIds), eq(journalEntries.status, 'POSTED'), subLedgerOnly ? fromSubLedger : undefined));
     return addDecimal(row!.total, '0', s);
   };
+  const apAccounts = (await db.select().from(glAccounts).where(and(eq(glAccounts.companyId, companyId), eq(glAccounts.controlKind, 'AP')))).sort((a, b) => a.code.localeCompare(b.code));
+  const apIds = [...new Set([settings.apAccountId, ...apAccounts.map(a => a.id)])];
   const [open] = await db.select({ total: sql<string>`coalesce(sum(${apOpenItems.baseAmount}), 0)::text` }).from(apOpenItems).where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.status, 'OPEN')));
   const [grir] = await db
-    .select({ total: sql<string>`coalesce(sum(${purchaseOrderLines.receivedValue} - ${purchaseOrderLines.clearedValue}), 0)::text` })
+    .select({ total: sql<string>`coalesce(sum(${purchaseOrderLines.receivedBase} - ${purchaseOrderLines.clearedBase}), 0)::text` })
     .from(purchaseOrderLines)
     .where(eq(purchaseOrderLines.companyId, companyId));
-  const apGl = await balance(settings.apAccountId, false);
-  const apFromSubLedger = await balance(settings.apAccountId, true);
+  const apGl = await balance(apIds, false);
+  const apFromSubLedger = await balance(apIds, true);
   const apItems = addDecimal(open!.total, '0', s);
-  const grirGl = await balance(settings.grirAccountId, false);
+  const grirGl = await balance([settings.grirAccountId], false);
   const grirOpen = addDecimal(grir!.total, '0', s);
+  // Each AP control account kept in a foreign currency: what the sub-ledger posted in that currency against its open items.
+  const byCurrency = [];
+  for (const account of apAccounts.filter(a => a.currency && a.currency.trim() !== base.code)) {
+    const currency = account.currency!.trim();
+    const scale = await currencyScaleOf(db, currency);
+    const [ledger] = await db
+      .select({
+        amount: sql<string>`coalesce(sum(case when ${journalLines.currency} = ${currency} then ${journalLines.credit} - ${journalLines.debit} else 0 end), 0)::text`,
+        base: sql<string>`coalesce(sum(${journalLines.baseCredit} - ${journalLines.baseDebit}), 0)::text`
+      })
+      .from(journalLines)
+      .innerJoin(journalEntries, eq(journalEntries.id, journalLines.entryId))
+      .where(and(eq(journalLines.accountId, account.id), eq(journalEntries.status, 'POSTED'), fromSubLedger));
+    const [items] = await db
+      .select({ amount: sql<string>`coalesce(sum(${apOpenItems.amount}), 0)::text`, base: sql<string>`coalesce(sum(${apOpenItems.baseAmount}), 0)::text` })
+      .from(apOpenItems)
+      .where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.status, 'OPEN'), eq(apOpenItems.currency, currency)));
+    const ledgerAmount = addDecimal(ledger!.amount, '0', scale);
+    const openAmount = addDecimal(items!.amount, '0', scale);
+    byCurrency.push({
+      accountCode: account.code,
+      currency,
+      postedBySubLedger: ledgerAmount,
+      openItems: openAmount,
+      postedBySubLedgerBase: addDecimal(ledger!.base, '0', s),
+      openItemsBase: addDecimal(items!.base, '0', s),
+      ledgerBalanceBase: await balance([account.id], false),
+      difference: subtractDecimal(ledgerAmount, openAmount, scale),
+      reconciled: compareDecimal(ledgerAmount, openAmount, scale) === 0
+    });
+  }
   return {
     currency: base.code,
     payables: {
       accountCode: settings.apAccountCode,
+      accountCodes: apAccounts.map(a => a.code),
       ledgerBalance: apGl,
       postedBySubLedger: apFromSubLedger,
       balanceBeforeSubLedger: subtractDecimal(apGl, apFromSubLedger, s),
       openItems: apItems,
       difference: subtractDecimal(apFromSubLedger, apItems, s),
-      reconciled: compareDecimal(apFromSubLedger, apItems, s) === 0
+      reconciled: compareDecimal(apFromSubLedger, apItems, s) === 0 && byCurrency.every(c => c.reconciled),
+      byCurrency
     },
     goodsReceivedNotInvoiced: {
       accountCode: settings.grirAccountCode,

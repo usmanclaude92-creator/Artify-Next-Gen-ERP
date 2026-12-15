@@ -1,8 +1,8 @@
 import { and, eq } from 'drizzle-orm';
-import { canP2P, type P2PAction } from '@artify/domain';
+import { canP2P, rateOn, type P2PAction } from '@artify/domain';
 import { writeAudit } from '../db/audit.ts';
 import type { Database } from '../db/connect.ts';
-import { companies, currencies, glAccounts, postingEvents, procurementSettings } from '../db/schema.ts';
+import { companies, currencies, exchangeRates, glAccounts, postingEvents, procurementSettings } from '../db/schema.ts';
 import { AppError, forbidden } from '../errors.ts';
 import type { Session } from '../session.ts';
 
@@ -39,7 +39,7 @@ export async function p2pAudit(tx: Database, session: Session, companyId: string
   });
 }
 
-/** The company's base currency and its decimals. T-17a works in the base currency only (default D-48). */
+/** The company's base currency and its decimals. */
 export async function baseCurrencyOf(db: Database, companyId: string): Promise<{ code: string; scale: number }> {
   const [row] = await db.select({ code: companies.baseCurrency, scale: currencies.minorUnits }).from(companies).innerJoin(currencies, eq(currencies.code, companies.baseCurrency)).where(eq(companies.id, companyId));
   if (!row) throw p2pRefused(['The company has no base currency']);
@@ -67,6 +67,34 @@ export async function settingsOf(db: Database, companyId: string): Promise<P2PSe
     apAccountCode: code(row.apAccountId),
     tolerances: { pricePercent: row.pricePercent, quantityPercent: row.quantityPercent, vatAmount: row.vatAmount }
   };
+}
+
+/** The decimals of a currency (T-17f: documents in a foreign currency are priced and matched at its own decimals, D-77). */
+export async function currencyScaleOf(db: Database, code: string): Promise<number> {
+  const [row] = await db.select({ scale: currencies.minorUnits }).from(currencies).where(eq(currencies.code, code));
+  if (!row) throw p2pRefused([`Currency ${code} is not supported`]);
+  return row.scale;
+}
+
+/** The rate in force on `date` (the latest on or before it, default D-33); refused when there is none (T-17f, D-77 to D-79). */
+export async function rateInForce(db: Database, companyId: string, currency: string, date: string, what: string): Promise<string> {
+  const rates = await db.select({ rateDate: exchangeRates.rateDate, rate: exchangeRates.rate }).from(exchangeRates).where(and(eq(exchangeRates.companyId, companyId), eq(exchangeRates.currency, currency)));
+  const found = rateOn(rates, date);
+  if (!found) throw p2pRefused([`No ${currency} exchange rate is set on or before ${date}; enter one in Finance before ${what}`]);
+  return found.rate;
+}
+
+/**
+ * The AP control account a supplier's invoices post to (T-17f, D-81): the configured one for the base currency, otherwise the one
+ * active AP control account kept in the supplier's currency. Refused when there is none or more than one.
+ */
+export async function apAccountFor(db: Database, companyId: string, currency: string, base: string, settings: P2PSettings): Promise<{ id: string; code: string }> {
+  if (currency === base) return { id: settings.apAccountId, code: settings.apAccountCode };
+  const all = await db.select().from(glAccounts).where(eq(glAccounts.companyId, companyId));
+  const found = all.filter(a => a.controlKind === 'AP' && a.isActive && a.currency?.trim() === currency && !all.some(c => c.parentId === a.id));
+  if (found.length === 0) throw p2pRefused([`There is no active payables control account kept in ${currency}; Finance must set one up before purchases in ${currency} (default D-81)`]);
+  if (found.length > 1) throw p2pRefused([`More than one payables control account is kept in ${currency} (${found.map(a => a.code).join(', ')}); Finance must keep exactly one (default D-81)`]);
+  return { id: found[0]!.id, code: found[0]!.code };
 }
 
 /** The posting event of a document, if it already produced one (plan T-26: at most one per document and event). */

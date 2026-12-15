@@ -1,11 +1,11 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { closeBlockers, compareDecimal, decideApproval, lineAmounts, shortClosedQty, sumDecimal } from '@artify/domain';
+import { closeBlockers, compareDecimal, convertToBase, decideApproval, lineAmounts, shortClosedQty, subtractDecimal, sumDecimal } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
 import { approvalRequests, financeDimensions, glAccounts, goodsReceipts, purchaseOrderLines, purchaseOrders, purchaseRequisitions, purchaseReturns, supplierCreditNotes, supplierInvoices, suppliers, taxCodes } from '../db/schema.ts';
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
-import { baseCurrencyOf, p2pAudit, p2pRefused, pgCode, sodRefused, yearOf } from './common.ts';
+import { apAccountFor, baseCurrencyOf, currencyScaleOf, p2pAudit, p2pRefused, pgCode, rateInForce, settingsOf, sodRefused, yearOf } from './common.ts';
 
 // Suppliers and purchase orders (plan T-17a, defaults D-41, D-44 to D-48, D-51).
 
@@ -23,6 +23,8 @@ export interface SupplierInput {
   crNumber?: string | undefined;
   country: string;
   paymentTermsDays: number;
+  /** T-17f (D-76): the currency the supplier invoices in; the base currency when left out. Fixed once the supplier exists. */
+  currency?: string | undefined;
 }
 
 export const supplierDto = (s: Supplier) => ({
@@ -49,11 +51,16 @@ const duplicateSupplier = (error: unknown) => {
 
 export async function createSupplier(db: Database, session: Session, companyId: string, input: SupplierInput) {
   const base = await baseCurrencyOf(db, companyId);
+  const currency = (input.currency ?? base.code).trim().toUpperCase();
+  if (currency !== base.code) {
+    await currencyScaleOf(db, currency);
+    await apAccountFor(db, companyId, currency, base.code, await settingsOf(db, companyId));
+  }
   try {
     return await db.transaction(async tx => {
       const [row] = await tx
         .insert(suppliers)
-        .values({ ...input, nameAr: input.nameAr ?? null, vatNumber: input.vatNumber ?? null, crNumber: input.crNumber ?? null, tenantId: session.tenantId, companyId, currency: base.code, createdBy: session.user.id, createdByLabel: session.actorLabel })
+        .values({ ...input, nameAr: input.nameAr ?? null, vatNumber: input.vatNumber ?? null, crNumber: input.crNumber ?? null, tenantId: session.tenantId, companyId, currency, createdBy: session.user.id, createdByLabel: session.actorLabel })
         .returning();
       await p2pAudit(tx, session, companyId, 'supplier', row!.id, 'CREATE', null, supplierDto(row!));
       return supplierDto(row!);
@@ -137,6 +144,8 @@ export async function poDto(db: Database, po: PurchaseOrder, lines?: PurchaseOrd
     netTotal: po.netTotal,
     vatTotal: po.vatTotal,
     grossTotal: po.grossTotal,
+    exchangeRate: po.exchangeRate,
+    baseGrossTotal: po.baseGrossTotal ?? po.grossTotal,
     notes: po.notes,
     approvalRequestId: po.approvalRequestId,
     approvedByLabel: po.approvedByLabel,
@@ -165,6 +174,8 @@ export async function poDto(db: Database, po: PurchaseOrder, lines?: PurchaseOrd
       receivedValue: l.receivedValue,
       invoicedQty: l.invoicedQty,
       clearedValue: l.clearedValue,
+      receivedBase: l.receivedBase,
+      clearedBase: l.clearedBase,
       requisitionLineId: l.requisitionLineId,
       lineType: l.lineType,
       inspectionRequired: l.inspectionRequired
@@ -217,11 +228,26 @@ async function activeSupplier(db: Database, companyId: string, supplierId: strin
   return supplier;
 }
 
-export async function createPurchaseOrder(db: Database, session: Session, companyId: string, input: PoInput, afterInsert?: (tx: Database, po: PurchaseOrder) => Promise<void>) {
+/**
+ * The currency, rate and decimals of an order (T-17f, D-76, D-77): the supplier's currency; in a foreign currency the rate in force
+ * on the order date (for the approval amount) and an AP control account kept in that currency are required. A requisition, which
+ * is estimated in the base currency, converts only to an order in the base currency.
+ */
+async function orderMoney(db: Database, companyId: string, supplier: Supplier, input: PoInput) {
   const base = await baseCurrencyOf(db, companyId);
+  const currency = supplier.currency.trim();
+  if (currency === base.code) return { base, currency, scale: base.scale, rate: '1' };
+  if (input.lines.some(l => l.requisitionLineId)) throw p2pRefused([`A requisition is estimated in ${base.code}; it converts only to an order with a supplier invoicing in ${base.code} (default D-84)`]);
+  await apAccountFor(db, companyId, currency, base.code, await settingsOf(db, companyId));
+  const rate = await rateInForce(db, companyId, currency, input.orderDate, 'ordering');
+  return { base, currency, scale: await currencyScaleOf(db, currency), rate };
+}
+
+export async function createPurchaseOrder(db: Database, session: Session, companyId: string, input: PoInput, afterInsert?: (tx: Database, po: PurchaseOrder) => Promise<void>) {
   const supplier = await activeSupplier(db, companyId, input.supplierId);
-  if (supplier.currency.trim() !== base.code) throw p2pRefused([`Purchases in ${supplier.currency} are not supported yet; T-17a works in ${base.code} only (default D-48)`]);
-  const priced = await priceLines(db, companyId, input.orderDate, input.lines, base.scale);
+  const m = await orderMoney(db, companyId, supplier, input);
+  const priced = await priceLines(db, companyId, input.orderDate, input.lines, m.scale);
+  const gross = sumDecimal([priced.net, priced.vat], m.scale);
   return db.transaction(async tx => {
     const number = await allocateNumber(tx, companyId, 'PO', yearOf(input.orderDate));
     const [po] = await tx
@@ -231,11 +257,13 @@ export async function createPurchaseOrder(db: Database, session: Session, compan
         companyId,
         number,
         supplierId: supplier.id,
-        currency: base.code,
+        currency: m.currency,
         orderDate: input.orderDate,
         netTotal: priced.net,
         vatTotal: priced.vat,
-        grossTotal: sumDecimal([priced.net, priced.vat], base.scale),
+        grossTotal: gross,
+        exchangeRate: m.rate,
+        baseGrossTotal: m.currency === m.base.code ? gross : convertToBase(gross, m.rate, m.base.scale),
         notes: input.notes ?? '',
         createdBy: session.user.id,
         createdByLabel: session.actorLabel
@@ -250,10 +278,11 @@ export async function createPurchaseOrder(db: Database, session: Session, compan
 }
 
 export async function updatePurchaseOrder(db: Database, session: Session, companyId: string, id: string, input: PoInput) {
-  const base = await baseCurrencyOf(db, companyId);
   const supplier = await activeSupplier(db, companyId, input.supplierId);
-  if (supplier.currency.trim() !== base.code) throw p2pRefused([`Purchases in ${supplier.currency} are not supported yet (default D-48)`]);
-  const priced = await priceLines(db, companyId, input.orderDate, input.lines, base.scale);
+  const existing = await poLines(db, id);
+  const m = await orderMoney(db, companyId, supplier, { ...input, lines: input.lines.map((l, i) => ({ ...l, requisitionLineId: existing[i]?.requisitionLineId ?? undefined })) });
+  const priced = await priceLines(db, companyId, input.orderDate, input.lines, m.scale);
+  const gross = sumDecimal([priced.net, priced.vat], m.scale);
   return db.transaction(async tx => {
     const before = await getPurchaseOrder(tx, companyId, id, true);
     if (before.status !== 'DRAFT') throw p2pRefused([`${before.number} is ${before.status.toLowerCase()}; only a draft can be edited`]);
@@ -263,7 +292,17 @@ export async function updatePurchaseOrder(db: Database, session: Session, compan
     await tx.delete(purchaseOrderLines).where(eq(purchaseOrderLines.poId, id));
     const [po] = await tx
       .update(purchaseOrders)
-      .set({ supplierId: supplier.id, orderDate: input.orderDate, notes: input.notes ?? '', netTotal: priced.net, vatTotal: priced.vat, grossTotal: sumDecimal([priced.net, priced.vat], base.scale) })
+      .set({
+        supplierId: supplier.id,
+        currency: m.currency,
+        orderDate: input.orderDate,
+        notes: input.notes ?? '',
+        netTotal: priced.net,
+        vatTotal: priced.vat,
+        grossTotal: gross,
+        exchangeRate: m.rate,
+        baseGrossTotal: m.currency === m.base.code ? gross : convertToBase(gross, m.rate, m.base.scale)
+      })
       .where(eq(purchaseOrders.id, id))
       .returning();
     await tx.insert(purchaseOrderLines).values(priced.lines.map(l => ({ ...l, requisitionLineId: links.get(l.lineNo) ?? null, poId: id, companyId })));
@@ -279,15 +318,23 @@ export async function submitPurchaseOrder(db: Database, session: Session, compan
     const po = await getPurchaseOrder(tx, companyId, id, true);
     if (po.status !== 'DRAFT') throw p2pRefused([`${po.number} is ${po.status.toLowerCase()}; only a draft can be submitted`]);
     if (compareDecimal(po.grossTotal, '0') <= 0) throw p2pRefused([`${po.number} has no value to approve`]);
+    // Approval limits are in the base currency (D-26); an order in another currency is approved for its base equivalent on the
+    // order date (T-17f, D-77).
+    const base = await baseCurrencyOf(tx, companyId);
+    const amount = approvalAmount(po);
+    const foreign = po.currency.trim() !== base.code ? ` (${po.currency.trim()} ${po.grossTotal} at ${po.exchangeRate})` : '';
     const [request] = await tx
       .insert(approvalRequests)
-      .values({ tenantId: session.tenantId, companyId, documentType: PO_APPROVAL_TYPE, documentId: po.id, description: `Purchase order ${po.number}`, amount: po.grossTotal, currency: po.currency, requestedBy: session.user.id })
+      .values({ tenantId: session.tenantId, companyId, documentType: PO_APPROVAL_TYPE, documentId: po.id, description: `Purchase order ${po.number}${foreign}`, amount, currency: base.code, requestedBy: session.user.id })
       .returning();
     const [after] = await tx.update(purchaseOrders).set({ status: 'SUBMITTED', approvalRequestId: request!.id }).where(eq(purchaseOrders.id, id)).returning();
-    await p2pAudit(tx, session, companyId, 'purchase_order', id, 'SUBMIT', { status: po.status }, { status: after!.status, approvalRequestId: request!.id, amount: po.grossTotal });
+    await p2pAudit(tx, session, companyId, 'purchase_order', id, 'SUBMIT', { status: po.status }, { status: after!.status, approvalRequestId: request!.id, amount });
     return poDto(tx, after!);
   });
 }
+
+/** The amount a purchase order is approved for: its gross in the base currency (T-17f, D-77). */
+export const approvalAmount = (po: PurchaseOrder) => po.baseGrossTotal ?? po.grossTotal;
 
 async function openRequest(tx: Database, po: PurchaseOrder) {
   if (po.status !== 'SUBMITTED' || !po.approvalRequestId) throw p2pRefused([`${po.number} is ${po.status.toLowerCase()}; it is not waiting for approval`]);
@@ -303,8 +350,8 @@ export async function decidePurchaseOrder(db: Database, session: Session, compan
     const request = await openRequest(tx, po);
     const base = await baseCurrencyOf(tx, companyId);
     if (request.currency.trim() !== base.code) throw new AppError(422, 'approval_currency_unsupported', `Approval limits are in ${base.code}; this order is in ${request.currency}`);
-    if (compareDecimal(request.amount, po.grossTotal) !== 0) throw p2pRefused([`The approval request of ${po.number} is for ${request.amount}, but the order is for ${po.grossTotal}`]);
-    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: PO_APPROVAL_TYPE, amount: po.grossTotal, createdBy: po.createdBy });
+    if (compareDecimal(request.amount, approvalAmount(po)) !== 0) throw p2pRefused([`The approval request of ${po.number} is for ${request.amount}, but the order is for ${approvalAmount(po)} ${base.code}`]);
+    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: PO_APPROVAL_TYPE, amount: approvalAmount(po), createdBy: po.createdBy });
     if (decision.allowed === false) throw forbidden(decision.code.toLowerCase(), decision.message);
     await tx
       .update(approvalRequests)
@@ -327,8 +374,8 @@ export async function issuePurchaseOrder(db: Database, session: Session, company
     const po = await getPurchaseOrder(tx, companyId, id, true);
     if (po.status !== 'APPROVED' || !po.approvalRequestId) throw p2pRefused([`${po.number} is ${po.status.toLowerCase()}; only an approved order can be issued`]);
     const [request] = await tx.select().from(approvalRequests).where(eq(approvalRequests.id, po.approvalRequestId));
-    if (!request || request.status !== 'APPROVED' || request.documentType !== PO_APPROVAL_TYPE || request.documentId !== po.id || compareDecimal(request.amount, po.grossTotal) !== 0 || request.decidedBy === po.createdBy) {
-      throw p2pRefused([`${po.number} has no valid approval for ${po.grossTotal}`]);
+    if (!request || request.status !== 'APPROVED' || request.documentType !== PO_APPROVAL_TYPE || request.documentId !== po.id || compareDecimal(request.amount, approvalAmount(po)) !== 0 || request.decidedBy === po.createdBy) {
+      throw p2pRefused([`${po.number} has no valid approval for ${approvalAmount(po)}`]);
     }
     const [after] = await tx.update(purchaseOrders).set({ status: 'ISSUED', issuedAt: new Date() }).where(eq(purchaseOrders.id, id)).returning();
     await p2pAudit(tx, session, companyId, 'purchase_order', id, 'ISSUE', { status: po.status }, { status: after!.status });
@@ -363,7 +410,11 @@ export async function closePurchaseOrder(db: Database, session: Session, company
     const po = await getPurchaseOrder(tx, companyId, id, true);
     if (po.status !== 'ISSUED') throw p2pRefused([`${po.number} is ${po.status.toLowerCase()}; only an issued order can be closed`]);
     const lines = await poLines(tx, id, true);
-    const errors = closeBlockers(lines, base.scale);
+    const errors = closeBlockers(lines, await currencyScaleOf(tx, po.currency.trim()));
+    // T-17f (D-79): GR/IR is kept in the base currency; its base value must be cleared too.
+    for (const l of lines) {
+      if (errors.length === 0 && compareDecimal(l.receivedBase, l.clearedBase, base.scale) !== 0) errors.push(`Line ${l.lineNo}: ${subtractDecimal(l.receivedBase, l.clearedBase, base.scale)} ${base.code} is still on GR/IR`);
+    }
     const drafts = await Promise.all([
       tx.select({ number: goodsReceipts.number }).from(goodsReceipts).where(and(eq(goodsReceipts.poId, id), eq(goodsReceipts.status, 'DRAFT'))),
       tx.select({ number: supplierInvoices.number }).from(supplierInvoices).where(and(eq(supplierInvoices.poId, id), eq(supplierInvoices.status, 'DRAFT'))),

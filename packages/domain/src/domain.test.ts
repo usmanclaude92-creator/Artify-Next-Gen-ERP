@@ -22,6 +22,8 @@ describe('decimal', () => {
   it('rejects bad input and silent rounding', () => {
     expect(() => toScaled('12,5')).toThrow();
     expect(() => toScaled('1.2345')).toThrow(/decimal places/);
+    expect(toScaled('250.000', 2)).toBe(25000n);
+    expect(() => toScaled('250.001', 2)).toThrow(/decimal places/);
   });
 });
 

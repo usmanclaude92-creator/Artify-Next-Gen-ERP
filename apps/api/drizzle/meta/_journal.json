@@ -141,6 +141,20 @@
       "when": 1797356324439,
       "tag": "0019_p2p_service_inspection_close_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797357928825,
+      "tag": "0020_p2p_foreign_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797357960756,
+      "tag": "0021_p2p_foreign_currency_rls",
+      "breakpoints": true
     }
   ]
 }

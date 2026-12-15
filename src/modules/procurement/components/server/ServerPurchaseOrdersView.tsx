@@ -6,7 +6,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { FormModal } from '@/src/components/common/FormModal';
 import { SelectField, TextAreaField, TextField } from '@/src/components/common/FormField';
 import type { ApiPurchaseOrder, PurchaseOrderDraft } from '../../types/p2pApi';
-import { actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from './serverShared';
+import { actionButton, FxNote, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from './serverShared';
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 
 type Line = PurchaseOrderDraft['lines'][number];
@@ -23,6 +23,9 @@ const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose 
   // typed; the server refuses a code that does not exist or is not in force.
   const defaultTax = taxCodes.find(t => t.code === 'VAT-STD')?.code ?? taxCodes[0]?.code ?? 'VAT-STD';
   const [supplierId, setSupplierId] = useState(suppliers[0]?.id ?? '');
+  // T-17f (D-76): the order takes the supplier's currency; in a foreign currency it is approved for its base equivalent.
+  const baseCurrency = data.reconciliation?.currency ?? 'OMR';
+  const currency = suppliers.find(s => s.id === supplierId)?.currency ?? baseCurrency;
   const [orderDate, setOrderDate] = useState(today());
   const [notes, setNotes] = useState('');
   const [lines, setLines] = useState<Line[]>([blankLine(defaultTax)]);
@@ -70,7 +73,7 @@ const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose 
           value={supplierId}
           onChange={e => setSupplierId(e.target.value)}
           placeholder={suppliers.length ? undefined : 'No active supplier'}
-          options={suppliers.map(s => ({ value: s.id, label: `${s.code} · ${s.name}` }))}
+          options={suppliers.map(s => ({ value: s.id, label: `${s.code} · ${s.name}${s.currency !== baseCurrency ? ` (${s.currency})` : ''}` }))}
         />
         <TextField label="Order date" type="date" required value={orderDate} onChange={e => setOrderDate(e.target.value)} />
       </div>
@@ -175,9 +178,15 @@ const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose 
           Add line
         </button>
         <span className="text-slate-600 dark:text-slate-300">
-          Net before VAT (preview): <strong>{money(String(preview))}</strong>
+          Net before VAT (preview): <strong>{money(String(preview), currency)}</strong>
         </span>
       </div>
+      {currency !== baseCurrency && (
+        <p className="px-3 py-2 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-800 dark:text-sky-300">
+          This supplier invoices in {currency}. The order is priced in {currency} and approved for its {baseCurrency} equivalent at the rate in force on the order date;
+          receipts and invoices use the rates of their own dates, and the difference goes to the FX gain or loss account.
+        </p>
+      )}
       {(taxCodes.length === 0 || accounts.length === 0) && (
         <p className="text-slate-500 dark:text-slate-400">
           Your role cannot read the Finance {taxCodes.length === 0 ? 'VAT codes' : ''}
@@ -285,7 +294,10 @@ export const ServerPurchaseOrdersView: React.FC = () => {
                   </td>
                   <td className={`${td} text-end font-mono`}>{money(po.netTotal, po.currency)}</td>
                   <td className={`${td} text-end font-mono`}>{money(po.vatTotal, po.currency)}</td>
-                  <td className={`${td} text-end font-mono font-semibold`}>{money(po.grossTotal, po.currency)}</td>
+                  <td className={`${td} text-end font-mono font-semibold`}>
+                    {money(po.grossTotal, po.currency)}
+                    <FxNote rate={po.exchangeRate} base={po.baseGrossTotal} baseCurrency={data.reconciliation?.currency} />
+                  </td>
                   <td className={td}>{actions(po)}</td>
                 </tr>
               ))}
@@ -308,6 +320,12 @@ export const ServerPurchaseOrdersView: React.FC = () => {
               {selected.closedAt ? ` · closed ${selected.closedAt.slice(0, 10)} by ${selected.closedByLabel ?? ''}: ${selected.closeReason ?? ''}` : ''}
               {selected.notes ? ` · ${selected.notes}` : ''}
             </p>
+            {selected.exchangeRate && Number(selected.exchangeRate) !== 1 && (
+              <p className="text-xs text-sky-800 dark:text-sky-300 mt-1">
+                In {selected.currency} at {Number(selected.exchangeRate)} on {selected.orderDate}: approved for {money(selected.baseGrossTotal, data.reconciliation?.currency ?? 'OMR')}. Goods received are carried on GR/IR in{' '}
+                {data.reconciliation?.currency ?? 'OMR'} ({money(String(selected.lines.reduce((sum, l) => sum + Number(l.receivedBase ?? 0) - Number(l.clearedBase ?? 0), 0)), data.reconciliation?.currency ?? 'OMR')} not yet invoiced).
+              </p>
+            )}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px]">

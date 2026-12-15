@@ -8,11 +8,13 @@ import { FormModal } from '@/src/components/common/FormModal';
 import { SelectField, TextField } from '@/src/components/common/FormField';
 import type { ApiMatchResult, ApiSupplierInvoice, SupplierInvoiceDraft } from '../../types/p2pApi';
 import { PayablesSubLedger } from './ServerPayablesPanel';
-import { actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from './serverShared';
+import { currencyDecimals } from '@/src/utils/money';
+import { actionButton, FxNote, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from './serverShared';
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 
 const DECIMAL = /^\d+(\.\d+)?$/;
-const round3 = (n: number) => (Math.round(n * 1000) / 1000).toFixed(3);
+/** Rounded to the document currency's decimals (T-17f: 3 for OMR, 2 for USD). */
+const roundTo = (n: number, dp: number) => (Math.round(n * 10 ** dp) / 10 ** dp).toFixed(dp);
 
 const CreateInvoiceDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { data } = useServer();
@@ -33,14 +35,17 @@ const CreateInvoiceDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
   }));
   // Suggested totals from the lines, to save typing; the user enters what the supplier's document states, and the server
   // compares the two with exact decimals.
-  const suggestedNet = lines.reduce((s, l) => s + (DECIMAL.test(l.quantity) && DECIMAL.test(l.unitPrice) ? Number(round3(Number(l.quantity) * Number(l.unitPrice))) : 0), 0);
+  const currency = po?.currency ?? 'OMR';
+  const dp = currencyDecimals(currency);
+  const round = (n: number) => roundTo(n, dp);
+  const suggestedNet = lines.reduce((s, l) => s + (DECIMAL.test(l.quantity) && DECIMAL.test(l.unitPrice) ? Number(round(Number(l.quantity) * Number(l.unitPrice))) : 0), 0);
   const suggestedVat = lines.reduce(
-    (s, l) => s + (DECIMAL.test(l.quantity) && DECIMAL.test(l.unitPrice) ? Number(round3((Number(round3(Number(l.quantity) * Number(l.unitPrice))) * Number(l.line.vatRate)) / 100)) : 0),
+    (s, l) => s + (DECIMAL.test(l.quantity) && DECIMAL.test(l.unitPrice) ? Number(round((Number(round(Number(l.quantity) * Number(l.unitPrice))) * Number(l.line.vatRate)) / 100)) : 0),
     0
   );
-  const net = stated.net ?? round3(suggestedNet);
-  const vat = stated.vat ?? round3(suggestedVat);
-  const gross = stated.gross ?? round3(Number(net) + Number(vat));
+  const net = stated.net ?? round(suggestedNet);
+  const vat = stated.vat ?? round(suggestedVat);
+  const gross = stated.gross ?? round(Number(net) + Number(vat));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +63,7 @@ const CreateInvoiceDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
       ['VAT', vat],
       ['gross', gross]
     ].forEach(([label, value]) => {
-      if (!/^\d+(\.\d{1,3})?$/.test(value)) found.push(`Enter the stated ${label} amount with at most 3 decimals.`);
+      if (!new RegExp(`^\\d+(\\.\\d{1,${dp}})?$`).test(value)) found.push(`Enter the stated ${label} amount in ${currency} with at most ${dp} decimals.`);
     });
     setErrors(found);
     if (found.length > 0 || !po) return;
@@ -94,7 +99,7 @@ const CreateInvoiceDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
             setStated({});
           }}
           placeholder={orders.length ? undefined : 'Nothing received to invoice'}
-          options={orders.map(p => ({ value: p.id, label: `${p.number} · ${p.supplierName}` }))}
+          options={orders.map(p => ({ value: p.id, label: `${p.number} · ${p.supplierName}${p.exchangeRate && Number(p.exchangeRate) !== 1 ? ` (${p.currency})` : ''}` }))}
         />
         <TextField label="Supplier invoice number" required value={supplierInvoiceNo} onChange={e => setSupplierInvoiceNo(e.target.value)} />
         <TextField label="Invoice date" type="date" required value={invoiceDate} onChange={e => setInvoiceDate(e.target.value)} />
@@ -150,6 +155,12 @@ const CreateInvoiceDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
             </tbody>
           </table>
         </div>
+      )}
+      {po && po.exchangeRate && Number(po.exchangeRate) !== 1 && (
+        <p className="px-3 py-2 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-800 dark:text-sky-300">
+          Enter the amounts in {currency} as printed. The server fixes the rate in force on the posting date when the draft is saved, posts the payable to the {currency} payables account
+          and books the difference from the receipt rates to the FX gain or loss account.
+        </p>
       )}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <TextField label="Stated net" required inputMode="decimal" value={net} onChange={e => setStated(prev => ({ ...prev, net: e.target.value }))} hint="As printed on the invoice" />
@@ -303,7 +314,10 @@ export const ServerSupplierInvoicesView: React.FC = () => {
                     {inv.overrideStatus && <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Override {inv.overrideStatus.toLowerCase()}</div>}
                     {inv.onHold && <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">On payment hold</div>}
                   </td>
-                  <td className={`${td} text-end font-mono font-semibold`}>{money(inv.statedGross, inv.currency)}</td>
+                  <td className={`${td} text-end font-mono font-semibold`}>
+                    {money(inv.statedGross, inv.currency)}
+                    <FxNote rate={inv.exchangeRate} base={inv.baseGross} baseCurrency={data.reconciliation?.currency} />
+                  </td>
                   <td className={td}>
                     <div className="flex flex-wrap gap-1.5">
                       {inv.status === 'DRAFT' && (

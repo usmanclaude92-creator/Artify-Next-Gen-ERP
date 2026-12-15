@@ -5,6 +5,8 @@ import {
   inspectionErrors,
   shortClosedQty,
   creditNotePostingLines,
+  foreignInvoicePostingLines,
+  proportionalBase,
   dueDate,
   invoicePostingLines,
   lineAmounts,
@@ -186,5 +188,94 @@ describe('inspection and closing (T-17e)', () => {
     expect(shortClosedQty(line)).toBe('4.000');
     expect(closeBlockers([{ ...line, invoicedQty: '5' }], 3)[0]).toMatch(/6 received but 5 invoiced/);
     expect(closeBlockers([{ ...line, clearedValue: '59.990' }], 3)[0]).toMatch(/0.010 is still on GR\/IR/);
+  });
+});
+
+describe('foreign-currency purchases (T-17f)', () => {
+  const ctx: JournalContext = {
+    baseCurrency: 'OMR',
+    currencyScale: c => (c === 'USD' ? 2 : 3),
+    rateFor: () => '0.38500000',
+    accounts: [
+      { id: '1', code: '6040', name: 'IT', isActive: true, childCodes: [] },
+      { id: '2', code: '2015', name: 'GR/IR', isActive: true, childCodes: [], controlKind: 'GRIR' },
+      { id: '3', code: '2012', name: 'AP USD', isActive: true, childCodes: [], controlKind: 'AP', currency: 'USD' },
+      { id: '4', code: '1050', name: 'VAT', isActive: true, childCodes: [] },
+      { id: '5', code: '6050', name: 'FX', isActive: true, childCodes: [] },
+      { id: '6', code: '2010', name: 'AP', isActive: true, childCodes: [], controlKind: 'AP' }
+    ]
+  };
+
+  it('splits the base value of GR/IR in proportion, with the exact remainder last', () => {
+    expect(proportionalBase('100.00', '250.00', '96.125', 2, 3)).toBe('38.450');
+    expect(proportionalBase('150.00', '250.00', '96.125', 2, 3)).toBe('57.675');
+    expect(proportionalBase('250.00', '250.00', '96.125', 2, 3)).toBe('96.125');
+    expect(proportionalBase('1.00', '3.00', '1.000', 2, 3)).toBe('0.333');
+    expect(proportionalBase('0.00', '0.00', '0', 2, 3)).toBe('0.000');
+  });
+
+  it('posts the receipt-to-invoice rate difference to the FX account, balanced in the base currency', () => {
+    const lines = foreignInvoicePostingLines(
+      {
+        lines: [{ accountCode: '6040', clearing: '250.00', clearingBase: '96.125', net: '250.00', description: 'Licences' }],
+        vat: [{ accountCode: '1050', amount: '12.50' }],
+        grirAccountCode: '2015',
+        apAccountCode: '2012',
+        fxAccountCode: '6050',
+        gross: '262.50',
+        currency: 'USD',
+        rate: '0.38500000',
+        reference: 'PINV-2026-0001',
+        supplier: 'S'
+      },
+      2,
+      3
+    );
+    expect(lines.map(l => [l.accountCode, l.debit, l.credit, l.currency ?? 'OMR'])).toEqual([
+      ['2015', '96.125', '0', 'OMR'],
+      ['1050', '4.813', '0', 'OMR'],
+      ['2012', '0', '262.50', 'USD'],
+      ['6050', '0.125', '0', 'OMR']
+    ]);
+    const r = prepareJournalLines(lines, ctx, { post: true, voucherType: 'AP_INVOICE' });
+    expect(r.ok).toBe(true);
+  });
+
+  it('books a gain when the rate falls and converts a price difference at the invoice rate', () => {
+    const lines = foreignInvoicePostingLines(
+      {
+        lines: [{ accountCode: '6040', clearing: '100.00', clearingBase: '38.450', net: '110.00', description: 'Licences' }],
+        vat: [],
+        grirAccountCode: '2015',
+        apAccountCode: '2012',
+        fxAccountCode: '6050',
+        gross: '110.00',
+        currency: 'USD',
+        rate: '0.38000000',
+        reference: 'PINV-2026-0002',
+        supplier: 'S'
+      },
+      2,
+      3
+    );
+    expect(lines.map(l => [l.accountCode, l.debit, l.credit])).toEqual([
+      ['2015', '38.450', '0'],
+      ['6040', '3.800', '0'],
+      ['2012', '0', '110.00'],
+      ['6050', '0', '0.450']
+    ]);
+    expect(prepareJournalLines(lines, ctx, { post: true, voucherType: 'AP_INVOICE' }).ok).toBe(true);
+  });
+
+  it('lets only the system revaluation adjust a foreign AP control account, in the base currency', () => {
+    const reval = [
+      { accountCode: '2012', debit: '0', credit: '1.000' },
+      { accountCode: '6050', debit: '1.000', credit: '0' }
+    ];
+    expect(prepareJournalLines(reval, ctx, { post: true, voucherType: 'FX_REVALUATION', system: true }).ok).toBe(true);
+    const manual = prepareJournalLines(reval, ctx, { post: true, voucherType: 'FX_REVALUATION' });
+    expect(manual.ok).toBe(false);
+    const baseAp = prepareJournalLines([{ ...reval[0]!, accountCode: '2010' }, reval[1]!], ctx, { post: true, voucherType: 'FX_REVALUATION', system: true });
+    expect(baseAp.ok).toBe(false);
   });
 });

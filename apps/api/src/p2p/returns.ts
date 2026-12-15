@@ -123,11 +123,19 @@ async function checkReturnLines(db: Database, receiptId: string, receiptNumber: 
   return { errors, checked };
 }
 
+/** Returns and notes stay in the base currency in T-17f (default D-82): refused on an order in a foreign currency. */
+async function assertBaseCurrencyOrder(db: Database, companyId: string, poId: string, what: string) {
+  const po = await getPurchaseOrder(db, companyId, poId);
+  const base = await baseCurrencyOf(db, companyId);
+  if (po.currency.trim() !== base.code) throw p2pRefused([`${po.number} is in ${po.currency.trim()}; ${what} on orders in a foreign currency are not supported yet (default D-82). Reverse the receipt or invoice instead`]);
+}
+
 export async function createReturn(db: Database, session: Session, companyId: string, input: ReturnInput) {
   await requireSeries(db, companyId, 'PRET', 'Purchase returns');
   const receipt = await getReceipt(db, companyId, input.receiptId);
   if (receipt.status !== 'POSTED') throw p2pRefused([`${receipt.number} is ${receipt.status.toLowerCase()}; goods are returned only against a posted receipt (default D-60)`]);
   await assertOrderOpen(db, companyId, receipt.poId);
+  await assertBaseCurrencyOrder(db, companyId, receipt.poId, 'returns');
   const errors: string[] = [];
   if (input.returnDate < receipt.receiptDate) errors.push(`The return date is before the receipt date ${receipt.receiptDate}`);
   const { errors: lineErrors, checked } = await checkReturnLines(db, receipt.id, receipt.number, input.lines);
@@ -160,6 +168,7 @@ export async function postReturn(db: Database, session: Session, companyId: stri
     if (await findPostingEvent(tx, companyId, 'purchase_return', id, 'PURCHASE_RETURN_POSTED')) return returnDto(tx, ret);
     if (ret.status !== 'DRAFT') throw p2pRefused([`${ret.number} is ${ret.status.toLowerCase()}`]);
     await assertOrderOpen(tx, companyId, ret.poId);
+    await assertBaseCurrencyOrder(tx, companyId, ret.poId, 'returns');
     const receipt = await getReceipt(tx, companyId, ret.receiptId, true);
     if (receipt.status !== 'POSTED') throw p2pRefused([`${receipt.number} is ${receipt.status.toLowerCase()}; goods are returned only against a posted receipt`]);
     const po = await getPurchaseOrder(tx, companyId, ret.poId, true);
@@ -197,7 +206,7 @@ export async function postReturn(db: Database, session: Session, companyId: stri
       await tx.update(purchaseReturnLines).set({ value: v.value }).where(eq(purchaseReturnLines.id, v.line.id));
       await tx
         .update(purchaseOrderLines)
-        .set({ receivedQty: subtractDecimal(v.po.receivedQty, v.line.quantity, QTY), receivedValue: subtractDecimal(v.po.receivedValue, v.value, s) })
+        .set({ receivedQty: subtractDecimal(v.po.receivedQty, v.line.quantity, QTY), receivedValue: subtractDecimal(v.po.receivedValue, v.value, s), receivedBase: subtractDecimal(v.po.receivedBase, v.value, s) })
         .where(eq(purchaseOrderLines.id, v.po.id));
     }
     const [after] = await tx
@@ -231,7 +240,8 @@ export async function reverseReturn(db: Database, session: Session, companyId: s
       const p = pl.find(x => x.id === l.poLineId)!;
       p.receivedQty = addDecimal(p.receivedQty, l.quantity, QTY);
       p.receivedValue = addDecimal(p.receivedValue, l.value, 3);
-      await tx.update(purchaseOrderLines).set({ receivedQty: p.receivedQty, receivedValue: p.receivedValue }).where(eq(purchaseOrderLines.id, p.id));
+      p.receivedBase = addDecimal(p.receivedBase, l.value, 3);
+      await tx.update(purchaseOrderLines).set({ receivedQty: p.receivedQty, receivedValue: p.receivedValue, receivedBase: p.receivedBase }).where(eq(purchaseOrderLines.id, p.id));
     }
     const [after] = await tx.update(purchaseReturns).set({ status: 'REVERSED', reversalJournalId: reversal.id }).where(eq(purchaseReturns.id, id)).returning();
     await recordPostingEvent(tx, session, companyId, { sourceType: 'purchase_return', sourceId: id, eventType: 'PURCHASE_RETURN_REVERSED', ruleId: RETURN_RULE, journalId: reversal.id });
@@ -397,6 +407,7 @@ export async function createNote(db: Database, session: Session, companyId: stri
   const inv = await getInvoice(db, companyId, input.invoiceId);
   if (inv.status !== 'POSTED') throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}; a ${what} is raised only against a posted invoice (default D-62)`]);
   await assertOrderOpen(db, companyId, inv.poId);
+  await assertBaseCurrencyOrder(db, companyId, inv.poId, 'credit and debit notes');
   const errors: string[] = [];
   if (input.documentDate < inv.invoiceDate) errors.push(`The ${what} date is before the invoice date ${inv.invoiceDate}`);
   const docNo = (input.supplierDocumentNo ?? '').trim();
@@ -482,6 +493,7 @@ export async function postNote(db: Database, session: Session, companyId: string
     if (await findPostingEvent(tx, companyId, 'supplier_credit_note', id, 'SUPPLIER_NOTE_POSTED')) return noteDto(tx, note);
     if (note.status !== 'DRAFT') throw p2pRefused([`${note.number} is ${note.status.toLowerCase()}`]);
     await assertOrderOpen(tx, companyId, note.poId);
+    await assertBaseCurrencyOrder(tx, companyId, note.poId, 'credit and debit notes');
     if (session.user.id === note.createdBy) throw sodRefused(`You entered ${note.number}; someone else must post it (segregation of duties, default D-67)`);
     const inv = await getInvoice(tx, companyId, note.invoiceId, true);
     if (inv.status !== 'POSTED') throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}; a ${what} is posted only against a posted invoice`]);
@@ -541,7 +553,8 @@ export async function postNote(db: Database, session: Session, companyId: string
       await tx.update(supplierCreditNoteLines).set({ clearing: c.clearing }).where(eq(supplierCreditNoteLines.id, c.line.id));
       c.po.invoicedQty = subtractDecimal(c.po.invoicedQty, c.line.quantity, QTY);
       c.po.clearedValue = subtractDecimal(c.po.clearedValue, c.clearing, s);
-      await tx.update(purchaseOrderLines).set({ invoicedQty: c.po.invoicedQty, clearedValue: c.po.clearedValue }).where(eq(purchaseOrderLines.id, c.po.id));
+      c.po.clearedBase = subtractDecimal(c.po.clearedBase, c.clearing, s);
+      await tx.update(purchaseOrderLines).set({ invoicedQty: c.po.invoicedQty, clearedValue: c.po.clearedValue, clearedBase: c.po.clearedBase }).where(eq(purchaseOrderLines.id, c.po.id));
     }
     const [after] = await tx
       .update(supplierCreditNotes)
@@ -572,7 +585,8 @@ export async function reverseNote(db: Database, session: Session, companyId: str
       const p = pl.find(x => x.id === l.poLineId)!;
       p.invoicedQty = addDecimal(p.invoicedQty, l.quantity, QTY);
       p.clearedValue = addDecimal(p.clearedValue, l.clearing, 3);
-      await tx.update(purchaseOrderLines).set({ invoicedQty: p.invoicedQty, clearedValue: p.clearedValue }).where(eq(purchaseOrderLines.id, p.id));
+      p.clearedBase = addDecimal(p.clearedBase, l.clearing, 3);
+      await tx.update(purchaseOrderLines).set({ invoicedQty: p.invoicedQty, clearedValue: p.clearedValue, clearedBase: p.clearedBase }).where(eq(purchaseOrderLines.id, p.id));
     }
     await tx.update(apOpenItems).set({ status: 'REVERSED' }).where(eq(apOpenItems.id, item.id));
     const [after] = await tx.update(supplierCreditNotes).set({ status: 'REVERSED', reversalJournalId: reversal.id }).where(eq(supplierCreditNotes.id, id)).returning();

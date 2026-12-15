@@ -94,7 +94,7 @@ export type JournalCheck = { ok: true; lines: PreparedLine[]; totalDebit: string
  * Checked when `post` is true: at least two lines with amounts; debits equal credits in the base currency, exactly.
  * Blank lines (both sides zero) are dropped. Base amounts and totals are computed here, never taken from the caller.
  */
-export function prepareJournalLines(input: readonly JournalLineInput[], ctx: JournalContext, options: { post: boolean; voucherType?: JournalType; reversal?: boolean }): JournalCheck {
+export function prepareJournalLines(input: readonly JournalLineInput[], ctx: JournalContext, options: { post: boolean; voucherType?: JournalType; reversal?: boolean; system?: boolean }): JournalCheck {
   const errors: string[] = [];
   const base = ctx.baseCurrency;
   const baseScale = ctx.currencyScale(base) ?? 3;
@@ -136,7 +136,10 @@ export function prepareJournalLines(input: readonly JournalLineInput[], ctx: Jou
         valid = false;
       }
       const kind = account.controlKind;
-      if (kind && !options.reversal && !(options.voucherType && CONTROL_VOUCHER_TYPES[kind].includes(options.voucherType))) {
+      // T-17f (D-83): the system revaluation adjusts an AP control account kept in a foreign currency, in the base currency only.
+      const accountForeign = !!account.currency && account.currency.trim().toUpperCase() !== base;
+      const systemRevaluation = kind === 'AP' && options.system === true && options.voucherType === 'FX_REVALUATION' && accountForeign && (line.currency ?? base).toUpperCase() === base;
+      if (kind && !options.reversal && !systemRevaluation && !(options.voucherType && CONTROL_VOUCHER_TYPES[kind].includes(options.voucherType))) {
         const by = kind === 'AP' ? 'supplier invoices' : 'goods receipts and supplier invoices';
         errors.push(`${where}: account ${account.code} ${account.name} is a sub-ledger control account; it is posted only from ${by}`);
         valid = false;

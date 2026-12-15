@@ -40,6 +40,9 @@ export interface ApiPurchaseOrderLine {
   receivedValue: string;
   invoicedQty: string;
   clearedValue: string;
+  /** T-17f: the received and cleared values in the base currency, at the receipt rates (GR/IR is kept in base). */
+  receivedBase?: string;
+  clearedBase?: string;
   /** The requisition line this order line came from (T-17c). */
   requisitionLineId?: string | null;
   /** T-17e: GOODS or SERVICE, and whether receipts need an inspection before they post. */
@@ -61,6 +64,9 @@ export interface ApiPurchaseOrder {
   netTotal: string;
   vatTotal: string;
   grossTotal: string;
+  /** T-17f: base units per one order-currency unit on the order date ("1.00000000" in the base currency) and the gross in base. */
+  exchangeRate?: string;
+  baseGrossTotal?: string;
   notes: string;
   approvalRequestId: string | null;
   approvedByLabel: string | null;
@@ -113,6 +119,9 @@ export interface ApiGoodsReceipt {
   number: string;
   poId: string;
   poNumber: string;
+  /** T-17f: the order's currency and the rate fixed when the receipt posted. */
+  currency?: string;
+  exchangeRate?: string;
   receiptDate: string;
   deliveryNote: string;
   status: ApiDocumentStatus;
@@ -130,6 +139,7 @@ export interface ApiGoodsReceipt {
     quantityAccepted: string;
     quantityRejected: string;
     value: string;
+    baseValue?: string;
     inspection?: ApiInspectionStatus;
     inspectionNote?: string;
     inspectedByLabel?: string | null;
@@ -152,6 +162,9 @@ export interface ApiSupplierInvoice {
   statedNet: string;
   statedVat: string;
   statedGross: string;
+  /** T-17f: the rate in force on the posting date, fixed when the invoice was entered, and the gross in base at that rate. */
+  exchangeRate?: string;
+  baseGross?: string;
   status: ApiDocumentStatus;
   onHold: boolean;
   matchOutcome: string | null;
@@ -161,7 +174,7 @@ export interface ApiSupplierInvoice {
   reversalJournalId: string | null;
   createdByLabel: string;
   postedByLabel: string | null;
-  lines: { id: string; lineNo: number; poLineId: string; description: string; quantity: string; unitPrice: string; taxCode: string; vatRate: string; netAmount: string; vatAmount: string; clearing: string }[];
+  lines: { id: string; lineNo: number; poLineId: string; description: string; quantity: string; unitPrice: string; taxCode: string; vatRate: string; netAmount: string; vatAmount: string; clearing: string; clearingBase?: string }[];
 }
 
 export interface ApiMatchResult {
@@ -188,6 +201,7 @@ export interface ApiOpenItem {
   dueDate: string;
   currency: string;
   amount: string;
+  baseAmount?: string;
   status: 'OPEN' | 'CLOSED' | 'REVERSED';
   onHold: boolean;
 }
@@ -241,10 +255,70 @@ export interface ApiSupplierNote {
   lines: { id: string; lineNo: number; invoiceLineId: string; invoiceLineNo: number; poLineId: string; description: string; quantity: string; taxCode: string; vatRate: string; netAmount: string; vatAmount: string; clearing: string }[];
 }
 
+export interface ApiCurrencyReconciliation {
+  accountCode: string;
+  currency: string;
+  postedBySubLedger: string;
+  openItems: string;
+  postedBySubLedgerBase: string;
+  openItemsBase: string;
+  ledgerBalanceBase: string;
+  difference: string;
+  reconciled: boolean;
+}
+
 export interface ApiReconciliation {
   currency: string;
-  payables: { accountCode: string; ledgerBalance: string; postedBySubLedger: string; balanceBeforeSubLedger: string; openItems: string; difference: string; reconciled: boolean };
+  payables: {
+    accountCode: string;
+    /** T-17f: every AP control account (one per currency). */
+    accountCodes?: string[];
+    ledgerBalance: string;
+    postedBySubLedger: string;
+    balanceBeforeSubLedger: string;
+    openItems: string;
+    difference: string;
+    reconciled: boolean;
+    /** T-17f: each AP control account kept in a foreign currency, reconciled in its own currency. */
+    byCurrency?: ApiCurrencyReconciliation[];
+  };
   goodsReceivedNotInvoiced: { accountCode: string; ledgerBalance: string; receivedNotCleared: string; difference: string; reconciled: boolean };
+}
+
+/** T-17g (D-85): aging buckets, from not yet due to over 90 days past due. */
+export type ApiAgingBucket = 'CURRENT' | 'DAYS_1_30' | 'DAYS_31_60' | 'DAYS_61_90' | 'OVER_90';
+export type ApiBucketAmounts = Record<ApiAgingBucket, string>;
+
+export interface ApiAgingReport {
+  currency: string;
+  asOf: string;
+  rows: { supplierId: string; supplierName: string; currency: string; buckets: ApiBucketAmounts; total: string; baseBuckets: ApiBucketAmounts; baseTotal: string }[];
+  baseBuckets: ApiBucketAmounts;
+  baseTotal: string;
+}
+
+export interface ApiPayableItem {
+  id: string;
+  documentType: 'INVOICE' | 'CREDIT_NOTE' | 'DEBIT_NOTE';
+  documentNumber: string;
+  invoiceNumber: string;
+  supplierId: string;
+  supplierName: string;
+  dueDate: string;
+  currency: string;
+  amount: string;
+  baseAmount: string;
+  onHold: boolean;
+}
+
+/** T-17g (D-86): read only; computed by the server on request, nothing is reserved or paid until Wave 4. */
+export interface ApiPaymentProposal {
+  currency: string;
+  payBy: string;
+  groups: { supplierId: string; supplierName: string; currency: string; items: ApiPayableItem[]; amount: string; baseAmount: string; proposed: boolean; exclusion: 'CREDIT_EXCEEDS_DUE' | null }[];
+  held: ApiPayableItem[];
+  totals: { currency: string; amount: string; baseAmount: string }[];
+  baseTotal: string;
 }
 
 /** A VAT code and a posting account the PO form offers; both come from the Finance configuration on the server. */
