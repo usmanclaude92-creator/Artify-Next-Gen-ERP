@@ -15,7 +15,7 @@ Status: **built on branch `feature/t14-approval-workflow`, one level only, migra
 |---|---|
 | Approval chains (several levels, parallel approvers, by amount band) and the approval matrix per document type | Today one approver within their limit decides everything |
 | Delegation of authority and escalation / expiry of open requests | No time-based behaviour exists |
-| Which currency an approval limit is in | Limits are plain amounts; a request in another currency is compared without conversion. **Risk until decided** |
+| Which currency an approval limit is in | **Proposed rule, built (D-26):** limits are in the company's base currency; a request in another currency is refused at approval time with `422 approval_currency_unsupported` (fail closed, rejecting and cancelling still work) until conversion is defined. Owner to confirm or choose conversion at a rate table |
 | Who may reject, and whether rejection is limited by amount | Proposed here: REJECT permission, not your own request, no amount limit |
 | Whether the requester role needs more than CREATE; roles for each document type | Uses the demo role catalogue in `packages/domain` |
 | What happens to the document when its request is approved, rejected or cancelled | The owning module (Finance, Procurement) must react; no event layer exists yet (T-26). This API only records the decision |

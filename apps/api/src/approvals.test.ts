@@ -89,6 +89,22 @@ describe('approving', () => {
   });
 });
 
+describe('approval currency (D-26, proposed rule)', () => {
+  it('refuses to approve a request in a currency other than the company base currency, but allows rejecting it', async () => {
+    const usd = await request('demo-finance', { currency: 'usd', documentId: 'USD-1' });
+    expect(usd.status).toBe(201);
+    const res = await call('demo-cfo', 'POST', `/v1/approvals/${usd.body.id}/approve`, { body: {} });
+    expect(res.status).toBe(422);
+    expect(res.body.code).toBe('approval_currency_unsupported');
+    expect((await call('demo-cfo', 'POST', `/v1/approvals/${usd.body.id}/reject`, { body: { note: 'Needs conversion' } })).body.status).toBe('REJECTED');
+  });
+  it('approves in the base currency of a company that is not in OMR', async () => {
+    const aed = await request('demo-procurement', { currency: 'AED', documentId: 'AED-1', amount: '1000.000' }, 'CON-03');
+    expect(aed.status).toBe(201);
+    expect((await call('demo-projects', 'POST', `/v1/approvals/${aed.body.id}/approve`, { company: 'CON-03', body: {} })).body.status).toBe('APPROVED');
+  });
+});
+
 describe('rejecting and cancelling', () => {
   it('needs a reason, the REJECT permission, and never your own request', async () => {
     const r = await request('demo-finance');
