@@ -58,7 +58,7 @@ Status is as of `main` at `c9b138b`. "Branch" means work exists on a branch that
 | T-13 | Module 01 on the API | **T-13a merged** (PR #10, companies). **T-13c on branch** `feature/t13c-audit-trail` (audit trail screen reads `/v1/audit-log` in http mode; no IP or user agent stored or invented). T-13b, d, e, f wait for owner decisions | [adr/0003-module-01-on-the-api-plan.md](../adr/0003-module-01-on-the-api-plan.md) |
 | T-14 | Server-side approval workflow | **Branch** `feature/t14-approval-workflow`: one-level approval API with RLS built and tested; chains, delegation, currency of limits and document reactions need owner decisions; migrations 0005 and 0006 not applied | [approval-workflow.md](../security/approval-workflow.md) |
 | T-15 | Each L3/L4 URL selects its own screen | **Audit and ratchet merged** (PR #13). **Pilot on branch** `feature/t15a-finance-route-tabs`: Finance transaction URLs select their tab (15 of 46 have their own screen, was 0); other modules and unmapped transactions wait for the owner's mapping review | [adr/0004-t15-url-screens-plan.md](../adr/0004-t15-url-screens-plan.md) |
-| T-16 | Wave 1 Finance on the database | Not started | |
+| T-16 | Wave 1 Finance on the database | **Branch** `feature/t16a-domain-posting-rules`: T-16a built (server-side journal posting rules on exact decimals, parity-tested against the web rules); T-16b to T-16f wait for D-27 to D-29 and D-02 provisioning | [adr/0005-finance-on-the-database-plan.md](../adr/0005-finance-on-the-database-plan.md) |
 | T-17 to T-25 | Waves 2 to 10 | Not started | [03](03-module-dependencies-and-sequence.md) |
 | T-26 | Event and posting layer for all modules | Not started | |
 | T-27 | VAT, AP, AR, bank and FX logic proven by tests | Not started | |

@@ -43,6 +43,7 @@ Tests live in `src/test/`: `modules.smoke.test.tsx` renders every module runner 
 `apps/api` (Fastify + zod + Drizzle, PostgreSQL) and `packages/domain` (decimal maths, approval/SoD policy, numbering) are workspaces (declared in the root `package.json`, installed with Bun) next to the web app, which stays at the repository root (the root `tsconfig.json` excludes `apps` and `packages`; each workspace has its own strict tsconfig and vitest config). Decisions and rules are in `docs/adr/0001-backend-stack.md`. Do not name a root folder `api/` (Vercel would treat it as serverless functions).
 
 - Money is a decimal string end to end; compare with `compareDecimal` from `@artify/domain`, never as numbers.
+- Journal posting rules for the server live in `packages/domain/src/journal.ts` (`prepareJournal`, T-16a), parity-tested against the web rules in `src/test/journalParity.test.ts`; change both together. Use `multiplyDecimal` / `sumDecimals` / `fromScaled`, never floating point.
 - Every change writes an `audit_log` row in the same transaction (`writeAudit`); the table is append-only (database triggers). Document numbers come from `allocateNumber` inside the posting transaction.
 - Define routes with `defineRoute` (`src/route.ts`): the same definition validates input, runs the handler and produces `/openapi.json`. POSTs that create or post take `idempotent: true`. Add routes to `allRoutes` in `src/app.ts`.
 - Authorisation is decided from database state, never from token claims; use `decideApproval` / `can` from `@artify/domain`.
