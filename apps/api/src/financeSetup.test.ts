@@ -108,6 +108,20 @@ describe('approval before posting (T-16f, D-36)', () => {
     expect(posted.status).toBe(200);
     expect(posted.body.status).toBe('POSTED');
   });
+  it('never lets the journal\'s creator approve it, even when a colleague submitted it', async () => {
+    // The COO may create and approve but not post; the finance manager posts but is over their limit, so they submit.
+    const draft = await call('demo-coo', 'POST', '/v1/finance/journals', journal('2026-12-04', pair('300000.000')));
+    expect(draft.status).toBe(201);
+    const id = draft.body.id as string;
+    const submitted = await call('demo-finance', 'POST', `/v1/finance/journals/${id}/submit`);
+    expect(submitted.status).toBe(200);
+    const own = await call('demo-coo', 'POST', `/v1/approvals/${submitted.body.approvalRequestId}/approve`, {});
+    expect(own.status).toBe(403);
+    expect(own.body.code).toBe('self_approval');
+    expect((await call('demo-finance', 'POST', `/v1/finance/journals/${id}/post`)).status).toBe(422);
+    expect((await call('demo-cfo', 'POST', `/v1/approvals/${submitted.body.approvalRequestId}/approve`, {})).status).toBe(200);
+    expect((await call('demo-finance', 'POST', `/v1/finance/journals/${id}/post`)).status).toBe(200);
+  });
 });
 
 describe('exchange rates, foreign-currency accounts and revaluation (T-16d, T-16e, T-16h)', () => {

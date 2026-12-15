@@ -337,10 +337,10 @@ sign-in (dormant; tests use the dev token); D-02 hosting (approved, not created;
 | Scope creep across 30 procurement transactions | Slices in section 9; RFQ and planning out of Wave 2 |
 | Stock receipts before Wave 5 misstate inventory | Non-stock only (P-2) |
 
-## 13. Governance corrections proposed, not made
+## 13. Governance corrections (proposed here, applied 2026-12-15 after T-17a)
 
 The task register [04](../governance/04-phases-and-task-tracking.md) is behind `main` (VERIFIED with `git merge-base` at
-`3a738dc`). Only the T-17 row is changed by this ADR; the corrections below wait for the owner:
+`3a738dc`). The owner approved these corrections after T-17a was merged; they were applied to register 04 with `main` at `f5cef7b`:
 
 | Row | Says | `main` shows | Proposed text |
 | --- | --- | --- | --- |
