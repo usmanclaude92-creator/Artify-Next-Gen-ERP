@@ -546,3 +546,76 @@ describe('service lines, inspection and closing on the server (T-17e)', () => {
     expect((created[0]![0] as { lines: unknown[] }).lines[0]).toMatchObject({ lineType: 'GOODS', inspectionRequired: true });
   });
 });
+
+describe('purchases in a foreign currency on the server (T-17f)', () => {
+  const usdLine = { id: 'pl-u1', lineNo: 1, description: 'Cloud licences, seats', quantity: '100.000', uom: 'EA', unitPrice: '2.500000', netAmount: '250.000', taxCode: 'VAT-STD', vatRate: '5.0000', vatAmount: '12.500', accountCode: '6040', costCenter: null, profitCenter: null, receivedQty: '60.000', receivedValue: '150.000', invoicedQty: '0.000', clearedValue: '0.000', receivedBase: '57.675', clearedBase: '0.000', lineType: 'GOODS' as const, inspectionRequired: false };
+  const usdOrder = po('PO-2026-0011', { supplierId: 's-4', supplierName: 'Gulf Cloud Software FZE (demo)', currency: 'USD', status: 'ISSUED', netTotal: '250.000', vatTotal: '12.500', grossTotal: '262.500', exchangeRate: '0.38450000', baseGrossTotal: '100.931', lines: [usdLine] });
+  const usdSnapshot = () =>
+    snapshot({
+      suppliers: [...snapshot().suppliers, { id: 's-4', code: 'SUP-0004', name: 'Gulf Cloud Software FZE (demo)', nameAr: null, vatNumber: null, crNumber: 'CR-DEMO-0004', country: 'United Arab Emirates', currency: 'USD', paymentTermsDays: 30, status: 'ACTIVE' }],
+      purchaseOrders: [usdOrder],
+      openItems: [{ id: 'oi-1', documentType: 'INVOICE', invoiceId: 'i-1', invoiceNumber: 'PINV-2026-0003', supplierInvoiceNo: 'US-1', creditNoteId: null, documentNumber: 'PINV-2026-0003', supplierId: 's-4', supplierName: 'Gulf Cloud Software FZE (demo)', documentDate: '2026-11-20', dueDate: '2026-12-20', currency: 'USD', amount: '262.500', baseAmount: '101.063', status: 'OPEN', onHold: false }],
+      reconciliation: {
+        currency: 'OMR',
+        payables: {
+          accountCode: '2010',
+          accountCodes: ['2010', '2012'],
+          ledgerBalance: '5130101.063',
+          postedBySubLedger: '101.063',
+          balanceBeforeSubLedger: '5130000.000',
+          openItems: '101.063',
+          difference: '0.000',
+          reconciled: true,
+          byCurrency: [{ accountCode: '2012', currency: 'USD', postedBySubLedger: '262.50', openItems: '262.50', postedBySubLedgerBase: '101.063', openItemsBase: '101.063', ledgerBalanceBase: '101.325', difference: '0.00', reconciled: true }]
+        },
+        goodsReceivedNotInvoiced: { accountCode: '2015', ledgerBalance: '57.675', receivedNotCleared: '57.675', difference: '0.000', reconciled: true }
+      }
+    });
+
+  it('shows a USD order with its OMR equivalent, and what is still on GR/IR in OMR', async () => {
+    const { repository } = fakeApi(usdSnapshot);
+    render(
+      <ProcurementProvider repository={repository} companyId="c-1">
+        <ServerPurchaseOrdersView />
+      </ProcurementProvider>
+    );
+    expect(await screen.findByText('USD 262.50')).toBeTruthy();
+    expect(screen.getByText(/≈ OMR 100.931 at 0.3845/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'PO-2026-0011' }));
+    expect(screen.getByText(/In USD at 0.3845 on 2026-12-01: approved for OMR 100.931/)).toBeTruthy();
+    expect(screen.getByText(/OMR 57.675 not yet invoiced/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'New purchase order' }));
+    fireEvent.change(screen.getByLabelText(/^Supplier/), { target: { value: 's-4' } });
+    expect(screen.getByText(/This supplier invoices in USD/)).toBeTruthy();
+  });
+
+  it('enters a USD invoice with 2 decimals, and reconciles AP per currency with items added up in OMR', async () => {
+    const created: unknown[][] = [];
+    const { repository } = fakeApi(usdSnapshot);
+    const spied: ProcurementRepository = { kind: 'http', p2p: new Proxy(repository.p2p!, { get: (t, prop: string) => (prop === 'createInvoice' ? async (...args: unknown[]) => (created.push(args), {}) : (t as never)[prop]) }) };
+    render(
+      <ProcurementProvider repository={spied} companyId="c-1">
+        <ServerSupplierInvoicesView />
+      </ProcurementProvider>
+    );
+    expect(await screen.findByText('Accounts payable in USD')).toBeTruthy();
+    expect(screen.getAllByText('Reconciled')).toHaveLength(3);
+    expect(screen.getByText('≈ OMR 101.063')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Register invoice' }));
+    expect((screen.getByLabelText(/^Stated net/) as HTMLInputElement).value).toBe('150.00');
+    expect((screen.getByLabelText(/^Stated gross/) as HTMLInputElement).value).toBe('157.50');
+    fireEvent.change(screen.getByLabelText(/^Supplier invoice number/), { target: { value: 'US-2' } });
+    fireEvent.change(screen.getByLabelText(/^Stated net/), { target: { value: '150.001' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    });
+    expect(screen.getByText(/Enter the stated net amount in USD with at most 2 decimals/)).toBeTruthy();
+    expect(created).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText(/^Stated net/), { target: { value: '150.00' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    });
+    await waitFor(() => expect(created).toHaveLength(1));
+    expect(created[0]![0]).toMatchObject({ statedNet: '150.00', statedVat: '7.50', statedGross: '157.50' });
+  });
+});

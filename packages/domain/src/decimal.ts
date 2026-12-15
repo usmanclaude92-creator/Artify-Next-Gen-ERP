@@ -4,13 +4,16 @@
  */
 const DECIMAL = /^-?\d+(\.\d+)?$/;
 
-/** Converts a decimal string to an integer count of 10^-scale units. Throws if it has more digits than `scale`. */
+/**
+ * Converts a decimal string to an integer count of 10^-scale units. Throws if it has more significant digits than `scale`;
+ * trailing zeros beyond it are exact and accepted (a database value "250.000" is 250.00 in a currency with 2 decimals, T-17f).
+ */
 export function toScaled(value: string, scale = 3): bigint {
   if (!DECIMAL.test(value)) throw new Error(`Not a decimal amount: "${value}"`);
   const negative = value.startsWith('-');
   const [whole = '0', fraction = ''] = (negative ? value.slice(1) : value).split('.');
-  if (fraction.length > scale) throw new Error(`"${value}" has more than ${scale} decimal places`);
-  const scaled = BigInt(whole + fraction.padEnd(scale, '0'));
+  if (fraction.length > scale && /[^0]/.test(fraction.slice(scale))) throw new Error(`"${value}" has more than ${scale} decimal places`);
+  const scaled = BigInt(whole + fraction.slice(0, scale).padEnd(scale, '0'));
   return negative ? -scaled : scaled;
 }
 

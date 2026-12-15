@@ -521,6 +521,9 @@ export const purchaseOrders = pgTable(
     closedByLabel: text('closed_by_label'),
     closedAt: timestamp('closed_at', { withTimezone: true }),
     closeReason: text('close_reason'),
+    /** T-17f (D-76, D-77): base units per one order-currency unit on the order date (1 in the base currency) and the gross in base. */
+    exchangeRate: numeric('exchange_rate', { precision: 18, scale: 8 }).notNull().default('1'),
+    baseGrossTotal: money('base_gross_total'),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id),
@@ -561,6 +564,9 @@ export const purchaseOrderLines = pgTable(
     receivedValue: money('received_value').notNull().default('0'),
     invoicedQty: qty('invoiced_qty').notNull().default('0'),
     clearedValue: money('cleared_value').notNull().default('0'),
+    /** T-17f (D-79): the same two values in the base currency, at the receipt rates; equal to them on a base-currency order. */
+    receivedBase: money('received_base').notNull().default('0'),
+    clearedBase: money('cleared_base').notNull().default('0'),
     /** The requisition line this order line came from (T-17c, D-58). */
     requisitionLineId: uuid('requisition_line_id').references((): AnyPgColumn => purchaseRequisitionLines.id),
     /** T-17e (D-68): GOODS or SERVICE. */
@@ -588,6 +594,8 @@ export const goodsReceipts = pgTable(
       .references(() => purchaseOrders.id),
     receiptDate: date('receipt_date').notNull(),
     deliveryNote: text('delivery_note').notNull().default(''),
+    /** T-17f (D-79): the rate in force on the receipt date, fixed when the receipt posts (1 in the base currency). */
+    exchangeRate: numeric('exchange_rate', { precision: 18, scale: 8 }).notNull().default('1'),
     status: p2pDocumentStatus('status').notNull().default('DRAFT'),
     journalId: uuid('journal_id').references(() => journalEntries.id),
     reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
@@ -619,6 +627,8 @@ export const goodsReceiptLines = pgTable(
     quantityRejected: qty('quantity_rejected').notNull().default('0'),
     /** Accepted quantity × PO unit price, set when the receipt is posted. */
     value: money('value').notNull().default('0'),
+    /** T-17f (D-79): `value` in the base currency at the receipt rate. */
+    baseValue: money('base_value').notNull().default('0'),
     /** T-17e (D-71, D-72): inspection of the delivered quantity (accepted + rejected) before posting. */
     inspection: inspectionStatus('inspection').notNull().default('NOT_REQUIRED'),
     inspectionNote: text('inspection_note').notNull().default(''),
@@ -651,6 +661,9 @@ export const supplierInvoices = pgTable(
     statedNet: money('stated_net').notNull(),
     statedVat: money('stated_vat').notNull(),
     statedGross: money('stated_gross').notNull(),
+    /** T-17f (D-78): the rate in force on the posting date, fixed when the invoice is entered, and the gross in base at that rate. */
+    exchangeRate: numeric('exchange_rate', { precision: 18, scale: 8 }).notNull().default('1'),
+    baseGross: money('base_gross'),
     status: p2pDocumentStatus('status').notNull().default('DRAFT'),
     /** Snapshot of the three-way match at posting. */
     matchOutcome: text('match_outcome'),
@@ -699,7 +712,9 @@ export const supplierInvoiceLines = pgTable(
     netAmount: money('net_amount').notNull(),
     vatAmount: money('vat_amount').notNull(),
     /** GR/IR amount the line cleared, set when the invoice is posted. */
-    clearing: money('clearing').notNull().default('0')
+    clearing: money('clearing').notNull().default('0'),
+    /** T-17f (D-79): the base value of that clearing, at the receipt rates. */
+    clearingBase: money('clearing_base').notNull().default('0')
   },
   t => [uniqueIndex('supplier_invoice_lines_invoice_line_uq').on(t.invoiceId, t.lineNo), check('supplier_invoice_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.unitPrice} >= 0`)]
 );

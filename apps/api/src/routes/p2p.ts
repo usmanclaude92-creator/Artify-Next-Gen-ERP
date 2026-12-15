@@ -64,7 +64,13 @@ const supplierInput = z.object({
   vatNumber: z.string().trim().min(3).max(30).optional(),
   crNumber: z.string().trim().max(30).optional(),
   country: z.string().trim().min(2).max(60),
-  paymentTermsDays: z.number().int().min(0).max(365)
+  paymentTermsDays: z.number().int().min(0).max(365),
+  /** T-17f (D-76): the invoicing currency, ISO 4217; the base currency when left out. */
+  currency: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]{3}$/, 'Use a three-letter currency code, for example USD')
+    .optional()
 });
 const supplierPatch = z.object({
   name: z.string().trim().min(1).max(200).optional(),
@@ -120,6 +126,8 @@ const poDtoSchema = z.object({
   netTotal: z.string(),
   vatTotal: z.string(),
   grossTotal: z.string(),
+  exchangeRate: z.string(),
+  baseGrossTotal: z.string(),
   notes: z.string(),
   approvalRequestId: z.uuid().nullable(),
   approvedByLabel: z.string().nullable(),
@@ -149,6 +157,8 @@ const poDtoSchema = z.object({
       receivedValue: z.string(),
       invoicedQty: z.string(),
       clearedValue: z.string(),
+      receivedBase: z.string(),
+      clearedBase: z.string(),
       requisitionLineId: z.uuid().nullable(),
       lineType: z.enum(poLineType.enumValues),
       inspectionRequired: z.boolean()
@@ -170,6 +180,8 @@ const receiptDto = z.object({
   number: z.string(),
   poId: z.uuid(),
   poNumber: z.string(),
+  currency: z.string(),
+  exchangeRate: z.string(),
   receiptDate: isoDate,
   deliveryNote: z.string(),
   status: z.enum(p2pDocumentStatus.enumValues),
@@ -188,6 +200,7 @@ const receiptDto = z.object({
       quantityAccepted: z.string(),
       quantityRejected: z.string(),
       value: z.string(),
+      baseValue: z.string(),
       inspection: z.enum(inspectionStatus.enumValues),
       inspectionNote: z.string(),
       inspectedByLabel: z.string().nullable(),
@@ -230,6 +243,8 @@ const invoiceDto = z.object({
   statedNet: z.string(),
   statedVat: z.string(),
   statedGross: z.string(),
+  exchangeRate: z.string(),
+  baseGross: z.string(),
   status: z.enum(p2pDocumentStatus.enumValues),
   onHold: z.boolean(),
   matchOutcome: z.string().nullable(),
@@ -251,7 +266,8 @@ const invoiceDto = z.object({
       vatRate: z.string(),
       netAmount: z.string(),
       vatAmount: z.string(),
-      clearing: z.string()
+      clearing: z.string(),
+      clearingBase: z.string()
     })
   )
 });
@@ -277,6 +293,7 @@ const openItemDto = z.object({
   dueDate: isoDate,
   currency: z.string(),
   amount: z.string(),
+  baseAmount: z.string(),
   status: z.enum(['OPEN', 'CLOSED', 'REVERSED']),
   onHold: z.boolean()
 });
@@ -348,12 +365,26 @@ const reconciliationDto = z.object({
   currency: z.string(),
   payables: z.object({
     accountCode: z.string(),
+    accountCodes: z.array(z.string()),
     ledgerBalance: z.string(),
     postedBySubLedger: z.string(),
     balanceBeforeSubLedger: z.string(),
     openItems: z.string(),
     difference: z.string(),
-    reconciled: z.boolean()
+    reconciled: z.boolean(),
+    byCurrency: z.array(
+      z.object({
+        accountCode: z.string(),
+        currency: z.string(),
+        postedBySubLedger: z.string(),
+        openItems: z.string(),
+        postedBySubLedgerBase: z.string(),
+        openItemsBase: z.string(),
+        ledgerBalanceBase: z.string(),
+        difference: z.string(),
+        reconciled: z.boolean()
+      })
+    )
   }),
   goodsReceivedNotInvoiced: z.object({ accountCode: z.string(), ledgerBalance: z.string(), receivedNotCleared: z.string(), difference: z.string(), reconciled: z.boolean() })
 });

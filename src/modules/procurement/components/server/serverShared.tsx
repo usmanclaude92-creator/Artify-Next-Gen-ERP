@@ -29,6 +29,18 @@ const TONE: Record<string, string> = {
   REJECTED: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30'
 };
 
+/**
+ * T-17f: the base-currency equivalent the server fixed for a document in a foreign currency (its rate and base amount). Nothing
+ * is shown for a document in the base currency, whose rate is 1.
+ */
+export const FxNote: React.FC<{ rate?: string | null; base?: string | null; baseCurrency?: string; label?: string }> = ({ rate, base, baseCurrency = 'OMR', label }) =>
+  rate && Number(rate) !== 1 && base !== undefined && base !== null ? (
+    <span className="block text-[11px] font-normal text-slate-500 dark:text-slate-400">
+      {label ? `${label} ` : '≈ '}
+      {money(base, baseCurrency)} at {Number(rate).toFixed(Math.max(4, (rate.split('.')[1] ?? '').replace(/0+$/, '').length))}
+    </span>
+  ) : null;
+
 export const ServerStatus: React.FC<{ value: string }> = ({ value }) => (
   <span className={`inline-flex px-2 py-0.5 rounded-md border text-[11px] font-bold ${TONE[value] ?? TONE.DRAFT}`}>{value.replace(/_/g, ' ')}</span>
 );

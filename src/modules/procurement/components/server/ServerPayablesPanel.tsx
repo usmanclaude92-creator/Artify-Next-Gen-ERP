@@ -59,8 +59,8 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
       {reconciliation && (
         <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
           <ReconciliationCard
-            title="Accounts payable"
-            account={reconciliation.payables.accountCode}
+            title={reconciliation.payables.byCurrency?.length ? `Accounts payable, all currencies in ${reconciliation.currency}` : 'Accounts payable'}
+            account={(reconciliation.payables.accountCodes?.length ? reconciliation.payables.accountCodes : [reconciliation.payables.accountCode]).join(', ')}
             ledger={reconciliation.payables.postedBySubLedger}
             ledgerLabel="Ledger, posted by the sub-ledger"
             subLedger={reconciliation.payables.openItems}
@@ -79,6 +79,21 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
             reconciled={reconciliation.goodsReceivedNotInvoiced.reconciled}
             currency={reconciliation.currency}
           />
+          {/* T-17f (D-82): each payables account kept in a foreign currency, reconciled in its own currency. */}
+          {(reconciliation.payables.byCurrency ?? []).map(c => (
+            <ReconciliationCard
+              key={c.accountCode}
+              title={`Accounts payable in ${c.currency}`}
+              account={c.accountCode}
+              ledger={c.postedBySubLedger}
+              ledgerLabel={`Ledger, posted by the sub-ledger (${money(c.postedBySubLedgerBase, reconciliation.currency)}; ${money(c.ledgerBalanceBase, reconciliation.currency)} after revaluation)`}
+              subLedger={c.openItems}
+              subLabel={`Open items (${money(c.openItemsBase, reconciliation.currency)} at their invoice rates)`}
+              difference={c.difference}
+              reconciled={c.reconciled}
+              currency={c.currency}
+            />
+          ))}
         </div>
       )}
       <div className="overflow-x-auto">
@@ -118,7 +133,12 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
                     {o.onHold && <ServerStatus value="PENDING" />}
                   </span>
                 </td>
-                <td className={`${td} text-end font-mono`}>{money(o.amount, o.currency)}</td>
+                <td className={`${td} text-end font-mono`}>
+                  {money(o.amount, o.currency)}
+                  {o.baseAmount !== undefined && reconciliation && o.currency !== reconciliation.currency && (
+                    <span className="block text-[11px] text-slate-500 dark:text-slate-400">≈ {money(o.baseAmount, reconciliation.currency)}</span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -128,7 +148,10 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
                 <td className={`${td} font-bold`} colSpan={6}>
                   Open total ({open.length})
                 </td>
-                <td className={`${td} text-end font-mono font-bold`}>{money(String(open.reduce((sum, o) => sum + Number(o.amount), 0)), open[0].currency)}</td>
+                <td className={`${td} text-end font-mono font-bold`}>
+                  {/* Items in several currencies add up in the base currency, at their invoice rates (T-17f). */}
+                  {money(String(open.reduce((sum, o) => sum + Number(o.baseAmount ?? o.amount), 0)), reconciliation?.currency ?? open[0].currency)}
+                </td>
               </tr>
             </tfoot>
           )}

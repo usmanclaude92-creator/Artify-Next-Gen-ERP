@@ -1,4 +1,5 @@
 import { compareDecimal, decimalPlaces, fromScaled, isDecimal, subtractDecimal, sumDecimal, toScaled } from './decimal.ts';
+import { convertToBase } from './fx.ts';
 import type { JournalLineInput } from './journal.ts';
 
 // Procure-to-pay rules (plan T-17a, docs/adr/0006-t17-procure-to-pay-plan.md, defaults D-40 to D-55). Pure functions: the API
@@ -228,6 +229,86 @@ export function invoicePostingLines(
     if (compareDecimal(v.amount, '0', scale) !== 0) out.push({ accountCode: v.accountCode, debit: v.amount, credit: '0', description: `Input VAT, ${input.reference}` });
   }
   out.push({ accountCode: input.apAccountCode, debit: '0', credit: input.gross, description: `Payable to ${input.supplier}, ${input.reference}` });
+  return out;
+}
+
+// ---------- foreign-currency purchases (plan T-17f, defaults D-76 to D-85) ----------
+
+/**
+ * The base amount that goes with `part` of a document-currency amount `whole` whose base value is `wholeBase`, rounded half-up
+ * to `baseScale`. When `part` is the whole remainder, the exact remaining base comes back, so nothing is left on GR/IR (D-79).
+ */
+export function proportionalBase(part: string, whole: string, wholeBase: string, scale: number, baseScale: number): string {
+  if (compareDecimal(part, whole, scale) === 0) return fromScaled(toScaled(wholeBase, baseScale), baseScale);
+  const w = toScaled(whole, scale);
+  if (w === 0n) return fromScaled(0n, baseScale);
+  const numerator = toScaled(part, scale) * toScaled(wholeBase, baseScale);
+  const negative = numerator < 0n !== w < 0n;
+  const n = numerator < 0n ? -numerator : numerator;
+  const d = w < 0n ? -w : w;
+  const q = (2n * n + d) / (2n * d);
+  return fromScaled(negative ? -q : q, baseScale);
+}
+
+export interface ForeignInvoicePostingLine extends InvoicePostingLine {
+  /** Base value of the GR/IR amount cleared, at the receipt rates (D-79). */
+  clearingBase: string;
+}
+
+/**
+ * Supplier invoice in a foreign currency (rule P2P-INV-1, defaults D-78 to D-80): Dr GR/IR in the base currency for the base value
+ * the receipts put there, the price difference and input VAT converted at the invoice rate, Cr the AP control account kept in the
+ * invoice currency for the gross at the invoice rate. What is left is the exchange difference between the receipt and invoice
+ * rates (and conversion rounding); it goes to the FX gain or loss account, so the voucher balances in the base currency.
+ */
+export function foreignInvoicePostingLines(
+  input: {
+    lines: readonly ForeignInvoicePostingLine[];
+    vat: readonly { accountCode: string; amount: string }[];
+    grirAccountCode: string;
+    apAccountCode: string;
+    fxAccountCode: string;
+    gross: string;
+    currency: string;
+    rate: string;
+    reference: string;
+    supplier: string;
+  },
+  scale: number,
+  baseScale: number
+): JournalLineInput[] {
+  const out: JournalLineInput[] = [];
+  const debits: string[] = [];
+  const credits: string[] = [];
+  for (const l of input.lines) {
+    if (compareDecimal(l.clearingBase, '0', baseScale) !== 0) {
+      out.push({ accountCode: input.grirAccountCode, debit: l.clearingBase, credit: '0', description: `Clears goods received, ${l.description}` });
+      debits.push(l.clearingBase);
+    }
+    const diff = subtractDecimal(l.net, l.clearing, scale);
+    const diffBase = convertToBase(abs(diff, scale), input.rate, baseScale);
+    if (compareDecimal(diffBase, '0', baseScale) === 0) continue;
+    const text = `Price difference ${input.currency} ${abs(diff, scale)}, ${l.description}`;
+    if (compareDecimal(diff, '0', scale) > 0) {
+      out.push({ accountCode: l.accountCode, debit: diffBase, credit: '0', description: text, ...dims(l) });
+      debits.push(diffBase);
+    } else {
+      out.push({ accountCode: l.accountCode, debit: '0', credit: diffBase, description: text, ...dims(l) });
+      credits.push(diffBase);
+    }
+  }
+  for (const v of input.vat) {
+    const amount = convertToBase(v.amount, input.rate, baseScale);
+    if (compareDecimal(amount, '0', baseScale) === 0) continue;
+    out.push({ accountCode: v.accountCode, debit: amount, credit: '0', description: `Input VAT ${input.currency} ${v.amount}, ${input.reference}` });
+    debits.push(amount);
+  }
+  out.push({ accountCode: input.apAccountCode, debit: '0', credit: input.gross, currency: input.currency, rate: input.rate, description: `Payable to ${input.supplier}, ${input.reference}` });
+  credits.push(convertToBase(input.gross, input.rate, baseScale));
+  const fx = subtractDecimal(sumDecimal(credits, baseScale), sumDecimal(debits, baseScale), baseScale);
+  const sign = compareDecimal(fx, '0', baseScale);
+  if (sign > 0) out.push({ accountCode: input.fxAccountCode, debit: fx, credit: '0', description: `Exchange loss between receipt and invoice, ${input.reference}` });
+  if (sign < 0) out.push({ accountCode: input.fxAccountCode, debit: '0', credit: abs(fx, baseScale), description: `Exchange gain between receipt and invoice, ${input.reference}` });
   return out;
 }
 

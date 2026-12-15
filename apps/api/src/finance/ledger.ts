@@ -524,7 +524,7 @@ export async function postSystemJournal(
   before: unknown
 ): Promise<JournalDto> {
   const ctx = await ledgerContext(tx, companyId, header.date);
-  const prepared = prepareJournalLines(lines, ctx, { post: true, voucherType: header.voucherType, reversal: !!header.reversalOf });
+  const prepared = prepareJournalLines(lines, ctx, { post: true, voucherType: header.voucherType, reversal: !!header.reversalOf, system: true });
   const errors = [...(prepared.ok ? [] : prepared.errors), ...checkPostingPeriod(header.date, header.period)];
   const resolved = prepared.ok ? await resolveDimensions(tx, companyId, prepared.lines) : { dims: new Map<number, LineDimensions>(), errors: [] };
   errors.push(...resolved.errors);

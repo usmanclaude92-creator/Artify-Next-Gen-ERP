@@ -5,7 +5,8 @@ Status: **T-17a APPROVED and built (2026-12-15)** with the recommendations of se
 fictional GR/IR account 2015). T-17b (the web screens on the API in http mode, default D-54) is built and merged. T-17c (purchase requisitions, their approval and
 conversion into a draft PO; defaults D-56 to D-59, section 14) is built and merged. T-17d (purchase returns, supplier credit notes and our
 debit notes; defaults D-60 to D-67, section 15) is built and merged. T-17e (service lines, receipt inspection, closing orders; defaults
-D-68 to D-75, section 16) is built; T-17f and T-17g are not started. Migrations 0012 to 0019 exist in the repository and have not been
+D-68 to D-75, section 16) is built and merged. T-17f (foreign-currency orders and invoices, FX differences, AP accounts per currency;
+defaults D-76 to D-84, section 17) is built; T-17g is not started. Migrations 0012 to 0021 exist in the repository and have not been
 applied to any hosted database; no production setting was touched and real sign-in stays dormant. The assessment below is as
 inspected on 2026-12-15, `main` at `3a738dc`.
 
@@ -397,3 +398,19 @@ GR/IR remainder on the last invoice); T-17e adds tests for them and the cancel o
 | Web | 05.05: a type (goods or service) and an inspection flag per line, Close on an issued order with a reason, close details and short-closed quantities on a closed order; 05.06: service lines labelled as confirmed, pending and inspected lines, an Inspect dialog (rejected quantity and note per pending line), Cancel on a draft; demo mode unchanged |
 | Tests | `apps/api/src/receiptsClose.test.ts` (three partial receipts with rounding and an over-receipt refused, two partial invoices clearing the exact remainder, service confirmation and its match exception beyond what was confirmed, inspection SoD and quantity rules in the service and the database, closing refused then allowed with short-close, closed orders final, database close and line guards, reconciliation after every step); domain tests; web screen tests |
 | Not built | Automatic close, reopening a closed order, over-delivery tolerances, service entry sheets, timesheets and milestones, inspection plans and sampling, a link to module 13 Quality, two-way matching and invoices without a PO (P-4) |
+
+## 17. T-17f: foreign-currency orders and invoices, FX differences, AP accounts per currency (built 2026-12-15, defaults D-76 to D-84)
+
+P-9 is still open, so the most conservative answers are applied as changeable defaults: receipts at the receipt date's rate,
+invoices at the posting date's rate, the difference to the FX gain/loss account on the invoice, one AP control account per
+currency, and no returns or notes on foreign orders.
+
+| Part | What was built |
+| --- | --- |
+| Schema (migration 0020) | `purchase_orders.exchange_rate`, `base_gross_total`; `purchase_order_lines.received_base`, `cleared_base`; `goods_receipts.exchange_rate`; `goods_receipt_lines.base_value`; `supplier_invoices.exchange_rate`, `base_gross`; `supplier_invoice_lines.clearing_base`. No new table |
+| Database rules (migration 0021) | Backfill of the base columns for existing rows; column grants; the order's currency, rate and base total change only while DRAFT and a base-currency order has rate 1; a receipt's or invoice's rate is fixed once posted; base values follow the line guards; an open item's currency matches its invoice; the AP control guard lets only the FX revaluation journal (FXR-) post base-only lines to a foreign AP account. Rollbacks in `apps/api/rollback/` |
+| Domain | `proportionalBase`, `foreignInvoicePostingLines` in `p2p.ts`; `prepareJournalLines` option `system` for the revaluation; `toScaled` accepts trailing zeros |
+| API | Supplier currency (with its AP account); order, receipt and invoice rates and base amounts in the DTOs; approval in base currency; reconciliation over every AP control account with `byCurrency`; demo seed adds 2012 (AP USD) and supplier SUP-0004 (USD) |
+| Web | 05.05: the supplier's currency on the order, its OMR equivalent and rate; 05.06: receipt value with its GR/IR value; 05.07: stated amounts in the invoice currency with its decimals and the OMR equivalent; 16.02: AP per currency and open items with their OMR amount; demo mode unchanged |
+| Tests | `apps/api/src/foreignCurrency.test.ts` (USD order approved in OMR, receipts at two rates, invoice journal with the FX difference, revaluation allowed only to the system, reversal, refused return and credit note, re-invoice and close, database guards); domain and web screen tests |
+| Not built | Realised FX on payment (T-17g), returns and notes in a foreign currency, rate overrides per document, more than one AP account per currency |

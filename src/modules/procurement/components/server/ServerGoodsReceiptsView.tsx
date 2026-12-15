@@ -8,7 +8,7 @@ import { Plus } from 'lucide-react';
 import { FormModal } from '@/src/components/common/FormModal';
 import { SelectField, TextField } from '@/src/components/common/FormField';
 import type { ApiGoodsReceipt, GoodsReceiptDraft, ReceiptInspection } from '../../types/p2pApi';
-import { actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from './serverShared';
+import { actionButton, FxNote, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from './serverShared';
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 
 const DECIMAL = /^\d+(\.\d+)?$/;
@@ -197,6 +197,8 @@ export const ServerGoodsReceiptsView: React.FC = () => {
   const [inspecting, setInspecting] = useState<ApiGoodsReceipt | null>(null);
   const [cancelling, setCancelling] = useState<ApiGoodsReceipt | null>(null);
   const valueOf = (r: ApiGoodsReceipt) => String(r.lines.reduce((sum, l) => sum + Number(l.value), 0));
+  // T-17f (D-79): a receipt in a foreign currency is carried on GR/IR in the base currency at the rate of its date.
+  const baseValueOf = (r: ApiGoodsReceipt) => String(r.lines.reduce((sum, l) => sum + Number(l.baseValue ?? l.value), 0));
 
   return (
     <div className="space-y-4">
@@ -253,7 +255,16 @@ export const ServerGoodsReceiptsView: React.FC = () => {
                       </div>
                     ))}
                   </td>
-                  <td className={`${td} text-end font-mono`}>{money(valueOf(r))}</td>
+                  <td className={`${td} text-end font-mono`}>
+                    {r.status === 'DRAFT' && r.currency && r.currency !== (data.reconciliation?.currency ?? 'OMR') ? (
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{r.currency}, valued at the rate of the receipt date when posted</span>
+                    ) : (
+                      <>
+                        {money(valueOf(r), r.currency)}
+                        <FxNote rate={r.exchangeRate} base={baseValueOf(r)} baseCurrency={data.reconciliation?.currency} label="GR/IR" />
+                      </>
+                    )}
+                  </td>
                   <td className={td}>
                     <div className="flex flex-wrap gap-1.5">
                       {r.status === 'DRAFT' && r.lines.some(l => l.inspection === 'PENDING') && (
