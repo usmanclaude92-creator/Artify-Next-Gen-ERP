@@ -62,6 +62,12 @@ const listQuery = z.object({
 });
 
 const idParams = z.object({ id: z.uuid() });
+
+// Purchase orders and invoice overrides are approved through their own routes, which check the document itself (plan T-17a, D-44).
+const RESERVED_TYPES = ['purchase_order', 'supplier_invoice_override'];
+const notReserved = (documentType: string) => {
+  if (RESERVED_TYPES.includes(documentType)) throw conflict('use_document_route', `Approvals of type ${documentType} are requested and decided on the document itself`);
+};
 const isUniqueViolation = (error: unknown) => (error as { cause?: { code?: string } })?.cause?.code === '23505';
 
 const activeCompany = (session: Session): string => {
@@ -100,6 +106,7 @@ async function load(db: Database, session: Session, id: string) {
   const companyId = activeCompany(session);
   const [row] = await db.select().from(approvalRequests).where(and(eq(approvalRequests.id, id), eq(approvalRequests.companyId, companyId)));
   if (!row) throw notFound('Approval request');
+  notReserved(row.documentType);
   return row;
 }
 
@@ -116,6 +123,7 @@ export const approvalRoutes = (db: Database) => [
     handler: async ({ session, body, db }) => {
       const companyId = activeCompany(session);
       requirePermission(session, 'CREATE');
+      notReserved(body.documentType);
       const [currency] = await db.select().from(currencies).where(eq(currencies.code, body.currency));
       if (!currency) throw new AppError(422, 'unknown_currency', `Currency ${body.currency} is not supported`);
       try {

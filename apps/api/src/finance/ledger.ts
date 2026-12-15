@@ -20,7 +20,7 @@ import {
 import { writeAudit } from '../db/audit.ts';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { approvalRequests, companies, currencies, exchangeRates, financeDimensions, fiscalPeriods, glAccounts, journalEntries, journalLines } from '../db/schema.ts';
+import { approvalRequests, companies, currencies, exchangeRates, financeDimensions, fiscalPeriods, glAccounts, journalEntries, journalLines, postingEvents } from '../db/schema.ts';
 import { AppError, conflict, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
 
@@ -74,7 +74,8 @@ export async function ledgerContext(db: Database, companyId: string, onDate: str
     name: a.name,
     isActive: a.isActive,
     childCodes: accounts.filter(c => c.parentId === a.id).map(c => c.code),
-    currency: a.currency?.trim() ?? null
+    currency: a.currency?.trim() ?? null,
+    controlKind: a.controlKind ?? null
   }));
   const rates = await db
     .select({ currency: exchangeRates.currency, rateDate: exchangeRates.rateDate, rate: exchangeRates.rate })
@@ -521,7 +522,7 @@ export async function postSystemJournal(
   before: unknown
 ): Promise<JournalDto> {
   const ctx = await ledgerContext(tx, companyId, header.date);
-  const prepared = prepareJournalLines(lines, ctx, { post: true, voucherType: header.voucherType });
+  const prepared = prepareJournalLines(lines, ctx, { post: true, voucherType: header.voucherType, reversal: !!header.reversalOf });
   const errors = [...(prepared.ok ? [] : prepared.errors), ...checkPostingPeriod(header.date, header.period)];
   const resolved = prepared.ok ? await resolveDimensions(tx, companyId, prepared.lines) : { dims: new Map<number, LineDimensions>(), errors: [] };
   errors.push(...resolved.errors);
@@ -574,6 +575,9 @@ export async function reverseJournal(db: Database, session: Session, companyId: 
   if (original.status !== 'POSTED') throw refused([`${original.number} is not posted; only posted vouchers can be reversed`]);
   if (original.reversedBy) throw conflict('journal_already_reversed', `${original.number} has already been reversed`);
   if (original.reversalOf) throw refused([`${original.number} is itself a reversal and cannot be reversed again`]);
+  // A journal a document posted (plan T-17a, T-26) is reversed through its document, so the sub-ledger stays in step.
+  const [event] = await db.select({ sourceType: postingEvents.sourceType }).from(postingEvents).where(and(eq(postingEvents.companyId, companyId), eq(postingEvents.journalId, id)));
+  if (event) throw refused([`${original.number} was posted from a ${event.sourceType.replace(/_/g, ' ')}; reverse that document instead`]);
   const period = currentPostingPeriod(await loadPeriods(db, companyId));
   if (!period) throw refused(['There is no open fiscal period to post the reversal to']);
   const date = postingDateFor(period, today());

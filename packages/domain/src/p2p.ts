@@ -1,0 +1,239 @@
+import { compareDecimal, decimalPlaces, fromScaled, isDecimal, subtractDecimal, sumDecimal, toScaled } from './decimal.ts';
+import type { JournalLineInput } from './journal.ts';
+
+// Procure-to-pay rules (plan T-17a, docs/adr/0006-t17-procure-to-pay-plan.md, defaults D-40 to D-55). Pure functions: the API
+// feeds them database state, so the same rules hold whoever calls the API.
+
+/** Decimals of a P2P quantity and of a unit price (default D-51). Amounts use the currency's decimals. */
+export const QUANTITY_SCALE = 3;
+export const PRICE_SCALE = 6;
+
+const units = (value: string): { units: bigint; scale: number } => {
+  if (!isDecimal(value)) throw new Error(`Not a decimal amount: "${value}"`);
+  const scale = decimalPlaces(value);
+  return { units: toScaled(value, scale), scale };
+};
+
+/** Rounds `n` units of 10^-from to 10^-to units, half-up (away from zero), as default D-33. */
+function roundUnits(n: bigint, from: number, to: number): bigint {
+  if (from <= to) return n * 10n ** BigInt(to - from);
+  const divisor = 10n ** BigInt(from - to);
+  const negative = n < 0n;
+  const abs = negative ? -n : n;
+  const q = abs / divisor;
+  const rounded = abs % divisor * 2n >= divisor ? q + 1n : q;
+  return negative ? -rounded : rounded;
+}
+
+/** a × b rounded half-up to `scale` decimals, exactly (no floating point). */
+export function multiplyAndRound(a: string, b: string, scale: number): string {
+  const x = units(a);
+  const y = units(b);
+  return fromScaled(roundUnits(x.units * y.units, x.scale + y.scale, scale), scale);
+}
+
+/** `percent` % of `amount`, rounded half-up to `scale` decimals (VAT on a line, a tolerance). */
+export function percentOf(amount: string, percent: string, scale: number): string {
+  const x = units(amount);
+  const y = units(percent);
+  return fromScaled(roundUnits(x.units * y.units, x.scale + y.scale + 2, scale), scale);
+}
+
+const abs = (value: string, scale: number) => (compareDecimal(value, '0', scale) < 0 ? subtractDecimal('0', value, scale) : value);
+
+// ---------- who may do what (default D-45) ----------
+
+export const P2P_ACTIONS = ['view', 'supplier.manage', 'po.create', 'po.issue', 'receipt.post', 'invoice.enter', 'invoice.post', 'override.approve', 'reverse'] as const;
+export type P2PAction = (typeof P2P_ACTIONS)[number];
+
+/**
+ * Procure-to-pay actions per role. Kept apart from the global permission catalogue so a procurement role gains nothing in the
+ * ledger and a ledger role nothing in purchasing beyond this list. Approving a purchase order also needs APPROVE and a limit
+ * (`decideApproval`); approving an invoice override needs `override.approve` and the same.
+ */
+export const P2P_ROLE_ACTIONS: Record<string, readonly P2PAction[]> = {
+  admin: P2P_ACTIONS,
+  cfo: P2P_ACTIONS,
+  ceo: ['view'],
+  coo: ['view'],
+  finance_manager: ['view', 'invoice.enter', 'invoice.post', 'override.approve', 'reverse'],
+  procurement_manager: ['view', 'supplier.manage', 'po.create', 'po.issue'],
+  buyer: ['view', 'po.create', 'po.issue'],
+  receiver: ['view', 'receipt.post'],
+  ap_clerk: ['view', 'invoice.enter', 'invoice.post'],
+  auditor: ['view']
+};
+
+export const canP2P = (roles: readonly string[], action: P2PAction): boolean => roles.some(r => P2P_ROLE_ACTIONS[r]?.includes(action));
+
+// ---------- amounts ----------
+
+export interface PricedLine {
+  quantity: string;
+  unitPrice: string;
+  /** VAT rate in percent of the line's tax code, for example "5.0000". */
+  vatRate: string;
+}
+
+/** Net amount and VAT of a line: quantity × unit price, then VAT on the net, each rounded half-up to the currency (D-48). */
+export function lineAmounts(line: PricedLine, scale: number): { net: string; vat: string } {
+  const net = multiplyAndRound(line.quantity, line.unitPrice, scale);
+  return { net, vat: percentOf(net, line.vatRate, scale) };
+}
+
+// ---------- three-way match (default D-42: tolerances are company settings, zero by default) ----------
+
+export interface Tolerances {
+  /** Allowed unit-price difference, percent of the PO price. */
+  pricePercent: string;
+  /** Allowed quantity above the accepted received quantity, percent of it. */
+  quantityPercent: string;
+  /** Allowed difference between the supplier's VAT and the computed VAT, in the currency. */
+  vatAmount: string;
+}
+
+export interface MatchLineInput {
+  lineNo: number;
+  quantity: string;
+  unitPrice: string;
+  vatRate: string;
+  po: { unitPrice: string; acceptedQty: string; invoicedQty: string };
+}
+
+export interface MatchInput {
+  lines: readonly MatchLineInput[];
+  /** The supplier's figures as printed on the invoice. */
+  stated: { net: string; vat: string; gross: string };
+  tolerances: Tolerances;
+  scale: number;
+}
+
+export type MatchOutcome = 'MATCHED' | 'WITHIN_TOLERANCE' | 'EXCEPTION';
+
+export interface MatchResult {
+  outcome: MatchOutcome;
+  /** Entry errors: the invoice does not add up and cannot be matched or posted, override or not. */
+  errors: string[];
+  /** Differences outside tolerance (EXCEPTION) or inside it (WITHIN_TOLERANCE), one message each. */
+  exceptions: string[];
+  differences: string[];
+  lines: { lineNo: number; net: string; vat: string }[];
+  computed: { net: string; vat: string; gross: string };
+}
+
+/**
+ * Line-level three-way match: each invoice line against its PO line (price) and the accepted received quantity of that PO line
+ * not yet invoiced (quantity), plus VAT and totals. Exact comparisons on decimals.
+ */
+export function matchInvoice(input: MatchInput): MatchResult {
+  const { scale, tolerances: tol } = input;
+  const errors: string[] = [];
+  const exceptions: string[] = [];
+  const differences: string[] = [];
+  const lines = input.lines.map(l => ({ lineNo: l.lineNo, ...lineAmounts(l, scale) }));
+
+  for (const l of input.lines) {
+    const where = `Line ${l.lineNo}`;
+    if (compareDecimal(l.quantity, '0', QUANTITY_SCALE) <= 0) errors.push(`${where}: the quantity must be more than zero`);
+    const priceDiff = abs(subtractDecimal(l.unitPrice, l.po.unitPrice, PRICE_SCALE), PRICE_SCALE);
+    if (compareDecimal(priceDiff, '0', PRICE_SCALE) !== 0) {
+      const allowed = percentOf(l.po.unitPrice, tol.pricePercent, PRICE_SCALE);
+      const text = `${where}: unit price ${l.unitPrice} differs from the purchase order price ${l.po.unitPrice}`;
+      if (compareDecimal(priceDiff, allowed, PRICE_SCALE) > 0) exceptions.push(`${text} by more than the ${tol.pricePercent}% tolerance`);
+      else differences.push(`${text}, within the ${tol.pricePercent}% tolerance`);
+    }
+    const open = subtractDecimal(l.po.acceptedQty, l.po.invoicedQty, QUANTITY_SCALE);
+    if (compareDecimal(l.quantity, open, QUANTITY_SCALE) > 0) {
+      const allowed = percentOf(l.po.acceptedQty, tol.quantityPercent, QUANTITY_SCALE);
+      const over = subtractDecimal(l.quantity, open, QUANTITY_SCALE);
+      const text = `${where}: quantity ${l.quantity} is more than the ${open} received and not yet invoiced`;
+      if (compareDecimal(over, allowed, QUANTITY_SCALE) > 0) exceptions.push(`${text}, beyond the ${tol.quantityPercent}% tolerance`);
+      else differences.push(`${text}, within the ${tol.quantityPercent}% tolerance`);
+    }
+  }
+
+  const net = sumDecimal(lines.map(l => l.net), scale);
+  const vat = sumDecimal(lines.map(l => l.vat), scale);
+  const gross = sumDecimal([net, vat], scale);
+  if (compareDecimal(sumDecimal([input.stated.net, input.stated.vat], scale), input.stated.gross, scale) !== 0) {
+    errors.push(`The invoice does not add up: net ${input.stated.net} + VAT ${input.stated.vat} is not the gross ${input.stated.gross}`);
+  }
+  if (compareDecimal(net, input.stated.net, scale) !== 0) {
+    errors.push(`The lines total ${net} net, but the invoice states ${input.stated.net}; enter the lines as printed on the invoice`);
+  }
+  const vatDiff = abs(subtractDecimal(input.stated.vat, vat, scale), scale);
+  if (compareDecimal(vatDiff, '0', scale) !== 0) {
+    const text = `The invoice states VAT ${input.stated.vat}; the tax codes give ${vat}`;
+    if (compareDecimal(vatDiff, tol.vatAmount, scale) > 0) exceptions.push(`${text}, outside the ${tol.vatAmount} tolerance`);
+    else differences.push(`${text}, within the ${tol.vatAmount} tolerance`);
+  }
+  const outcome: MatchOutcome = exceptions.length > 0 ? 'EXCEPTION' : differences.length > 0 ? 'WITHIN_TOLERANCE' : 'MATCHED';
+  return { outcome, errors, exceptions, differences, lines, computed: { net, vat, gross } };
+}
+
+// ---------- posting rules (T-26 first slice, default D-40: receipt accrual through GR/IR) ----------
+
+export const RECEIPT_RULE = 'P2P-GRN-1';
+export const INVOICE_RULE = 'P2P-INV-1';
+
+export interface ReceiptPostingLine {
+  /** The PO line's expense or asset account and its dimensions. */
+  accountCode: string;
+  value: string;
+  description: string;
+  costCenter?: string;
+  profitCenter?: string;
+}
+
+const dims = (l: { costCenter?: string; profitCenter?: string }) => ({ ...(l.costCenter ? { costCenter: l.costCenter } : {}), ...(l.profitCenter ? { profitCenter: l.profitCenter } : {}) });
+
+/** Goods receipt: Dr each line's account, Cr GR/IR clearing for the total (rule P2P-GRN-1). Zero-value lines are left out. */
+export function receiptPostingLines(lines: readonly ReceiptPostingLine[], grirAccountCode: string, reference: string, scale: number): JournalLineInput[] {
+  const used = lines.filter(l => compareDecimal(l.value, '0', scale) !== 0);
+  const total = sumDecimal(used.map(l => l.value), scale);
+  return [
+    ...used.map(l => ({ accountCode: l.accountCode, debit: l.value, credit: '0', description: l.description, ...dims(l) })),
+    { accountCode: grirAccountCode, debit: '0', credit: total, description: `Goods received not invoiced, ${reference}` }
+  ];
+}
+
+export interface InvoicePostingLine {
+  accountCode: string;
+  /** GR/IR amount this line clears: the received value of the quantity invoiced. */
+  clearing: string;
+  /** The invoice line's net amount. */
+  net: string;
+  description: string;
+  costCenter?: string;
+  profitCenter?: string;
+}
+
+/**
+ * Supplier invoice (rule P2P-INV-1): Dr GR/IR for the received value, the price difference to the PO line's own account (default
+ * D-40), Dr input VAT per input account, Cr AP control for the gross. Balanced by construction when gross = net + VAT.
+ */
+export function invoicePostingLines(
+  input: { lines: readonly InvoicePostingLine[]; vat: readonly { accountCode: string; amount: string }[]; grirAccountCode: string; apAccountCode: string; gross: string; reference: string; supplier: string },
+  scale: number
+): JournalLineInput[] {
+  const out: JournalLineInput[] = [];
+  for (const l of input.lines) {
+    if (compareDecimal(l.clearing, '0', scale) !== 0) out.push({ accountCode: input.grirAccountCode, debit: l.clearing, credit: '0', description: `Clears goods received, ${l.description}` });
+    const diff = subtractDecimal(l.net, l.clearing, scale);
+    const sign = compareDecimal(diff, '0', scale);
+    if (sign > 0) out.push({ accountCode: l.accountCode, debit: diff, credit: '0', description: `Price difference, ${l.description}`, ...dims(l) });
+    if (sign < 0) out.push({ accountCode: l.accountCode, debit: '0', credit: abs(diff, scale), description: `Price difference, ${l.description}`, ...dims(l) });
+  }
+  for (const v of input.vat) {
+    if (compareDecimal(v.amount, '0', scale) !== 0) out.push({ accountCode: v.accountCode, debit: v.amount, credit: '0', description: `Input VAT, ${input.reference}` });
+  }
+  out.push({ accountCode: input.apAccountCode, debit: '0', credit: input.gross, description: `Payable to ${input.supplier}, ${input.reference}` });
+  return out;
+}
+
+/** Due date: the invoice date plus the payment terms in days (default D-52). */
+export function dueDate(invoiceDate: string, termsDays: number): string {
+  const d = new Date(`${invoiceDate}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + termsDays);
+  return d.toISOString().slice(0, 10);
+}

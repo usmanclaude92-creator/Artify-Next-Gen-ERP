@@ -1,0 +1,639 @@
+import { z } from 'zod';
+import type { Database } from '../db/connect.ts';
+import { p2pDocumentStatus, purchaseOrderStatus, supplierStatus } from '../db/schema.ts';
+import { p2pCompany } from '../p2p/common.ts';
+import {
+  cancelInvoice,
+  createInvoice,
+  createReceipt,
+  decideOverride,
+  getInvoiceDto,
+  getReceiptDto,
+  holdInvoice,
+  listInvoices,
+  listOpenItems,
+  listPostingEvents,
+  listReceipts,
+  matchDraftInvoice,
+  postInvoice,
+  postReceipt,
+  reconciliation,
+  reverseInvoice,
+  reverseReceipt,
+  submitOverride
+} from '../p2p/documents.ts';
+import {
+  cancelPurchaseOrder,
+  createPurchaseOrder,
+  createSupplier,
+  decidePurchaseOrder,
+  getPurchaseOrder,
+  issuePurchaseOrder,
+  listPurchaseOrders,
+  listSuppliers,
+  poDto,
+  submitPurchaseOrder,
+  updatePurchaseOrder,
+  updateSupplier
+} from '../p2p/purchasing.ts';
+import { defineRoute } from '../route.ts';
+import { idParams, isoDate } from './finance.ts';
+
+// Plan T-17a (docs/adr/0006-t17-procure-to-pay-plan.md, defaults D-40 to D-55): suppliers, purchase orders, goods receipts,
+// supplier invoices with three-way match, the AP sub-ledger and the posting events that link each document to its journal.
+// Every action is authorised from the session's roles in the active company (P2P_ROLE_ACTIONS) and audited in its transaction.
+
+const money = z.string().regex(/^\d{1,15}(\.\d{1,3})?$/, 'Use an amount with at most 3 decimals, for example 1000.000');
+const quantity = z.string().regex(/^\d{1,15}(\.\d{1,3})?$/, 'Use a quantity with at most 3 decimals (default D-51)');
+const price = z.string().regex(/^\d{1,12}(\.\d{1,6})?$/, 'Use a unit price with at most 6 decimals (default D-51)');
+const code = z.string().trim().min(1).max(40);
+const reasonBody = z.object({ reason: z.string().trim().min(3).max(500) });
+const noteBody = z.object({ note: z.string().trim().max(500).optional() });
+const rejectBody = z.object({ note: z.string().trim().min(3).max(500) });
+
+const supplierInput = z.object({
+  code: z.string().trim().min(1).max(20),
+  name: z.string().trim().min(1).max(200),
+  nameAr: z.string().trim().max(200).optional(),
+  vatNumber: z.string().trim().min(3).max(30).optional(),
+  crNumber: z.string().trim().max(30).optional(),
+  country: z.string().trim().min(2).max(60),
+  paymentTermsDays: z.number().int().min(0).max(365)
+});
+const supplierPatch = z.object({
+  name: z.string().trim().min(1).max(200).optional(),
+  nameAr: z.string().trim().max(200).optional(),
+  vatNumber: z.string().trim().min(3).max(30).optional(),
+  crNumber: z.string().trim().max(30).optional(),
+  paymentTermsDays: z.number().int().min(0).max(365).optional(),
+  status: z.enum(supplierStatus.enumValues).optional()
+});
+const supplierDto = z.object({
+  id: z.uuid(),
+  code: z.string(),
+  name: z.string(),
+  nameAr: z.string().nullable(),
+  vatNumber: z.string().nullable(),
+  crNumber: z.string().nullable(),
+  country: z.string(),
+  currency: z.string(),
+  paymentTermsDays: z.number().int(),
+  status: z.enum(supplierStatus.enumValues)
+});
+
+const poInput = z.object({
+  supplierId: z.uuid(),
+  orderDate: isoDate,
+  notes: z.string().trim().max(1000).optional(),
+  lines: z
+    .array(
+      z.object({
+        description: z.string().trim().min(1).max(300),
+        quantity,
+        uom: z.string().trim().min(1).max(20),
+        unitPrice: price,
+        taxCode: code,
+        accountCode: code,
+        costCenter: code.optional(),
+        profitCenter: code.optional()
+      })
+    )
+    .min(1)
+    .max(200)
+});
+const poDtoSchema = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  supplierId: z.uuid(),
+  supplierName: z.string(),
+  currency: z.string(),
+  orderDate: isoDate,
+  status: z.enum(purchaseOrderStatus.enumValues),
+  netTotal: z.string(),
+  vatTotal: z.string(),
+  grossTotal: z.string(),
+  notes: z.string(),
+  approvalRequestId: z.uuid().nullable(),
+  approvedByLabel: z.string().nullable(),
+  issuedAt: z.string().nullable(),
+  createdByLabel: z.string(),
+  lines: z.array(
+    z.object({
+      id: z.uuid(),
+      lineNo: z.number().int(),
+      description: z.string(),
+      quantity: z.string(),
+      uom: z.string(),
+      unitPrice: z.string(),
+      netAmount: z.string(),
+      taxCode: z.string(),
+      vatRate: z.string(),
+      vatAmount: z.string(),
+      accountCode: z.string(),
+      costCenter: z.string().nullable(),
+      profitCenter: z.string().nullable(),
+      receivedQty: z.string(),
+      receivedValue: z.string(),
+      invoicedQty: z.string(),
+      clearedValue: z.string()
+    })
+  )
+});
+
+const receiptInput = z.object({
+  poId: z.uuid(),
+  receiptDate: isoDate,
+  deliveryNote: z.string().trim().max(100).optional(),
+  lines: z
+    .array(z.object({ poLineId: z.uuid(), quantityAccepted: quantity, quantityRejected: quantity.optional() }))
+    .min(1)
+    .max(200)
+});
+const receiptDto = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  poId: z.uuid(),
+  poNumber: z.string(),
+  receiptDate: isoDate,
+  deliveryNote: z.string(),
+  status: z.enum(p2pDocumentStatus.enumValues),
+  journalId: z.uuid().nullable(),
+  reversalJournalId: z.uuid().nullable(),
+  createdByLabel: z.string(),
+  postedByLabel: z.string().nullable(),
+  lines: z.array(z.object({ id: z.uuid(), lineNo: z.number().int(), poLineId: z.uuid(), poLineNo: z.number().int(), description: z.string(), quantityAccepted: z.string(), quantityRejected: z.string(), value: z.string() }))
+});
+
+const invoiceInput = z.object({
+  poId: z.uuid(),
+  supplierInvoiceNo: z.string().trim().min(1).max(50),
+  invoiceDate: isoDate,
+  postingDate: isoDate.optional(),
+  statedNet: money,
+  statedVat: money,
+  statedGross: money,
+  lines: z
+    .array(z.object({ poLineId: z.uuid(), quantity, unitPrice: price, taxCode: code.optional() }))
+    .min(1)
+    .max(200)
+});
+const invoiceDto = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  supplierId: z.uuid(),
+  supplierName: z.string(),
+  poId: z.uuid(),
+  poNumber: z.string(),
+  supplierInvoiceNo: z.string(),
+  invoiceDate: isoDate,
+  postingDate: isoDate,
+  dueDate: isoDate.nullable(),
+  currency: z.string(),
+  statedNet: z.string(),
+  statedVat: z.string(),
+  statedGross: z.string(),
+  status: z.enum(p2pDocumentStatus.enumValues),
+  onHold: z.boolean(),
+  matchOutcome: z.string().nullable(),
+  overrideRequestId: z.uuid().nullable(),
+  overrideStatus: z.string().nullable(),
+  journalId: z.uuid().nullable(),
+  reversalJournalId: z.uuid().nullable(),
+  createdByLabel: z.string(),
+  postedByLabel: z.string().nullable(),
+  lines: z.array(
+    z.object({
+      id: z.uuid(),
+      lineNo: z.number().int(),
+      poLineId: z.uuid(),
+      description: z.string(),
+      quantity: z.string(),
+      unitPrice: z.string(),
+      taxCode: z.string(),
+      vatRate: z.string(),
+      netAmount: z.string(),
+      vatAmount: z.string(),
+      clearing: z.string()
+    })
+  )
+});
+const matchDto = z.object({
+  outcome: z.enum(['MATCHED', 'WITHIN_TOLERANCE', 'EXCEPTION']),
+  errors: z.array(z.string()),
+  exceptions: z.array(z.string()),
+  differences: z.array(z.string()),
+  lines: z.array(z.object({ lineNo: z.number().int(), net: z.string(), vat: z.string() })),
+  computed: z.object({ net: z.string(), vat: z.string(), gross: z.string() })
+});
+const openItemDto = z.object({
+  id: z.uuid(),
+  invoiceId: z.uuid(),
+  invoiceNumber: z.string(),
+  supplierInvoiceNo: z.string(),
+  supplierId: z.uuid(),
+  supplierName: z.string(),
+  documentDate: isoDate,
+  dueDate: isoDate,
+  currency: z.string(),
+  amount: z.string(),
+  status: z.enum(['OPEN', 'CLOSED', 'REVERSED']),
+  onHold: z.boolean()
+});
+const reconciliationDto = z.object({
+  currency: z.string(),
+  payables: z.object({
+    accountCode: z.string(),
+    ledgerBalance: z.string(),
+    postedBySubLedger: z.string(),
+    balanceBeforeSubLedger: z.string(),
+    openItems: z.string(),
+    difference: z.string(),
+    reconciled: z.boolean()
+  }),
+  goodsReceivedNotInvoiced: z.object({ accountCode: z.string(), ledgerBalance: z.string(), receivedNotCleared: z.string(), difference: z.string(), reconciled: z.boolean() })
+});
+const postingEventDto = z.object({
+  id: z.uuid(),
+  sourceType: z.string(),
+  sourceId: z.uuid(),
+  eventType: z.string(),
+  ruleId: z.string(),
+  journalId: z.uuid(),
+  journalNumber: z.string(),
+  createdByLabel: z.string(),
+  createdAt: z.string()
+});
+
+const TAG = 'Procure to pay';
+
+export const p2pRoutes = (_db: Database) => [
+  // ---------- suppliers ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/suppliers',
+    tag: TAG,
+    summary: 'Suppliers of the active company',
+    auth: 'user',
+    success: { status: 200, schema: z.object({ data: z.array(supplierDto) }) },
+    handler: async ({ session, db }) => ({ data: await listSuppliers(db, p2pCompany(session, 'view')) })
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/suppliers',
+    tag: TAG,
+    summary: 'Add a supplier (VAT number unique in the company; no bank details yet, default D-46)',
+    auth: 'user',
+    idempotent: true,
+    body: supplierInput,
+    success: { status: 201, schema: supplierDto },
+    handler: async ({ session, db, body }) => createSupplier(db, session, p2pCompany(session, 'supplier.manage'), body)
+  }),
+  defineRoute({
+    method: 'patch',
+    url: '/v1/suppliers/:id',
+    tag: TAG,
+    summary: 'Change a supplier, or block or deactivate it',
+    auth: 'user',
+    params: idParams,
+    body: supplierPatch,
+    success: { status: 200, schema: supplierDto },
+    handler: async ({ session, db, params, body }) => updateSupplier(db, session, p2pCompany(session, 'supplier.manage'), params.id, body)
+  }),
+
+  // ---------- purchase orders ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/procurement/purchase-orders',
+    tag: TAG,
+    summary: 'Purchase orders of the active company, newest first',
+    auth: 'user',
+    query: z.object({ status: z.enum(purchaseOrderStatus.enumValues).optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(poDtoSchema) }) },
+    handler: async ({ session, db, query }) => ({ data: await listPurchaseOrders(db, p2pCompany(session, 'view'), query.status) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/procurement/purchase-orders/:id',
+    tag: TAG,
+    summary: 'A purchase order with its lines and received and invoiced quantities',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: poDtoSchema },
+    handler: async ({ session, db, params }) => poDto(db, await getPurchaseOrder(db, p2pCompany(session, 'view'), params.id))
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/purchase-orders',
+    tag: TAG,
+    summary: 'Create a draft purchase order (non-stock lines, base currency only; defaults D-41, D-48)',
+    auth: 'user',
+    idempotent: true,
+    body: poInput,
+    success: { status: 201, schema: poDtoSchema },
+    handler: async ({ session, db, body }) => createPurchaseOrder(db, session, p2pCompany(session, 'po.create'), body)
+  }),
+  defineRoute({
+    method: 'patch',
+    url: '/v1/procurement/purchase-orders/:id',
+    tag: TAG,
+    summary: 'Replace a draft purchase order',
+    auth: 'user',
+    params: idParams,
+    body: poInput,
+    success: { status: 200, schema: poDtoSchema },
+    handler: async ({ session, db, params, body }) => updatePurchaseOrder(db, session, p2pCompany(session, 'po.create'), params.id, body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/purchase-orders/:id/submit',
+    tag: TAG,
+    summary: 'Submit a draft for its approval (every order needs one, default D-44)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: poDtoSchema },
+    handler: async ({ session, db, params }) => submitPurchaseOrder(db, session, p2pCompany(session, 'po.create'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/purchase-orders/:id/approve',
+    tag: TAG,
+    summary: 'Approve a submitted order (APPROVE, within your limit, never your own order)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: noteBody,
+    success: { status: 200, schema: poDtoSchema },
+    handler: async ({ session, db, params, body }) => decidePurchaseOrder(db, session, p2pCompany(session, 'view'), params.id, true, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/purchase-orders/:id/reject',
+    tag: TAG,
+    summary: 'Reject a submitted order back to draft; a reason is required',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: rejectBody,
+    success: { status: 200, schema: poDtoSchema },
+    handler: async ({ session, db, params, body }) => decidePurchaseOrder(db, session, p2pCompany(session, 'view'), params.id, false, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/purchase-orders/:id/issue',
+    tag: TAG,
+    summary: 'Issue an approved order to the supplier',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: poDtoSchema },
+    handler: async ({ session, db, params }) => issuePurchaseOrder(db, session, p2pCompany(session, 'po.issue'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/purchase-orders/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel an order nothing has been received against',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: poDtoSchema },
+    handler: async ({ session, db, params, body }) => cancelPurchaseOrder(db, session, p2pCompany(session, 'po.create'), params.id, body.reason)
+  }),
+
+  // ---------- goods receipts ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/procurement/goods-receipts',
+    tag: TAG,
+    summary: 'Goods receipts of the active company, optionally of one order',
+    auth: 'user',
+    query: z.object({ poId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(receiptDto) }) },
+    handler: async ({ session, db, query }) => ({ data: await listReceipts(db, p2pCompany(session, 'view'), query.poId) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/procurement/goods-receipts/:id',
+    tag: TAG,
+    summary: 'A goods receipt',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: receiptDto },
+    handler: async ({ session, db, params }) => getReceiptDto(db, p2pCompany(session, 'view'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/goods-receipts',
+    tag: TAG,
+    summary: 'Record a draft goods receipt against an issued order',
+    auth: 'user',
+    idempotent: true,
+    body: receiptInput,
+    success: { status: 201, schema: receiptDto },
+    handler: async ({ session, db, body }) => createReceipt(db, session, p2pCompany(session, 'receipt.post'), body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/goods-receipts/:id/post',
+    tag: TAG,
+    summary: 'Post a goods receipt: Dr expense or asset, Cr GR/IR at the order price (rule P2P-GRN-1); exactly once',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: receiptDto },
+    handler: async ({ session, db, params }) => postReceipt(db, session, p2pCompany(session, 'receipt.post'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/goods-receipts/:id/reverse',
+    tag: TAG,
+    summary: 'Reverse a posted receipt that has not been invoiced',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: receiptDto },
+    handler: async ({ session, db, params, body }) => reverseReceipt(db, session, p2pCompany(session, 'reverse'), params.id, body.reason)
+  }),
+
+  // ---------- supplier invoices ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/invoices',
+    tag: TAG,
+    summary: 'Supplier invoices of the active company, newest first',
+    auth: 'user',
+    query: z.object({ status: z.enum(p2pDocumentStatus.enumValues).optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(invoiceDto) }) },
+    handler: async ({ session, db, query }) => ({ data: await listInvoices(db, p2pCompany(session, 'view'), query.status) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/invoices/:id',
+    tag: TAG,
+    summary: 'A supplier invoice',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: invoiceDto },
+    handler: async ({ session, db, params }) => getInvoiceDto(db, p2pCompany(session, 'view'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/invoices',
+    tag: TAG,
+    summary: 'Enter a draft supplier invoice against an order (one per supplier invoice number, default D-49)',
+    auth: 'user',
+    idempotent: true,
+    body: invoiceInput,
+    success: { status: 201, schema: invoiceDto },
+    handler: async ({ session, db, body }) => createInvoice(db, session, p2pCompany(session, 'invoice.enter'), body)
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/invoices/:id/match',
+    tag: TAG,
+    summary: 'Three-way match of an invoice against its order and receipts (a draft is matched now; nothing changes)',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: matchDto },
+    handler: async ({ session, db, params }) => matchDraftInvoice(db, p2pCompany(session, 'view'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/invoices/:id/submit-override',
+    tag: TAG,
+    summary: 'Ask for approval to post an invoice that does not match (default D-42)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: invoiceDto },
+    handler: async ({ session, db, params, body }) => submitOverride(db, session, p2pCompany(session, 'invoice.enter'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/invoices/:id/override/approve',
+    tag: TAG,
+    summary: 'Approve an override (never your own invoice, within your limit)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: noteBody,
+    success: { status: 200, schema: invoiceDto },
+    handler: async ({ session, db, params, body }) => decideOverride(db, session, p2pCompany(session, 'override.approve'), params.id, true, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/invoices/:id/override/reject',
+    tag: TAG,
+    summary: 'Reject an override; a reason is required',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: rejectBody,
+    success: { status: 200, schema: invoiceDto },
+    handler: async ({ session, db, params, body }) => decideOverride(db, session, p2pCompany(session, 'override.approve'), params.id, false, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/invoices/:id/post',
+    tag: TAG,
+    summary: 'Post a matched invoice: clears GR/IR, books input VAT and the payable, opens the AP item (rule P2P-INV-1); exactly once',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: invoiceDto },
+    handler: async ({ session, db, params }) => postInvoice(db, session, p2pCompany(session, 'invoice.post'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/invoices/:id/reverse',
+    tag: TAG,
+    summary: 'Reverse a posted, unpaid invoice',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: invoiceDto },
+    handler: async ({ session, db, params, body }) => reverseInvoice(db, session, p2pCompany(session, 'reverse'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/invoices/:id/hold',
+    tag: TAG,
+    summary: 'Put a posted invoice on hold (not ready for payment)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: invoiceDto },
+    handler: async ({ session, db, params, body }) => holdInvoice(db, session, p2pCompany(session, 'invoice.post'), params.id, true, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/invoices/:id/release',
+    tag: TAG,
+    summary: 'Release a held invoice',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: noteBody,
+    success: { status: 200, schema: invoiceDto },
+    handler: async ({ session, db, params, body }) => holdInvoice(db, session, p2pCompany(session, 'invoice.post'), params.id, false, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/payables/invoices/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a draft invoice (its supplier invoice number can then be entered again)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: invoiceDto },
+    handler: async ({ session, db, params, body }) => cancelInvoice(db, session, p2pCompany(session, 'invoice.enter'), params.id, body.reason)
+  }),
+
+  // ---------- AP sub-ledger and posting events ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/open-items',
+    tag: TAG,
+    summary: 'AP open items of the active company, by due date',
+    auth: 'user',
+    query: z.object({ status: z.enum(['OPEN', 'CLOSED', 'REVERSED']).optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(openItemDto) }) },
+    handler: async ({ session, db, query }) => ({ data: await listOpenItems(db, p2pCompany(session, 'view'), { status: query.status }) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/due',
+    tag: TAG,
+    summary: 'Invoices ready for payment: posted, not on hold and due by the date (default today; default D-52)',
+    auth: 'user',
+    query: z.object({ dueBy: isoDate.optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(openItemDto) }) },
+    handler: async ({ session, db, query }) => ({ data: await listOpenItems(db, p2pCompany(session, 'view'), { dueBy: query.dueBy ?? new Date().toISOString().slice(0, 10), readyOnly: true }) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/reconciliation',
+    tag: TAG,
+    summary: 'AP control and GR/IR balances against the sub-ledger',
+    auth: 'user',
+    success: { status: 200, schema: reconciliationDto },
+    handler: async ({ session, db }) => reconciliation(db, p2pCompany(session, 'view'))
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/posting-events',
+    tag: TAG,
+    summary: 'Which journal each document event posted, under which rule (plan T-26)',
+    auth: 'user',
+    query: z.object({ sourceType: z.enum(['goods_receipt', 'supplier_invoice']).optional(), sourceId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(postingEventDto) }) },
+    handler: async ({ session, db, query }) => ({ data: await listPostingEvents(db, p2pCompany(session, 'view'), query) })
+  })
+];

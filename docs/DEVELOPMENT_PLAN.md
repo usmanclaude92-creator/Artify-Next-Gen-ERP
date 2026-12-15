@@ -268,6 +268,7 @@ Each wave delivers working modules end-to-end: database schema, API, posting rul
 - Input VAT capture; AP aging; payment proposals handed to Treasury.
 - Purchase returns and debit notes.
 - **Acceptance:** an invoice that fails 3-way match cannot be posted without an authorised override; AP subledger reconciles to the AP control account.
+- **Status (2026-12-15):** T-17a, the server slice, is built (ADR 0006, defaults D-40 to D-55): suppliers, purchase orders with one approval, goods receipts through GR/IR, three-way match with override, AP open items, reconciliation and posting events. Requisitions, RFQs, returns, debit notes, aging and the web screens (T-17b) are not built.
 
 ### Wave 3: Order-to-Cash (modules 06 Sales & CRM + 16 AR)
 **Estimate:** about 5 weeks. **Depends on:** Wave 1.

@@ -1,7 +1,10 @@
 # ADR 0006: T-17 Wave 2, Procure-to-Pay on the database (assessment and plan)
 
-Status: **PROPOSED, awaiting owner approval. Nothing is implemented.** No migration was created or run, no hosted database or
-production setting was touched, and real sign-in stays dormant. Inspection date 2026-12-15, `main` at `3a738dc`.
+Status: **T-17a APPROVED and built (2026-12-15)** with the recommendations of section 11 as changeable defaults D-40 to D-55
+(owner decisions register); where a recommendation left a value open, the most conservative one was taken (zero tolerances, a new
+fictional GR/IR account 2015). T-17b to T-17g are not started. Migrations 0012 and 0013 exist in the repository and have not been
+applied to any hosted database; no production setting was touched and real sign-in stays dormant. The assessment below is as
+inspected on 2026-12-15, `main` at `3a738dc`.
 
 Scope: module 05 Procurement, module 16 Accounts Payable (16.02) and the goods-receipt part of module 07 (07.03.01.02,
 07.04.01.01). Evidence levels follow [governance/00](../governance/00-governance-overview-and-conventions.md):

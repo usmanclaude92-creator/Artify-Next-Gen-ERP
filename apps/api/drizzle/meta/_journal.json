@@ -85,6 +85,20 @@
       "when": 1797321840945,
       "tag": "0011_finance_wave1_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797324503281,
+      "tag": "0012_p2p_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797324526460,
+      "tag": "0013_p2p_guards_rls",
+      "breakpoints": true
     }
   ]
 }
