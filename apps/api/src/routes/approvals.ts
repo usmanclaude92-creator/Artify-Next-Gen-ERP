@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { decideApproval } from '@artify/domain';
 import { writeAudit } from '../db/audit.ts';
 import type { Database } from '../db/connect.ts';
-import { approvalRequests, approvalStatus, companies, currencies } from '../db/schema.ts';
+import { approvalRequests, approvalStatus, companies, currencies, journalEntries } from '../db/schema.ts';
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import { decodeCursor, pageInfo, toPage } from '../pagination.ts';
 import { defineRoute } from '../route.ts';
@@ -62,6 +62,7 @@ const listQuery = z.object({
 });
 
 const idParams = z.object({ id: z.uuid() });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Purchase orders and invoice overrides are approved through their own routes, which check the document itself (plan T-17a, D-44).
 const RESERVED_TYPES = ['purchase_order', 'supplier_invoice_override'];
@@ -193,6 +194,11 @@ export const approvalRoutes = (db: Database) => [
       }
       const decision = decideApproval(session.principal!, { id: row.id, companyId: row.companyId, type: row.documentType, amount: row.amount, createdBy: row.requestedBy });
       if (decision.allowed === false) throw forbidden(decision.code.toLowerCase(), decision.message);
+      // Maker-checker on the document itself: whoever created a journal cannot approve it, even when a colleague submitted it.
+      if (row.documentType === 'journal_entry' && UUID.test(row.documentId)) {
+        const [journal] = await db.select({ createdBy: journalEntries.createdBy }).from(journalEntries).where(and(eq(journalEntries.id, row.documentId), eq(journalEntries.companyId, row.companyId)));
+        if (journal?.createdBy === session.user.id) throw forbidden('self_approval', 'You cannot approve a journal you created (segregation of duties).');
+      }
       return finish(db, session, row, 'APPROVED', body.note, 'APPROVE');
     }
   }),

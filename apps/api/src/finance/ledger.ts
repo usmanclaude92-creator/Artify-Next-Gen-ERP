@@ -405,12 +405,14 @@ async function approvalGate(db: Database, session: Session, companyId: string, j
   if (limit !== null && compareDecimal(normalizeDecimal(journal.total, SCALE), normalizeDecimal(limit, SCALE), SCALE) <= 0) return [];
   if (journal.id) {
     const [approved] = await db
-      .select({ amount: approvalRequests.amount })
+      .select({ amount: approvalRequests.amount, decidedBy: approvalRequests.decidedBy, createdBy: journalEntries.createdBy })
       .from(approvalRequests)
+      .innerJoin(journalEntries, eq(journalEntries.id, journal.id))
       .where(and(eq(approvalRequests.companyId, companyId), eq(approvalRequests.documentType, 'journal_entry'), eq(approvalRequests.documentId, journal.id), eq(approvalRequests.status, 'APPROVED')))
       .orderBy(desc(approvalRequests.decidedAt))
       .limit(1);
-    if (approved && compareDecimal(normalizeDecimal(approved.amount, SCALE), normalizeDecimal(journal.total, SCALE), SCALE) === 0) return [];
+    // The approval counts only when it came from someone other than the journal's creator (maker-checker).
+    if (approved && approved.decidedBy !== approved.createdBy && compareDecimal(normalizeDecimal(approved.amount, SCALE), normalizeDecimal(journal.total, SCALE), SCALE) === 0) return [];
   }
   const yours = limit === null ? 'you have no posting limit in this company' : `your posting limit is ${journal.currency} ${formatDecimal(limit, SCALE)}`;
   return [`${journal.number} totals ${journal.currency} ${formatDecimal(journal.total, SCALE)} and ${yours}; save it as a draft, submit it for approval and post it once it is approved`];
