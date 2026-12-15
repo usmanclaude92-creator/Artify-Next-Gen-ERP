@@ -66,7 +66,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Purchase orders, invoice overrides and sales-order credit releases are approved through their own routes, which check the
 // document itself (plan T-17a, D-44; T-18a, D-91).
-const RESERVED_TYPES = ['purchase_order', 'purchase_requisition', 'supplier_invoice_override', 'sales_order_credit_release'];
+const RESERVED_TYPES = ['purchase_order', 'purchase_requisition', 'supplier_invoice_override', 'sales_order_credit_release', 'sales_quotation'];
 const notReserved = (documentType: string) => {
   if (RESERVED_TYPES.includes(documentType)) throw conflict('use_document_route', `Approvals of type ${documentType} are requested and decided on the document itself`);
 };

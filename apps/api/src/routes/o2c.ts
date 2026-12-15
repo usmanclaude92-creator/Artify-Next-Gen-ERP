@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import type { Database } from '../db/connect.ts';
-import { customerStatus, openItemStatus, p2pDocumentStatus, salesLineType, salesOrderStatus } from '../db/schema.ts';
-import { o2cCompany } from '../o2c/common.ts';
+import { customerStatus, openItemStatus, p2pDocumentStatus, salesLineType, salesOrderStatus, salesQuotationStatus } from '../db/schema.ts';
+import { canDo, o2cCompany } from '../o2c/common.ts';
 import { changeCredit, createCustomer, getCustomer, listCustomers, updateCustomer } from '../o2c/customers.ts';
 import { cancelDelivery, createDelivery, deliveryDto, getDelivery, listDeliveries, postDelivery, reverseDelivery } from '../o2c/deliveries.ts';
 import { cancelInvoice, createInvoice, getInvoice, invoiceDto, listArOpenItems, listInvoices, postInvoice, receivablesReconciliation, reverseInvoice } from '../o2c/invoices.ts';
 import { cancelOrder, closeOrder, createOrder, customerCredit, decideCreditRelease, getOrder, listOrders, orderDto, releaseOrder, submitOrder, updateOrder } from '../o2c/orders.ts';
 import { applyCreditNote, cancelCreditNote, createCreditNote, creditNoteDto, getCreditNote, listCreditNotes, postCreditNote, reverseCreditNote } from '../o2c/creditNotes.ts';
+import { cancelQuotation, convertQuotation, createQuotation, decideQuotation, getQuotation, listQuotations, quotationDto, submitQuotation, updateQuotation } from '../o2c/quotations.ts';
 import { allocateReceipt, cancelReceipt, createReceipt, getReceipt, listReceipts, postReceipt, receiptDto, receivablesAging, reverseReceipt } from '../o2c/receipts.ts';
 import { defineRoute } from '../route.ts';
 import { idParams, isoDate } from './finance.ts';
@@ -142,6 +143,49 @@ const orderDtoSchema = z.object({
       profitCenter: z.string().nullable(),
       deliveredQty: z.string(),
       invoicedQty: z.string()
+    })
+  )
+});
+
+const quotationInput = orderInput.omit({ orderDate: true }).extend({ quoteDate: isoDate, validUntil: isoDate.optional() });
+const quotationDtoSchema = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  customerId: z.uuid(),
+  customerName: z.string(),
+  currency: z.string(),
+  quoteDate: z.string(),
+  validUntil: z.string(),
+  expired: z.boolean(),
+  customerReference: z.string(),
+  status: z.enum(salesQuotationStatus.enumValues),
+  netTotal: z.string(),
+  vatTotal: z.string(),
+  grossTotal: z.string(),
+  maxDiscountPercent: z.string(),
+  notes: z.string(),
+  approvalRequestId: z.uuid().nullable(),
+  approvedByLabel: z.string().nullable(),
+  orderId: z.uuid().nullable(),
+  cancelReason: z.string().nullable(),
+  createdByLabel: z.string(),
+  lines: z.array(
+    z.object({
+      id: z.uuid(),
+      lineNo: z.number().int(),
+      lineType: z.enum(salesLineType.enumValues),
+      description: z.string(),
+      quantity: z.string(),
+      uom: z.string(),
+      unitPrice: z.string(),
+      discountPercent: z.string(),
+      taxCode: z.string(),
+      vatRate: z.string(),
+      netAmount: z.string(),
+      vatAmount: z.string(),
+      accountCode: z.string(),
+      costCenter: z.string().nullable(),
+      profitCenter: z.string().nullable()
     })
   )
 });
@@ -482,6 +526,112 @@ export const o2cRoutes = (_db: Database) => [
     body: reasonBody,
     success: { status: 200, schema: orderDtoSchema },
     handler: async ({ session, db, params, body }) => closeOrder(db, session, o2cCompany(session, 'so.release'), params.id, body.reason)
+  }),
+
+  // ---------- quotations (T-18e, D-111 to D-115) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/sales/quotations',
+    tag: TAG,
+    summary: 'Sales quotations of the active company, newest first',
+    auth: 'user',
+    query: z.object({ status: z.enum(salesQuotationStatus.enumValues).optional(), customerId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(quotationDtoSchema) }) },
+    handler: async ({ session, db, query }) => ({ data: await listQuotations(db, o2cCompany(session, 'view'), query) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/sales/quotations/:id',
+    tag: TAG,
+    summary: 'A sales quotation with its lines',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: quotationDtoSchema },
+    handler: async ({ session, db, params }) => quotationDto(db, await getQuotation(db, o2cCompany(session, 'view'), params.id))
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/quotations',
+    tag: TAG,
+    summary: 'Create a draft quotation, priced like an order, valid for at most 90 days (30 if not given, D-111)',
+    auth: 'user',
+    idempotent: true,
+    body: quotationInput,
+    success: { status: 201, schema: quotationDtoSchema },
+    handler: async ({ session, db, body }) => createQuotation(db, session, o2cCompany(session, 'quote.create'), body)
+  }),
+  defineRoute({
+    method: 'patch',
+    url: '/v1/sales/quotations/:id',
+    tag: TAG,
+    summary: 'Replace a draft quotation (D-114)',
+    auth: 'user',
+    params: idParams,
+    body: quotationInput,
+    success: { status: 200, schema: quotationDtoSchema },
+    handler: async ({ session, db, params, body }) => updateQuotation(db, session, o2cCompany(session, 'quote.create'), params.id, body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/quotations/:id/submit',
+    tag: TAG,
+    summary: 'Submit a draft quotation for its one approval on the gross (D-112)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: quotationDtoSchema },
+    handler: async ({ session, db, params }) => submitQuotation(db, session, o2cCompany(session, 'quote.create'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/quotations/:id/approve',
+    tag: TAG,
+    summary: 'Approve a submitted quotation: quote.approve, APPROVE, within the limit, not the creator (D-112, D-115)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: noteBody,
+    success: { status: 200, schema: quotationDtoSchema },
+    handler: async ({ session, db, params, body }) => decideQuotation(db, session, o2cCompany(session, 'quote.approve'), params.id, true, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/quotations/:id/reject',
+    tag: TAG,
+    summary: 'Reject a submitted quotation; it goes back to DRAFT',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: rejectBody,
+    success: { status: 200, schema: quotationDtoSchema },
+    handler: async ({ session, db, params, body }) => decideQuotation(db, session, o2cCompany(session, 'quote.approve'), params.id, false, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/quotations/:id/convert',
+    tag: TAG,
+    summary: 'Convert an approved, unexpired quotation whole into a draft sales order at the quoted prices (D-113)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: z.object({ orderDate: isoDate.optional() }),
+    success: { status: 200, schema: z.object({ quotation: quotationDtoSchema, salesOrder: orderDtoSchema }) },
+    handler: async ({ session, db, params, body }) => convertQuotation(db, session, o2cCompany(session, 'so.create'), params.id, body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/sales/quotations/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a quotation that is not converted (declined, or replaced after approval)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: quotationDtoSchema },
+    handler: async ({ session, db, params, body }) => {
+      const approver = canDo(session, 'quote.approve');
+      return cancelQuotation(db, session, o2cCompany(session, approver ? 'quote.approve' : 'quote.create'), params.id, body.reason, approver);
+    }
   }),
 
   // ---------- delivery notes (D-93) ----------

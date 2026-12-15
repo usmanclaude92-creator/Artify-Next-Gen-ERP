@@ -9,6 +9,7 @@ import { DEMO_READ_ONLY_MESSAGE, SalesCrmProvider, useSalesCrm } from '@/src/mod
 import { ServerSalesOrdersView } from '@/src/modules/sales-crm/components/server/ServerSalesOrdersView';
 import { ServerDeliveryBillingView } from '@/src/modules/sales-crm/components/server/ServerDeliveryBillingView';
 import { ServerCustomersView } from '@/src/modules/sales-crm/components/server/ServerCustomersView';
+import { ServerQuotationsView } from '@/src/modules/sales-crm/components/server/ServerQuotationsView';
 import { FeedbackHost } from '@/src/components/common/Feedback';
 import { EMPTY_O2C_SNAPSHOT, type ApiCustomerInvoice, type ApiCustomerReceipt, type ApiSalesOrder, type O2CSnapshot } from '@/src/modules/sales-crm/types/o2cApi';
 
@@ -154,7 +155,7 @@ describe('sales repository', () => {
     expect(data.reconciliation?.reconciled).toBe(true);
     expect(seen.every(s => s.company === 'c-1')).toBe(true);
     expect(seen.map(s => new URL(s.url).pathname).sort()).toEqual(
-      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/receivables/receipts', '/v1/receivables/credit-notes', '/v1/receivables/aging', '/v1/sales/deliveries', '/v1/sales/orders'].sort()
+      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/receivables/receipts', '/v1/receivables/credit-notes', '/v1/receivables/aging', '/v1/sales/deliveries', '/v1/sales/orders', '/v1/sales/quotations'].sort()
     );
   });
 
@@ -373,5 +374,37 @@ describe('sales server screens', () => {
     fireEvent.change(screen.getByLabelText(/^Reason/), { target: { value: 'Ten units damaged' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() => expect(calls.some(c => c.startsWith('createCreditNote:') && c.includes('"goodsReturned":true') && c.includes('"quantity":"10"'))).toBe(true));
+  });
+
+  it('creates a quotation with a validity date, submits a draft, approves and converts an approved one', async () => {
+    const base = order('SO-2026-0001');
+    const quote = (id: string, number: string, status: 'DRAFT' | 'SUBMITTED' | 'APPROVED', expired = false) => ({
+      id, number, customerId: 'c-1', customerName: 'Al Noor Trading LLC (demo)', currency: 'OMR', quoteDate: '2026-12-10', validUntil: '2027-01-09', expired, customerReference: '', status,
+      netTotal: '7200.000', vatTotal: '360.000', grossTotal: '7560.000', maxDiscountPercent: '10.0000', notes: '', approvalRequestId: null, approvedByLabel: null, orderId: null, cancelReason: null, createdByLabel: 'Yousuf',
+      lines: base.lines.map(({ deliveredQty: _d, invoicedQty: _i, ...l }) => l)
+    });
+    const taxCodes = [{ code: 'VAT-STD', name: 'Standard', rate: '5', isActive: true }] as never;
+    const accounts = [{ code: '4020', name: 'Sales', accountClass: 'REVENUE', isActive: true, isPostable: true }] as never;
+    const { repository, calls } = fakeApi(() => snapshot({ taxCodes, accounts, quotations: [quote('q-1', 'QUO-2026-0001', 'DRAFT'), quote('q-2', 'QUO-2026-0002', 'SUBMITTED'), quote('q-3', 'QUO-2026-0003', 'APPROVED'), quote('q-4', 'QUO-2026-0004', 'APPROVED', true)] }));
+    renderWith(repository, <ServerQuotationsView />);
+    const row = async (number: string) => (await screen.findByText(number)).closest('tr')!;
+    fireEvent.click(within(await row('QUO-2026-0001')).getByText('Submit'));
+    await waitFor(() => expect(calls).toContain('submitQuotation:q-1'));
+    // An expired quotation cannot be converted.
+    expect(within(await row('QUO-2026-0004')).queryByText('Convert to order')).toBeNull();
+    expect(within(await row('QUO-2026-0004')).getByText('Expired')).toBeTruthy();
+    fireEvent.click(within(await row('QUO-2026-0002')).getByText('Approve'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve quotation' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('approveQuotation:q-2'))).toBe(true));
+    fireEvent.click(within(await row('QUO-2026-0003')).getByText('Convert to order'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Create draft order' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('convertQuotation:q-3'))).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: /New quotation/ }));
+    fireEvent.change(await screen.findByLabelText(/^Valid until/), { target: { value: '2027-01-31' } });
+    fireEvent.change(screen.getByLabelText('Line 1 description'), { target: { value: 'Shelving' } });
+    fireEvent.change(screen.getByLabelText('Line 1 unit price'), { target: { value: '80' } });
+    fireEvent.change(screen.getByLabelText('Line 1 revenue account'), { target: { value: '4020' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('createQuotation:') && c.includes('"validUntil":"2027-01-31"') && c.includes('"quoteDate"'))).toBe(true));
   });
 });

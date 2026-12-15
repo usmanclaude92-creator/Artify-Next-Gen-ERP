@@ -24,6 +24,8 @@ import type {
   CustomerDraft,
   O2CDocumentDraft,
   O2CSnapshot,
+  QuotationDraft,
+  ApiSalesQuotation,
   ReceiptAllocationDraft,
   ReceiptDraft,
   SalesOrderDraft
@@ -38,6 +40,13 @@ export interface O2CApi {
 
   createCustomer(draft: CustomerDraft, scope?: RepositoryScope): Promise<ApiCustomer>;
   changeCredit(customerId: string, change: CreditChange, scope?: RepositoryScope): Promise<ApiCustomer>;
+
+  createQuotation(draft: QuotationDraft, scope?: RepositoryScope): Promise<ApiSalesQuotation>;
+  submitQuotation(id: string, scope?: RepositoryScope): Promise<ApiSalesQuotation>;
+  approveQuotation(id: string, note: string | undefined, scope?: RepositoryScope): Promise<ApiSalesQuotation>;
+  rejectQuotation(id: string, note: string, scope?: RepositoryScope): Promise<ApiSalesQuotation>;
+  convertQuotation(id: string, orderDate: string | undefined, scope?: RepositoryScope): Promise<{ quotation: ApiSalesQuotation; salesOrder: ApiSalesOrder }>;
+  cancelQuotation(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSalesQuotation>;
 
   createOrder(draft: SalesOrderDraft, scope?: RepositoryScope): Promise<ApiSalesOrder>;
   submitOrder(id: string, scope?: RepositoryScope): Promise<ApiSalesOrder>;
@@ -109,22 +118,30 @@ export const createHttpSalesRepository = (apiBaseUrl: string): SalesRepository =
   const o2c: O2CApi = {
     load: async scope => {
       const today = new Date().toISOString().slice(0, 10);
-      const [customers, orders, deliveries, invoices, receivables, taxCodes, accounts] = await Promise.all([
+      const [customers, orders, quotations, deliveries, invoices, receivables, taxCodes, accounts] = await Promise.all([
         list<ApiCustomer>('/v1/customers', scope),
         list<ApiSalesOrder>('/v1/sales/orders', scope),
+        list<ApiSalesQuotation>('/v1/sales/quotations', scope),
         list<ApiDeliveryNote>('/v1/sales/deliveries', scope),
         list<ApiCustomerInvoice>('/v1/receivables/invoices', scope),
         loadReceivables(scope),
         optional<ApiTaxCodeOption>(`/v1/finance/tax-codes?on=${today}`, scope),
         optional<ApiAccountOption>('/v1/finance/accounts', scope)
       ]);
-      return { customers, orders, deliveries, invoices, ...receivables, taxCodes, accounts };
+      return { customers, orders, quotations, deliveries, invoices, ...receivables, taxCodes, accounts };
     },
     loadReceivables,
     loadCredit: (customerId, scope) => get(`/v1/customers/${id(customerId)}/credit`, scope),
 
     createCustomer: (draft, scope) => post('/v1/customers', scope, draft),
     changeCredit: (customerId, change, scope) => post(`/v1/customers/${id(customerId)}/credit`, scope, change),
+
+    createQuotation: (draft, scope) => post('/v1/sales/quotations', scope, draft),
+    submitQuotation: (quoteId, scope) => post(`/v1/sales/quotations/${id(quoteId)}/submit`, scope, {}),
+    approveQuotation: (quoteId, text, scope) => post(`/v1/sales/quotations/${id(quoteId)}/approve`, scope, note(text)),
+    rejectQuotation: (quoteId, text, scope) => post(`/v1/sales/quotations/${id(quoteId)}/reject`, scope, { note: text }),
+    convertQuotation: (quoteId, orderDate, scope) => post(`/v1/sales/quotations/${id(quoteId)}/convert`, scope, orderDate ? { orderDate } : {}),
+    cancelQuotation: (quoteId, reason, scope) => post(`/v1/sales/quotations/${id(quoteId)}/cancel`, scope, { reason }),
 
     createOrder: (draft, scope) => post('/v1/sales/orders', scope, draft),
     submitOrder: (orderId, scope) => post(`/v1/sales/orders/${id(orderId)}/submit`, scope, {}),

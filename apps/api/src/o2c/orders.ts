@@ -115,7 +115,7 @@ export async function orderDto(db: Database, so: Order, lines?: OrderLine[]) {
 }
 
 /** Checks the lines against the chart, tax codes and dimensions on the order date and prices them per line (D-89, D-96, D-97). */
-async function priceLines(db: Database, companyId: string, orderDate: string, lines: OrderLineInput[], scale: number) {
+export async function priceLines(db: Database, companyId: string, orderDate: string, lines: OrderLineInput[], scale: number) {
   const errors: string[] = [];
   const refs = await lineReferences(db, companyId);
   const priced = lines.map((l, i) => {
@@ -151,7 +151,7 @@ async function priceLines(db: Database, companyId: string, orderDate: string, li
   return { lines: priced, net, vat, gross: sumDecimal([net, vat], scale) };
 }
 
-async function activeCustomer(db: Database, companyId: string, customerId: string) {
+export async function activeCustomer(db: Database, companyId: string, customerId: string) {
   const [customer] = await db.select().from(customers).where(and(eq(customers.id, customerId), eq(customers.companyId, companyId)));
   if (!customer) throw notFound('Customer');
   if (customer.status !== 'ACTIVE') throw o2cRefused([`Customer ${customer.code} is ${customer.status.toLowerCase()}`]);

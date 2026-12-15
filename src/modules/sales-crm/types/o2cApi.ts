@@ -8,6 +8,7 @@ import type { ApiAccountOption, ApiTaxCodeOption } from '@/src/modules/procureme
 export type ApiCustomerStatus = 'ACTIVE' | 'BLOCKED' | 'INACTIVE';
 export type ApiSalesOrderStatus = 'DRAFT' | 'APPROVED' | 'ON_CREDIT_HOLD' | 'RELEASED' | 'CLOSED' | 'CANCELLED';
 export type ApiSalesLineType = 'GOODS' | 'SERVICE';
+export type ApiQuotationStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'CONVERTED' | 'CANCELLED';
 export type ApiO2CDocumentStatus = 'DRAFT' | 'POSTED' | 'REVERSED' | 'CANCELLED';
 
 export interface ApiCustomer {
@@ -93,6 +94,31 @@ export interface ApiSalesOrder {
   createdByLabel: string;
   creditCheck?: ApiCreditCheck;
   lines: ApiSalesOrderLine[];
+}
+
+/** A sales quotation (T-18e, D-111 to D-115): approved once, then converted whole into a draft order before it expires. */
+export interface ApiSalesQuotation {
+  id: string;
+  number: string;
+  customerId: string;
+  customerName: string;
+  currency: string;
+  quoteDate: string;
+  validUntil: string;
+  expired: boolean;
+  customerReference: string;
+  status: ApiQuotationStatus;
+  netTotal: string;
+  vatTotal: string;
+  grossTotal: string;
+  maxDiscountPercent: string;
+  notes: string;
+  approvalRequestId: string | null;
+  approvedByLabel: string | null;
+  orderId: string | null;
+  cancelReason: string | null;
+  createdByLabel: string;
+  lines: Omit<ApiSalesOrderLine, 'deliveredQty' | 'invoicedQty'>[];
 }
 
 export interface ApiDeliveryNote {
@@ -292,6 +318,11 @@ export interface SalesOrderDraft {
   lines: SalesOrderLineDraft[];
 }
 
+export interface QuotationDraft extends Omit<SalesOrderDraft, 'orderDate'> {
+  quoteDate: string;
+  validUntil?: string;
+}
+
 export interface ReceiptDraft {
   customerId: string;
   receiptDate: string;
@@ -320,6 +351,7 @@ export interface O2CDocumentDraft {
 export interface O2CSnapshot {
   customers: ApiCustomer[];
   orders: ApiSalesOrder[];
+  quotations: ApiSalesQuotation[];
   deliveries: ApiDeliveryNote[];
   invoices: ApiCustomerInvoice[];
   openItems: ApiArOpenItem[];
@@ -334,6 +366,7 @@ export interface O2CSnapshot {
 export const EMPTY_O2C_SNAPSHOT: O2CSnapshot = {
   customers: [],
   orders: [],
+  quotations: [],
   deliveries: [],
   invoices: [],
   openItems: [],
