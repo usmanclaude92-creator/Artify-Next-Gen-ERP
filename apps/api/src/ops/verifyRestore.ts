@@ -13,7 +13,7 @@ export interface Check {
 }
 
 /** Tables every AFE database must have (kept in step with src/db/schema.ts by a test). */
-export const EXPECTED_TABLES = ['approval_requests', 'attachments', 'audit_log', 'companies', 'currencies', 'fiscal_periods', 'gl_accounts', 'idempotency_keys', 'journal_entries', 'journal_lines', 'memberships', 'number_series', 'tenants', 'users'];
+export const EXPECTED_TABLES = ['approval_requests', 'attachments', 'audit_log', 'companies', 'currencies', 'exchange_rates', 'finance_dimensions', 'finance_settings', 'fiscal_periods', 'gl_accounts', 'idempotency_keys', 'journal_entries', 'journal_lines', 'memberships', 'number_series', 'recurring_journals', 'tax_codes', 'tenants', 'users'];
 
 const rows = <T>(result: unknown) => (result as { rows: T[] }).rows;
 

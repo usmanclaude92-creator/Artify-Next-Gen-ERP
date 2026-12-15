@@ -4,7 +4,8 @@ import { MANUAL_JOURNAL_TYPES, type FinancialStatementTotals } from '@artify/dom
 import type { Database } from '../db/connect.ts';
 import { accountClass, journalEntries, journalStatus, journalType, periodStatus } from '../db/schema.ts';
 import { forbidden } from '../errors.ts';
-import { accountLedger, chartWithBalances, financialStatements, createJournal, getJournal, journalsWithLines, loadPeriods, postJournal, reverseJournal, trialBalance } from '../finance/ledger.ts';
+import { accountLedger, chartWithBalances, financialStatements, createJournal, getJournal, journalsWithLines, postJournal, reverseJournal, submitJournal, trialBalance } from '../finance/ledger.ts';
+import { listPeriods } from '../finance/periods.ts';
 import { decodeCursor, pageInfo, toPage } from '../pagination.ts';
 import { defineRoute } from '../route.ts';
 import { requirePermission, type Session } from '../session.ts';
@@ -12,11 +13,11 @@ import { requirePermission, type Session } from '../session.ts';
 // Plan T-16a (docs/adr/0005-t16-finance-on-the-database-plan.md): manual journals, posting, reversal and the trial balance
 // for the active company, on the server. Only base-currency lines can be posted until exchange rates exist (Q-3, Q-4).
 
-const amount = z.string();
-const isoDate = z.iso.date();
-const idParams = z.object({ id: z.uuid() });
+export const amount = z.string();
+export const isoDate = z.iso.date();
+export const idParams = z.object({ id: z.uuid() });
 
-const activeCompany = (session: Session): string => {
+export const activeCompany = (session: Session): string => {
   if (!session.principal || !session.companyId) throw forbidden('company_required', 'Choose a company you belong to (X-Company-Id) for this action');
   return session.companyId;
 };
@@ -32,10 +33,13 @@ const lineDto = z.object({
   credit: amount,
   baseDebit: amount,
   baseCredit: amount,
-  description: z.string()
+  description: z.string(),
+  costCenter: z.string().nullable(),
+  profitCenter: z.string().nullable(),
+  counterparty: z.string().nullable()
 });
 
-const journalDto = z.object({
+export const journalDto = z.object({
   id: z.uuid(),
   number: z.string(),
   voucherType: z.enum(journalType.enumValues),
@@ -60,17 +64,19 @@ const journalDto = z.object({
   lines: z.array(lineDto)
 });
 
-const periodDto = z.object({
+export const periodDto = z.object({
   id: z.uuid(),
   code: z.string(),
   fiscalYear: z.number().int(),
   periodNo: z.number().int(),
   startsOn: isoDate,
   endsOn: isoDate,
-  status: z.enum(periodStatus.enumValues)
+  status: z.enum(periodStatus.enumValues),
+  statusChangedAt: z.iso.datetime().nullable(),
+  statusNote: z.string().nullable()
 });
 
-const accountDto = z.object({
+export const accountDto = z.object({
   id: z.uuid(),
   code: z.string(),
   name: z.string(),
@@ -131,7 +137,9 @@ const statementTotals = z.object({
   operatingCashFlow: amount
 }) satisfies z.ZodType<FinancialStatementTotals>;
 
-const lineInput = z.object({
+const dimensionCode = z.string().trim().min(1).max(20).optional();
+
+export const lineInput = z.object({
   accountCode: z.string().trim().min(1).max(20),
   debit: z.string().trim().max(40).default('0'),
   credit: z.string().trim().max(40).default('0'),
@@ -141,7 +149,10 @@ const lineInput = z.object({
     .length(3)
     .transform(v => v.toUpperCase())
     .optional(),
-  description: z.string().trim().max(500).default('')
+  description: z.string().trim().max(500).default(''),
+  costCenter: dimensionCode,
+  profitCenter: dimensionCode,
+  counterparty: dimensionCode
 });
 
 const createBody = z.object({
@@ -171,18 +182,7 @@ export const financeRoutes = (_db: Database) => [
     handler: async ({ session, db }) => {
       const companyId = activeCompany(session);
       requirePermission(session, 'VIEW');
-      const periods = await loadPeriods(db, companyId);
-      return {
-        data: periods.map(p => ({
-          id: p.id,
-          code: p.code,
-          fiscalYear: p.row.fiscalYear,
-          periodNo: p.row.periodNo,
-          startsOn: p.startsOn,
-          endsOn: p.endsOn,
-          status: p.status
-        }))
-      };
+      return { data: await listPeriods(db, companyId) };
     }
   }),
 
@@ -291,6 +291,22 @@ export const financeRoutes = (_db: Database) => [
       const companyId = activeCompany(session);
       requirePermission(session, 'POST');
       return postJournal(db, session, companyId, params.id);
+    }
+  }),
+
+  defineRoute({
+    method: 'post',
+    url: '/v1/finance/journals/:id/submit',
+    tag: 'Finance',
+    summary: 'Submit a draft journal for approval: it becomes SUBMITTED and an approval request for its total is opened (default D-36)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: journalDto.extend({ approvalRequestId: z.uuid() }) },
+    handler: async ({ session, params, db }) => {
+      const companyId = activeCompany(session);
+      requirePermission(session, 'CREATE');
+      return submitJournal(db, session, companyId, params.id);
     }
   }),
 

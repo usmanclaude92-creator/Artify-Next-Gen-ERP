@@ -82,13 +82,14 @@ interface FinanceContextType {
   addCustomerInvoice: (invoice: Omit<CustomerInvoice, 'id'>) => void;
   addCustomerReceipt: (receipt: Omit<CustomerReceipt, 'id' | 'receiptNumber'>) => void;
   runDepreciationPosting: () => PostingResult;
-  lockFiscalPeriod: (periodId: string, subledger: 'gl' | 'ap' | 'ar' | 'all', lockType: 'SOFT_CLOSED' | 'HARD_CLOSED' | 'OPEN') => void;
+  /** In server mode it returns a promise and the period changes on the server (plan T-16b). */
+  lockFiscalPeriod: (periodId: string, subledger: 'gl' | 'ap' | 'ar' | 'all', lockType: 'SOFT_CLOSED' | 'HARD_CLOSED' | 'OPEN') => void | Promise<void>;
   executeCostAllocation: (cycleId: string) => void;
   reconcileBankTransaction: (transactionId: string) => void;
   reconcileIntercompanyTransaction: (id: string) => void;
   eliminateIntercompanyTransaction: (id: string) => void;
-  updateCurrencyRate: (currencyCode: string, exchangeRateToBase: number) => void;
-  triggerYearEndClosing: (fiscalYear: string) => PostingResult;
+  updateCurrencyRate: (currencyCode: string, exchangeRateToBase: number) => void | Promise<void>;
+  triggerYearEndClosing: (fiscalYear: string) => PostingResult | Promise<PostingResult>;
 }
 
 const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
@@ -253,6 +254,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
       setChartOfAccounts(fresh.chartOfAccounts);
       setFiscalPeriods(fresh.fiscalPeriods);
       setJournalEntries(fresh.journalEntries);
+      if (fresh.currencyRates) setCurrencyRates(fresh.currencyRates);
     } catch {
       notify('Posted, but the ledger could not be reloaded; reopen Finance to see the new balances', 'error');
     }
@@ -479,11 +481,38 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
     return posted;
   };
 
-  const lockFiscalPeriod = (periodId: string, subledger: 'gl' | 'ap' | 'ar' | 'all', lockType: 'SOFT_CLOSED' | 'HARD_CLOSED' | 'OPEN') => {
-    if (ledger) {
-      notify(notOnServer('Closing or reopening a period'), 'error');
-      return;
+  const reasonsOf = (error: unknown) => (error instanceof HttpError ? error.reasons : ['The server could not be reached; nothing was changed']);
+
+  /**
+   * Server mode (plan T-16b, default D-31): one status per period for the whole ledger. Close is a soft close, a hard close
+   * also locks the period (only once the earlier periods are locked), and reopening is recorded with a reason.
+   */
+  const changePeriodOnServer = async (api: NonNullable<typeof ledger>, periodId: string, lockType: 'SOFT_CLOSED' | 'HARD_CLOSED' | 'OPEN') => {
+    const period = fiscalPeriods.find(p => p.id === periodId);
+    const scope = { companyId };
+    try {
+      if (lockType === 'OPEN') {
+        await api.changePeriodStatus(periodId, 'REOPEN', 'Reopened from the Period-End Closing screen', scope);
+        notify(`Period ${period?.periodCode ?? ''} reopened`);
+      } else {
+        if (period?.glStatus === 'OPEN') await api.changePeriodStatus(periodId, 'CLOSE', undefined, scope);
+        if (lockType === 'HARD_CLOSED') {
+          try {
+            await api.changePeriodStatus(periodId, 'LOCK', undefined, scope);
+            notify(`Period ${period?.periodCode ?? ''} closed and locked`);
+          } catch (error) {
+            notify(`Period ${period?.periodCode ?? ''} closed (soft close) but not locked: ${reasonsOf(error).join('; ')}`, 'error');
+          }
+        } else notify(`Period ${period?.periodCode ?? ''} closed`);
+      }
+    } catch (error) {
+      notify(reasonsOf(error).join('; '), 'error');
     }
+    await refreshLedger();
+  };
+
+  const lockFiscalPeriod = (periodId: string, subledger: 'gl' | 'ap' | 'ar' | 'all', lockType: 'SOFT_CLOSED' | 'HARD_CLOSED' | 'OPEN') => {
+    if (ledger) return changePeriodOnServer(ledger, periodId, lockType);
     setFiscalPeriods(prev => prev.map(p => {
       if (p.id === periodId) {
         if (subledger === 'all') {
@@ -536,11 +565,16 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
   };
 
   const updateCurrencyRate = (currencyCode: string, exchangeRateToBase: number) => {
-    if (ledger) {
-      notify(notOnServer('Changing exchange rates'), 'error');
-      return;
-    }
     if (!(exchangeRateToBase > 0)) return;
+    if (ledger) {
+      // The server keeps base units per one foreign unit (default D-33): the inverse of the rate shown here, to 8 decimals.
+      const rate = (1 / exchangeRateToBase).toFixed(8);
+      return ledger
+        .setExchangeRate(currencyCode, rate, new Date().toISOString().slice(0, 10), { companyId })
+        .then(() => refreshLedger())
+        .then(() => notify(`${currencyCode} rate saved: 1 ${currencyCode} = ${rate} ${currency}`))
+        .catch(error => notify(reasonsOf(error).join('; '), 'error'));
+    }
     const today = new Date().toISOString().slice(0, 10);
     setCurrencyRates(prev => prev.map(r =>
       r.currencyCode === currencyCode && !r.isBaseCurrency
@@ -549,8 +583,19 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
     ));
   };
 
-  const triggerYearEndClosing = (fiscalYear: string): PostingResult => {
-    if (ledger) return refuse(notOnServer('Year-end closing'));
+  const triggerYearEndClosing = (fiscalYear: string): PostingResult | Promise<PostingResult> => {
+    if (ledger) {
+      const api = ledger;
+      return (async (): Promise<PostingResult> => {
+        try {
+          const entry = await api.closeFiscalYear(Number(fiscalYear), { companyId });
+          await refreshLedger();
+          return entry ? { ok: true, entry } : refuse(`Fiscal year ${fiscalYear} was closed; it had no revenue or expense balances to move, so no journal was posted`);
+        } catch (error) {
+          return refuse(...reasonsOf(error));
+        }
+      })();
+    }
     // Close every revenue and expense posting (leaf) account to zero and move the net result to Retained Earnings (3020).
     // Header and control accounts are skipped: they only hold roll-ups of their children.
     const isLeaf = (code: string) => !chartOfAccounts.some(a => a.parentCode === code);

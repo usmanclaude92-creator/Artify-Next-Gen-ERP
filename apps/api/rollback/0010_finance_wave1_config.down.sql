@@ -1,0 +1,16 @@
+-- ROLLBACK for migration 0010_finance_wave1_config (plan T-16b, d, e, g, h). DESTRUCTIVE: it deletes the finance settings,
+-- exchange rates, tax codes, dimensions and recurring templates, and the dimension and counterparty tags on journal lines.
+-- Run only after the 0011 down script, only when the rows were exported, and only with the owner's written approval.
+-- Journal lines of posted journals cannot be changed (0008), so dropping their columns needs the line guard disabled first.
+-- Also delete the 0010 row from drizzle.__drizzle_migrations so drizzle can re-apply it later.
+--   ALTER TABLE journal_lines DROP COLUMN counterparty_company_id, DROP COLUMN profit_center_id, DROP COLUMN cost_center_id;
+--   ALTER TABLE fiscal_periods DROP COLUMN status_note, DROP COLUMN status_changed_at, DROP COLUMN status_changed_by;
+--   DROP TABLE recurring_journals;
+--   DROP TABLE tax_codes;
+--   DROP TABLE exchange_rates;
+--   DROP TABLE finance_settings;
+--   DROP TABLE finance_dimensions;
+--   DROP TYPE tax_treatment;
+--   DROP TYPE recurring_frequency;
+--   DROP TYPE dimension_kind;
+SELECT 'destructive statements are commented out on purpose' AS note;

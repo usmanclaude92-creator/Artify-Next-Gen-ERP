@@ -357,7 +357,7 @@ describe('system postings go through the same rules', () => {
     const statementsBefore = computeFinancialStatements(c);
     let r!: PostingResult;
     act(() => {
-      r = result.current.triggerYearEndClosing('2026');
+      r = result.current.triggerYearEndClosing('2026') as PostingResult; // synchronous in demo mode
     });
     expect(r.ok).toBe(true);
     const after = result.current.chartOfAccounts;
@@ -370,7 +370,7 @@ describe('system postings go through the same rules', () => {
     expect(statements.isBalanceSheetBalanced).toBe(statementsBefore.isBalanceSheetBalanced);
     let second!: PostingResult;
     act(() => {
-      second = result.current.triggerYearEndClosing('2026');
+      second = result.current.triggerYearEndClosing('2026') as PostingResult;
     });
     expect(second.ok).toBe(false); // nothing left to close
   });
