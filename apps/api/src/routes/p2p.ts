@@ -1,17 +1,19 @@
 import { z } from 'zod';
 import type { Database } from '../db/connect.ts';
 import { canP2P } from '@artify/domain';
-import { p2pDocumentStatus, purchaseOrderStatus, supplierNoteKind, purchaseRequisitionStatus, supplierStatus } from '../db/schema.ts';
+import { inspectionStatus, p2pDocumentStatus, poLineType, purchaseOrderStatus, supplierNoteKind, purchaseRequisitionStatus, supplierStatus } from '../db/schema.ts';
 import { p2pCompany } from '../p2p/common.ts';
 import { cancelRequisition, convertRequisition, createRequisition, decideRequisition, getRequisition, listRequisitions, prDto, submitRequisition, updateRequisition } from '../p2p/requisitions.ts';
 import {
   cancelInvoice,
+  cancelReceipt,
   createInvoice,
   createReceipt,
   decideOverride,
   getInvoiceDto,
   getReceiptDto,
   holdInvoice,
+  inspectReceipt,
   listInvoices,
   listOpenItems,
   listPostingEvents,
@@ -26,6 +28,7 @@ import {
 } from '../p2p/documents.ts';
 import {
   cancelPurchaseOrder,
+  closePurchaseOrder,
   createPurchaseOrder,
   createSupplier,
   decidePurchaseOrder,
@@ -98,7 +101,9 @@ const poInput = z.object({
         taxCode: code,
         accountCode: code,
         costCenter: code.optional(),
-        profitCenter: code.optional()
+        profitCenter: code.optional(),
+        lineType: z.enum(poLineType.enumValues).optional(),
+        inspectionRequired: z.boolean().optional()
       })
     )
     .min(1)
@@ -119,6 +124,9 @@ const poDtoSchema = z.object({
   approvalRequestId: z.uuid().nullable(),
   approvedByLabel: z.string().nullable(),
   issuedAt: z.string().nullable(),
+  closedByLabel: z.string().nullable(),
+  closedAt: z.string().nullable(),
+  closeReason: z.string().nullable(),
   createdByLabel: z.string(),
   requisitionId: z.uuid().nullable(),
   requisitionNumber: z.string().nullable(),
@@ -141,7 +149,9 @@ const poDtoSchema = z.object({
       receivedValue: z.string(),
       invoicedQty: z.string(),
       clearedValue: z.string(),
-      requisitionLineId: z.uuid().nullable()
+      requisitionLineId: z.uuid().nullable(),
+      lineType: z.enum(poLineType.enumValues),
+      inspectionRequired: z.boolean()
     })
   )
 });
@@ -167,7 +177,29 @@ const receiptDto = z.object({
   reversalJournalId: z.uuid().nullable(),
   createdByLabel: z.string(),
   postedByLabel: z.string().nullable(),
-  lines: z.array(z.object({ id: z.uuid(), lineNo: z.number().int(), poLineId: z.uuid(), poLineNo: z.number().int(), description: z.string(), quantityAccepted: z.string(), quantityRejected: z.string(), value: z.string() }))
+  lines: z.array(
+    z.object({
+      id: z.uuid(),
+      lineNo: z.number().int(),
+      poLineId: z.uuid(),
+      poLineNo: z.number().int(),
+      description: z.string(),
+      lineType: z.enum(poLineType.enumValues),
+      quantityAccepted: z.string(),
+      quantityRejected: z.string(),
+      value: z.string(),
+      inspection: z.enum(inspectionStatus.enumValues),
+      inspectionNote: z.string(),
+      inspectedByLabel: z.string().nullable(),
+      inspectedAt: z.string().nullable()
+    })
+  )
+});
+const inspectionInput = z.object({
+  lines: z
+    .array(z.object({ lineId: z.uuid(), quantityAccepted: quantity, quantityRejected: quantity, note: z.string().trim().max(300).optional() }))
+    .min(1)
+    .max(200)
 });
 
 const invoiceInput = z.object({
@@ -637,6 +669,18 @@ export const p2pRoutes = (_db: Database) => [
     success: { status: 200, schema: poDtoSchema },
     handler: async ({ session, db, params, body }) => cancelPurchaseOrder(db, session, p2pCompany(session, 'po.create'), params.id, body.reason)
   }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/purchase-orders/:id/close',
+    tag: TAG,
+    summary: 'Close an issued order once everything received is invoiced; what was never received is short-closed (final)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: poDtoSchema },
+    handler: async ({ session, db, params, body }) => closePurchaseOrder(db, session, p2pCompany(session, 'po.issue'), params.id, body.reason)
+  }),
 
   // ---------- goods receipts ----------
   defineRoute({
@@ -683,6 +727,18 @@ export const p2pRoutes = (_db: Database) => [
   }),
   defineRoute({
     method: 'post',
+    url: '/v1/procurement/goods-receipts/:id/inspect',
+    tag: TAG,
+    summary: 'Inspect a draft receipt: split each pending line into accepted and rejected (by someone other than its recorder)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: inspectionInput,
+    success: { status: 200, schema: receiptDto },
+    handler: async ({ session, db, params, body }) => inspectReceipt(db, session, p2pCompany(session, 'receipt.post'), params.id, body)
+  }),
+  defineRoute({
+    method: 'post',
     url: '/v1/procurement/goods-receipts/:id/reverse',
     tag: TAG,
     summary: 'Reverse a posted receipt that has not been invoiced',
@@ -692,6 +748,18 @@ export const p2pRoutes = (_db: Database) => [
     body: reasonBody,
     success: { status: 200, schema: receiptDto },
     handler: async ({ session, db, params, body }) => reverseReceipt(db, session, p2pCompany(session, 'reverse'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/goods-receipts/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a draft receipt',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: receiptDto },
+    handler: async ({ session, db, params, body }) => cancelReceipt(db, session, p2pCompany(session, 'receipt.post'), params.id, body.reason)
   }),
 
   // ---------- supplier invoices ----------

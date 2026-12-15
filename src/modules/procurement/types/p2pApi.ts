@@ -42,7 +42,13 @@ export interface ApiPurchaseOrderLine {
   clearedValue: string;
   /** The requisition line this order line came from (T-17c). */
   requisitionLineId?: string | null;
+  /** T-17e: GOODS or SERVICE, and whether receipts need an inspection before they post. */
+  lineType?: ApiPoLineType;
+  inspectionRequired?: boolean;
 }
+
+export type ApiPoLineType = 'GOODS' | 'SERVICE';
+export type ApiInspectionStatus = 'NOT_REQUIRED' | 'PENDING' | 'INSPECTED';
 
 export interface ApiPurchaseOrder {
   id: string;
@@ -59,6 +65,10 @@ export interface ApiPurchaseOrder {
   approvalRequestId: string | null;
   approvedByLabel: string | null;
   issuedAt: string | null;
+  /** T-17e: set when the order is closed (final). */
+  closedByLabel?: string | null;
+  closedAt?: string | null;
+  closeReason?: string | null;
   createdByLabel: string;
   requisitionId?: string | null;
   requisitionNumber?: string | null;
@@ -110,7 +120,21 @@ export interface ApiGoodsReceipt {
   reversalJournalId: string | null;
   createdByLabel: string;
   postedByLabel: string | null;
-  lines: { id: string; lineNo: number; poLineId: string; poLineNo: number; description: string; quantityAccepted: string; quantityRejected: string; value: string }[];
+  lines: {
+    id: string;
+    lineNo: number;
+    poLineId: string;
+    poLineNo: number;
+    description: string;
+    lineType?: ApiPoLineType;
+    quantityAccepted: string;
+    quantityRejected: string;
+    value: string;
+    inspection?: ApiInspectionStatus;
+    inspectionNote?: string;
+    inspectedByLabel?: string | null;
+    inspectedAt?: string | null;
+  }[];
 }
 
 export interface ApiSupplierInvoice {
@@ -244,7 +268,7 @@ export interface PurchaseOrderDraft {
   supplierId: string;
   orderDate: string;
   notes?: string;
-  lines: { description: string; quantity: string; uom: string; unitPrice: string; taxCode: string; accountCode: string; costCenter?: string }[];
+  lines: { description: string; quantity: string; uom: string; unitPrice: string; taxCode: string; accountCode: string; costCenter?: string; lineType?: ApiPoLineType; inspectionRequired?: boolean }[];
 }
 
 export interface RequisitionDraft {
@@ -267,6 +291,11 @@ export interface GoodsReceiptDraft {
   receiptDate: string;
   deliveryNote?: string;
   lines: { poLineId: string; quantityAccepted: string; quantityRejected?: string }[];
+}
+
+/** T-17e: the inspection of a draft receipt's pending lines; each splits the delivered quantity. */
+export interface ReceiptInspection {
+  lines: { lineId: string; quantityAccepted: string; quantityRejected: string; note?: string }[];
 }
 
 export interface PurchaseReturnDraft {

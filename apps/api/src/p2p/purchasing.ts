@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { compareDecimal, decideApproval, lineAmounts, sumDecimal } from '@artify/domain';
+import { closeBlockers, compareDecimal, decideApproval, lineAmounts, shortClosedQty, sumDecimal } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { approvalRequests, financeDimensions, glAccounts, purchaseOrderLines, purchaseOrders, purchaseRequisitions, suppliers, taxCodes } from '../db/schema.ts';
+import { approvalRequests, financeDimensions, glAccounts, goodsReceipts, purchaseOrderLines, purchaseOrders, purchaseRequisitions, purchaseReturns, supplierCreditNotes, supplierInvoices, suppliers, taxCodes } from '../db/schema.ts';
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
 import { baseCurrencyOf, p2pAudit, p2pRefused, pgCode, sodRefused, yearOf } from './common.ts';
@@ -88,6 +88,10 @@ export interface PoLineInput {
   accountCode: string;
   costCenter?: string | undefined;
   profitCenter?: string | undefined;
+  /** GOODS (default) or SERVICE (T-17e, D-68). */
+  lineType?: 'GOODS' | 'SERVICE' | undefined;
+  /** Receipts of this line need an inspection before they post (goods only, default off, D-71). */
+  inspectionRequired?: boolean | undefined;
   /** Set only by converting a requisition (T-17c, D-58); never taken from a request body. */
   requisitionLineId?: string | undefined;
 }
@@ -137,6 +141,9 @@ export async function poDto(db: Database, po: PurchaseOrder, lines?: PurchaseOrd
     approvalRequestId: po.approvalRequestId,
     approvedByLabel: po.approvedByLabel,
     issuedAt: po.issuedAt?.toISOString() ?? null,
+    closedByLabel: po.closedByLabel,
+    closedAt: po.closedAt?.toISOString() ?? null,
+    closeReason: po.closeReason,
     createdByLabel: po.createdByLabel,
     requisitionId: requisition?.id ?? null,
     requisitionNumber: requisition?.number ?? null,
@@ -158,7 +165,9 @@ export async function poDto(db: Database, po: PurchaseOrder, lines?: PurchaseOrd
       receivedValue: l.receivedValue,
       invoicedQty: l.invoicedQty,
       clearedValue: l.clearedValue,
-      requisitionLineId: l.requisitionLineId
+      requisitionLineId: l.requisitionLineId,
+      lineType: l.lineType,
+      inspectionRequired: l.inspectionRequired
     }))
   };
 }
@@ -191,8 +200,11 @@ export async function priceLines(db: Database, companyId: string, orderDate: str
     const costCenterId = dim(l.costCenter, 'COST_CENTER');
     const profitCenterId = dim(l.profitCenter, 'PROFIT_CENTER');
     const vatRate = tax?.rate ?? '0';
+    const lineType = l.lineType ?? 'GOODS';
+    const inspectionRequired = l.inspectionRequired ?? false;
+    if (lineType === 'SERVICE' && inspectionRequired) errors.push(`${where}: a service line is confirmed, not inspected; inspection applies to goods only (default D-71)`);
     const { net, vat } = lineAmounts({ quantity: l.quantity, unitPrice: l.unitPrice, vatRate }, scale);
-    return { lineNo: i + 1, description: l.description, quantity: l.quantity, uom: l.uom, unitPrice: l.unitPrice, netAmount: net, vatAmount: vat, vatRate, taxCodeId: tax?.id ?? '', accountId: account?.id ?? '', costCenterId, profitCenterId, requisitionLineId: l.requisitionLineId ?? null };
+    return { lineNo: i + 1, description: l.description, quantity: l.quantity, uom: l.uom, unitPrice: l.unitPrice, netAmount: net, vatAmount: vat, vatRate, taxCodeId: tax?.id ?? '', accountId: account?.id ?? '', costCenterId, profitCenterId, requisitionLineId: l.requisitionLineId ?? null, lineType, inspectionRequired };
   });
   if (errors.length) throw p2pRefused(errors);
   return { lines: priced, net: sumDecimal(priced.map(l => l.netAmount), scale), vat: sumDecimal(priced.map(l => l.vatAmount), scale) };
@@ -340,6 +352,38 @@ export async function cancelPurchaseOrder(db: Database, session: Session, compan
   });
 }
 
+/**
+ * Closes an issued order (D-73, D-74): what was never received is short-closed. Refused while anything received is not yet
+ * invoiced (GR/IR not cleared) or a draft receipt, invoice, return or note is open against it. Closing is final: no document
+ * posts, reverses or is created against a closed order afterwards.
+ */
+export async function closePurchaseOrder(db: Database, session: Session, companyId: string, id: string, reason: string) {
+  const base = await baseCurrencyOf(db, companyId);
+  return db.transaction(async tx => {
+    const po = await getPurchaseOrder(tx, companyId, id, true);
+    if (po.status !== 'ISSUED') throw p2pRefused([`${po.number} is ${po.status.toLowerCase()}; only an issued order can be closed`]);
+    const lines = await poLines(tx, id, true);
+    const errors = closeBlockers(lines, base.scale);
+    const drafts = await Promise.all([
+      tx.select({ number: goodsReceipts.number }).from(goodsReceipts).where(and(eq(goodsReceipts.poId, id), eq(goodsReceipts.status, 'DRAFT'))),
+      tx.select({ number: supplierInvoices.number }).from(supplierInvoices).where(and(eq(supplierInvoices.poId, id), eq(supplierInvoices.status, 'DRAFT'))),
+      tx.select({ number: purchaseReturns.number }).from(purchaseReturns).where(and(eq(purchaseReturns.poId, id), eq(purchaseReturns.status, 'DRAFT'))),
+      tx.select({ number: supplierCreditNotes.number }).from(supplierCreditNotes).where(and(eq(supplierCreditNotes.poId, id), eq(supplierCreditNotes.status, 'DRAFT')))
+    ]);
+    const open = drafts.flat().map(d => d.number);
+    if (open.length) errors.push(`Draft documents are open against ${po.number} (${open.join(', ')}); post or cancel them first`);
+    if (errors.length) throw p2pRefused(errors);
+    const [after] = await tx
+      .update(purchaseOrders)
+      .set({ status: 'CLOSED', closedBy: session.user.id, closedByLabel: session.actorLabel, closedAt: new Date(), closeReason: reason })
+      .where(eq(purchaseOrders.id, id))
+      .returning();
+    const shortClosed = lines.filter(l => compareDecimal(shortClosedQty(l), '0', 3) > 0).map(l => ({ lineNo: l.lineNo, quantity: shortClosedQty(l) }));
+    await p2pAudit(tx, session, companyId, 'purchase_order', id, 'CLOSE', { status: po.status }, { status: 'CLOSED', reason, shortClosed });
+    return poDto(tx, after!, lines);
+  });
+}
+
 export async function listPurchaseOrders(db: Database, companyId: string, status?: PurchaseOrder['status']) {
   const rows = await db
     .select()
@@ -348,6 +392,13 @@ export async function listPurchaseOrders(db: Database, companyId: string, status
     .orderBy(desc(purchaseOrders.createdAt))
     .limit(200);
   return Promise.all(rows.map(po => poDto(db, po)));
+}
+
+/** Refuses any document work against a closed order (D-74): closing is final. */
+export async function assertOrderOpen(db: Database, companyId: string, poId: string) {
+  const po = await getPurchaseOrder(db, companyId, poId);
+  if (po.status === 'CLOSED') throw p2pRefused([`${po.number} is closed; no receipt, invoice, return or note is created, posted or reversed against a closed order (default D-74)`]);
+  return po;
 }
 
 export const assertNotCreator = (session: Session, createdBy: string, message: string) => {

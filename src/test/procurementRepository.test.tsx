@@ -1,16 +1,17 @@
-// Procurement on the AFE API (plans T-17b to T-17d, defaults D-54, D-56 to D-67): the repository's http calls, the store in http mode (loading,
+// Procurement on the AFE API (plans T-17b to T-17e, defaults D-54, D-56 to D-75): the repository's http calls, the store in http mode (loading,
 // error, company switch, no localStorage) and the demo-only screens refusing changes. Demo mode stays as it was.
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createHttpProcurementRepository, getProcurementRepository, mockProcurementRepository, type P2PApi, type ProcurementRepository } from '@/src/modules/procurement/services/procurementRepository';
 import { DEMO_READ_ONLY_MESSAGE, ProcurementProvider, useProcurement } from '@/src/modules/procurement/services/procurementStore';
+import { ServerGoodsReceiptsView } from '@/src/modules/procurement/components/server/ServerGoodsReceiptsView';
 import { ServerPurchaseOrdersView } from '@/src/modules/procurement/components/server/ServerPurchaseOrdersView';
 import { ServerRequisitionsView } from '@/src/modules/procurement/components/server/ServerRequisitionsView';
 import { ServerReturnsView } from '@/src/modules/procurement/components/server/ServerReturnsView';
 import { ServerSupplierInvoicesView } from '@/src/modules/procurement/components/server/ServerSupplierInvoicesView';
 import { FeedbackHost } from '@/src/components/common/Feedback';
-import { EMPTY_P2P_SNAPSHOT, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
+import { EMPTY_P2P_SNAPSHOT, type ApiGoodsReceipt, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -448,5 +449,100 @@ describe('returns, credit notes and debit notes on the server (T-17d)', () => {
     });
     await waitFor(() => expect(created).toHaveLength(1));
     expect(created[0]).toEqual({ kind: 'DEBIT_NOTE', invoiceId: 'i-1', documentDate: expect.any(String), reason: 'Short delivery', lines: [{ invoiceLineId: 'il-1', quantity: '20', netAmount: '200.000' }] });
+  });
+});
+
+describe('service lines, inspection and closing on the server (T-17e)', () => {
+  const spyOn = (repository: ProcurementRepository, name: string, sink: unknown[][]): ProcurementRepository => ({
+    kind: 'http',
+    p2p: new Proxy(repository.p2p!, { get: (t, prop: string) => (prop === name ? async (...args: unknown[]) => (sink.push(args), {}) : (t as never)[prop]) })
+  });
+
+  it('inspects a pending receipt line: the rejected part is checked against the delivery and the rest is accepted', async () => {
+    const receipt: ApiGoodsReceipt = {
+      id: 'r-1',
+      number: 'GRN-2026-0007',
+      poId: 'p-1',
+      poNumber: 'PO-2026-0009',
+      receiptDate: '2026-12-05',
+      deliveryNote: 'DN-1',
+      status: 'DRAFT',
+      journalId: null,
+      reversalJournalId: null,
+      createdByLabel: 'Khalid',
+      postedByLabel: null,
+      lines: [
+        { id: 'rl-1', lineNo: 1, poLineId: 'pl-1', poLineNo: 1, description: 'Printer paper, boxes', lineType: 'GOODS', quantityAccepted: '50.000', quantityRejected: '0.000', value: '0.000', inspection: 'PENDING', inspectionNote: '', inspectedByLabel: null, inspectedAt: null },
+        { id: 'rl-2', lineNo: 2, poLineId: 'pl-2', poLineNo: 2, description: 'Installation, days', lineType: 'SERVICE', quantityAccepted: '2.000', quantityRejected: '0.000', value: '0.000', inspection: 'NOT_REQUIRED', inspectionNote: '', inspectedByLabel: null, inspectedAt: null }
+      ]
+    };
+    const sent: unknown[][] = [];
+    const { repository } = fakeApi(() => snapshot({ receipts: [receipt] }));
+    render(
+      <ProcurementProvider repository={spyOn(repository, 'inspectReceipt', sent)} companyId="c-1">
+        <ServerGoodsReceiptsView />
+      </ProcurementProvider>
+    );
+    expect(await screen.findByText('Pending inspection')).toBeTruthy();
+    expect(screen.getByText(/Installation, days \(service confirmed\)/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
+    fireEvent.change(screen.getByLabelText('Line 1 quantity rejected'), { target: { value: '60' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Record inspection' }));
+    });
+    expect(screen.getByText(/the rejected quantity must be between 0 and the 50 delivered/)).toBeTruthy();
+    expect(sent).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText('Line 1 quantity rejected'), { target: { value: '5' } });
+    fireEvent.change(screen.getByLabelText('Line 1 inspection note'), { target: { value: '5 boxes crushed' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Record inspection' }));
+    });
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]![0]).toBe('r-1');
+    expect(sent[0]![1]).toEqual({ lines: [{ lineId: 'rl-1', quantityAccepted: '45', quantityRejected: '5', note: '5 boxes crushed' }] });
+  });
+
+  it('sends service and inspection flags with a new order, closes an issued one with a reason and shows what was short-closed', async () => {
+    const created: unknown[][] = [];
+    const issued = po('PO-2026-0002', { status: 'ISSUED' });
+    const closed = po('PO-2026-0003', {
+      status: 'CLOSED',
+      closedAt: '2026-12-14T10:00:00.000Z',
+      closedByLabel: 'Aisha',
+      closeReason: 'Supplier cannot deliver the rest',
+      lines: [{ id: 'pl-9', lineNo: 1, description: 'Printer paper, boxes', quantity: '10.000', uom: 'BOX', unitPrice: '10', netAmount: '100.000', taxCode: 'VAT-STD', vatRate: '5', vatAmount: '5.000', accountCode: '6020', costCenter: null, profitCenter: null, receivedQty: '6.000', receivedValue: '60.000', invoicedQty: '6.000', clearedValue: '60.000', lineType: 'GOODS', inspectionRequired: false }]
+    });
+    const { repository, calls } = fakeApi(() => snapshot({ purchaseOrders: [issued, closed] }));
+    render(
+      <ProcurementProvider repository={spyOn(repository, 'createPurchaseOrder', created)} companyId="c-1">
+        <ServerPurchaseOrdersView />
+      </ProcurementProvider>
+    );
+    await screen.findByText('PO-2026-0002');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.change(screen.getByLabelText(/^Why is it closed/), { target: { value: 'Supplier cannot deliver the rest' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Close order' }));
+    });
+    await waitFor(() => expect(calls).toContain(`closePurchaseOrder:${issued.id}`));
+
+    fireEvent.click(screen.getByRole('button', { name: 'PO-2026-0003' }));
+    expect(screen.getByText('Short-closed')).toBeTruthy();
+    expect(screen.getByText(/closed 2026-12-14 by Aisha: Supplier cannot deliver the rest/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New purchase order' }));
+    fireEvent.change(screen.getByLabelText('Line 1 type'), { target: { value: 'SERVICE' } });
+    expect((screen.getByLabelText('Line 1 needs inspection') as HTMLInputElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Line 1 type'), { target: { value: 'GOODS' } });
+    fireEvent.click(screen.getByLabelText('Line 1 needs inspection'));
+    fireEvent.change(screen.getByLabelText('Line 1 description'), { target: { value: 'Printer paper, boxes' } });
+    fireEvent.change(screen.getByLabelText('Line 1 unit price'), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText('Line 1 account'), { target: { value: '6020' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /^Save/ }));
+    });
+    await waitFor(() => expect(created).toHaveLength(1));
+    expect((created[0]![0] as { lines: unknown[] }).lines[0]).toMatchObject({ lineType: 'GOODS', inspectionRequired: true });
   });
 });

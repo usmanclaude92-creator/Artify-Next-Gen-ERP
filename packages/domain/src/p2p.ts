@@ -278,3 +278,52 @@ export function dueDate(invoiceDate: string, termsDays: number): string {
   d.setUTCDate(d.getUTCDate() + termsDays);
   return d.toISOString().slice(0, 10);
 }
+
+// ---------- T-17e: inspection and closing ----------
+
+/** Delivered quantity on a receipt line: what was accepted plus what was rejected. */
+export interface ReceiptSplit {
+  accepted: string;
+  rejected: string;
+}
+
+/**
+ * Checks an inspection result (D-72): neither part may be negative and together they must equal the delivered quantity recorded on
+ * the receipt (an inspection splits a delivery; it cannot change its size). Returns the problems, empty when it is valid.
+ */
+export function inspectionErrors(delivered: ReceiptSplit, inspected: ReceiptSplit, where: string): string[] {
+  const errors: string[] = [];
+  if (!isDecimal(inspected.accepted) || !isDecimal(inspected.rejected) || compareDecimal(inspected.accepted, '0', QUANTITY_SCALE) < 0 || compareDecimal(inspected.rejected, '0', QUANTITY_SCALE) < 0) {
+    return [`${where}: the accepted and rejected quantities must be zero or more`];
+  }
+  const before = sumDecimal([delivered.accepted, delivered.rejected], QUANTITY_SCALE);
+  const after = sumDecimal([inspected.accepted, inspected.rejected], QUANTITY_SCALE);
+  if (compareDecimal(before, after, QUANTITY_SCALE) !== 0) errors.push(`${where}: accepted plus rejected must equal the ${before} delivered (inspection found ${after})`);
+  return errors;
+}
+
+/** One order line's counters, as closing sees them. */
+export interface CloseCheckLine {
+  lineNo: number;
+  quantity: string;
+  receivedQty: string;
+  invoicedQty: string;
+  receivedValue: string;
+  clearedValue: string;
+}
+
+/**
+ * Why an issued order cannot be closed yet (D-73): every line's GR/IR must be cleared, that is, everything received has been
+ * invoiced in quantity and value. Quantities never received are short-closed and need no document. Empty when it can be closed.
+ */
+export function closeBlockers(lines: readonly CloseCheckLine[], scale: number): string[] {
+  const out: string[] = [];
+  for (const l of lines) {
+    if (compareDecimal(l.receivedQty, l.invoicedQty, QUANTITY_SCALE) !== 0) out.push(`Line ${l.lineNo}: ${l.receivedQty} received but ${l.invoicedQty} invoiced`);
+    else if (compareDecimal(l.receivedValue, l.clearedValue, scale) !== 0) out.push(`Line ${l.lineNo}: ${subtractDecimal(l.receivedValue, l.clearedValue, scale)} is still on GR/IR`);
+  }
+  return out;
+}
+
+/** The quantity of each line that will never be delivered once the order is closed. */
+export const shortClosedQty = (l: Pick<CloseCheckLine, 'quantity' | 'receivedQty'>): string => subtractDecimal(l.quantity, l.receivedQty, QUANTITY_SCALE);

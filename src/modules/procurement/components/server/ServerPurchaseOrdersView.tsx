@@ -10,7 +10,7 @@ import { actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialo
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 
 type Line = PurchaseOrderDraft['lines'][number];
-const blankLine = (taxCode: string): Line => ({ description: '', quantity: '1', uom: 'EA', unitPrice: '', taxCode, accountCode: '', costCenter: '' });
+const blankLine = (taxCode: string): Line => ({ description: '', quantity: '1', uom: 'EA', unitPrice: '', taxCode, accountCode: '', costCenter: '', lineType: 'GOODS', inspectionRequired: false });
 const DECIMAL = /^\d+(\.\d+)?$/;
 
 const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
@@ -49,7 +49,7 @@ const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose 
       supplierId,
       orderDate,
       notes: notes.trim() || undefined,
-      lines: lines.map(l => ({ ...l, description: l.description.trim(), uom: l.uom.trim() || 'EA', costCenter: l.costCenter?.trim() || undefined }))
+      lines: lines.map(l => ({ ...l, description: l.description.trim(), uom: l.uom.trim() || 'EA', costCenter: l.costCenter?.trim() || undefined, inspectionRequired: l.lineType !== 'SERVICE' && !!l.inspectionRequired }))
     };
     if (await act((api, scope) => api.createPurchaseOrder(draft, scope), 'Purchase order saved as a draft')) onClose();
   };
@@ -78,6 +78,7 @@ const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose 
         <table className="w-full min-w-[760px]">
           <thead>
             <tr>
+              <th className={th}>Type</th>
               <th className={th}>Description</th>
               <th className={th}>Qty</th>
               <th className={th}>UoM</th>
@@ -85,6 +86,7 @@ const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose 
               <th className={th}>VAT code</th>
               <th className={th}>Account</th>
               <th className={th}>Cost centre</th>
+              <th className={th}>Inspect</th>
               <th className={th}>
                 <span className="sr-only">Remove</span>
               </th>
@@ -93,6 +95,12 @@ const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose 
           <tbody>
             {lines.map((l, i) => (
               <tr key={i}>
+                <td className="p-1 w-24">
+                  <select aria-label={`Line ${i + 1} type`} className={inputClass} value={l.lineType ?? 'GOODS'} onChange={e => setLine(i, { lineType: e.target.value as Line['lineType'], ...(e.target.value === 'SERVICE' ? { inspectionRequired: false } : {}) })}>
+                    <option value="GOODS">Goods</option>
+                    <option value="SERVICE">Service</option>
+                  </select>
+                </td>
                 <td className="p-1">
                   <input aria-label={`Line ${i + 1} description`} className={inputClass} value={l.description} onChange={e => setLine(i, { description: e.target.value })} />
                 </td>
@@ -135,6 +143,16 @@ const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose 
                 <td className="p-1 w-24">
                   <input aria-label={`Line ${i + 1} cost centre`} className={inputClass} value={l.costCenter ?? ''} onChange={e => setLine(i, { costCenter: e.target.value })} />
                 </td>
+                <td className="p-1 w-14 text-center">
+                  <input
+                    type="checkbox"
+                    aria-label={`Line ${i + 1} needs inspection`}
+                    className="w-4 h-4 accent-indigo-600"
+                    disabled={l.lineType === 'SERVICE'}
+                    checked={!!l.inspectionRequired && l.lineType !== 'SERVICE'}
+                    onChange={e => setLine(i, { inspectionRequired: e.target.checked })}
+                  />
+                </td>
                 <td className="p-1 w-8">
                   <button
                     type="button"
@@ -172,7 +190,7 @@ const CreatePurchaseOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose 
   );
 };
 
-type Pending = { po: ApiPurchaseOrder; kind: 'reject' | 'cancel' };
+type Pending = { po: ApiPurchaseOrder; kind: 'reject' | 'cancel' | 'close' };
 
 export const ServerPurchaseOrdersView: React.FC = () => {
   const { data, status } = useServer();
@@ -204,6 +222,11 @@ export const ServerPurchaseOrdersView: React.FC = () => {
           Issue
         </button>
       )}
+      {po.status === 'ISSUED' && (
+        <button type="button" disabled={busy} className={actionButton} onClick={() => setPending({ po, kind: 'close' })}>
+          Close
+        </button>
+      )}
       {(po.status === 'DRAFT' || po.status === 'SUBMITTED' || po.status === 'APPROVED') && (
         <button type="button" disabled={busy} className={actionButton} onClick={() => setPending({ po, kind: 'cancel' })}>
           Cancel
@@ -219,7 +242,7 @@ export const ServerPurchaseOrdersView: React.FC = () => {
         <div className="px-4 py-3 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Purchase orders</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">From the server. Approval needs another user with the right permission and limit.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">From the server. Approval needs another user with the right permission and limit. An issued order closes once everything received is invoiced; closing is final.</p>
           </div>
           <button type="button" className={primaryButton} disabled={status !== 'ready'} onClick={() => setCreating(true)}>
             <Plus className="w-3.5 h-3.5 inline me-1" />
@@ -282,6 +305,7 @@ export const ServerPurchaseOrdersView: React.FC = () => {
               {selected.approvedByLabel ? ` · approved by ${selected.approvedByLabel}` : ''}
               {selected.issuedAt ? ` · issued ${selected.issuedAt.slice(0, 10)}` : ''}
               {selected.requisitionNumber ? ` · from requisition ${selected.requisitionNumber}` : ''}
+              {selected.closedAt ? ` · closed ${selected.closedAt.slice(0, 10)} by ${selected.closedByLabel ?? ''}: ${selected.closeReason ?? ''}` : ''}
               {selected.notes ? ` · ${selected.notes}` : ''}
             </p>
           </div>
@@ -297,6 +321,7 @@ export const ServerPurchaseOrdersView: React.FC = () => {
                   <th className={th}>Account</th>
                   <th className={`${th} text-end`}>Received</th>
                   <th className={`${th} text-end`}>Invoiced</th>
+                  {selected.status === 'CLOSED' && <th className={`${th} text-end`}>Short-closed</th>}
                   <th className={`${th} text-end`}>Net</th>
                 </tr>
               </thead>
@@ -304,7 +329,11 @@ export const ServerPurchaseOrdersView: React.FC = () => {
                 {selected.lines.map(l => (
                   <tr key={l.id}>
                     <td className={td}>{l.lineNo}</td>
-                    <td className={td}>{l.description}</td>
+                    <td className={td}>
+                      {l.description}
+                      {l.lineType === 'SERVICE' && <span className="ms-1.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300">Service</span>}
+                      {l.inspectionRequired && <span className="ms-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Needs inspection</span>}
+                    </td>
                     <td className={`${td} text-end`}>
                       {qty(l.quantity)} {l.uom}
                     </td>
@@ -316,6 +345,7 @@ export const ServerPurchaseOrdersView: React.FC = () => {
                     </td>
                     <td className={`${td} text-end`}>{qty(l.receivedQty)}</td>
                     <td className={`${td} text-end`}>{qty(l.invoicedQty)}</td>
+                    {selected.status === 'CLOSED' && <td className={`${td} text-end`}>{qty(String(Math.max(0, Number(l.quantity) - Number(l.receivedQty))))}</td>}
                     <td className={`${td} text-end font-mono`}>{money(l.netAmount, selected.currency)}</td>
                   </tr>
                 ))}
@@ -328,15 +358,17 @@ export const ServerPurchaseOrdersView: React.FC = () => {
       {creating && <CreatePurchaseOrderDialog onClose={() => setCreating(false)} />}
       {pending && (
         <ReasonDialog
-          title={`${pending.kind === 'reject' ? 'Reject' : 'Cancel'} ${pending.po.number}`}
-          label={pending.kind === 'reject' ? 'Why is it rejected?' : 'Why is it cancelled?'}
+          title={`${pending.kind === 'reject' ? 'Reject' : pending.kind === 'close' ? 'Close' : 'Cancel'} ${pending.po.number}`}
+          label={pending.kind === 'reject' ? 'Why is it rejected?' : pending.kind === 'close' ? 'Why is it closed? Quantities never received are short-closed; closing is final.' : 'Why is it cancelled?'}
           required
-          submitLabel={pending.kind === 'reject' ? 'Reject' : 'Cancel order'}
+          submitLabel={pending.kind === 'reject' ? 'Reject' : pending.kind === 'close' ? 'Close order' : 'Cancel order'}
           onClose={() => setPending(null)}
           onSubmit={text =>
             pending.kind === 'reject'
               ? act((api, s) => api.rejectPurchaseOrder(pending.po.id, text, s), `${pending.po.number} rejected`)
-              : act((api, s) => api.cancelPurchaseOrder(pending.po.id, text, s), `${pending.po.number} cancelled`)
+              : pending.kind === 'close'
+                ? act((api, s) => api.closePurchaseOrder(pending.po.id, text, s), `${pending.po.number} closed`)
+                : act((api, s) => api.cancelPurchaseOrder(pending.po.id, text, s), `${pending.po.number} cancelled`)
           }
         />
       )}
