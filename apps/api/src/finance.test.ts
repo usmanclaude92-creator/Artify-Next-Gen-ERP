@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { and, eq, sql } from 'drizzle-orm';
 import { JOURNAL_STATUSES, JOURNAL_TYPES } from '@artify/domain';
 import { initialChartOfAccounts } from '../../../src/modules/finance/data/initialFinanceData.ts';
+import { computeFinancialStatements } from '../../../src/modules/finance/services/financialStatements.ts';
 import { withRls, type RlsScope } from './db/rls.ts';
 import { auditLog, companies, glAccounts, journalEntries, journalLines, journalStatus, journalType, tenants, users } from './db/schema.ts';
 import { startHarness, type Harness } from './test/harness.ts';
@@ -67,6 +68,40 @@ describe('the demo ledger', () => {
   it('gives the other demo companies no ledger (owner decision Q-1)', async () => {
     const res = await call('demo-cfo', 'GET', '/v1/finance/accounts', { company: 'IND-02' });
     expect(res.body.data).toEqual([]);
+  });
+});
+
+describe('reporting (T-16c)', () => {
+  it('gives the demo statements on exact decimals, equal to the web app to the baisa', async () => {
+    const res = await call('demo-auditor', 'GET', '/v1/finance/statements?fiscalYear=2026');
+    expect(res.status).toBe(200);
+    const totals = res.body.totals as Record<string, string | boolean>;
+    const web = computeFinancialStatements(initialChartOfAccounts) as unknown as Record<string, number | boolean>;
+    for (const [key, value] of Object.entries(totals)) {
+      const expected = web[key];
+      expect({ key, value }).toEqual({ key, value: typeof expected === 'number' ? (Math.round(expected * 1000) / 1000).toFixed(3) : expected });
+    }
+    expect(totals.isBalanceSheetBalanced).toBe(true);
+  });
+
+  it('lists an account ledger with opening balance, running balance and closing equal to the chart', async () => {
+    const [bank] = await h.conn.db.select().from(glAccounts).where(and(eq(glAccounts.companyId, cid['HOLD-01']!), eq(glAccounts.code, '1011')));
+    const res = await call('demo-auditor', 'GET', `/v1/finance/accounts/${bank!.id}/ledger?from=2026-01-01&to=2026-06-30`);
+    expect(res.status).toBe(200);
+    const web = initialChartOfAccounts.find(a => a.code === '1011')!;
+    expect(res.body).toMatchObject({ opening: web.openingBalance.toFixed(3), debit: web.currentDebit.toFixed(3), credit: web.currentCredit.toFixed(3), closing: web.closingBalance.toFixed(3), truncated: false });
+    const lines = res.body.lines as Record<string, string>[];
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.at(-1)!.runningBalance).toBe(web.closingBalance.toFixed(3));
+    expect(lines.map(l => l.postingDate)).toEqual([...lines.map(l => l.postingDate)].sort());
+  });
+
+  it('includes sub-accounts for a header account, refuses a reversed range and hides other companies', async () => {
+    const [cash] = await h.conn.db.select().from(glAccounts).where(and(eq(glAccounts.companyId, cid['HOLD-01']!), eq(glAccounts.code, '1010')));
+    const res = await call('demo-auditor', 'GET', `/v1/finance/accounts/${cash!.id}/ledger?from=2026-01-01&to=2026-06-30`);
+    expect(new Set((res.body.lines as Record<string, string>[]).map(l => l.accountCode)).size).toBeGreaterThan(1);
+    expect((await call('demo-auditor', 'GET', `/v1/finance/accounts/${cash!.id}/ledger?from=2026-06-30&to=2026-01-01`)).status).toBe(422);
+    expect((await call('demo-cfo', 'GET', `/v1/finance/accounts/${cash!.id}/ledger`, { company: 'IND-02' })).status).toBe(404);
   });
 });
 

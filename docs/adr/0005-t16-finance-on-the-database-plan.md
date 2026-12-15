@@ -15,6 +15,14 @@ uses it with `VITE_DATA_SOURCE=http`: the General Ledger screen creates, posts a
 screens show demo data and cannot post. Tests: `apps/api/src/finance.test.ts` (22), `packages/domain/src/journal.test.ts` (12),
 `src/test/financeRepository.test.tsx`.
 
+**T-16c reporting as built (VERIFIED by tests; needed no owner decision):** `computeStatementTotals` in
+`packages/domain/src/statements.ts` (income statement, balance sheet and cash-flow totals on exact decimals, with the demo
+chart's classification rules carried over unchanged), `GET /v1/finance/statements?fiscalYear=` and
+`GET /v1/finance/accounts/:id/ledger?from=&to=` (opening balance, posted lines of the account and its sub-accounts with a running
+balance, closing balance; at most 1,000 lines, flagged `truncated`). Parity: `src/test/statementsParity.test.ts` and
+`apps/api/src/finance.test.ts` check the server figures equal the web figures to the baisa. The web screens still compute
+their reports from the loaded chart; they can switch to these routes when reports need server-side filtering.
+
 **Defaults applied for T-16a, each changeable by the owner** (register entries D-27 to D-30): Q-1 HOLD-01 holds the demo ledger and
 the other three companies get none (D-27); Q-2 opening-balances journal on 2025-12-31, the three demo vouchers unchanged, and
 one summary journal on 2026-03-31 for the rest of the period movements, which reproduces the web chart to the baisa (D-28);
