@@ -93,7 +93,7 @@
     "processes": 10,
     "processesSameAsArea": 10,
     "transactions": 46,
-    "transactionsSameAsProcess": 46
+    "transactionsSameAsProcess": 31
   },
   "compliance-risk-audit": {
     "processes": 8,

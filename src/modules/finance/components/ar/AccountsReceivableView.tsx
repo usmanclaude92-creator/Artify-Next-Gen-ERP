@@ -3,6 +3,7 @@
 // Customer Invoices, Credit Notes, Customer Receipts, Multi-Invoice Allocation & Aging
 // ==========================================
 
+import { useRouteTab } from '../../routeTabs';
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
 import { CustomerInvoice, CustomerReceipt } from '../../types/financeTypes';
@@ -29,7 +30,7 @@ import {
 import { mockRandom } from '@/src/utils/mockRandom';
 import { formatAmount, formatMoney } from '@/src/utils/money';
 
-export const AccountsReceivableView: React.FC = () => {
+export const AccountsReceivableView: React.FC<{ /** The tab the current URL selects (T-15). */ routeTab?: string }> = ({ routeTab }) => {
   const {
     currency,
     customerInvoices,
@@ -38,7 +39,7 @@ export const AccountsReceivableView: React.FC = () => {
     addCustomerReceipt
   } = useFinanceStore();
 
-  const [activeTab, setActiveTab] = useState<'invoices' | 'receipts' | 'aging'>('invoices');
+  const [activeTab, setActiveTab] = useRouteTab(routeTab, ['invoices', 'receipts', 'aging'] as const, 'invoices');
   const [searchTerm, setSearchTerm] = useState('');
   const [showCreateInvoiceModal, setShowCreateInvoiceModal] = useState(false);
   const [showCreateReceiptModal, setShowCreateReceiptModal] = useState(false);

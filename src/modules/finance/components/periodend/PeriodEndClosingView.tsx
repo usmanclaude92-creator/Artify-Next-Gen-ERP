@@ -3,6 +3,7 @@
 // Accruals, Prepayments, IFRS Provisions, Sub-ledger Soft/Hard Closing & Year-End Rollover
 // ==========================================
 
+import { useRouteTab } from '../../routeTabs';
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
 import { describeRefusal } from '../../services/financeValidation';
@@ -27,7 +28,7 @@ import {
 } from 'lucide-react';
 import { formatAmount, formatMoney } from '@/src/utils/money';
 
-export const PeriodEndClosingView: React.FC = () => {
+export const PeriodEndClosingView: React.FC<{ /** The tab the current URL selects (T-15). */ routeTab?: string }> = ({ routeTab }) => {
   const {
     currency,
     fiscalPeriods,
@@ -36,7 +37,7 @@ export const PeriodEndClosingView: React.FC = () => {
     triggerYearEndClosing
   } = useFinanceStore();
 
-  const [activeTab, setActiveTab] = useState<'closing-matrix' | 'accruals-prepayments' | 'year-end'>('closing-matrix');
+  const [activeTab, setActiveTab] = useRouteTab(routeTab, ['closing-matrix', 'accruals-prepayments', 'year-end'] as const, 'closing-matrix');
   const [selectedFiscalYear, setSelectedFiscalYear] = useState('2025');
   const [yearEndSuccess, setYearEndSuccess] = useState(false);
 
