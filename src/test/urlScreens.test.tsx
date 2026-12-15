@@ -93,7 +93,7 @@ describe('process and transaction URLs render their own screen (T-15 ratchet)', 
       expect(now.transactions, `${id}: number of transactions changed, update the baseline`).toBe(was!.transactions);
       expect(now.processesSameAsArea, `${id}: more process URLs fall back to the area screen`).toBeLessThanOrEqual(was!.processesSameAsArea);
       expect(now.transactionsSameAsProcess, `${id}: more transaction URLs fall back to the process screen`).toBeLessThanOrEqual(was!.transactionsSameAsProcess);
-      if (now.processesSameAsArea < was!.processesSameAsArea || now.transactionsSameAsProcess < was!.transactionsSameAsProcess) improved.push(id);
+      if (now.processesSameAsArea < was!.processesSameAsArea || now.transactionsSameAsProcess < was!.transactionsSameAsProcess) improved.push(`${id}: ${JSON.stringify(now)}`);
     }
     expect(improved, 'improved: lower these modules in src/test/urlScreenBaseline.json').toEqual([]);
   }, 120000);

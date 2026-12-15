@@ -3,6 +3,7 @@
 // Master Module Runner (16.01 - 16.08)
 // ==========================================
 
+import { FINANCE_TX_TAB } from './routeTabs';
 import React, { useState, useEffect } from 'react';
 import { FinanceProvider, useFinanceStore } from './services/financeStore';
 import { GeneralLedgerView } from './components/gl/GeneralLedgerView';
@@ -35,11 +36,14 @@ import type { ERPFunctionalArea, ERPModule, ERPProcess, ERPRouteState, ERPTransa
 
 interface FinanceDashboardContentProps {
   activeSection?: string;
+  /** The tab or report the transaction URL selects (T-15); undefined shows the area's default screen. */
+  routeTab?: string;
   onNavigate?: (route: ERPRouteState) => void;
 }
 
 const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
   activeSection = '16.01',
+  routeTab,
   onNavigate
 }) => {
   const {
@@ -216,16 +220,16 @@ const FinanceDashboardContent: React.FC<FinanceDashboardContentProps> = ({
 
       {/* Dynamic Submodule Active View */}
       <div className="transition-all duration-200">
-        {selectedSection === '16.01' && <GeneralLedgerView />}
+        {selectedSection === '16.01' && <GeneralLedgerView routeTab={routeTab} />}
         {selectedSection === '16.02' && <AccountsPayableView />}
-        {selectedSection === '16.03' && <AccountsReceivableView />}
-        {selectedSection === '16.04' && <CashBankView />}
+        {selectedSection === '16.03' && <AccountsReceivableView routeTab={routeTab} />}
+        {selectedSection === '16.04' && <CashBankView routeTab={routeTab} />}
         {selectedSection === '16.05' && <FixedAssetsAccountingView />}
-        {selectedSection === '16.06' && <PeriodEndClosingView />}
-        {selectedSection === '16.07' && <CostAccountingView />}
-        {selectedSection === '16.08' && <FinancialReportingView initialReport="vat-return" />}
+        {selectedSection === '16.06' && <PeriodEndClosingView routeTab={routeTab} />}
+        {selectedSection === '16.07' && <CostAccountingView routeTab={routeTab} />}
+        {selectedSection === '16.08' && <FinancialReportingView initialReport="vat-return" routeTab={routeTab} />}
         {selectedSection === '16.09' && <IntercompanyFxView />}
-        {selectedSection === '16.10' && <FinancialReportingView initialReport="trial-balance" />}
+        {selectedSection === '16.10' && <FinancialReportingView initialReport="trial-balance" routeTab={routeTab} />}
       </div>
     </div>
   );
@@ -286,7 +290,7 @@ export const FinanceModuleRunner: React.FC<FinanceModuleRunnerProps> = ({
 
   return (
     <FinanceProvider companyId={companyId}>
-      <FinanceDashboardContent activeSection={initialSection} onNavigate={onNavigate} />
+      <FinanceDashboardContent activeSection={initialSection} routeTab={transaction ? FINANCE_TX_TAB[transaction.id] : undefined} onNavigate={onNavigate} />
     </FinanceProvider>
   );
 };

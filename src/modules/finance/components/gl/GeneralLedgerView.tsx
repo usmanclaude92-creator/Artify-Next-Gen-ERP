@@ -3,6 +3,7 @@
 // Chart of Accounts, Journal Entries, Recurring Vouchers & GL Drilldown
 // ==========================================
 
+import { useRouteTab } from '../../routeTabs';
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
 import { currentPostingPeriod, describeRefusal, postingDateFor } from '../../services/financeValidation';
@@ -33,7 +34,7 @@ import { BrandWatermark } from '@/src/components/common/BrandWatermark';
 import { DataTable } from '@/src/components/common/DataTable';
 import { formatAmount, formatMoney } from '@/src/utils/money';
 
-export const GeneralLedgerView: React.FC = () => {
+export const GeneralLedgerView: React.FC<{ /** The tab the current URL selects (T-15). */ routeTab?: string }> = ({ routeTab }) => {
   const {
     currency,
     chartOfAccounts,
@@ -45,7 +46,7 @@ export const GeneralLedgerView: React.FC = () => {
     reverseJournalEntry
   } = useFinanceStore();
 
-  const [activeTab, setActiveTab] = useState<'coa' | 'journals' | 'recurring' | 'gl-inquiry'>('journals');
+  const [activeTab, setActiveTab] = useRouteTab(routeTab, ['coa', 'journals', 'recurring', 'gl-inquiry'] as const, 'journals');
   const [searchTerm, setSearchTerm] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedAccountId, setSelectedAccountId] = useState<string>('coa-1011');

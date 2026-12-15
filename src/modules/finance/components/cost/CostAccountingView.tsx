@@ -3,6 +3,7 @@
 // Cost Centers, Profit Centers, Shared Overhead Allocation Cycles & Cost Analysis
 // ==========================================
 
+import { useRouteTab } from '../../routeTabs';
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
 import { CostCenter, ProfitCenter, CostAllocationCycle } from '../../types/financeTypes';
@@ -24,7 +25,7 @@ import {
 } from 'lucide-react';
 import { formatAmount, formatMoney } from '@/src/utils/money';
 
-export const CostAccountingView: React.FC = () => {
+export const CostAccountingView: React.FC<{ /** The tab the current URL selects (T-15). */ routeTab?: string }> = ({ routeTab }) => {
   const {
     currency,
     costCenters,
@@ -33,7 +34,7 @@ export const CostAccountingView: React.FC = () => {
     executeCostAllocation
   } = useFinanceStore();
 
-  const [activeTab, setActiveTab] = useState<'cost-centers' | 'profit-centers' | 'allocation-cycles'>('profit-centers');
+  const [activeTab, setActiveTab] = useRouteTab(routeTab, ['cost-centers', 'profit-centers', 'allocation-cycles'] as const, 'profit-centers');
   const [allocationSuccess, setAllocationSuccess] = useState(false);
 
   const totalCostCenterBudget = costCenters.reduce((s, c) => s + c.budgetAllocated, 0);

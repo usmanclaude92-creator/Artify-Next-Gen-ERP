@@ -3,6 +3,7 @@
 // Treasury Balances, Bank Transactions, Automated Bank Reconciliation & Cash Vouchers
 // ==========================================
 
+import { useRouteTab } from '../../routeTabs';
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
 import { BankAccount, BankTransaction } from '../../types/financeTypes';
@@ -27,7 +28,7 @@ import {
 } from 'lucide-react';
 import { formatAmount, formatMoney } from '@/src/utils/money';
 
-export const CashBankView: React.FC = () => {
+export const CashBankView: React.FC<{ /** The tab the current URL selects (T-15). */ routeTab?: string }> = ({ routeTab }) => {
   const {
     currency,
     bankAccounts,
@@ -35,7 +36,7 @@ export const CashBankView: React.FC = () => {
     reconcileBankTransaction
   } = useFinanceStore();
 
-  const [activeTab, setActiveTab] = useState<'balances' | 'transactions' | 'reconciliation'>('balances');
+  const [activeTab, setActiveTab] = useRouteTab(routeTab, ['balances', 'transactions', 'reconciliation'] as const, 'balances');
   const [selectedAccountId, setSelectedAccountId] = useState<string>(bankAccounts[0]?.id || '');
   const [searchTerm, setSearchTerm] = useState('');
 

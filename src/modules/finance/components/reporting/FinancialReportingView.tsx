@@ -3,6 +3,7 @@
 // Balance Sheet, Income Statement (P&L), Cash Flows (IAS 7), Trial Balance & 5% VAT Return
 // ==========================================
 
+import { useRouteTab } from '../../routeTabs';
 import React, { useState } from 'react';
 import { useFinanceStore } from '../../services/financeStore';
 import { computeFinancialStatements } from '../../services/financialStatements';
@@ -27,7 +28,7 @@ import { formatAmount, formatMoney } from '@/src/utils/money';
 
 type ReportId = 'trial-balance' | 'income-statement' | 'balance-sheet' | 'cash-flow' | 'vat-return';
 
-export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({ initialReport = 'income-statement' }) => {
+export const FinancialReportingView: React.FC<{ initialReport?: ReportId; /** The report the current URL selects (T-15). */ routeTab?: string }> = ({ initialReport = 'income-statement', routeTab }) => {
   const {
     currency,
     chartOfAccounts,
@@ -35,7 +36,7 @@ export const FinancialReportingView: React.FC<{ initialReport?: ReportId }> = ({
     customerInvoices
   } = useFinanceStore();
 
-  const [activeReport, setActiveReport] = useState<ReportId>(initialReport);
+  const [activeReport, setActiveReport] = useRouteTab<ReportId>(routeTab, ['trial-balance', 'income-statement', 'balance-sheet', 'cash-flow', 'vat-return'], initialReport);
   const [reportPeriod, setReportPeriod] = useState('Q1-2026');
 
   // Trial balance, income statement and balance sheet (shared, tested calculations)

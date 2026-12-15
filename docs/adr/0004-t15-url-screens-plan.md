@@ -46,3 +46,35 @@ Recommended: A for Finance, Procurement and Sales first (the modules that go ont
 
 ## 5. Needed from the owner
 Choose A, B or C; if A, the order of modules; and who reviews each mapping (process or transaction to screen).
+
+## 6. Pilot: Finance (built, option A, awaiting mapping review)
+Finance transaction URLs now select the tab that is that transaction (`src/modules/finance/routeTabs.ts`; views take a `routeTab` prop and still let the user switch tabs). Only transactions whose name is clearly one existing tab are mapped (22); the rest, for example Credit Notes, Receipt Allocation, Cash Transactions, Provisions, Cost Analysis, Input and Output VAT, show the area default exactly as before. Result: Finance transaction URLs with their own screen went from 0 to 15 of 46 (the other mapped ones already are the area's default tab). Clicking a tab does not yet change the URL (follow-up).
+
+Mapping to review (transaction id to tab or report):
+
+| Transaction | Screen |
+|---|---|
+| `tx-coa` | `coa` |
+| `tx-journal-entries` | `journals` |
+| `tx-recurring-journals` | `recurring` |
+| `tx-general-ledger-tx` | `gl-inquiry` |
+| `tx-cust-invoices-ar` | `invoices` |
+| `tx-cust-receipts-ar` | `receipts` |
+| `tx-cust-aging-ar` | `aging` |
+| `tx-cash-bank-balances` | `balances` |
+| `tx-bank-trans` | `transactions` |
+| `tx-bank-recon-acct` | `reconciliation` |
+| `tx-period-closing` | `closing-matrix` |
+| `tx-accruals` | `accruals-prepayments` |
+| `tx-prepayments` | `accruals-prepayments` |
+| `tx-year-end-closing` | `year-end` |
+| `tx-cost-centers` | `cost-centers` |
+| `tx-profit-centers` | `profit-centers` |
+| `tx-cost-allocation` | `allocation-cycles` |
+| `tx-tax-reporting` | `vat-return` |
+| `tx-trial-balance` | `trial-balance` |
+| `tx-profit-loss-stmt` | `income-statement` |
+| `tx-balance-sheet-stmt` | `balance-sheet` |
+| `tx-cashflow-stmt` | `cash-flow` |
+
+For the other modules the same pattern applies once the owner approves each mapping.
