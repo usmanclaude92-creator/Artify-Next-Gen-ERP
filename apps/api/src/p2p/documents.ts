@@ -774,7 +774,7 @@ export async function listOpenItems(db: Database, companyId: string, filter: { s
 /**
  * Sub-ledger to ledger reconciliation (ADR 0006 acceptance criterion): the AP control movements posted by the sub-ledger equal
  * the open items, and the GR/IR balance equals the received value not yet cleared by invoices. The AP control account also carries
- * the demo's opening balance, which predates the sub-ledger; it is reported separately, not hidden. T-17f (D-82): every AP control
+ * the demo's opening balance, which predates the sub-ledger; it is reported separately, not hidden. T-17f (D-81): every AP control
  * account counts (one per currency); each one kept in a foreign currency is also reconciled in its own currency. Revaluation
  * journals have no posting event, so they show in the ledger balance but not in what the sub-ledger posted.
  */

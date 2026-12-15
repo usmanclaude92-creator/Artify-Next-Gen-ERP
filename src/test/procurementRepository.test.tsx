@@ -1,4 +1,4 @@
-// Procurement on the AFE API (plans T-17b to T-17e, defaults D-54, D-56 to D-75): the repository's http calls, the store in http mode (loading,
+// Procurement on the AFE API (plans T-17b to T-17g, defaults D-54, D-56 to D-88): the repository's http calls, the store in http mode (loading,
 // error, company switch, no localStorage) and the demo-only screens refusing changes. Demo mode stays as it was.
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ import { ServerGoodsReceiptsView } from '@/src/modules/procurement/components/se
 import { ServerPurchaseOrdersView } from '@/src/modules/procurement/components/server/ServerPurchaseOrdersView';
 import { ServerRequisitionsView } from '@/src/modules/procurement/components/server/ServerRequisitionsView';
 import { ServerReturnsView } from '@/src/modules/procurement/components/server/ServerReturnsView';
+import { ServerPayablesPanel } from '@/src/modules/procurement/components/server/ServerPayablesPanel';
 import { ServerSupplierInvoicesView } from '@/src/modules/procurement/components/server/ServerSupplierInvoicesView';
 import { FeedbackHost } from '@/src/components/common/Feedback';
 import { EMPTY_P2P_SNAPSHOT, type ApiGoodsReceipt, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
@@ -617,5 +618,92 @@ describe('purchases in a foreign currency on the server (T-17f)', () => {
     });
     await waitFor(() => expect(created).toHaveLength(1));
     expect(created[0]![0]).toMatchObject({ statedNet: '150.00', statedVat: '7.50', statedGross: '157.50' });
+  });
+});
+
+describe('AP aging and the payment proposal on the server (T-17g)', () => {
+  const zero = { CURRENT: '0.000', DAYS_1_30: '0.000', DAYS_31_60: '0.000', DAYS_61_90: '0.000', OVER_90: '0.000' };
+  const item = (over: Record<string, unknown>) => ({ id: `i-${String(over.documentNumber)}`, documentType: 'INVOICE', invoiceNumber: 'PINV-2026-0001', supplierId: 's-1', supplierName: 'Sahil Office Supplies LLC (demo)', currency: 'OMR', onHold: false, ...over });
+  const aging = {
+    currency: 'OMR',
+    asOf: '2026-12-15',
+    rows: [
+      { supplierId: 's-1', supplierName: 'Sahil Office Supplies LLC (demo)', currency: 'OMR', buckets: { ...zero, CURRENT: '630.000', DAYS_61_90: '315.000' }, total: '945.000', baseBuckets: { ...zero, CURRENT: '630.000', DAYS_61_90: '315.000' }, baseTotal: '945.000' },
+      { supplierId: 's-4', supplierName: 'Gulf Cloud Software FZE (demo)', currency: 'USD', buckets: { CURRENT: '262.50', DAYS_1_30: '0.00', DAYS_31_60: '0.00', DAYS_61_90: '0.00', OVER_90: '0.00' }, total: '262.50', baseBuckets: { ...zero, CURRENT: '100.931' }, baseTotal: '100.931' }
+    ],
+    baseBuckets: { ...zero, CURRENT: '730.931', DAYS_61_90: '315.000' },
+    baseTotal: '1045.931'
+  };
+  const proposal = (payBy: string) => ({
+    currency: 'OMR',
+    payBy,
+    groups: [
+      {
+        supplierId: 's-1',
+        supplierName: 'Sahil Office Supplies LLC (demo)',
+        currency: 'OMR',
+        items: [item({ documentNumber: 'PINV-2026-0001', dueDate: '2026-10-10', amount: '420.000', baseAmount: '420.000' }), item({ documentType: 'CREDIT_NOTE', documentNumber: 'SCN-2026-0001', dueDate: '2026-12-05', amount: '-105.000', baseAmount: '-105.000' })],
+        amount: '315.000',
+        baseAmount: '315.000',
+        proposed: true,
+        exclusion: null
+      },
+      { supplierId: 's-2', supplierName: 'Wadi Facilities Services LLC (demo)', currency: 'OMR', items: [], amount: '-5.000', baseAmount: '-5.000', proposed: false, exclusion: 'CREDIT_EXCEEDS_DUE' }
+    ],
+    held: [item({ documentNumber: 'PINV-2026-0002', dueDate: '2026-12-31', amount: '630.000', baseAmount: '630.000', onHold: true })],
+    totals: [{ currency: 'OMR', amount: '315.000', baseAmount: '315.000' }],
+    baseTotal: '315.000'
+  });
+
+  it('shows the aging by supplier and currency and the read-only proposal, for the active company', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    const seen: { url: URL; company: string | null }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        seen.push({ url, company: new Headers(init?.headers).get('X-Company-Id') });
+        if (init?.method && init.method !== 'GET') return json({ code: 'unexpected' }, 500);
+        if (url.pathname === '/v1/payables/reconciliation') return json(snapshot().reconciliation);
+        if (url.pathname === '/v1/payables/aging') return json(aging);
+        if (url.pathname === '/v1/payables/payment-proposal') return json(proposal(url.searchParams.get('payBy')!));
+        return json({ data: [] });
+      })
+    );
+    render(<ServerPayablesPanel companyId="c-1" />);
+    expect(await screen.findByText('AP aging (server)')).toBeTruthy();
+    expect(await screen.findByText('All suppliers, in OMR')).toBeTruthy();
+    expect(screen.getByText('OMR 1,045.931')).toBeTruthy();
+    expect(screen.getByText('≈ OMR 100.931')).toBeTruthy();
+    expect(await screen.findByText(/Propose OMR 315.000/)).toBeTruthy();
+    expect(screen.getByText(/Not proposed: credits of OMR -5.000 exceed what is due/)).toBeTruthy();
+    expect(screen.getByText(/PINV-2026-0002 \(Sahil Office Supplies LLC \(demo\), OMR 630.000, due 2026-12-31\)/)).toBeTruthy();
+    expect(screen.getByText('Credit note')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Due by'), { target: { value: '2027-01-31' } });
+    await waitFor(() => expect(seen.some(s => s.url.searchParams.get('payBy') === '2027-01-31')).toBe(true));
+    fireEvent.change(screen.getByLabelText('As of'), { target: { value: '2027-01-20' } });
+    await waitFor(() => expect(seen.some(s => s.url.searchParams.get('asOf') === '2027-01-20')).toBe(true));
+    expect(seen.every(s => s.company === 'c-1')).toBe(true);
+    expect(screen.queryByRole('button', { name: /pay/i })).toBeNull();
+  });
+
+  it('says so when the server cannot give the proposal', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        if (url.pathname === '/v1/payables/reconciliation') return json(snapshot().reconciliation);
+        if (url.pathname === '/v1/payables/payment-proposal') return json({ code: 'forbidden' }, 403);
+        if (url.pathname === '/v1/payables/aging') return json({ ...aging, rows: [] });
+        return json({ data: [] });
+      })
+    );
+    render(<ServerPayablesPanel companyId="c-1" />);
+    expect(await screen.findByText('The payment proposal could not be loaded from the server.')).toBeTruthy();
+    expect(await screen.findByText('No open items.', { selector: 'td[colspan="8"]' })).toBeTruthy();
   });
 });

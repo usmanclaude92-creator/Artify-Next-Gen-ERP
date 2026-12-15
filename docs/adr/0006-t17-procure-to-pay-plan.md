@@ -6,7 +6,8 @@ fictional GR/IR account 2015). T-17b (the web screens on the API in http mode, d
 conversion into a draft PO; defaults D-56 to D-59, section 14) is built and merged. T-17d (purchase returns, supplier credit notes and our
 debit notes; defaults D-60 to D-67, section 15) is built and merged. T-17e (service lines, receipt inspection, closing orders; defaults
 D-68 to D-75, section 16) is built and merged. T-17f (foreign-currency orders and invoices, FX differences, AP accounts per currency;
-defaults D-76 to D-84, section 17) is built; T-17g is not started. Migrations 0012 to 0021 exist in the repository and have not been
+defaults D-76 to D-84, section 17) and T-17g (AP aging and the read-only payment proposal; defaults D-85 to D-88,
+section 18) are built. Migrations 0012 to 0021 exist in the repository and have not been
 applied to any hosted database; no production setting was touched and real sign-in stays dormant. The assessment below is as
 inspected on 2026-12-15, `main` at `3a738dc`.
 
@@ -414,3 +415,17 @@ currency, and no returns or notes on foreign orders.
 | Web | 05.05: the supplier's currency on the order, its OMR equivalent and rate; 05.06: receipt value with its GR/IR value; 05.07: stated amounts in the invoice currency with its decimals and the OMR equivalent; 16.02: AP per currency and open items with their OMR amount; demo mode unchanged |
 | Tests | `apps/api/src/foreignCurrency.test.ts` (USD order approved in OMR, receipts at two rates, invoice journal with the FX difference, revaluation allowed only to the system, reversal, refused return and credit note, re-invoice and close, database guards); domain and web screen tests |
 | Not built | Realised FX on payment (T-17g), returns and notes in a foreign currency, rate overrides per document, more than one AP account per currency |
+
+## 18. T-17g: AP aging and the payment proposal for Treasury (built 2026-12-15, defaults D-85 to D-88)
+
+P-13 is still open, so the proposal follows D-52 (invoice date plus terms; posted, due and not on hold) and stays read only until
+payments (Wave 4).
+
+| Part | What was built |
+| --- | --- |
+| Schema | None: both reports are computed from `ap_open_items` on each request; no migration |
+| Domain | `@artify/domain` `payables.ts`: `daysPastDue`, `agingBucket`, `agePayables` (per supplier and currency, base totals at booking rates), `paymentProposal` (due and not on hold, netted with every open note of the supplier and currency, holds listed, groups with a net of zero or less not proposed) |
+| API | `GET /v1/payables/aging?asOf=` and `GET /v1/payables/payment-proposal?payBy=` (procurement `view`, active company, RLS) |
+| Web | Finance 16.02 in http mode: an AP aging table with an "As of" date and the payment proposal with a "Due by" date, per supplier and currency, holds and credits shown; no action buttons; demo mode unchanged |
+| Tests | `apps/api/src/payablesAging.test.ts` (buckets on two dates with a credit note and a USD invoice, proposal on two dates, holds, nothing changed, company scope); domain and web tests |
+| Not built | Storing, approving or exporting a proposal, payment runs, bank files, realised FX on payment, early-payment discounts, a payment-terms catalogue (all Wave 4 or P-13) |

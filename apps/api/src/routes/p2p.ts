@@ -42,6 +42,7 @@ import {
   updateSupplier
 } from '../p2p/purchasing.ts';
 import { cancelNote, cancelReturn, createNote, createReturn, getNoteDto, getReturnDto, listNotes, listReturns, postNote, postReturn, reverseNote, reverseReturn } from '../p2p/returns.ts';
+import { payablesAging, payablesProposal } from '../p2p/payables.ts';
 import { defineRoute } from '../route.ts';
 import { idParams, isoDate } from './finance.ts';
 
@@ -360,6 +361,46 @@ const noteDto = z.object({
   lines: z.array(
     z.object({ id: z.uuid(), lineNo: z.number(), invoiceLineId: z.uuid(), invoiceLineNo: z.number(), poLineId: z.uuid(), description: z.string(), quantity: z.string(), taxCode: z.string(), vatRate: z.string(), netAmount: z.string(), vatAmount: z.string(), clearing: z.string() })
   )
+});
+const bucketAmounts = z.object({ CURRENT: z.string(), DAYS_1_30: z.string(), DAYS_31_60: z.string(), DAYS_61_90: z.string(), OVER_90: z.string() });
+const agingDto = z.object({
+  currency: z.string(),
+  asOf: z.string(),
+  rows: z.array(z.object({ supplierId: z.uuid(), supplierName: z.string(), currency: z.string(), buckets: bucketAmounts, total: z.string(), baseBuckets: bucketAmounts, baseTotal: z.string() })),
+  baseBuckets: bucketAmounts,
+  baseTotal: z.string()
+});
+const payableItemDto = z.object({
+  id: z.uuid(),
+  documentType: z.enum(['INVOICE', 'CREDIT_NOTE', 'DEBIT_NOTE']),
+  documentNumber: z.string(),
+  invoiceNumber: z.string(),
+  supplierId: z.uuid(),
+  supplierName: z.string(),
+  dueDate: z.string(),
+  currency: z.string(),
+  amount: z.string(),
+  baseAmount: z.string(),
+  onHold: z.boolean()
+});
+const proposalDto = z.object({
+  currency: z.string(),
+  payBy: z.string(),
+  groups: z.array(
+    z.object({
+      supplierId: z.uuid(),
+      supplierName: z.string(),
+      currency: z.string(),
+      items: z.array(payableItemDto),
+      amount: z.string(),
+      baseAmount: z.string(),
+      proposed: z.boolean(),
+      exclusion: z.enum(['CREDIT_EXCEEDS_DUE']).nullable()
+    })
+  ),
+  held: z.array(payableItemDto),
+  totals: z.array(z.object({ currency: z.string(), amount: z.string(), baseAmount: z.string() })),
+  baseTotal: z.string()
 });
 const reconciliationDto = z.object({
   currency: z.string(),
@@ -1096,6 +1137,27 @@ export const p2pRoutes = (_db: Database) => [
     auth: 'user',
     success: { status: 200, schema: reconciliationDto },
     handler: async ({ session, db }) => reconciliation(db, p2pCompany(session, 'view'))
+  }),
+  // T-17g (D-85 to D-88): read only; computed from the open items on each request, nothing stored or paid until Wave 4.
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/aging',
+    tag: TAG,
+    summary: 'AP aging by supplier and currency on a date (default today): not yet due, 1-30, 31-60, 61-90, over 90 days past due',
+    auth: 'user',
+    query: z.object({ asOf: isoDate.optional() }),
+    success: { status: 200, schema: agingDto },
+    handler: async ({ session, db, query }) => payablesAging(db, p2pCompany(session, 'view'), query.asOf ?? new Date().toISOString().slice(0, 10))
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/payables/payment-proposal',
+    tag: TAG,
+    summary: 'Payment proposal for Treasury (read only): invoices due by the date and not on hold, net of open credit and debit notes, per supplier and currency',
+    auth: 'user',
+    query: z.object({ payBy: isoDate.optional() }),
+    success: { status: 200, schema: proposalDto },
+    handler: async ({ session, db, query }) => payablesProposal(db, p2pCompany(session, 'view'), query.payBy ?? new Date().toISOString().slice(0, 10))
   }),
   defineRoute({
     method: 'get',

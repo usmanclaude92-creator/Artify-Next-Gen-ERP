@@ -232,7 +232,7 @@ export function invoicePostingLines(
   return out;
 }
 
-// ---------- foreign-currency purchases (plan T-17f, defaults D-76 to D-85) ----------
+// ---------- foreign-currency purchases (plan T-17f, defaults D-76 to D-84) ----------
 
 /**
  * The base amount that goes with `part` of a document-currency amount `whole` whose base value is `wholeBase`, rounded half-up

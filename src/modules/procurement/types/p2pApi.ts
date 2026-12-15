@@ -285,6 +285,42 @@ export interface ApiReconciliation {
   goodsReceivedNotInvoiced: { accountCode: string; ledgerBalance: string; receivedNotCleared: string; difference: string; reconciled: boolean };
 }
 
+/** T-17g (D-85): aging buckets, from not yet due to over 90 days past due. */
+export type ApiAgingBucket = 'CURRENT' | 'DAYS_1_30' | 'DAYS_31_60' | 'DAYS_61_90' | 'OVER_90';
+export type ApiBucketAmounts = Record<ApiAgingBucket, string>;
+
+export interface ApiAgingReport {
+  currency: string;
+  asOf: string;
+  rows: { supplierId: string; supplierName: string; currency: string; buckets: ApiBucketAmounts; total: string; baseBuckets: ApiBucketAmounts; baseTotal: string }[];
+  baseBuckets: ApiBucketAmounts;
+  baseTotal: string;
+}
+
+export interface ApiPayableItem {
+  id: string;
+  documentType: 'INVOICE' | 'CREDIT_NOTE' | 'DEBIT_NOTE';
+  documentNumber: string;
+  invoiceNumber: string;
+  supplierId: string;
+  supplierName: string;
+  dueDate: string;
+  currency: string;
+  amount: string;
+  baseAmount: string;
+  onHold: boolean;
+}
+
+/** T-17g (D-86): read only; computed by the server on request, nothing is reserved or paid until Wave 4. */
+export interface ApiPaymentProposal {
+  currency: string;
+  payBy: string;
+  groups: { supplierId: string; supplierName: string; currency: string; items: ApiPayableItem[]; amount: string; baseAmount: string; proposed: boolean; exclusion: 'CREDIT_EXCEEDS_DUE' | null }[];
+  held: ApiPayableItem[];
+  totals: { currency: string; amount: string; baseAmount: string }[];
+  baseTotal: string;
+}
+
 /** A VAT code and a posting account the PO form offers; both come from the Finance configuration on the server. */
 export interface ApiTaxCodeOption {
   code: string;

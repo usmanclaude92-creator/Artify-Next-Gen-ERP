@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { apOpenItems, approvalRequests, companies, fiscalPeriods, purchaseOrderLines, purchaseOrders, suppliers } from './db/schema.ts';
 import { startHarness, type Harness } from './test/harness.ts';
 
-// Plan T-17f (docs/adr/0006-t17-procure-to-pay-plan.md, defaults D-76 to D-85): purchases in a foreign currency. A USD order is
+// Plan T-17f (docs/adr/0006-t17-procure-to-pay-plan.md, defaults D-76 to D-84): purchases in a foreign currency. A USD order is
 // approved for its base equivalent, received at the receipt-date rate (GR/IR in OMR), invoiced at the posting-date rate into the
 // USD payables account, with the rate difference to the FX account; the USD account is revalued at period end and both
 // reconciliations hold, in OMR and in USD. Fictional data; rates are invented.

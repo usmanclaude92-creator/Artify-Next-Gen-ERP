@@ -9,9 +9,11 @@
 import { fetchJson, getDataSourceConfig, scopeHeaders, type DataSourceKind, type RepositoryScope } from '@/src/services/dataSource';
 import type {
   ApiAccountOption,
+  ApiAgingReport,
   ApiGoodsReceipt,
   ApiMatchResult,
   ApiOpenItem,
+  ApiPaymentProposal,
   ApiPurchaseOrder,
   ApiPurchaseReturn,
   ApiReconciliation,
@@ -36,6 +38,9 @@ export interface P2PApi {
   load(scope?: RepositoryScope): Promise<P2PSnapshot>;
   /** The AP sub-ledger alone (open items and reconciliation), for the Finance payables screen. */
   loadPayables(scope?: RepositoryScope): Promise<Pick<P2PSnapshot, 'openItems' | 'reconciliation'>>;
+  /** T-17g: AP aging on a date and the read-only payment proposal for Treasury. */
+  loadAging(asOf: string, scope?: RepositoryScope): Promise<ApiAgingReport>;
+  loadPaymentProposal(payBy: string, scope?: RepositoryScope): Promise<ApiPaymentProposal>;
 
   createRequisition(draft: RequisitionDraft, scope?: RepositoryScope): Promise<ApiRequisition>;
   submitRequisition(id: string, scope?: RepositoryScope): Promise<ApiRequisition>;
@@ -109,6 +114,7 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     const [openItems, reconciliation] = await Promise.all([list<ApiOpenItem>('/v1/payables/open-items', scope), get<ApiReconciliation>('/v1/payables/reconciliation', scope)]);
     return { openItems, reconciliation };
   };
+  const day = (value: string) => encodeURIComponent(value);
 
   const p2p: P2PApi = {
     load: async scope => {
@@ -150,6 +156,8 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     inspectReceipt: (receiptId, inspection, scope) => post(`/v1/procurement/goods-receipts/${id(receiptId)}/inspect`, scope, inspection),
     cancelReceipt: (receiptId, reason, scope) => post(`/v1/procurement/goods-receipts/${id(receiptId)}/cancel`, scope, { reason }),
 
+    loadAging: (asOf, scope) => get<ApiAgingReport>(`/v1/payables/aging?asOf=${day(asOf)}`, scope),
+    loadPaymentProposal: (payBy, scope) => get<ApiPaymentProposal>(`/v1/payables/payment-proposal?payBy=${day(payBy)}`, scope),
     createInvoice: (draft, scope) => post('/v1/payables/invoices', scope, draft),
     matchInvoice: (invoiceId, scope) => get(`/v1/payables/invoices/${id(invoiceId)}/match`, scope),
     submitOverride: (invoiceId, reason, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/submit-override`, scope, { reason }),

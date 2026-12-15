@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { getProcurementRepository } from '../../services/procurementRepository';
 import type { ApiOpenItem, ApiReconciliation } from '../../types/p2pApi';
+import { AgingReportPanel, PaymentProposalPanel } from './ServerAgingProposal';
 import { money, panel, ServerStatus, td, th, today } from './serverShared';
 
 const ReconciliationCard: React.FC<{ title: string; account: string; ledger: string; ledgerLabel?: string; subLedger: string; subLabel: string; difference: string; reconciled: boolean; currency: string }> = ({
@@ -79,7 +80,7 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
             reconciled={reconciliation.goodsReceivedNotInvoiced.reconciled}
             currency={reconciliation.currency}
           />
-          {/* T-17f (D-82): each payables account kept in a foreign currency, reconciled in its own currency. */}
+          {/* T-17f (D-81): each payables account kept in a foreign currency, reconciled in its own currency. */}
           {(reconciliation.payables.byCurrency ?? []).map(c => (
             <ReconciliationCard
               key={c.accountCode}
@@ -183,5 +184,12 @@ export const ServerPayablesPanel: React.FC<{ companyId?: string }> = ({ companyI
         {state.status === 'error' ? 'The AP sub-ledger could not be loaded from the server.' : 'Loading the AP sub-ledger…'}
       </div>
     );
-  return <PayablesSubLedger openItems={state.openItems} reconciliation={state.reconciliation} />;
+  return (
+    <div className="space-y-4">
+      <PayablesSubLedger openItems={state.openItems} reconciliation={state.reconciliation} />
+      {/* T-17g (D-85 to D-88): aging and the read-only payment proposal handed to Treasury. */}
+      <AgingReportPanel companyId={companyId} />
+      <PaymentProposalPanel companyId={companyId} />
+    </div>
+  );
 };
