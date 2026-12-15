@@ -30,6 +30,7 @@ Artify Financial Ecosystem (AFE). Start here. Evidence levels (VERIFIED, OWNER, 
 | [adr/0003-module-01-on-the-api-plan.md](adr/0003-module-01-on-the-api-plan.md) | Module 01 (System Management) on the API: gap analysis and slices (T-13 plan) |
 | [adr/0004-t15-url-screens-plan.md](adr/0004-t15-url-screens-plan.md) | T-15: which process and transaction URLs render their own screen, and options |
 | [adr/0005-t16-finance-on-the-database-plan.md](adr/0005-t16-finance-on-the-database-plan.md) | T-16: Finance on the database, assessment, slices and owner questions; T-16a built |
+| [adr/0006-t17-procure-to-pay-plan.md](adr/0006-t17-procure-to-pay-plan.md) | T-17: Procure-to-Pay assessment, data model, matching and posting rules, owner questions (proposed) |
 | [security/security-headers.md](security/security-headers.md) | Production security headers (T-04) |
 | [security/tenant-isolation-rls.md](security/tenant-isolation-rls.md) | Tenant and company isolation with row-level security, review and proposed migration (T-09) |
 | [security/tenant-isolation-rls-rehearsal.md](security/tenant-isolation-rls-rehearsal.md) | Readiness package for the scratch Supabase rehearsal of migration 0003 (T-09, not yet run) |
