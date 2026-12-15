@@ -8,7 +8,7 @@ import { multiplyAndRound, percentOf } from './p2p.ts';
 
 // ---------- who may do what (default D-94) ----------
 
-export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'quote.create', 'quote.approve', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'reverse'] as const;
+export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'quote.create', 'quote.approve', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'dunning.run', 'reverse'] as const;
 export type O2CAction = (typeof O2C_ACTIONS)[number];
 
 /**
@@ -20,12 +20,12 @@ export const O2C_ROLE_ACTIONS: Record<string, readonly O2CAction[]> = {
   cfo: O2C_ACTIONS,
   ceo: ['view'],
   coo: ['view'],
-  finance_manager: ['view', 'customer.manage', 'quote.approve', 'credit.manage', 'credit.release', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'reverse'],
+  finance_manager: ['view', 'customer.manage', 'quote.approve', 'credit.manage', 'credit.release', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'dunning.run', 'reverse'],
   sales_manager: ['view', 'customer.manage', 'quote.create', 'quote.approve', 'so.create', 'so.release'],
   sales_rep: ['view', 'quote.create', 'so.create', 'so.release'],
-  credit_controller: ['view', 'credit.manage', 'credit.release'],
+  credit_controller: ['view', 'credit.manage', 'credit.release', 'dunning.run'],
   dispatcher: ['view', 'delivery.post'],
-  ar_clerk: ['view', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post'],
+  ar_clerk: ['view', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'dunning.run'],
   auditor: ['view']
 };
 
@@ -80,6 +80,92 @@ export function maxDiscountPercent(lines: readonly { discountPercent: string }[]
   return lines.reduce((max, l) => (compareDecimal(l.discountPercent, max, 4) > 0 ? normalizeDecimal(l.discountPercent, 4) : max), '0.0000');
 }
 
+// ---------- dunning (plan T-18f, defaults D-116 to D-118) ----------
+
+/** Past this many days overdue a customer reaches the last dunning level and new orders go on credit hold (D-116, D-118). */
+export const DUNNING_HOLD_DAYS = 60;
+
+/** Dunning level for the days the oldest item is overdue: 0 not overdue, 1 for 1-30, 2 for 31-60, 3 above 60 (default D-116). */
+export function dunningLevel(daysOverdue: number): 0 | 1 | 2 | 3 {
+  if (daysOverdue <= 0) return 0;
+  if (daysOverdue <= 30) return 1;
+  if (daysOverdue <= DUNNING_HOLD_DAYS) return 2;
+  return 3;
+}
+
+export interface DunningItem {
+  openItemId: string;
+  customerId: string;
+  customerName: string;
+  invoiceNumber: string;
+  dueDate: string;
+  outstanding: string;
+}
+
+export interface DunningLetterDraft {
+  customerId: string;
+  customerName: string;
+  level: 1 | 2 | 3;
+  oldestDaysOverdue: number;
+  overdueAmount: string;
+  /** The customer's unapplied receipts and credit notes, shown on the letter (they are not set off automatically). */
+  unappliedCredit: string;
+  items: (DunningItem & { daysOverdue: number })[];
+}
+
+/**
+ * The letters of a dunning run on `asOf` (D-116, D-117): one per customer with an outstanding item past due, at the level of the
+ * oldest such item, listing every overdue item oldest first. Items not yet due are left out. Nothing is stored here.
+ */
+export function dunningLetters(items: readonly DunningItem[], unapplied: readonly { customerId: string; amount: string }[], asOf: string, scale: number): DunningLetterDraft[] {
+  const overdue = items
+    .filter(i => compareDecimal(i.outstanding, '0', scale) > 0)
+    .map(i => ({ ...i, daysOverdue: daysPastDue(i.dueDate, asOf) }))
+    .filter(i => i.daysOverdue > 0);
+  const byCustomer = new Map<string, typeof overdue>();
+  for (const i of overdue) byCustomer.set(i.customerId, [...(byCustomer.get(i.customerId) ?? []), i]);
+  return [...byCustomer.values()]
+    .map(list => {
+      const sorted = [...list].sort((a, b) => b.daysOverdue - a.daysOverdue || a.invoiceNumber.localeCompare(b.invoiceNumber));
+      const oldest = sorted[0]!.daysOverdue;
+      return {
+        customerId: sorted[0]!.customerId,
+        customerName: sorted[0]!.customerName,
+        level: dunningLevel(oldest) as 1 | 2 | 3,
+        oldestDaysOverdue: oldest,
+        overdueAmount: sumDecimal(sorted.map(i => i.outstanding), scale),
+        unappliedCredit: sumDecimal(unapplied.filter(u => u.customerId === sorted[0]!.customerId).map(u => u.amount), scale),
+        items: sorted
+      };
+    })
+    .sort((a, b) => b.level - a.level || a.customerName.localeCompare(b.customerName));
+}
+
+// ---------- customer statement (plan T-18f, default D-119) ----------
+
+export interface StatementMovement {
+  date: string;
+  kind: 'INVOICE' | 'RECEIPT' | 'CREDIT_NOTE' | 'INVOICE_REVERSAL' | 'RECEIPT_REVERSAL' | 'CREDIT_NOTE_REVERSAL';
+  reference: string;
+  /** Raises what the customer owes (invoices, reversed receipts and credit notes). */
+  debit: string;
+  /** Lowers it (receipts, credit notes, reversed invoices). */
+  credit: string;
+}
+
+/** A customer statement from `from` to `to`: the balance before, the movements in date order with a running balance, the balance after. */
+export function customerStatement(movements: readonly StatementMovement[], from: string, to: string, scale: number) {
+  const net = (list: readonly StatementMovement[]) => subtractDecimal(sumDecimal(list.map(m => m.debit), scale), sumDecimal(list.map(m => m.credit), scale), scale);
+  const opening = net(movements.filter(m => m.date < from));
+  const inRange = movements.filter(m => m.date >= from && m.date <= to).sort((a, b) => a.date.localeCompare(b.date) || a.reference.localeCompare(b.reference));
+  let balance = opening;
+  const lines = inRange.map(m => {
+    balance = addDecimal(balance, subtractDecimal(m.debit, m.credit, scale), scale);
+    return { ...m, debit: normalizeDecimal(m.debit, scale), credit: normalizeDecimal(m.credit, scale), balance };
+  });
+  return { from, to, openingBalance: opening, lines, totalDebit: sumDecimal(inRange.map(m => m.debit), scale), totalCredit: sumDecimal(inRange.map(m => m.credit), scale), closingBalance: balance };
+}
+
 // ---------- credit control (default D-91) ----------
 
 export interface CreditCheckInput {
@@ -93,6 +179,8 @@ export interface CreditCheckInput {
   orderAmount: string;
   /** The customer is on a manual credit hold. */
   onHold: boolean;
+  /** Days the customer's oldest outstanding item is past due (T-18f, D-118); over DUNNING_HOLD_DAYS the check fails. */
+  oldestOverdueDays?: number;
 }
 
 export interface CreditCheck {
@@ -111,6 +199,7 @@ export function creditCheck(input: CreditCheckInput, scale: number): CreditCheck
   const available = subtractDecimal(input.creditLimit, exposure, scale);
   const reasons: string[] = [];
   if (input.onHold) reasons.push('The customer is on credit hold');
+  if ((input.oldestOverdueDays ?? 0) > DUNNING_HOLD_DAYS) reasons.push(`An invoice is ${input.oldestOverdueDays} days overdue (more than ${DUNNING_HOLD_DAYS}, default D-118)`);
   if (compareDecimal(exposure, input.creditLimit, scale) > 0) reasons.push(`Exposure ${exposure} would exceed the credit limit ${addDecimal(input.creditLimit, '0', scale)} by ${subtractDecimal(exposure, input.creditLimit, scale)}`);
   return { exposure, available, withinLimit: reasons.length === 0, reasons };
 }

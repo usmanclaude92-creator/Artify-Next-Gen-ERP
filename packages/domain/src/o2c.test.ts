@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTROL_VOUCHER_TYPES, MANUAL_JOURNAL_TYPES } from './journal.ts';
-import { canO2C, creditCheck, customerInvoicePostingLines, salesLineAmounts, ageReceivables, allocateOldestFirst, allocationErrors, customerReceiptPostingLines, customerCreditNotePostingLines, quotationValidityErrors, quotationExpired, maxDiscountPercent } from './o2c.ts';
+import { canO2C, creditCheck, customerInvoicePostingLines, salesLineAmounts, ageReceivables, allocateOldestFirst, allocationErrors, customerReceiptPostingLines, customerCreditNotePostingLines, quotationValidityErrors, quotationExpired, maxDiscountPercent, dunningLevel, dunningLetters, customerStatement } from './o2c.ts';
 import { decideApproval } from './policy.ts';
 
 // Plan T-18a (docs/adr/0007-t18-order-to-cash-plan.md, defaults D-89 to D-99).
@@ -136,5 +136,40 @@ describe('quotations (T-18e, D-111, D-112, D-115)', () => {
     expect(canO2C(['credit_controller'], 'quote.approve')).toBe(false);
     expect(canO2C(['finance_manager'], 'quote.approve')).toBe(true);
     expect(canO2C(['ar_clerk'], 'quote.create')).toBe(false);
+  });
+});
+
+describe('dunning and statements (T-18f, D-116 to D-119)', () => {
+  it('levels by the oldest overdue item and lists only overdue items', () => {
+    expect([0, 1, 30, 31, 60, 61].map(dunningLevel)).toEqual([0, 1, 1, 2, 2, 3]);
+    const items = [
+      { openItemId: 'a', customerId: 'c1', customerName: 'One', invoiceNumber: 'INV-1', dueDate: '2026-10-01', outstanding: '100.000' },
+      { openItemId: 'b', customerId: 'c1', customerName: 'One', invoiceNumber: 'INV-2', dueDate: '2026-12-01', outstanding: '50.000' },
+      { openItemId: 'c', customerId: 'c1', customerName: 'One', invoiceNumber: 'INV-3', dueDate: '2027-01-01', outstanding: '70.000' },
+      { openItemId: 'd', customerId: 'c2', customerName: 'Two', invoiceNumber: 'INV-4', dueDate: '2026-12-10', outstanding: '0.000' }
+    ];
+    const letters = dunningLetters(items, [{ customerId: 'c1', amount: '20.000' }], '2026-12-15', 3);
+    expect(letters).toHaveLength(1);
+    expect(letters[0]).toMatchObject({ level: 3, oldestDaysOverdue: 75, overdueAmount: '150.000', unappliedCredit: '20.000' });
+    expect(letters[0]!.items.map(i => i.invoiceNumber)).toEqual(['INV-1', 'INV-2']);
+  });
+  it('fails the credit check past 60 days overdue', () => {
+    const base = { creditLimit: '1000', openItems: '0', otherOrders: '0', orderAmount: '10', onHold: false };
+    expect(creditCheck({ ...base, oldestOverdueDays: 60 }, 3).withinLimit).toBe(true);
+    expect(creditCheck({ ...base, oldestOverdueDays: 61 }, 3).reasons[0]).toMatch(/61 days overdue/);
+  });
+  it('builds a statement with opening, running and closing balances', () => {
+    const st = customerStatement(
+      [
+        { date: '2026-10-01', kind: 'INVOICE', reference: 'INV-1', debit: '100', credit: '0' },
+        { date: '2026-11-05', kind: 'RECEIPT', reference: 'RCPT-1', debit: '0', credit: '40' },
+        { date: '2026-11-02', kind: 'INVOICE', reference: 'INV-2', debit: '10', credit: '0' }
+      ],
+      '2026-11-01',
+      '2026-11-30',
+      3
+    );
+    expect(st).toMatchObject({ openingBalance: '100.000', totalDebit: '10.000', totalCredit: '40.000', closingBalance: '70.000' });
+    expect(st.lines.map(l => l.balance)).toEqual(['110.000', '70.000']);
   });
 });

@@ -9,6 +9,7 @@ import { money, panel, ServerStatus, td, th, today } from '@/src/modules/procure
 import { getSalesRepository } from '../../services/salesRepository';
 import { EMPTY_O2C_SNAPSHOT, type ApiArOpenItem, type ApiArReconciliation, type O2CSnapshot } from '../../types/o2cApi';
 import { CreditNotesSection } from './ServerCreditNotesSection';
+import { CustomerStatementSection, DunningSection } from './ServerDunningSection';
 import { ReceiptsSection, ReceivablesAgingTable, type ReceiptAct } from './ServerReceiptsSection';
 
 export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconciliation: ApiArReconciliation | null }> = ({ openItems, reconciliation }) => {
@@ -164,6 +165,8 @@ export const ServerReceivablesPanel: React.FC<{ companyId?: string }> = ({ compa
       <ReceivablesAgingTable aging={data.aging} />
       <ReceiptsSection data={data} act={act} busy={busy} />
       <CreditNotesSection data={data} act={act} busy={busy} />
+      <DunningSection data={data} act={act} busy={busy} />
+      <CustomerStatementSection data={data} act={act} busy={busy} />
       <ReceivablesSubLedger openItems={data.openItems} reconciliation={data.reconciliation} />
     </div>
   );

@@ -107,7 +107,7 @@ const snapshot = (over: Partial<O2CSnapshot> = {}): O2CSnapshot => ({
 });
 
 /** A stand-in for the server: records the calls and answers from `data`. */
-const fakeApi = (data: (companyId?: string) => O2CSnapshot, refuse?: string[]) => {
+const fakeApi = (data: (companyId?: string) => O2CSnapshot, refuse?: string[], answers: Record<string, unknown> = {}) => {
   const calls: string[] = [];
   const answer = async (name: string) => {
     calls.push(name);
@@ -115,7 +115,8 @@ const fakeApi = (data: (companyId?: string) => O2CSnapshot, refuse?: string[]) =
       const { HttpError } = await import('@/src/services/dataSource');
       throw new HttpError(422, 'o2c_refused', '/x', { errors: refuse.map(message => ({ message })) });
     }
-    return {} as never;
+    const key = name.split(':')[0]!;
+    return (key in answers ? answers[key] : {}) as never;
   };
   const api = new Proxy({} as O2CApi, {
     get: (_t, prop: string) => {
@@ -155,7 +156,7 @@ describe('sales repository', () => {
     expect(data.reconciliation?.reconciled).toBe(true);
     expect(seen.every(s => s.company === 'c-1')).toBe(true);
     expect(seen.map(s => new URL(s.url).pathname).sort()).toEqual(
-      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/receivables/receipts', '/v1/receivables/credit-notes', '/v1/receivables/aging', '/v1/sales/deliveries', '/v1/sales/orders', '/v1/sales/quotations'].sort()
+      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/receivables/receipts', '/v1/receivables/credit-notes', '/v1/receivables/dunning-runs', '/v1/receivables/aging', '/v1/sales/deliveries', '/v1/sales/orders', '/v1/sales/quotations'].sort()
     );
   });
 
@@ -406,5 +407,23 @@ describe('sales server screens', () => {
     fireEvent.change(screen.getByLabelText('Line 1 revenue account'), { target: { value: '4020' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() => expect(calls.some(c => c.startsWith('createQuotation:') && c.includes('"validUntil":"2027-01-31"') && c.includes('"quoteDate"'))).toBe(true));
+  });
+
+  it('runs dunning, shows the letters by level and prepares a customer statement', async () => {
+    const run = {
+      id: 'd-1', number: 'DUN-2026-0001', asOf: '2026-12-15', currency: 'OMR', letterCount: 1, overdueTotal: '1050.000', createdByLabel: 'Huda', createdAt: '2026-12-15T10:00:00Z',
+      letters: [{ id: 'l-1', customerId: 'c-1', customerCode: 'CUS-0001', customerName: 'Al Noor Trading LLC (demo)', level: 3, oldestDaysOverdue: 122, overdueAmount: '1050.000', unappliedCredit: '0.000', items: [{ invoiceNumber: 'INV-2026-0009', dueDate: '2026-08-15', daysOverdue: 122, outstanding: '1050.000' }] }]
+    };
+    const statement = { customerId: 'c-1', customerCode: 'CUS-0001', customerName: 'Al Noor Trading LLC (demo)', currency: 'OMR', from: '2026-01-01', to: '2026-12-15', openingBalance: '0.000', totalDebit: '1050.000', totalCredit: '0.000', closingBalance: '1050.000', lines: [{ date: '2026-07-01', kind: 'INVOICE', reference: 'INV-2026-0009', debit: '1050.000', credit: '0.000', balance: '1050.000' }], openItems: [] };
+    const { repository, calls } = fakeApi(() => snapshot({ dunningRuns: [run] }), undefined, { loadStatement: statement });
+    renderWith(repository, <ServerDeliveryBillingView />);
+    const letter = await screen.findByRole('article', { name: /Dunning letter to Al Noor/ });
+    expect(within(letter).getByText(/Level 3/)).toBeTruthy();
+    expect(within(letter).getByText('INV-2026-0009')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Run dunning' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('runDunning:'))).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Show statement' }));
+    await waitFor(() => expect(calls).toContain('loadStatement:c-1'));
+    expect(await screen.findByText('Closing balance')).toBeTruthy();
   });
 });

@@ -1488,3 +1488,52 @@ export const customerCreditNoteLines = pgTable(
   },
   t => [uniqueIndex('customer_credit_note_lines_note_line_uq').on(t.creditNoteId, t.lineNo), check('customer_credit_note_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.netAmount} >= 0 AND ${t.vatAmount} >= 0`)]
 );
+
+// ---------- dunning (plan T-18f, defaults D-116 to D-118) ----------
+
+/** One dunning run on a date: the letters it produced are kept as issued and never change (D-117). Nothing is sent. */
+export const dunningRuns = pgTable(
+  'dunning_runs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    asOf: date('as_of').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    letterCount: integer('letter_count').notNull(),
+    overdueTotal: money('overdue_total').notNull(),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('dunning_runs_company_number_uq').on(t.companyId, t.number), index('dunning_runs_company_idx').on(t.companyId, t.asOf), check('dunning_runs_totals_ck', sql`${t.letterCount} >= 0 AND ${t.overdueTotal} >= 0`)]
+);
+
+/** A dunning letter to one customer: its level and the overdue items as they stood on the run's date (D-116, D-117). */
+export const dunningLetters = pgTable(
+  'dunning_letters',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    runId: uuid('run_id')
+      .notNull()
+      .references(() => dunningRuns.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    level: smallint('level').notNull(),
+    oldestDaysOverdue: integer('oldest_days_overdue').notNull(),
+    overdueAmount: money('overdue_amount').notNull(),
+    unappliedCredit: money('unapplied_credit').notNull(),
+    /** The overdue items on the run's date: invoice number, due date, days overdue and outstanding amount. */
+    items: jsonb('items').notNull()
+  },
+  t => [
+    uniqueIndex('dunning_letters_run_customer_uq').on(t.runId, t.customerId),
+    index('dunning_letters_customer_idx').on(t.customerId),
+    check('dunning_letters_level_ck', sql`${t.level} BETWEEN 1 AND 3 AND ${t.oldestDaysOverdue} > 0 AND ${t.overdueAmount} > 0 AND ${t.unappliedCredit} >= 0`)
+  ]
+);

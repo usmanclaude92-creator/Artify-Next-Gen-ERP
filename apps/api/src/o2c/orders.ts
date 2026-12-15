@@ -1,10 +1,11 @@
 import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm';
-import { QUANTITY_SCALE, compareDecimal, creditCheck, decideApproval, salesLineAmounts, subtractDecimal, sumDecimal, type CreditCheck } from '@artify/domain';
+import { DUNNING_HOLD_DAYS, QUANTITY_SCALE, compareDecimal, creditCheck, decideApproval, salesLineAmounts, subtractDecimal, sumDecimal, type CreditCheck } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
 import { approvalRequests, arOpenItems, customerInvoices, customers, deliveryNotes, salesOrderLines, salesOrders } from '../db/schema.ts';
 import { conflict, forbidden, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
+import { oldestOverdueDays } from './dunning.ts';
 import { baseCurrencyOf, lineReferences, o2cAudit, o2cRefused, taxCodeOn, yearOf } from './common.ts';
 
 // Sales orders (plan T-18a, defaults D-89, D-91, D-92, D-97): free-text lines with a revenue account and a tax code, priced per
@@ -227,8 +228,9 @@ export async function exposureParts(db: Database, companyId: string, customerId:
 export async function customerCredit(db: Database, companyId: string, customer: Customer) {
   const base = await baseCurrencyOf(db, companyId);
   const parts = await exposureParts(db, companyId, customer.id, null, base.scale);
-  const check = creditCheck({ creditLimit: customer.creditLimit, openItems: parts.openItems, otherOrders: parts.otherOrders, orderAmount: '0', onHold: customer.creditHold }, base.scale);
-  return { customerId: customer.id, currency: base.code, creditLimit: customer.creditLimit, openItems: parts.openItems, openOrders: parts.otherOrders, exposure: check.exposure, available: check.available, creditHold: customer.creditHold, creditHoldReason: customer.creditHoldReason };
+  const overdue = await oldestOverdueDays(db, companyId, customer.id);
+  const check = creditCheck({ creditLimit: customer.creditLimit, openItems: parts.openItems, otherOrders: parts.otherOrders, orderAmount: '0', onHold: customer.creditHold, oldestOverdueDays: overdue }, base.scale);
+  return { customerId: customer.id, currency: base.code, creditLimit: customer.creditLimit, openItems: parts.openItems, openOrders: parts.otherOrders, exposure: check.exposure, available: check.available, creditHold: customer.creditHold, creditHoldReason: customer.creditHoldReason, oldestOverdueDays: overdue, overdueHold: overdue > DUNNING_HOLD_DAYS };
 }
 
 /** Runs the credit check of an order; within the limit returns the check, otherwise puts the order on hold with a release request. */
@@ -237,7 +239,9 @@ async function checkCredit(tx: Database, session: Session, companyId: string, so
   const [customer] = await tx.select().from(customers).where(eq(customers.id, so.customerId)).for('update');
   if (!customer || customer.status !== 'ACTIVE') throw o2cRefused([`Customer ${customer?.code ?? ''} is ${customer?.status.toLowerCase() ?? 'missing'}`]);
   const parts = await exposureParts(tx, companyId, customer.id, so.id, base.scale);
-  const check = creditCheck({ creditLimit: customer.creditLimit, openItems: parts.openItems, otherOrders: parts.otherOrders, orderAmount: uninvoicedGross(lines, base.scale), onHold: customer.creditHold }, base.scale);
+  // D-118: an invoice more than DUNNING_HOLD_DAYS overdue puts every new order on credit hold until it is paid or released.
+  const overdue = await oldestOverdueDays(tx, companyId, customer.id);
+  const check = creditCheck({ creditLimit: customer.creditLimit, openItems: parts.openItems, otherOrders: parts.otherOrders, orderAmount: uninvoicedGross(lines, base.scale), onHold: customer.creditHold, oldestOverdueDays: overdue }, base.scale);
   const recorded = { creditExposure: check.exposure, creditLimitChecked: customer.creditLimit, creditCheckedAt: new Date() };
   if (check.withinLimit) {
     const released = within === 'RELEASED' ? { releasedBy: session.user.id, releasedByLabel: session.actorLabel, releasedAt: new Date() } : {};

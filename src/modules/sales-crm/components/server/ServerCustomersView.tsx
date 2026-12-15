@@ -222,6 +222,12 @@ export const ServerCustomersView: React.FC = () => {
                 <dt className="text-slate-500 dark:text-slate-400">Hold</dt>
                 <dd className="font-semibold">{credit.creditHold ? `Yes: ${credit.creditHoldReason ?? ''}` : 'No'}</dd>
               </div>
+              <div>
+                <dt className="text-slate-500 dark:text-slate-400">Oldest overdue</dt>
+                <dd className={`font-semibold ${credit.overdueHold ? 'text-rose-700 dark:text-rose-300' : ''}`}>
+                  {credit.oldestOverdueDays > 0 ? `${credit.oldestOverdueDays} days${credit.overdueHold ? ': new orders go on credit hold' : ''}` : 'None'}
+                </dd>
+              </div>
             </dl>
           ) : (
             <p className="text-slate-500 dark:text-slate-400">Loading…</p>
