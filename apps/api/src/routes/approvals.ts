@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { decideApproval } from '@artify/domain';
 import { writeAudit } from '../db/audit.ts';
 import type { Database } from '../db/connect.ts';
-import { approvalRequests, approvalStatus, currencies } from '../db/schema.ts';
+import { approvalRequests, approvalStatus, companies, currencies } from '../db/schema.ts';
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import { decodeCursor, pageInfo, toPage } from '../pagination.ts';
 import { defineRoute } from '../route.ts';
@@ -176,6 +176,13 @@ export const approvalRoutes = (db: Database) => [
     success: { status: 200, schema: dto },
     handler: async ({ session, params, body, db }) => {
       const row = await load(db, session, params.id);
+      // Approval limits are plain amounts in the company's base currency. A request in another currency cannot be compared
+      // without a conversion rate, which does not exist yet, so it is refused (fail closed) instead of compared as if equal.
+      // PROPOSED rule, owner decision D-26.
+      const [company] = await db.select({ baseCurrency: companies.baseCurrency }).from(companies).where(eq(companies.id, row.companyId));
+      if (!company || company.baseCurrency !== row.currency) {
+        throw new AppError(422, 'approval_currency_unsupported', `Approval limits are in the company base currency (${company?.baseCurrency ?? 'unknown'}); a request in ${row.currency} cannot be approved until currency conversion is defined`);
+      }
       const decision = decideApproval(session.principal!, { id: row.id, companyId: row.companyId, type: row.documentType, amount: row.amount, createdBy: row.requestedBy });
       if (decision.allowed === false) throw forbidden(decision.code.toLowerCase(), decision.message);
       return finish(db, session, row, 'APPROVED', body.note, 'APPROVE');
