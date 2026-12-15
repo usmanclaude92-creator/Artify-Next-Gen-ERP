@@ -1,4 +1,5 @@
-import { addDecimal, compareDecimal, subtractDecimal, sumDecimal } from './decimal.ts';
+import { addDecimal, compareDecimal, normalizeDecimal, subtractDecimal, sumDecimal } from './decimal.ts';
+import { AGING_BUCKETS, agingBucket, daysPastDue, type BucketAmounts } from './payables.ts';
 import type { JournalLineInput } from './journal.ts';
 import { multiplyAndRound, percentOf } from './p2p.ts';
 
@@ -7,7 +8,7 @@ import { multiplyAndRound, percentOf } from './p2p.ts';
 
 // ---------- who may do what (default D-94) ----------
 
-export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'reverse'] as const;
+export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'reverse'] as const;
 export type O2CAction = (typeof O2C_ACTIONS)[number];
 
 /**
@@ -19,12 +20,12 @@ export const O2C_ROLE_ACTIONS: Record<string, readonly O2CAction[]> = {
   cfo: O2C_ACTIONS,
   ceo: ['view'],
   coo: ['view'],
-  finance_manager: ['view', 'customer.manage', 'credit.manage', 'credit.release', 'invoice.enter', 'invoice.post', 'reverse'],
+  finance_manager: ['view', 'customer.manage', 'credit.manage', 'credit.release', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'reverse'],
   sales_manager: ['view', 'customer.manage', 'so.create', 'so.release'],
   sales_rep: ['view', 'so.create', 'so.release'],
   credit_controller: ['view', 'credit.manage', 'credit.release'],
   dispatcher: ['view', 'delivery.post'],
-  ar_clerk: ['view', 'invoice.enter', 'invoice.post'],
+  ar_clerk: ['view', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post'],
   auditor: ['view']
 };
 
@@ -123,4 +124,116 @@ export function customerInvoicePostingLines(
     if (compareDecimal(v.amount, '0', scale) !== 0) out.push({ accountCode: v.accountCode, debit: '0', credit: v.amount, description: `Output VAT, ${input.reference}` });
   }
   return out;
+}
+
+// ---------- customer receipts, allocation and AR aging (T-18c, defaults D-101 to D-105) ----------
+
+export const CUSTOMER_RECEIPT_RULE = 'O2C-RCPT-1';
+
+/**
+ * Customer receipt (rule O2C-RCPT-1): Dr the bank or cash account that received the money, Cr AR control, for the whole amount.
+ * Allocation to invoices happens inside the AR sub-ledger and posts nothing; an unallocated remainder stays a credit on the
+ * customer's account (default D-102).
+ */
+export function customerReceiptPostingLines(
+  input: { bankAccountCode: string; arAccountCode: string; amount: string; reference: string; customer: string },
+  scale: number
+): JournalLineInput[] {
+  if (compareDecimal(input.amount, '0', scale) <= 0) throw new Error('A receipt must have a positive amount');
+  return [
+    { accountCode: input.bankAccountCode, debit: input.amount, credit: '0', description: `Receipt ${input.reference} from ${input.customer}` },
+    { accountCode: input.arAccountCode, debit: '0', credit: input.amount, description: `Receipt ${input.reference} from ${input.customer}` }
+  ];
+}
+
+/** An invoice's open balance as allocation sees it. */
+export interface AllocatableItem {
+  id: string;
+  dueDate: string;
+  documentDate: string;
+  /** What is still to be received: the amount less what earlier allocations settled. */
+  outstanding: string;
+}
+
+/**
+ * Default D-103: the suggestion settles the oldest due date first (then the oldest document, then the id, so it is stable), never
+ * more than an item's outstanding balance and never more than the amount available. What is left stays unallocated.
+ */
+export function allocateOldestFirst(items: readonly AllocatableItem[], available: string, scale: number): { itemId: string; amount: string }[] {
+  let left = available;
+  const out: { itemId: string; amount: string }[] = [];
+  const ordered = [...items].sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.documentDate.localeCompare(b.documentDate) || a.id.localeCompare(b.id));
+  for (const item of ordered) {
+    if (compareDecimal(left, '0', scale) <= 0) break;
+    if (compareDecimal(item.outstanding, '0', scale) <= 0) continue;
+    const amount = compareDecimal(item.outstanding, left, scale) <= 0 ? normalizeDecimal(item.outstanding, scale) : left;
+    out.push({ itemId: item.id, amount });
+    left = subtractDecimal(left, amount, scale);
+  }
+  return out;
+}
+
+/** Checks a manual allocation: positive amounts, each within its item's outstanding balance, in total within what is available. */
+export function allocationErrors(allocations: readonly { itemId: string; amount: string }[], items: readonly AllocatableItem[], available: string, scale: number): string[] {
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  for (const a of allocations) {
+    const item = items.find(i => i.id === a.itemId);
+    if (!item) {
+      errors.push('An allocation names an item that is not an open invoice of this customer');
+      continue;
+    }
+    if (seen.has(a.itemId)) errors.push('Allocate to each invoice once per request');
+    seen.add(a.itemId);
+    if (compareDecimal(a.amount, '0', scale) <= 0) errors.push('Allocated amounts must be positive');
+    else if (compareDecimal(a.amount, item.outstanding, scale) > 0) errors.push(`An allocation of ${a.amount} exceeds the ${normalizeDecimal(item.outstanding, scale)} still open on the invoice`);
+  }
+  const total = sumDecimal(allocations.map(a => a.amount), scale);
+  if (compareDecimal(total, available, scale) > 0) errors.push(`Allocations of ${total} exceed the ${normalizeDecimal(available, scale)} available on the receipt`);
+  return errors;
+}
+
+/** One open AR item for aging: an invoice's outstanding balance. */
+export interface ReceivableItem {
+  customerId: string;
+  customerName: string;
+  dueDate: string;
+  outstanding: string;
+}
+
+export interface ReceivablesAgingRow {
+  customerId: string;
+  customerName: string;
+  buckets: BucketAmounts;
+  /** Receipts not yet allocated: a credit shown apart from the buckets (default D-104). */
+  unapplied: string;
+  /** Buckets less unapplied cash: what the customer owes on balance. */
+  net: string;
+}
+
+export interface ReceivablesAging {
+  asOf: string;
+  rows: ReceivablesAgingRow[];
+  buckets: BucketAmounts;
+  unapplied: string;
+  net: string;
+}
+
+/** AR aging on `asOf` (default D-104, the AP buckets of D-85): by customer, with unapplied cash shown apart, never stored. */
+export function ageReceivables(items: readonly ReceivableItem[], unapplied: readonly { customerId: string; customerName: string; amount: string }[], asOf: string, scale: number): ReceivablesAging {
+  const customers = new Map<string, string>();
+  for (const i of items) customers.set(i.customerId, i.customerName);
+  for (const u of unapplied) customers.set(u.customerId, u.customerName);
+  const bucketsOf = (list: readonly ReceivableItem[]) =>
+    Object.fromEntries(AGING_BUCKETS.map(b => [b, sumDecimal(list.filter(i => agingBucket(daysPastDue(i.dueDate, asOf)) === b).map(i => i.outstanding), scale)])) as BucketAmounts;
+  const rows = [...customers.entries()]
+    .map(([customerId, customerName]) => {
+      const buckets = bucketsOf(items.filter(i => i.customerId === customerId));
+      const credit = sumDecimal(unapplied.filter(u => u.customerId === customerId).map(u => u.amount), scale);
+      return { customerId, customerName, buckets, unapplied: credit, net: subtractDecimal(sumDecimal(Object.values(buckets), scale), credit, scale) };
+    })
+    .sort((a, b) => a.customerName.localeCompare(b.customerName));
+  const buckets = bucketsOf(items);
+  const credit = sumDecimal(unapplied.map(u => u.amount), scale);
+  return { asOf, rows, buckets, unapplied: credit, net: subtractDecimal(sumDecimal(Object.values(buckets), scale), credit, scale) };
 }

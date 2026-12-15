@@ -1247,8 +1247,82 @@ export const arOpenItems = pgTable(
     currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
     amount: money('amount').notNull(),
     baseAmount: money('base_amount').notNull(),
+    /** T-18c: what receipts allocated to the item settle; the item closes when it equals the amount. */
+    settledAmount: money('settled_amount').notNull().default('0'),
     status: openItemStatus('status').notNull().default('OPEN'),
     createdAt: createdAt()
   },
-  t => [uniqueIndex('ar_open_items_invoice_uq').on(t.invoiceId), index('ar_open_items_company_due_idx').on(t.companyId, t.status, t.dueDate), index('ar_open_items_customer_idx').on(t.customerId, t.status)]
+  t => [
+    check('ar_open_items_settled_ck', sql`${t.settledAmount} >= 0 AND ${t.settledAmount} <= ${t.amount}`),
+    uniqueIndex('ar_open_items_invoice_uq').on(t.invoiceId), index('ar_open_items_company_due_idx').on(t.companyId, t.status, t.dueDate), index('ar_open_items_customer_idx').on(t.customerId, t.status)
+  ]
+);
+
+/**
+ * A customer receipt (plan T-18c, defaults D-101 to D-105): money received into a bank or cash account, credited to AR control in
+ * full when it posts. Its number is allocated at posting (as D-98); what is not allocated to invoices stays a credit on the account.
+ */
+export const customerReceipts = pgTable(
+  'customer_receipts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number'),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    receiptDate: date('receipt_date').notNull(),
+    /** The bank or cash GL account that received the money (D-101). */
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    amount: money('amount').notNull(),
+    allocatedAmount: money('allocated_amount').notNull().default('0'),
+    reference: text('reference').notNull().default(''),
+    notes: text('notes').notNull().default(''),
+    status: p2pDocumentStatus('status').notNull().default('DRAFT'),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('customer_receipts_company_number_uq').on(t.companyId, t.number),
+    index('customer_receipts_customer_idx').on(t.customerId, t.status),
+    check('customer_receipts_number_ck', sql`(${t.number} IS NULL) = (${t.status} IN ('DRAFT', 'CANCELLED'))`),
+    check('customer_receipts_amounts_ck', sql`${t.amount} > 0 AND ${t.allocatedAmount} >= 0 AND ${t.allocatedAmount} <= ${t.amount}`)
+  ]
+);
+
+/** Part of a posted receipt settling an open invoice (T-18c). Released, never deleted, when the receipt is reversed. */
+export const receiptAllocations = pgTable(
+  'receipt_allocations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    receiptId: uuid('receipt_id')
+      .notNull()
+      .references(() => customerReceipts.id),
+    openItemId: uuid('open_item_id')
+      .notNull()
+      .references(() => arOpenItems.id),
+    amount: money('amount').notNull(),
+    allocatedBy: uuid('allocated_by')
+      .notNull()
+      .references(() => users.id),
+    allocatedByLabel: text('allocated_by_label').notNull(),
+    allocatedAt: timestamp('allocated_at', { withTimezone: true }).notNull().defaultNow(),
+    releasedAt: timestamp('released_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [index('receipt_allocations_receipt_idx').on(t.receiptId), index('receipt_allocations_item_idx').on(t.openItemId), check('receipt_allocations_amount_ck', sql`${t.amount} > 0`)]
 );

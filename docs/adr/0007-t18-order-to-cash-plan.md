@@ -1,6 +1,6 @@
 # ADR 0007: T-18 Wave 3, Order-to-Cash on the database (assessment and plan)
 
-Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; the owner then authorised T-18b to T-18h to be built one after another on 2026-12-15 (one pull request each, merged together at the end), with the conservative defaults recorded as **Owner may change**. **T-18b BUILT on a branch.** The owner approved the T-18a plan
+Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; the owner then authorised T-18b to T-18h to be built one after another on 2026-12-15 (one pull request each, merged together at the end), with the conservative defaults recorded as **Owner may change**. **T-18b and T-18c BUILT on branches.** The owner approved the T-18a plan
 with the recommended answers as changeable defaults (D-89 to D-99, section 15). No hosted database, production setting or
 deployment was touched; migrations 0022-0023 are not applied anywhere hosted. Sections 1 to 14 are the original assessment. Every proposal below is marked PROPOSED; every
 question the owner must answer is in section 11 (S-1 to S-18) and marked DECISION NEEDED. Where a recommendation leaves a value
@@ -285,3 +285,22 @@ S-13 → D-97, S-8 → D-98, S-10 and S-11 → D-99. Everything else in section 
   capped at what is open; post, reverse, cancel; drafts have no number) and the AR sub-ledger with its reconciliation, which Finance
   16.03 also shows. The runner shows which screens are on the server; the other Sales screens are demo data, read-only.
 - **Tests**: `src/test/salesRepository.test.tsx`. Demo mode and the public site are unchanged.
+
+## 17. T-18c: what was built (2026-12-15, defaults D-101 to D-105)
+
+- **Domain** (`packages/domain/src/o2c.ts`): actions `receipt.enter` and `receipt.post` (AR clerk, finance manager);
+  `customerReceiptPostingLines` (rule `O2C-RCPT-1`, the ID proposed as `O2C-RCT-1` in section 6: Dr bank or cash, Cr AR control);
+  `allocateOldestFirst` and `allocationErrors` (D-103); `ageReceivables` (D-104, the D-85 buckets with unallocated cash apart).
+  AR control now accepts `AR_INVOICE` and `RECEIPT` vouchers (`CONTROL_VOUCHER_TYPES`); a manual journal still cannot touch it.
+- **Database** (migrations 0024-0025, rollbacks in `apps/api/rollback/`; RLS tables 45-46): `customer_receipts` (number only once
+  posted; amount and allocated amount checked), `receipt_allocations` (released, never deleted) and `ar_open_items.settled_amount`.
+  Triggers keep the settled amount equal to the allocations in force, close an item exactly when it is fully settled, refuse
+  reversing a settled item, allow an allocation only from a posted receipt to an open item of the same customer and company, keep a
+  posted receipt unchanged except by allocation or reversal, and check the receiving account. The proposed `O2C-ALC-1` journal is
+  not needed: unallocated cash stays in AR control (D-102), so allocation posts nothing.
+- **API** (`apps/api/src/o2c/receipts.ts`, routes in `routes/o2c.ts`): `GET/POST /v1/receivables/receipts`, `GET /:id`,
+  `POST /:id/post|allocate|reverse|cancel`, `GET /v1/receivables/aging`. The reconciliation now counts receipt journals and compares
+  them with open balances less unallocated cash; credit exposure counts only what is still open on invoices.
+- **Web**: receipts (new, post, allocate oldest first or by hand, reverse, cancel) and the aging table on Sales 06.07 and Finance
+  16.03; open items show settled and open amounts. Tests: `apps/api/src/o2cReceipts.test.ts`, `src/test/salesRepository.test.tsx`.
+

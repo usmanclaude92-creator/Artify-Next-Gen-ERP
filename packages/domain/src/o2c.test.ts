@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTROL_VOUCHER_TYPES, MANUAL_JOURNAL_TYPES } from './journal.ts';
-import { canO2C, creditCheck, customerInvoicePostingLines, salesLineAmounts } from './o2c.ts';
+import { canO2C, creditCheck, customerInvoicePostingLines, salesLineAmounts, ageReceivables, allocateOldestFirst, allocationErrors, customerReceiptPostingLines } from './o2c.ts';
 import { decideApproval } from './policy.ts';
 
 // Plan T-18a (docs/adr/0007-t18-order-to-cash-plan.md, defaults D-89 to D-99).
@@ -53,8 +53,56 @@ describe('order-to-cash rules', () => {
     expect(canO2C(['buyer'], 'view')).toBe(false);
     expect(canO2C(['credit_controller'], 'credit.release')).toBe(true);
     expect(MANUAL_JOURNAL_TYPES).not.toContain('AR_INVOICE');
-    expect(CONTROL_VOUCHER_TYPES.AR).toEqual(['AR_INVOICE']);
+    expect(CONTROL_VOUCHER_TYPES.AR).toEqual(['AR_INVOICE', 'RECEIPT']);
     const decision = decideApproval({ userId: 'u2', companyId: 'c', roles: ['credit_controller'], approvalLimit: '100000' }, { id: 'r', companyId: 'c', type: 'sales_order_credit_release', amount: '5000', createdBy: 'u1' });
     expect(decision.allowed).toBe(true);
+  });
+});
+
+describe('customer receipts and allocation (T-18c)', () => {
+  it('posts Dr bank, Cr AR for the whole receipt and refuses a zero receipt', () => {
+    expect(customerReceiptPostingLines({ bankAccountCode: '1011', arAccountCode: '1020', amount: '1000', reference: 'RCPT-2026-0001', customer: 'Al Noor' }, 3)).toEqual([
+      { accountCode: '1011', debit: '1000', credit: '0', description: 'Receipt RCPT-2026-0001 from Al Noor' },
+      { accountCode: '1020', debit: '0', credit: '1000', description: 'Receipt RCPT-2026-0001 from Al Noor' }
+    ]);
+    expect(() => customerReceiptPostingLines({ bankAccountCode: '1011', arAccountCode: '1020', amount: '0', reference: 'R', customer: 'C' }, 3)).toThrow();
+  });
+
+  it('suggests oldest due first, never above an item or the amount available', () => {
+    const items = [
+      { id: 'b', dueDate: '2027-01-30', documentDate: '2026-12-01', outstanding: '300.000' },
+      { id: 'a', dueDate: '2027-01-04', documentDate: '2026-12-05', outstanding: '5061.000' },
+      { id: 'c', dueDate: '2027-01-04', documentDate: '2026-12-01', outstanding: '0.000' }
+    ];
+    expect(allocateOldestFirst(items, '5200', 3)).toEqual([
+      { itemId: 'a', amount: '5061.000' },
+      { itemId: 'b', amount: '139.000' }
+    ]);
+    expect(allocateOldestFirst(items, '6000', 3).map(a => a.amount)).toEqual(['5061.000', '300.000']);
+  });
+
+  it('checks manual allocations against the item and the receipt', () => {
+    const items = [{ id: 'a', dueDate: '2027-01-04', documentDate: '2026-12-05', outstanding: '100.000' }];
+    expect(allocationErrors([{ itemId: 'a', amount: '100' }], items, '100', 3)).toEqual([]);
+    expect(allocationErrors([{ itemId: 'a', amount: '101' }], items, '200', 3).join()).toMatch(/exceeds the 100.000 still open/);
+    expect(allocationErrors([{ itemId: 'a', amount: '90' }], items, '50', 3).join()).toMatch(/exceed the 50.000 available/);
+    expect(allocationErrors([{ itemId: 'x', amount: '1' }], items, '50', 3).join()).toMatch(/not an open invoice/);
+  });
+
+  it('ages receivables by customer with unapplied cash apart', () => {
+    const report = ageReceivables(
+      [
+        { customerId: 'c1', customerName: 'Al Noor', dueDate: '2026-12-20', outstanding: '100' },
+        { customerId: 'c1', customerName: 'Al Noor', dueDate: '2026-10-01', outstanding: '50' }
+      ],
+      [{ customerId: 'c2', customerName: 'Batinah', amount: '30' }],
+      '2026-12-15',
+      3
+    );
+    expect(report.rows.map(r => [r.customerName, r.buckets.CURRENT, r.buckets.DAYS_61_90, r.unapplied, r.net])).toEqual([
+      ['Al Noor', '100.000', '50.000', '0.000', '150.000'],
+      ['Batinah', '0.000', '0.000', '30.000', '-30.000']
+    ]);
+    expect(report.net).toBe('120.000');
   });
 });

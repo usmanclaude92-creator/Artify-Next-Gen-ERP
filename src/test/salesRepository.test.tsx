@@ -10,7 +10,7 @@ import { ServerSalesOrdersView } from '@/src/modules/sales-crm/components/server
 import { ServerDeliveryBillingView } from '@/src/modules/sales-crm/components/server/ServerDeliveryBillingView';
 import { ServerCustomersView } from '@/src/modules/sales-crm/components/server/ServerCustomersView';
 import { FeedbackHost } from '@/src/components/common/Feedback';
-import { EMPTY_O2C_SNAPSHOT, type ApiCustomerInvoice, type ApiSalesOrder, type O2CSnapshot } from '@/src/modules/sales-crm/types/o2cApi';
+import { EMPTY_O2C_SNAPSHOT, type ApiCustomerInvoice, type ApiCustomerReceipt, type ApiSalesOrder, type O2CSnapshot } from '@/src/modules/sales-crm/types/o2cApi';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -101,7 +101,7 @@ const snapshot = (over: Partial<O2CSnapshot> = {}): O2CSnapshot => ({
     { id: 'c-1', code: 'CUS-0001', name: 'Al Noor Trading LLC (demo)', nameAr: null, vatNumber: null, crNumber: null, country: 'Oman', currency: 'OMR', paymentTermsDays: 30, creditLimit: '50000.000', creditHold: false, creditHoldReason: null, creditChangedAt: null, status: 'ACTIVE' }
   ],
   orders: [order('SO-2026-0001')],
-  reconciliation: { currency: 'OMR', accountCode: '1020', ledgerBalance: '5680000.000', postedBySubLedger: '0.000', balanceBeforeSubLedger: '5680000.000', openItems: '0.000', difference: '0.000', reconciled: true },
+  reconciliation: { currency: 'OMR', accountCode: '1020', ledgerBalance: '5680000.000', postedBySubLedger: '0.000', balanceBeforeSubLedger: '5680000.000', openItems: '0.000', unappliedCash: '0.000', difference: '0.000', reconciled: true },
   ...over
 });
 
@@ -143,6 +143,7 @@ describe('sales repository', () => {
         seen.push({ url, company: new Headers(init?.headers).get('X-Company-Id') });
         if (url.includes('/v1/finance/')) return json({ code: 'forbidden' }, 403);
         if (url.endsWith('/v1/receivables/reconciliation')) return json(snapshot().reconciliation);
+        if (url.endsWith('/v1/receivables/aging')) return json({ currency: 'OMR', asOf: '2026-12-15', rows: [], buckets: {}, unapplied: '0.000', net: '0.000' });
         if (url.endsWith('/v1/sales/orders')) return json({ data: [order('SO-2026-0001')] });
         return json({ data: [] });
       })
@@ -153,7 +154,7 @@ describe('sales repository', () => {
     expect(data.reconciliation?.reconciled).toBe(true);
     expect(seen.every(s => s.company === 'c-1')).toBe(true);
     expect(seen.map(s => new URL(s.url).pathname).sort()).toEqual(
-      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/sales/deliveries', '/v1/sales/orders'].sort()
+      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/receivables/receipts', '/v1/receivables/aging', '/v1/sales/deliveries', '/v1/sales/orders'].sort()
     );
   });
 
@@ -175,6 +176,9 @@ describe('sales repository', () => {
     await api.createInvoice({ orderId: 'o1', date: '2026-12-05', lines: [{ orderLineId: 'l-1', quantity: '60' }] }, scope);
     await api.reverseInvoice('i1', 'Wrong customer', scope);
     await api.changeCredit('c1', { creditLimit: '20000.000', creditHold: false, reason: 'Annual review' }, scope);
+    await api.createReceipt({ customerId: 'c1', receiptDate: '2026-12-10', bankAccountCode: '1011', amount: '1500.000' }, scope);
+    await api.allocateReceipt('r1', { mode: 'MANUAL', allocations: [{ openItemId: 'a1', amount: '200' }] }, scope);
+    await api.reverseReceipt('r1', 'Returned by the bank', scope);
     expect(sent.map(s => new URL(s.url).pathname)).toEqual([
       '/v1/sales/orders/o%201/submit',
       '/v1/sales/orders/o1/approve-credit',
@@ -182,14 +186,20 @@ describe('sales repository', () => {
       '/v1/sales/deliveries',
       '/v1/receivables/invoices',
       '/v1/receivables/invoices/i1/reverse',
-      '/v1/customers/c1/credit'
+      '/v1/customers/c1/credit',
+      '/v1/receivables/receipts',
+      '/v1/receivables/receipts/r1/allocate',
+      '/v1/receivables/receipts/r1/reverse'
     ]);
     expect(sent[1].body).toEqual({});
     expect(sent[2].body).toEqual({ note: 'Over exposure' });
     expect(sent[3].body).toEqual({ orderId: 'o1', deliveryDate: '2026-12-03', lines: [{ orderLineId: 'l-1', quantity: '60' }] });
     expect(sent[4].body).toEqual({ orderId: 'o1', invoiceDate: '2026-12-05', lines: [{ orderLineId: 'l-1', quantity: '60' }] });
     expect(sent[5].body).toEqual({ reason: 'Wrong customer' });
-    expect(new Set(sent.map(s => s.key)).size).toBe(7);
+    expect(sent[7].body).toEqual({ customerId: 'c1', receiptDate: '2026-12-10', bankAccountCode: '1011', amount: '1500.000' });
+    expect(sent[8].body).toEqual({ mode: 'MANUAL', allocations: [{ openItemId: 'a1', amount: '200' }] });
+    expect(sent[9].body).toEqual({ reason: 'Returned by the bank' });
+    expect(new Set(sent.map(s => s.key)).size).toBe(10);
   });
 });
 
@@ -324,5 +334,24 @@ describe('sales server screens', () => {
     fireEvent.change(await screen.findByLabelText(/Reason/), { target: { value: 'Annual review' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save credit' }));
     await waitFor(() => expect(calls.some(c => c.startsWith('changeCredit:c-1'))).toBe(true));
+  });
+
+  it('posts a draft receipt, allocates a posted one oldest first, and shows aging with unallocated cash apart', async () => {
+    const receipt = (over: Partial<ApiCustomerReceipt>): ApiCustomerReceipt => ({
+      id: 'r-1', number: null, customerId: 'c-1', customerName: 'Al Noor Trading LLC (demo)', receiptDate: '2026-12-10', bankAccountCode: '1011', bankAccountName: 'Bank', currency: 'OMR',
+      amount: '1500.000', allocatedAmount: '0.000', unallocatedAmount: '0.000', reference: 'TT-77', notes: '', status: 'DRAFT', journalId: null, journalNumber: null, reversalJournalId: null,
+      reversalJournalNumber: null, createdByLabel: 'Huda', postedByLabel: null, postedAt: null, allocations: [], ...over
+    });
+    const aging = { currency: 'OMR', asOf: '2026-12-15', rows: [{ customerId: 'c-1', customerName: 'Al Noor Trading LLC (demo)', buckets: { CURRENT: '0.000', DAYS_1_30: '600.000', DAYS_31_60: '0.000', DAYS_61_90: '0.000', OVER_90: '0.000' }, unapplied: '300.000', net: '300.000' }], buckets: { CURRENT: '0.000', DAYS_1_30: '600.000', DAYS_31_60: '0.000', DAYS_61_90: '0.000', OVER_90: '0.000' }, unapplied: '300.000', net: '300.000' };
+    const { repository, calls } = fakeApi(() => snapshot({ receipts: [receipt({}), receipt({ id: 'r-2', number: 'RCPT-2026-0001', status: 'POSTED', unallocatedAmount: '300.000', journalNumber: 'JV-2026-0050' })], aging }));
+    renderWith(repository, <ServerDeliveryBillingView />);
+    const posted = (await screen.findByText('RCPT-2026-0001')).closest('tr')!;
+    expect(screen.getByText('AR aging on 2026-12-15 (server)')).toBeTruthy();
+    expect(screen.getAllByText(/−OMR 300\.000/).length).toBeGreaterThan(0);
+    fireEvent.click(within(posted).getByText('Allocate oldest first'));
+    await waitFor(() => expect(calls).toContain('allocateReceipt:r-2'));
+    const draft = screen.getAllByText('TT-77', { selector: 'span' })[0]!.closest('tr')!;
+    fireEvent.click(within(draft).getByText('Post'));
+    await waitFor(() => expect(calls).toContain('postReceipt:r-1'));
   });
 });

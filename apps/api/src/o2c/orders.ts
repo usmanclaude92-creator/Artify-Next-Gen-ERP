@@ -210,10 +210,10 @@ export async function updateOrder(db: Database, session: Session, companyId: str
   });
 }
 
-/** The customer's exposure without `excludeOrderId` (D-91): open AR items plus the uninvoiced gross of approved and released orders. */
+/** The customer's exposure without `excludeOrderId` (D-91): what is still open on AR items (settled amounts excluded; unapplied receipts do not lower it, D-102) plus the uninvoiced gross of approved and released orders. */
 export async function exposureParts(db: Database, companyId: string, customerId: string, excludeOrderId: string | null, scale: number) {
   const [open] = await db
-    .select({ total: sql<string>`coalesce(sum(${arOpenItems.baseAmount}), 0)::text` })
+    .select({ total: sql<string>`coalesce(sum(${arOpenItems.baseAmount} - ${arOpenItems.settledAmount}), 0)::text` })
     .from(arOpenItems)
     .where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.customerId, customerId), eq(arOpenItems.status, 'OPEN')));
   const orders = await db

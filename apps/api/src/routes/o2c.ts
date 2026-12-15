@@ -6,6 +6,7 @@ import { changeCredit, createCustomer, getCustomer, listCustomers, updateCustome
 import { cancelDelivery, createDelivery, deliveryDto, getDelivery, listDeliveries, postDelivery, reverseDelivery } from '../o2c/deliveries.ts';
 import { cancelInvoice, createInvoice, getInvoice, invoiceDto, listArOpenItems, listInvoices, postInvoice, receivablesReconciliation, reverseInvoice } from '../o2c/invoices.ts';
 import { cancelOrder, closeOrder, createOrder, customerCredit, decideCreditRelease, getOrder, listOrders, orderDto, releaseOrder, submitOrder, updateOrder } from '../o2c/orders.ts';
+import { allocateReceipt, cancelReceipt, createReceipt, getReceipt, listReceipts, postReceipt, receiptDto, receivablesAging, reverseReceipt } from '../o2c/receipts.ts';
 import { defineRoute } from '../route.ts';
 import { idParams, isoDate } from './finance.ts';
 
@@ -211,6 +212,8 @@ const openItemDto = z.object({
   currency: z.string(),
   amount: z.string(),
   baseAmount: z.string(),
+  settledAmount: z.string(),
+  outstanding: z.string(),
   status: z.enum(openItemStatus.enumValues)
 });
 const reconciliationDto = z.object({
@@ -220,8 +223,55 @@ const reconciliationDto = z.object({
   postedBySubLedger: z.string(),
   balanceBeforeSubLedger: z.string(),
   openItems: z.string(),
+  unappliedCash: z.string(),
   difference: z.string(),
   reconciled: z.boolean()
+});
+
+const receiptInput = z.object({
+  customerId: z.uuid(),
+  receiptDate: isoDate,
+  bankAccountCode: code,
+  amount: money,
+  reference: z.string().trim().max(100).optional(),
+  notes: z.string().trim().max(1000).optional()
+});
+const allocationInput = z.discriminatedUnion('mode', [
+  z.object({ mode: z.literal('OLDEST_FIRST') }),
+  z.object({ mode: z.literal('MANUAL'), allocations: z.array(z.object({ openItemId: z.uuid(), amount: money })).min(1).max(100) })
+]);
+const receiptDtoSchema = z.object({
+  id: z.uuid(),
+  number: z.string().nullable(),
+  customerId: z.uuid(),
+  customerName: z.string(),
+  receiptDate: z.string(),
+  bankAccountCode: z.string(),
+  bankAccountName: z.string(),
+  currency: z.string(),
+  amount: z.string(),
+  allocatedAmount: z.string(),
+  unallocatedAmount: z.string(),
+  reference: z.string(),
+  notes: z.string(),
+  status: z.enum(p2pDocumentStatus.enumValues),
+  journalId: z.uuid().nullable(),
+  journalNumber: z.string().nullable(),
+  reversalJournalId: z.uuid().nullable(),
+  reversalJournalNumber: z.string().nullable(),
+  createdByLabel: z.string(),
+  postedByLabel: z.string().nullable(),
+  postedAt: z.string().nullable(),
+  allocations: z.array(z.object({ id: z.uuid(), openItemId: z.uuid(), invoiceNumber: z.string(), amount: z.string(), allocatedByLabel: z.string(), allocatedAt: z.string(), releasedAt: z.string().nullable() }))
+});
+const buckets = z.object({ CURRENT: z.string(), DAYS_1_30: z.string(), DAYS_31_60: z.string(), DAYS_61_90: z.string(), OVER_90: z.string() });
+const agingDto = z.object({
+  currency: z.string(),
+  asOf: z.string(),
+  rows: z.array(z.object({ customerId: z.uuid(), customerName: z.string(), buckets, unapplied: z.string(), net: z.string() })),
+  buckets,
+  unapplied: z.string(),
+  net: z.string()
 });
 
 export const o2cRoutes = (_db: Database) => [
@@ -550,5 +600,94 @@ export const o2cRoutes = (_db: Database) => [
     auth: 'user',
     success: { status: 200, schema: reconciliationDto },
     handler: async ({ session, db }) => receivablesReconciliation(db, o2cCompany(session, 'view'))
+  }),
+  // ---------- receipts, allocation and aging (T-18c, D-101 to D-105) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/receipts',
+    tag: TAG,
+    summary: 'Customer receipts, newest first, with their allocations',
+    auth: 'user',
+    query: z.object({ status: z.enum(p2pDocumentStatus.enumValues).optional(), customerId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(receiptDtoSchema) }) },
+    handler: async ({ session, db, query }) => ({ data: await listReceipts(db, o2cCompany(session, 'view'), query) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/receipts/:id',
+    tag: TAG,
+    summary: 'A customer receipt with its allocations and journals',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: receiptDtoSchema },
+    handler: async ({ session, db, params }) => receiptDto(db, await getReceipt(db, o2cCompany(session, 'view'), params.id))
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/receipts',
+    tag: TAG,
+    summary: 'Register a draft receipt from a customer into a bank or cash account (default D-101)',
+    auth: 'user',
+    idempotent: true,
+    body: receiptInput,
+    success: { status: 201, schema: receiptDtoSchema },
+    handler: async ({ session, db, body }) => createReceipt(db, session, o2cCompany(session, 'receipt.enter'), body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/receipts/:id/post',
+    tag: TAG,
+    summary: 'Post a receipt once (rule O2C-RCPT-1: Dr bank, Cr AR control), by someone other than its creator; its RCPT number is allocated now',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: receiptDtoSchema },
+    handler: async ({ session, db, params }) => postReceipt(db, session, o2cCompany(session, 'receipt.post'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/receipts/:id/allocate',
+    tag: TAG,
+    summary: "Allocate a posted receipt to the customer's open invoices, oldest first or as chosen (default D-103); posts nothing",
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: allocationInput,
+    success: { status: 200, schema: receiptDtoSchema },
+    handler: async ({ session, db, params, body }) => allocateReceipt(db, session, o2cCompany(session, 'receipt.enter'), params.id, body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/receipts/:id/reverse',
+    tag: TAG,
+    summary: 'Reverse a posted receipt: its allocations are released and the invoices reopen, then a reversal journal posts (default D-105)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: receiptDtoSchema },
+    handler: async ({ session, db, params, body }) => reverseReceipt(db, session, o2cCompany(session, 'reverse'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/receipts/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a draft receipt (it never had a number)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: receiptDtoSchema },
+    handler: async ({ session, db, params, body }) => cancelReceipt(db, session, o2cCompany(session, 'receipt.enter'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/aging',
+    tag: TAG,
+    summary: 'AR aging by customer on a date, with unallocated cash shown apart (default D-104); computed, never stored',
+    auth: 'user',
+    query: z.object({ asOf: isoDate.optional() }),
+    success: { status: 200, schema: agingDto },
+    handler: async ({ session, db, query }) => receivablesAging(db, o2cCompany(session, 'view'), query.asOf)
   })
 ];

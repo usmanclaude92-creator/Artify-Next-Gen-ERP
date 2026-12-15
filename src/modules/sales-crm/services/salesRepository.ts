@@ -1,8 +1,8 @@
 // ==========================================
-// MODULE 06: SALES & CRM. Repository (plan T-18b, defaults D-89 to D-100).
+// MODULE 06: SALES & CRM. Repository (plans T-18b and T-18c, defaults D-89 to D-105).
 // Where the order-to-cash screens get their data. In demo mode (the default) there is no server: the store keeps its fictional
 // seed and browser storage, unchanged. With the API (VITE_DATA_SOURCE=http) customers, sales orders, delivery notes, customer
-// invoices and the AR sub-ledger come from the server, every action is decided there, and nothing is written to localStorage.
+// invoices, customer receipts and the AR sub-ledger come from the server, every action is decided there, and nothing is written to localStorage.
 // Every call carries the active company (T-08 scope headers).
 // ==========================================
 
@@ -14,20 +14,24 @@ import type {
   ApiCustomer,
   ApiCustomerCredit,
   ApiCustomerInvoice,
+  ApiCustomerReceipt,
   ApiDeliveryNote,
+  ApiReceivablesAging,
   ApiSalesOrder,
   CreditChange,
   CustomerDraft,
   O2CDocumentDraft,
   O2CSnapshot,
+  ReceiptAllocationDraft,
+  ReceiptDraft,
   SalesOrderDraft
 } from '../types/o2cApi';
 
 /** The order-to-cash documents on the server. Each action returns the document as the server stored it. */
 export interface O2CApi {
   load(scope?: RepositoryScope): Promise<O2CSnapshot>;
-  /** The AR sub-ledger alone (open items and reconciliation), for the Finance receivables screen. */
-  loadReceivables(scope?: RepositoryScope): Promise<Pick<O2CSnapshot, 'openItems' | 'reconciliation'>>;
+  /** The AR sub-ledger alone (open items, reconciliation, receipts and aging), for the Finance receivables screen. */
+  loadReceivables(scope?: RepositoryScope): Promise<Pick<O2CSnapshot, 'openItems' | 'reconciliation' | 'receipts' | 'aging'>>;
   loadCredit(customerId: string, scope?: RepositoryScope): Promise<ApiCustomerCredit>;
 
   createCustomer(draft: CustomerDraft, scope?: RepositoryScope): Promise<ApiCustomer>;
@@ -50,6 +54,12 @@ export interface O2CApi {
   postInvoice(id: string, scope?: RepositoryScope): Promise<ApiCustomerInvoice>;
   reverseInvoice(id: string, reason: string, scope?: RepositoryScope): Promise<ApiCustomerInvoice>;
   cancelInvoice(id: string, reason: string, scope?: RepositoryScope): Promise<ApiCustomerInvoice>;
+
+  createReceipt(draft: ReceiptDraft, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
+  postReceipt(id: string, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
+  allocateReceipt(id: string, allocation: ReceiptAllocationDraft, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
+  reverseReceipt(id: string, reason: string, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
+  cancelReceipt(id: string, reason: string, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
 }
 
 export interface SalesRepository {
@@ -78,11 +88,13 @@ export const createHttpSalesRepository = (apiBaseUrl: string): SalesRepository =
   const note = (text: string | undefined) => (text && text.trim() ? { note: text.trim() } : {});
 
   const loadReceivables = async (scope?: RepositoryScope) => {
-    const [openItems, reconciliation] = await Promise.all([
+    const [openItems, reconciliation, receipts, aging] = await Promise.all([
       list<ApiArOpenItem>('/v1/receivables/open-items', scope),
-      get<ApiArReconciliation>('/v1/receivables/reconciliation', scope)
+      get<ApiArReconciliation>('/v1/receivables/reconciliation', scope),
+      list<ApiCustomerReceipt>('/v1/receivables/receipts', scope),
+      get<ApiReceivablesAging>('/v1/receivables/aging', scope)
     ]);
-    return { openItems, reconciliation };
+    return { openItems, reconciliation, receipts, aging };
   };
 
   const o2c: O2CApi = {
@@ -121,7 +133,13 @@ export const createHttpSalesRepository = (apiBaseUrl: string): SalesRepository =
     createInvoice: ({ orderId, date, lines }, scope) => post('/v1/receivables/invoices', scope, { orderId, invoiceDate: date, lines }),
     postInvoice: (invoiceId, scope) => post(`/v1/receivables/invoices/${id(invoiceId)}/post`, scope, {}),
     reverseInvoice: (invoiceId, reason, scope) => post(`/v1/receivables/invoices/${id(invoiceId)}/reverse`, scope, { reason }),
-    cancelInvoice: (invoiceId, reason, scope) => post(`/v1/receivables/invoices/${id(invoiceId)}/cancel`, scope, { reason })
+    cancelInvoice: (invoiceId, reason, scope) => post(`/v1/receivables/invoices/${id(invoiceId)}/cancel`, scope, { reason }),
+
+    createReceipt: (draft, scope) => post('/v1/receivables/receipts', scope, draft),
+    postReceipt: (receiptId, scope) => post(`/v1/receivables/receipts/${id(receiptId)}/post`, scope, {}),
+    allocateReceipt: (receiptId, allocation, scope) => post(`/v1/receivables/receipts/${id(receiptId)}/allocate`, scope, allocation),
+    reverseReceipt: (receiptId, reason, scope) => post(`/v1/receivables/receipts/${id(receiptId)}/reverse`, scope, { reason }),
+    cancelReceipt: (receiptId, reason, scope) => post(`/v1/receivables/receipts/${id(receiptId)}/cancel`, scope, { reason })
   };
 
   return { kind: 'http', o2c };

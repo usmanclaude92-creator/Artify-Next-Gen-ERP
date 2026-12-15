@@ -169,6 +169,20 @@
       "when": 1797372384416,
       "tag": "0023_o2c_guards_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797374553228,
+      "tag": "0024_o2c_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797374569980,
+      "tag": "0025_o2c_receipts_guards_rls",
+      "breakpoints": true
     }
   ]
 }

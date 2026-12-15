@@ -1,0 +1,291 @@
+import { and, asc, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
+import { CUSTOMER_RECEIPT_RULE, addDecimal, ageReceivables, allocateOldestFirst, allocationErrors, compareDecimal, customerReceiptPostingLines, normalizeDecimal, subtractDecimal, sumDecimal, type AllocatableItem } from '@artify/domain';
+import type { Database } from '../db/connect.ts';
+import { allocateNumber } from '../db/numbering.ts';
+import { arOpenItems, customerInvoices, customerReceipts, customers, glAccounts, journalEntries, receiptAllocations } from '../db/schema.ts';
+import { notFound } from '../errors.ts';
+import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
+import type { Session } from '../session.ts';
+import { baseCurrencyOf, findPostingEvent, o2cAudit, o2cRefused, openPeriodFor, recordPostingEvent, reversalPeriod, salesSettingsOf, sodRefused, today, yearOf } from './common.ts';
+
+// Customer receipts, allocation and AR aging (plan T-18c, defaults D-101 to D-105). A receipt is money received from one customer
+// into a bank or cash account; it posts once (rule O2C-RCPT-1: Dr bank, Cr AR control) and takes its RCPT number then. Allocation
+// settles the customer's open invoice items inside the sub-ledger and posts nothing; what is not allocated stays a credit on the
+// customer. Reversing a receipt releases its allocations, so the invoices it settled are open again.
+
+type Receipt = typeof customerReceipts.$inferSelect;
+type Account = typeof glAccounts.$inferSelect;
+
+export const RECEIPT_SOURCE = 'customer_receipt';
+
+export interface ReceiptInput {
+  customerId: string;
+  receiptDate: string;
+  bankAccountCode: string;
+  amount: string;
+  reference?: string | undefined;
+  notes?: string | undefined;
+}
+
+export type AllocationInput = { mode: 'OLDEST_FIRST' } | { mode: 'MANUAL'; allocations: { openItemId: string; amount: string }[] };
+
+export async function getReceipt(db: Database, companyId: string, id: string, lock = false) {
+  const query = db.select().from(customerReceipts).where(and(eq(customerReceipts.id, id), eq(customerReceipts.companyId, companyId)));
+  const [row] = lock ? await query.for('update') : await query;
+  if (!row) throw notFound('Customer receipt');
+  return row;
+}
+
+async function journalNumber(db: Database, id: string | null) {
+  if (!id) return null;
+  const [row] = await db.select({ number: journalEntries.number }).from(journalEntries).where(eq(journalEntries.id, id));
+  return row?.number ?? null;
+}
+
+export async function receiptDto(db: Database, r: Receipt) {
+  const [customer] = await db.select().from(customers).where(eq(customers.id, r.customerId));
+  const [bank] = await db.select().from(glAccounts).where(eq(glAccounts.id, r.bankAccountId));
+  const allocations = await db
+    .select({ a: receiptAllocations, invoiceNumber: customerInvoices.number })
+    .from(receiptAllocations)
+    .innerJoin(arOpenItems, eq(arOpenItems.id, receiptAllocations.openItemId))
+    .innerJoin(customerInvoices, eq(customerInvoices.id, arOpenItems.invoiceId))
+    .where(eq(receiptAllocations.receiptId, r.id))
+    .orderBy(asc(receiptAllocations.allocatedAt), asc(arOpenItems.dueDate), asc(customerInvoices.number));
+  const base = await baseCurrencyOf(db, r.companyId);
+  return {
+    id: r.id,
+    number: r.number,
+    customerId: r.customerId,
+    customerName: customer?.name ?? '',
+    receiptDate: r.receiptDate,
+    bankAccountCode: bank?.code ?? '',
+    bankAccountName: bank?.name ?? '',
+    currency: r.currency.trim(),
+    amount: r.amount,
+    allocatedAmount: r.allocatedAmount,
+    unallocatedAmount: r.status === 'POSTED' ? subtractDecimal(r.amount, r.allocatedAmount, base.scale) : normalizeDecimal('0', base.scale),
+    reference: r.reference,
+    notes: r.notes,
+    status: r.status,
+    journalId: r.journalId,
+    journalNumber: await journalNumber(db, r.journalId),
+    reversalJournalId: r.reversalJournalId,
+    reversalJournalNumber: await journalNumber(db, r.reversalJournalId),
+    createdByLabel: r.createdByLabel,
+    postedByLabel: r.postedByLabel,
+    postedAt: r.postedAt?.toISOString() ?? null,
+    allocations: allocations.map(x => ({
+      id: x.a.id,
+      openItemId: x.a.openItemId,
+      invoiceNumber: x.invoiceNumber ?? '',
+      amount: x.a.amount,
+      allocatedByLabel: x.a.allocatedByLabel,
+      allocatedAt: x.a.allocatedAt.toISOString(),
+      releasedAt: x.a.releasedAt?.toISOString() ?? null
+    }))
+  };
+}
+
+/** Default D-101: money is received into an active, reconcilable asset posting account of the company, in its base currency. */
+async function receivingAccount(db: Database, companyId: string, code: string, baseCode: string): Promise<Account> {
+  const accounts = await db.select().from(glAccounts).where(eq(glAccounts.companyId, companyId));
+  const account = accounts.find(a => a.code === code);
+  const where = `Account ${code}`;
+  if (!account) throw o2cRefused([`${where} does not exist`]);
+  const errors: string[] = [];
+  if (!account.isActive) errors.push(`${where} is inactive`);
+  if (accounts.some(c => c.parentId === account.id)) errors.push(`${where} is a header account; choose a posting account`);
+  if (account.controlKind) errors.push(`${where} is a control account`);
+  if (account.accountClass !== 'ASSET' || !account.isReconcilable) errors.push(`${where} is not a bank or cash account (an active, reconcilable asset account, default D-101)`);
+  if (account.currency && account.currency.trim() !== baseCode) errors.push(`${where} is in ${account.currency.trim()}; receipts are in ${baseCode} only`);
+  if (errors.length) throw o2cRefused(errors);
+  return account;
+}
+
+/** Registers a draft receipt from an active customer. Nothing is posted until someone else posts it (D-101). */
+export async function createReceipt(db: Database, session: Session, companyId: string, input: ReceiptInput) {
+  const base = await baseCurrencyOf(db, companyId);
+  return db.transaction(async tx => {
+    const [customer] = await tx.select().from(customers).where(and(eq(customers.id, input.customerId), eq(customers.companyId, companyId)));
+    if (!customer) throw notFound('Customer');
+    const errors: string[] = [];
+    if (customer.status !== 'ACTIVE') errors.push(`${customer.name} is ${customer.status.toLowerCase()}`);
+    if (compareDecimal(input.amount, '0', base.scale) <= 0) errors.push('The amount must be positive');
+    if (errors.length) throw o2cRefused(errors);
+    const account = await receivingAccount(tx, companyId, input.bankAccountCode, base.code);
+    const [r] = await tx
+      .insert(customerReceipts)
+      .values({
+        tenantId: session.tenantId,
+        companyId,
+        customerId: customer.id,
+        receiptDate: input.receiptDate,
+        bankAccountId: account.id,
+        currency: base.code,
+        amount: normalizeDecimal(input.amount, base.scale),
+        reference: input.reference ?? '',
+        notes: input.notes ?? '',
+        createdBy: session.user.id,
+        createdByLabel: session.actorLabel
+      })
+      .returning();
+    const dto = await receiptDto(tx, r!);
+    await o2cAudit(tx, session, companyId, 'customer_receipt', r!.id, 'CREATE', null, dto);
+    return dto;
+  });
+}
+
+/**
+ * Posts a draft receipt exactly once (plan T-26): by someone other than its creator (D-101), in the open period of its date, with
+ * its RCPT number allocated in this transaction; the journal is Dr the receiving account, Cr AR control, for the whole amount.
+ */
+export async function postReceipt(db: Database, session: Session, companyId: string, id: string) {
+  const settings = await salesSettingsOf(db, companyId);
+  const base = await baseCurrencyOf(db, companyId);
+  return db.transaction(async tx => {
+    const r = await getReceipt(tx, companyId, id, true);
+    if (await findPostingEvent(tx, companyId, RECEIPT_SOURCE, id, 'CUSTOMER_RECEIPT_POSTED')) return receiptDto(tx, r);
+    if (r.status !== 'DRAFT') throw o2cRefused([`The receipt is ${r.status.toLowerCase()}`]);
+    if (r.createdBy === session.user.id) throw sodRefused('You entered this receipt; another person must post it (default D-101)');
+    const period = await openPeriodFor(tx, companyId, r.receiptDate);
+    const [bank] = await tx.select().from(glAccounts).where(eq(glAccounts.id, r.bankAccountId));
+    await receivingAccount(tx, companyId, bank!.code, base.code);
+    const [customer] = await tx.select().from(customers).where(eq(customers.id, r.customerId));
+    const number = await allocateNumber(tx, companyId, 'RCPT', yearOf(r.receiptDate));
+    const lines = customerReceiptPostingLines({ bankAccountCode: bank!.code, arAccountCode: settings.arAccountCode, amount: r.amount, reference: number, customer: customer!.name }, base.scale);
+    const journal = await postSystemJournal(
+      tx,
+      session,
+      companyId,
+      { voucherType: 'RECEIPT', date: r.receiptDate, period, reference: number, narration: `Customer receipt ${number} from ${customer!.name}${r.reference ? `, ${r.reference}` : ''}` },
+      lines,
+      'POST',
+      { source: RECEIPT_SOURCE, number, rule: CUSTOMER_RECEIPT_RULE }
+    );
+    const [after] = await tx
+      .update(customerReceipts)
+      .set({ status: 'POSTED', number, journalId: journal.id, postedBy: session.user.id, postedByLabel: session.actorLabel, postedAt: new Date() })
+      .where(eq(customerReceipts.id, id))
+      .returning();
+    await recordPostingEvent(tx, session, companyId, { sourceType: RECEIPT_SOURCE, sourceId: id, eventType: 'CUSTOMER_RECEIPT_POSTED', ruleId: CUSTOMER_RECEIPT_RULE, journalId: journal.id });
+    await o2cAudit(tx, session, companyId, 'customer_receipt', id, 'POST', { status: r.status }, { status: 'POSTED', number, journal: journal.number, amount: r.amount });
+    return receiptDto(tx, after!);
+  });
+}
+
+async function openItemsOf(db: Database, companyId: string, customerId: string, lock: boolean) {
+  const query = db
+    .select()
+    .from(arOpenItems)
+    .where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.customerId, customerId), eq(arOpenItems.status, 'OPEN')))
+    .orderBy(asc(arOpenItems.dueDate));
+  return lock ? query.for('update') : query;
+}
+
+const allocatable = (items: (typeof arOpenItems.$inferSelect)[], scale: number): AllocatableItem[] =>
+  items.map(i => ({ id: i.id, dueDate: i.dueDate, documentDate: i.documentDate, outstanding: subtractDecimal(i.amount, i.settledAmount, scale) }));
+
+/**
+ * Allocates what is still unallocated on a posted receipt to the customer's open invoices (D-103): oldest first as suggested, or
+ * as the user chose. Each item is settled up to its outstanding balance and closes when fully settled. Nothing is posted.
+ */
+export async function allocateReceipt(db: Database, session: Session, companyId: string, id: string, input: AllocationInput) {
+  const base = await baseCurrencyOf(db, companyId);
+  const s = base.scale;
+  return db.transaction(async tx => {
+    const r = await getReceipt(tx, companyId, id, true);
+    if (r.status !== 'POSTED') throw o2cRefused([`The receipt is ${r.status.toLowerCase()}; only a posted receipt can be allocated`]);
+    const available = subtractDecimal(r.amount, r.allocatedAmount, s);
+    if (compareDecimal(available, '0', s) <= 0) throw o2cRefused(['The receipt is fully allocated']);
+    const items = await openItemsOf(tx, companyId, r.customerId, true);
+    const open = allocatable(items, s);
+    const plan = input.mode === 'OLDEST_FIRST' ? allocateOldestFirst(open, available, s) : input.allocations.map(a => ({ itemId: a.openItemId, amount: normalizeDecimal(a.amount, s) }));
+    if (!plan.length) throw o2cRefused(['The customer has no open invoices to allocate to']);
+    const errors = allocationErrors(plan, open, available, s);
+    if (errors.length) throw o2cRefused(errors);
+    await tx.insert(receiptAllocations).values(plan.map(p => ({ tenantId: session.tenantId, companyId, receiptId: id, openItemId: p.itemId, amount: p.amount, allocatedBy: session.user.id, allocatedByLabel: session.actorLabel })));
+    for (const p of plan) {
+      const item = items.find(i => i.id === p.itemId)!;
+      const settled = addDecimal(item.settledAmount, p.amount, s);
+      await tx.update(arOpenItems).set({ settledAmount: settled, status: compareDecimal(settled, item.amount, s) === 0 ? 'CLOSED' : 'OPEN' }).where(eq(arOpenItems.id, item.id));
+    }
+    const allocated = addDecimal(r.allocatedAmount, sumDecimal(plan.map(p => p.amount), s), s);
+    const [after] = await tx.update(customerReceipts).set({ allocatedAmount: allocated }).where(eq(customerReceipts.id, id)).returning();
+    await o2cAudit(tx, session, companyId, 'customer_receipt', id, 'ALLOCATE', { allocatedAmount: r.allocatedAmount }, { allocatedAmount: allocated, mode: input.mode, allocations: plan });
+    return receiptDto(tx, after!);
+  });
+}
+
+/** Releases every allocation still in force on a receipt and reopens what it settled (D-105). Returns how much was released. */
+async function releaseAllocations(tx: Database, receiptId: string, scale: number) {
+  const active = await tx.select().from(receiptAllocations).where(and(eq(receiptAllocations.receiptId, receiptId), isNull(receiptAllocations.releasedAt))).for('update');
+  if (!active.length) return '0';
+  await tx.update(receiptAllocations).set({ releasedAt: new Date() }).where(inArray(receiptAllocations.id, active.map(a => a.id)));
+  const items = await tx.select().from(arOpenItems).where(inArray(arOpenItems.id, [...new Set(active.map(a => a.openItemId))])).for('update');
+  for (const item of items) {
+    const released = sumDecimal(active.filter(a => a.openItemId === item.id).map(a => a.amount), scale);
+    await tx.update(arOpenItems).set({ settledAmount: subtractDecimal(item.settledAmount, released, scale), status: 'OPEN' }).where(eq(arOpenItems.id, item.id));
+  }
+  return sumDecimal(active.map(a => a.amount), scale);
+}
+
+/** Reverses a posted receipt (D-105): its allocations are released, then an equal and opposite journal is posted. */
+export async function reverseReceipt(db: Database, session: Session, companyId: string, id: string, reason: string) {
+  const base = await baseCurrencyOf(db, companyId);
+  return db.transaction(async tx => {
+    const r = await getReceipt(tx, companyId, id, true);
+    if (r.status !== 'POSTED' || !r.journalId) throw o2cRefused([`The receipt is ${r.status.toLowerCase()}; only a posted receipt can be reversed`]);
+    const released = await releaseAllocations(tx, id, base.scale);
+    const { period, date } = await reversalPeriod(tx, companyId);
+    const original = await getJournal(tx, companyId, r.journalId);
+    const reversal = await postReversal(tx, session, companyId, original, period, date, reason);
+    const [after] = await tx.update(customerReceipts).set({ status: 'REVERSED', reversalJournalId: reversal.id, allocatedAmount: '0' }).where(eq(customerReceipts.id, id)).returning();
+    await recordPostingEvent(tx, session, companyId, { sourceType: RECEIPT_SOURCE, sourceId: id, eventType: 'CUSTOMER_RECEIPT_REVERSED', ruleId: CUSTOMER_RECEIPT_RULE, journalId: reversal.id });
+    await o2cAudit(tx, session, companyId, 'customer_receipt', id, 'REVERSE', { status: 'POSTED', allocatedAmount: r.allocatedAmount }, { status: 'REVERSED', journal: reversal.number, released, reason });
+    return receiptDto(tx, after!);
+  });
+}
+
+export async function cancelReceipt(db: Database, session: Session, companyId: string, id: string, reason: string) {
+  return db.transaction(async tx => {
+    const r = await getReceipt(tx, companyId, id, true);
+    if (r.status !== 'DRAFT') throw o2cRefused([`The receipt is ${r.status.toLowerCase()}; only a draft can be cancelled`]);
+    const [after] = await tx.update(customerReceipts).set({ status: 'CANCELLED' }).where(eq(customerReceipts.id, id)).returning();
+    await o2cAudit(tx, session, companyId, 'customer_receipt', id, 'CANCEL', { status: r.status }, { status: 'CANCELLED', reason });
+    return receiptDto(tx, after!);
+  });
+}
+
+export async function listReceipts(db: Database, companyId: string, filter: { status?: Receipt['status'] | undefined; customerId?: string | undefined }) {
+  const rows = await db
+    .select()
+    .from(customerReceipts)
+    .where(and(eq(customerReceipts.companyId, companyId), filter.status ? eq(customerReceipts.status, filter.status) : undefined, filter.customerId ? eq(customerReceipts.customerId, filter.customerId) : undefined))
+    .orderBy(desc(customerReceipts.createdAt))
+    .limit(200);
+  return Promise.all(rows.map(r => receiptDto(db, r)));
+}
+
+/** Unallocated cash on posted receipts, by customer: a credit the customer holds until it is allocated (D-102). */
+export async function unappliedCash(db: Database, companyId: string, scale: number) {
+  const rows = await db
+    .select({ customerId: customers.id, customerName: customers.name, amount: sql<string>`(${customerReceipts.amount} - ${customerReceipts.allocatedAmount})::text` })
+    .from(customerReceipts)
+    .innerJoin(customers, eq(customers.id, customerReceipts.customerId))
+    .where(and(eq(customerReceipts.companyId, companyId), eq(customerReceipts.status, 'POSTED'), gt(customerReceipts.amount, customerReceipts.allocatedAmount)));
+  return rows.map(r => ({ ...r, amount: normalizeDecimal(r.amount, scale) }));
+}
+
+/** AR aging on a date (default D-104): computed from the open items and unallocated receipts, never stored. */
+export async function receivablesAging(db: Database, companyId: string, asOf: string | undefined) {
+  const base = await baseCurrencyOf(db, companyId);
+  const s = base.scale;
+  const rows = await db
+    .select({ item: arOpenItems, customerName: customers.name })
+    .from(arOpenItems)
+    .innerJoin(customers, eq(customers.id, arOpenItems.customerId))
+    .where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.status, 'OPEN')));
+  const items = rows.map(r => ({ customerId: r.item.customerId, customerName: r.customerName, dueDate: r.item.dueDate, outstanding: subtractDecimal(r.item.amount, r.item.settledAmount, s) }));
+  return { currency: base.code, ...ageReceivables(items, await unappliedCash(db, companyId, s), asOf ?? today(), s) };
+}

@@ -1165,7 +1165,7 @@ export const p2pRoutes = (_db: Database) => [
     tag: TAG,
     summary: 'Which journal each document event posted, under which rule (plan T-26)',
     auth: 'user',
-    query: z.object({ sourceType: z.enum(['goods_receipt', 'supplier_invoice', 'customer_invoice']).optional(), sourceId: z.uuid().optional() }),
+    query: z.object({ sourceType: z.enum(['goods_receipt', 'supplier_invoice', 'customer_invoice', 'customer_receipt']).optional(), sourceId: z.uuid().optional() }),
     success: { status: 200, schema: z.object({ data: z.array(postingEventDto) }) },
     handler: async ({ session, db, query }) => ({ data: await listPostingEvents(db, p2pCompany(session, 'view'), query) })
   })

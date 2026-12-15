@@ -1,10 +1,14 @@
-// The AR sub-ledger on the AFE API (plan T-18b): open items with their due dates, and the reconciliation of the AR control
-// account (1020) with the sub-ledger. Used by Sales 06.07 and by Finance Accounts Receivable; it does not need the Sales store.
+// The AR sub-ledger on the AFE API (plans T-18b and T-18c): open items with their due dates and settled amounts, and the
+// reconciliation of the AR control account (1020) with the sub-ledger. Used by Sales 06.07 and by Finance Accounts Receivable;
+// Finance also gets receipts and aging here, without the Sales store.
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { notify } from '@/src/components/common/Feedback';
+import { HttpError } from '@/src/services/dataSource';
 import { money, panel, ServerStatus, td, th, today } from '@/src/modules/procurement/components/server/serverShared';
 import { getSalesRepository } from '../../services/salesRepository';
-import type { ApiArOpenItem, ApiArReconciliation } from '../../types/o2cApi';
+import { EMPTY_O2C_SNAPSHOT, type ApiArOpenItem, type ApiArReconciliation, type O2CSnapshot } from '../../types/o2cApi';
+import { ReceiptsSection, ReceivablesAgingTable, type ReceiptAct } from './ServerReceiptsSection';
 
 export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconciliation: ApiArReconciliation | null }> = ({ openItems, reconciliation }) => {
   const now = today();
@@ -36,8 +40,9 @@ export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconc
               [
                 ['Ledger balance', reconciliation.ledgerBalance],
                 ['Balance before the sub-ledger (opening demo data)', reconciliation.balanceBeforeSubLedger],
-                ['Posted by customer invoices', reconciliation.postedBySubLedger],
-                ['Open items', reconciliation.openItems]
+                ['Posted by customer invoices and receipts', reconciliation.postedBySubLedger],
+                ['Open items less unallocated receipts', reconciliation.openItems],
+                ['of which unallocated receipts (credit)', reconciliation.unappliedCash]
               ] as const
             ).map(([labelText, value]) => (
               <div key={labelText} className="flex justify-between text-slate-600 dark:text-slate-300">
@@ -62,12 +67,14 @@ export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconc
               <th className={th}>Due</th>
               <th className={th}>Status</th>
               <th className={`${th} text-end`}>Amount</th>
+              <th className={`${th} text-end`}>Settled</th>
+              <th className={`${th} text-end`}>Open</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {openItems.length === 0 && (
               <tr>
-                <td className={td} colSpan={6}>
+                <td className={td} colSpan={8}>
                   No open items.
                 </td>
               </tr>
@@ -87,16 +94,18 @@ export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconc
                   <ServerStatus value={o.status} />
                 </td>
                 <td className={`${td} text-end font-mono`}>{money(o.amount, o.currency)}</td>
+                <td className={`${td} text-end font-mono`}>{money(o.settledAmount, o.currency)}</td>
+                <td className={`${td} text-end font-mono`}>{o.status === 'REVERSED' ? '—' : money(o.outstanding, o.currency)}</td>
               </tr>
             ))}
           </tbody>
           {open.length > 0 && (
             <tfoot>
               <tr>
-                <td className={`${td} font-semibold`} colSpan={5}>
+                <td className={`${td} font-semibold`} colSpan={7}>
                   Total open
                 </td>
-                <td className={`${td} text-end font-mono font-semibold`}>{money(String(open.reduce((sum, o) => sum + Number(o.amount), 0)), open[0].currency)}</td>
+                <td className={`${td} text-end font-mono font-semibold`}>{money(String(open.reduce((sum, o) => sum + Number(o.outstanding), 0)), open[0].currency)}</td>
               </tr>
             </tfoot>
           )}
@@ -106,32 +115,54 @@ export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconc
   );
 };
 
-/** Finance Accounts Receivable with the API: loads the AR sub-ledger for the active company. */
+/** Finance Accounts Receivable with the API: the AR sub-ledger, receipts and aging of the active company. */
 export const ServerReceivablesPanel: React.FC<{ companyId?: string }> = ({ companyId }) => {
-  const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; openItems: ApiArOpenItem[]; reconciliation: ApiArReconciliation | null }>({
-    status: 'loading',
-    openItems: [],
-    reconciliation: null
-  });
-  useEffect(() => {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [data, setData] = useState<O2CSnapshot>(EMPTY_O2C_SNAPSHOT);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
     const api = getSalesRepository().o2c;
     if (!api) return;
-    let live = true;
-    setState({ status: 'loading', openItems: [], reconciliation: null });
-    api
-      .loadReceivables({ companyId })
-      .then(r => live && setState({ status: 'ready', ...r }))
-      .catch(() => live && setState({ status: 'error', openItems: [], reconciliation: null }));
-    return () => {
-      live = false;
-    };
+    try {
+      setData(await api.load({ companyId }));
+      setStatus('ready');
+    } catch {
+      setStatus('error');
+    }
   }, [companyId]);
-  if (state.status === 'loading') return <p className="text-xs text-slate-500 dark:text-slate-400">Loading the AR sub-ledger…</p>;
-  if (state.status === 'error')
+  useEffect(() => {
+    setStatus('loading');
+    setData(EMPTY_O2C_SNAPSHOT);
+    void load();
+  }, [load]);
+  const act: ReceiptAct = async (action, done) => {
+    const api = getSalesRepository().o2c;
+    if (!api || busy) return false;
+    setBusy(true);
+    try {
+      await action(api, { companyId });
+      notify(done);
+      await load();
+      return true;
+    } catch (error) {
+      notify(error instanceof HttpError ? error.reasons.join(' ') : 'The server could not be reached; nothing was saved', 'error');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (status === 'loading') return <p className="text-xs text-slate-500 dark:text-slate-400">Loading the AR sub-ledger…</p>;
+  if (status === 'error')
     return (
       <p role="alert" className="px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-xs text-rose-700 dark:text-rose-300">
         The AR sub-ledger could not be loaded from the server.
       </p>
     );
-  return <ReceivablesSubLedger openItems={state.openItems} reconciliation={state.reconciliation} />;
+  return (
+    <div className="space-y-4">
+      <ReceivablesAgingTable aging={data.aging} />
+      <ReceiptsSection data={data} act={act} busy={busy} />
+      <ReceivablesSubLedger openItems={data.openItems} reconciliation={data.reconciliation} />
+    </div>
+  );
 };
