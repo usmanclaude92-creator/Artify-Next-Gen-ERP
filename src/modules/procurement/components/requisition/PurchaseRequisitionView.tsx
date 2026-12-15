@@ -397,6 +397,7 @@ export const PurchaseRequisitionView: React.FC = () => {
                     <button
                       onClick={() => {
                         const newRfq = convertPrToRfq(selectedPr.id, 'Senior Sourcing Specialist');
+                        if (!newRfq) return; // demo data is read-only against the server (D-54)
                         notify(`Successfully converted PR to RFQ: ${newRfq.rfqNumber}`);
                         setSelectedPr(null);
                       }}
@@ -408,6 +409,7 @@ export const PurchaseRequisitionView: React.FC = () => {
                       onClick={() => {
                         const targetSupplier = selectedPr.lines[0]?.preferredSupplierId || suppliers[0].id;
                         const newPo = convertPrToPo(selectedPr.id, targetSupplier, 'Fatma Al-Hasani (Lead Buyer)');
+                        if (!newPo) return; // demo data is read-only against the server (D-54)
                         notify(`Successfully converted PR to Purchase Order: ${newPo.poNumber}`);
                         setSelectedPr(null);
                       }}

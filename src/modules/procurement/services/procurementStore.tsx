@@ -1,4 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { HttpError } from '@/src/services/dataSource';
+import { notify } from '@/src/components/common/Feedback';
+import { getProcurementRepository, type P2PApi, type ProcurementRepository } from './procurementRepository';
+import { EMPTY_P2P_SNAPSHOT, type P2PSnapshot } from '../types/p2pApi';
 import {
   ProcurementPlan,
   PurchaseForecastItem,
@@ -53,6 +57,13 @@ interface LegacyGrnLineFields {
 }
 
 interface ProcurementContextType {
+  /** Where the data comes from: the demo seed in this browser, or the AFE API. */
+  dataSource: 'mock' | 'http';
+  /** True while the module runs against the API: the demo-only screens are then read-only. */
+  demoReadOnly: boolean;
+  /** The procure-to-pay documents on the server; null in demo mode. */
+  server: ProcurementServerState | null;
+
   // 05.01 Planning
   plans: ProcurementPlan[];
   forecasts: PurchaseForecastItem[];
@@ -144,104 +155,116 @@ interface ProcurementContextType {
   };
 }
 
+/** The outcome of a procure-to-pay action on the server: the reasons it was refused, if it was. */
+export type P2PActionResult = { ok: true } | { ok: false; errors: string[] };
+
+/** The procure-to-pay documents on the server (plan T-17b): present only when the module runs against the API. */
+export interface ProcurementServerState {
+  status: 'ready' | 'loading' | 'error';
+  data: P2PSnapshot;
+  reload: () => Promise<void>;
+  /** Runs one server action, then reloads the documents; a refusal returns the server's reasons and changes nothing here. */
+  run: (action: (api: P2PApi, scope: { companyId?: string }) => Promise<unknown>) => Promise<P2PActionResult>;
+}
+
 const ProcurementContext = createContext<ProcurementContextType | undefined>(undefined);
+
+/** Shown when a demo-only screen is used while the module runs against the API (default D-54). */
+export const DEMO_READ_ONLY_MESSAGE =
+  'This screen still shows demo data and is read-only while Procurement runs against the server. Purchase orders, goods receipts and supplier invoices are on the server.';
 
 const STORAGE_KEY = 'artify_erp_procurement_data_v1';
 
-export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const ProcurementProvider: React.FC<{ children: React.ReactNode; companyId?: string; repository?: ProcurementRepository }> = ({
+  children,
+  companyId,
+  repository: repositoryProp
+}) => {
+  const repository = useMemo(() => repositoryProp ?? getProcurementRepository(), [repositoryProp]);
+  const onServer = repository.kind === 'http';
+  // Demo mode keeps the browser copy; with the API nothing is read from or written to localStorage (default D-54).
+  const readSaved = <T,>(suffix: string, seed: T): T => {
+    if (onServer) return seed;
+    const saved = localStorage.getItem(`${STORAGE_KEY}${suffix}`);
+    return saved ? (JSON.parse(saved) as T) : seed;
+  };
+
   // Load state or default
   const [plans, setPlans] = useState<ProcurementPlan[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_plans`);
-    return saved ? JSON.parse(saved) : initialProcurementPlans;
+    return readSaved('_plans', initialProcurementPlans);
   });
 
   const [forecasts, setForecasts] = useState<PurchaseForecastItem[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_forecasts`);
-    return saved ? JSON.parse(saved) : initialPurchaseForecasts;
+    return readSaved('_forecasts', initialPurchaseForecasts);
   });
 
   const [budgetCategories, setBudgetCategories] = useState<ProcurementBudgetCategory[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_budgets`);
-    return saved ? JSON.parse(saved) : initialBudgetCategories;
+    return readSaved('_budgets', initialBudgetCategories);
   });
 
   const [requisitions, setRequisitions] = useState<PurchaseRequisition[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_prs`);
-    return saved ? JSON.parse(saved) : initialPurchaseRequisitions;
+    return readSaved('_prs', initialPurchaseRequisitions);
   });
 
   const [rfqs, setRfqs] = useState<RequestForQuotation[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_rfqs`);
-    return saved ? JSON.parse(saved) : initialRFQs;
+    return readSaved('_rfqs', initialRFQs);
   });
 
   const [quotations, setQuotations] = useState<SupplierQuotation[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_quotations`);
-    return saved ? JSON.parse(saved) : initialSupplierQuotations;
+    return readSaved('_quotations', initialSupplierQuotations);
   });
 
   const [supplierSelections, setSupplierSelections] = useState<SupplierSelectionRecord[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_selections`);
-    return saved ? JSON.parse(saved) : initialSupplierSelections;
+    return readSaved('_selections', initialSupplierSelections);
   });
 
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_pos`);
-    return saved ? JSON.parse(saved) : initialPurchaseOrders;
+    return readSaved('_pos', initialPurchaseOrders);
   });
 
   const [blanketPOs, setBlanketPOs] = useState<BlanketPurchaseOrder[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_blanket_pos`);
-    return saved ? JSON.parse(saved) : initialBlanketPOs;
+    return readSaved('_blanket_pos', initialBlanketPOs);
   });
 
   const [serviceSheets, setServiceSheets] = useState<ServiceEntrySheet[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_ses`);
-    return saved ? JSON.parse(saved) : initialServiceEntrySheets;
+    return readSaved('_ses', initialServiceEntrySheets);
   });
 
   const [goodsReceipts, setGoodsReceipts] = useState<GoodsReceiptNote[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_grns`);
-    return saved ? JSON.parse(saved) : initialGoodsReceiptNotes;
+    return readSaved('_grns', initialGoodsReceiptNotes);
   });
 
   const [inspections, setInspections] = useState<ReceiptInspectionRecord[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_inspections`);
-    return saved ? JSON.parse(saved) : initialReceiptInspections;
+    return readSaved('_inspections', initialReceiptInspections);
   });
 
   const [invoices, setInvoices] = useState<PurchaseInvoice[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_invoices`);
-    return saved ? JSON.parse(saved) : initialPurchaseInvoices;
+    return readSaved('_invoices', initialPurchaseInvoices);
   });
 
   const [purchaseReturns, setPurchaseReturns] = useState<PurchaseReturn[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_returns`);
-    return saved ? JSON.parse(saved) : initialPurchaseReturns;
+    return readSaved('_returns', initialPurchaseReturns);
   });
 
   const [debitNotes, setDebitNotes] = useState<SupplierDebitNote[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_debit_notes`);
-    return saved ? JSON.parse(saved) : initialDebitNotes;
+    return readSaved('_debit_notes', initialDebitNotes);
   });
 
   const [suppliers, setSuppliers] = useState<SupplierMaster[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_suppliers`);
-    return saved ? JSON.parse(saved) : initialSuppliers;
+    return readSaved('_suppliers', initialSuppliers);
   });
 
   const [contracts, setContracts] = useState<SupplierContract[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_contracts`);
-    return saved ? JSON.parse(saved) : initialContracts;
+    return readSaved('_contracts', initialContracts);
   });
 
   const [evaluations, setEvaluations] = useState<SupplierEvaluationRecord[]>(() => {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_evaluations`);
-    return saved ? JSON.parse(saved) : initialEvaluations;
+    return readSaved('_evaluations', initialEvaluations);
   });
 
-  // Sync with LocalStorage
+  // Sync with LocalStorage (demo mode only)
   useEffect(() => {
+    if (onServer) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_plans`, JSON.stringify(plans));
       localStorage.setItem(`${STORAGE_KEY}_forecasts`, JSON.stringify(forecasts));
@@ -281,8 +304,64 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
     debitNotes,
     suppliers,
     contracts,
-    evaluations
+    evaluations,
+    onServer
   ]);
+
+  // ==========================================
+  // PROCURE TO PAY ON THE SERVER (plan T-17b)
+  // ==========================================
+  const p2pApi = repository.p2p;
+  const [p2pData, setP2pData] = useState<P2PSnapshot>(EMPTY_P2P_SNAPSHOT);
+  const [p2pStatus, setP2pStatus] = useState<ProcurementServerState['status']>(p2pApi ? 'loading' : 'ready');
+  const activeCompany = useRef(companyId);
+  activeCompany.current = companyId;
+
+  const reloadP2P = useCallback(async () => {
+    if (!p2pApi) return;
+    const company = companyId;
+    try {
+      const fresh = await p2pApi.load({ companyId: company });
+      // A company switch while loading: keep only the answer for the company now active.
+      if (activeCompany.current !== company) return;
+      setP2pData(fresh);
+      setP2pStatus('ready');
+    } catch {
+      if (activeCompany.current === company) setP2pStatus('error');
+    }
+  }, [p2pApi, companyId]);
+
+  useEffect(() => {
+    if (!p2pApi) return;
+    // A new company starts empty: never show one company's documents under another.
+    setP2pData(EMPTY_P2P_SNAPSHOT);
+    setP2pStatus('loading');
+    void reloadP2P();
+  }, [p2pApi, reloadP2P]);
+
+  const runP2P = useCallback<ProcurementServerState['run']>(
+    async action => {
+      if (!p2pApi) return { ok: false, errors: ['Procurement is not connected to the server'] };
+      try {
+        await action(p2pApi, { companyId });
+      } catch (error) {
+        return { ok: false, errors: error instanceof HttpError ? error.reasons : ['The server could not be reached; nothing was saved'] };
+      }
+      await reloadP2P();
+      return { ok: true };
+    },
+    [p2pApi, companyId, reloadP2P]
+  );
+
+  const server: ProcurementServerState | null = p2pApi ? { status: p2pStatus, data: p2pData, reload: reloadP2P, run: runP2P } : null;
+
+  /** With the API, the demo-only actions change nothing and say why (default D-54). */
+  const demoOnly = <A extends unknown[], R>(fn: (...args: A) => R, refused: R) =>
+    (...args: A): R => {
+      if (!onServer) return fn(...args);
+      notify(DEMO_READ_ONLY_MESSAGE, 'error');
+      return refused;
+    };
 
   // ==========================================
   // 05.01 PLANNING
@@ -1147,59 +1226,63 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
   return (
     <ProcurementContext.Provider
       value={{
+        dataSource: repository.kind,
+        demoReadOnly: onServer,
+        server,
+
         plans,
         forecasts,
         budgetCategories,
-        addProcurementPlan,
-        updatePlanStatus,
+        addProcurementPlan: demoOnly(addProcurementPlan, undefined),
+        updatePlanStatus: demoOnly(updatePlanStatus, undefined),
         refreshForecasts,
 
         requisitions,
-        createRequisition,
-        submitRequisition,
-        approveRequisition,
-        rejectRequisition,
-        convertPrToPo,
-        convertPrToRfq,
+        createRequisition: demoOnly(createRequisition, null),
+        submitRequisition: demoOnly(submitRequisition, undefined),
+        approveRequisition: demoOnly(approveRequisition, undefined),
+        rejectRequisition: demoOnly(rejectRequisition, undefined),
+        convertPrToPo: demoOnly(convertPrToPo, null),
+        convertPrToRfq: demoOnly(convertPrToRfq, null),
 
         rfqs,
-        createRFQ,
-        inviteSupplierToRfq,
-        updateRfqStatus,
+        createRFQ: demoOnly(createRFQ, null),
+        inviteSupplierToRfq: demoOnly(inviteSupplierToRfq, undefined),
+        updateRfqStatus: demoOnly(updateRfqStatus, undefined),
 
         quotations,
         supplierSelections,
-        addSupplierQuotation,
-        awardSupplierSelection,
+        addSupplierQuotation: demoOnly(addSupplierQuotation, undefined),
+        awardSupplierSelection: demoOnly(awardSupplierSelection, undefined),
 
         purchaseOrders,
         blanketPOs,
-        createPurchaseOrder,
-        approvePurchaseOrder,
-        issuePoToVendor,
-        createBlanketPO,
-        createReleaseOrderFromBlanket,
+        createPurchaseOrder: demoOnly(createPurchaseOrder, null),
+        approvePurchaseOrder: demoOnly(approvePurchaseOrder, undefined),
+        issuePoToVendor: demoOnly(issuePoToVendor, undefined),
+        createBlanketPO: demoOnly(createBlanketPO, undefined),
+        createReleaseOrderFromBlanket: demoOnly(createReleaseOrderFromBlanket, undefined),
 
         goodsReceipts,
         inspections,
-        createGoodsReceipt,
-        recordInspection,
+        createGoodsReceipt: demoOnly(createGoodsReceipt, null),
+        recordInspection: demoOnly(recordInspection, undefined),
         grns: goodsReceipts,
         serviceSheets,
-        createGoodsReceiptNote,
-        createServiceEntrySheet,
-        approveServiceEntrySheet,
-        inspectGrnLine,
+        createGoodsReceiptNote: demoOnly(createGoodsReceiptNote, null),
+        createServiceEntrySheet: demoOnly(createServiceEntrySheet, null),
+        approveServiceEntrySheet: demoOnly(approveServiceEntrySheet, undefined),
+        inspectGrnLine: demoOnly(inspectGrnLine, undefined),
 
         invoices,
-        registerPurchaseInvoice,
-        runThreeWayMatch,
-        approveInvoiceForPayment,
+        registerPurchaseInvoice: demoOnly(registerPurchaseInvoice, null),
+        runThreeWayMatch: demoOnly(runThreeWayMatch, undefined),
+        approveInvoiceForPayment: demoOnly(approveInvoiceForPayment, undefined),
 
         purchaseReturns,
         debitNotes,
-        createPurchaseReturn,
-        generateDebitNoteFromReturn,
+        createPurchaseReturn: demoOnly(createPurchaseReturn, null),
+        generateDebitNoteFromReturn: demoOnly(generateDebitNoteFromReturn, null),
         returns: purchaseReturns,
 
         suppliers: suppliers.map((s) => ({
@@ -1209,13 +1292,13 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
         })),
         contracts,
         evaluations,
-        addSupplier,
-        updateSupplier,
-        addContract,
-        recordEvaluation,
+        addSupplier: demoOnly(addSupplier, undefined),
+        updateSupplier: demoOnly(updateSupplier, undefined),
+        addContract: demoOnly(addContract, undefined),
+        recordEvaluation: demoOnly(recordEvaluation, undefined),
         scorecards: evaluations,
-        addScorecard,
-        updateSupplierRating,
+        addScorecard: demoOnly(addScorecard, undefined),
+        updateSupplierRating: demoOnly(updateSupplierRating, undefined),
 
         stats: {
           totalSpendYTD_OMR,

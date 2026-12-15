@@ -28,10 +28,13 @@ import {
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
 import { formatAmount, formatMoney } from '@/src/utils/money';
+import { ServerPayablesPanel } from '@/src/modules/procurement/components/server/ServerPayablesPanel';
 
 export const AccountsPayableView: React.FC = () => {
   const {
     currency,
+    ledgerOnServer,
+    companyId,
     supplierInvoices,
     addSupplierInvoice,
     approveSupplierInvoice,
@@ -118,6 +121,8 @@ export const AccountsPayableView: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* With the API, the AP sub-ledger of posted supplier invoices comes from the server (plan T-17b); the list below is demo data. */}
+      {ledgerOnServer && <ServerPayablesPanel companyId={companyId} />}
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">

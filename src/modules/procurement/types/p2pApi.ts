@@ -1,0 +1,198 @@
+// ==========================================
+// MODULE 05: PROCUREMENT. The procure-to-pay documents as the AFE API returns them (plan T-17a/T-17b, defaults D-40 to D-55).
+// Money, quantities and prices are exact decimal strings; the screens convert them to numbers only to display them.
+// ==========================================
+
+export type ApiSupplierStatus = 'ACTIVE' | 'BLOCKED' | 'INACTIVE';
+export type ApiPurchaseOrderStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'ISSUED' | 'CLOSED' | 'CANCELLED';
+export type ApiDocumentStatus = 'DRAFT' | 'POSTED' | 'REVERSED' | 'CANCELLED';
+export type ApiMatchOutcome = 'MATCHED' | 'WITHIN_TOLERANCE' | 'EXCEPTION';
+
+export interface ApiSupplier {
+  id: string;
+  code: string;
+  name: string;
+  nameAr: string | null;
+  vatNumber: string | null;
+  crNumber: string | null;
+  country: string;
+  currency: string;
+  paymentTermsDays: number;
+  status: ApiSupplierStatus;
+}
+
+export interface ApiPurchaseOrderLine {
+  id: string;
+  lineNo: number;
+  description: string;
+  quantity: string;
+  uom: string;
+  unitPrice: string;
+  netAmount: string;
+  taxCode: string;
+  vatRate: string;
+  vatAmount: string;
+  accountCode: string;
+  costCenter: string | null;
+  profitCenter: string | null;
+  receivedQty: string;
+  receivedValue: string;
+  invoicedQty: string;
+  clearedValue: string;
+}
+
+export interface ApiPurchaseOrder {
+  id: string;
+  number: string;
+  supplierId: string;
+  supplierName: string;
+  currency: string;
+  orderDate: string;
+  status: ApiPurchaseOrderStatus;
+  netTotal: string;
+  vatTotal: string;
+  grossTotal: string;
+  notes: string;
+  approvalRequestId: string | null;
+  approvedByLabel: string | null;
+  issuedAt: string | null;
+  createdByLabel: string;
+  lines: ApiPurchaseOrderLine[];
+}
+
+export interface ApiGoodsReceipt {
+  id: string;
+  number: string;
+  poId: string;
+  poNumber: string;
+  receiptDate: string;
+  deliveryNote: string;
+  status: ApiDocumentStatus;
+  journalId: string | null;
+  reversalJournalId: string | null;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  lines: { id: string; lineNo: number; poLineId: string; poLineNo: number; description: string; quantityAccepted: string; quantityRejected: string; value: string }[];
+}
+
+export interface ApiSupplierInvoice {
+  id: string;
+  number: string;
+  supplierId: string;
+  supplierName: string;
+  poId: string;
+  poNumber: string;
+  supplierInvoiceNo: string;
+  invoiceDate: string;
+  postingDate: string;
+  dueDate: string | null;
+  currency: string;
+  statedNet: string;
+  statedVat: string;
+  statedGross: string;
+  status: ApiDocumentStatus;
+  onHold: boolean;
+  matchOutcome: string | null;
+  overrideRequestId: string | null;
+  overrideStatus: string | null;
+  journalId: string | null;
+  reversalJournalId: string | null;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  lines: { id: string; lineNo: number; poLineId: string; description: string; quantity: string; unitPrice: string; taxCode: string; vatRate: string; netAmount: string; vatAmount: string; clearing: string }[];
+}
+
+export interface ApiMatchResult {
+  outcome: ApiMatchOutcome;
+  errors: string[];
+  exceptions: string[];
+  differences: string[];
+  lines: { lineNo: number; net: string; vat: string }[];
+  computed: { net: string; vat: string; gross: string };
+}
+
+export interface ApiOpenItem {
+  id: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  supplierInvoiceNo: string;
+  supplierId: string;
+  supplierName: string;
+  documentDate: string;
+  dueDate: string;
+  currency: string;
+  amount: string;
+  status: 'OPEN' | 'CLOSED' | 'REVERSED';
+  onHold: boolean;
+}
+
+export interface ApiReconciliation {
+  currency: string;
+  payables: { accountCode: string; ledgerBalance: string; postedBySubLedger: string; balanceBeforeSubLedger: string; openItems: string; difference: string; reconciled: boolean };
+  goodsReceivedNotInvoiced: { accountCode: string; ledgerBalance: string; receivedNotCleared: string; difference: string; reconciled: boolean };
+}
+
+/** A VAT code and a posting account the PO form offers; both come from the Finance configuration on the server. */
+export interface ApiTaxCodeOption {
+  code: string;
+  name: string;
+  rate: string;
+  isActive: boolean;
+}
+export interface ApiAccountOption {
+  code: string;
+  name: string;
+  accountClass: string;
+  isPostable: boolean;
+  isActive: boolean;
+}
+
+// ---------- what the screens send ----------
+
+export interface PurchaseOrderDraft {
+  supplierId: string;
+  orderDate: string;
+  notes?: string;
+  lines: { description: string; quantity: string; uom: string; unitPrice: string; taxCode: string; accountCode: string; costCenter?: string }[];
+}
+
+export interface GoodsReceiptDraft {
+  poId: string;
+  receiptDate: string;
+  deliveryNote?: string;
+  lines: { poLineId: string; quantityAccepted: string; quantityRejected?: string }[];
+}
+
+export interface SupplierInvoiceDraft {
+  poId: string;
+  supplierInvoiceNo: string;
+  invoiceDate: string;
+  postingDate?: string;
+  statedNet: string;
+  statedVat: string;
+  statedGross: string;
+  lines: { poLineId: string; quantity: string; unitPrice: string }[];
+}
+
+/** Everything the procure-to-pay screens read for one company. */
+export interface P2PSnapshot {
+  suppliers: ApiSupplier[];
+  purchaseOrders: ApiPurchaseOrder[];
+  receipts: ApiGoodsReceipt[];
+  invoices: ApiSupplierInvoice[];
+  openItems: ApiOpenItem[];
+  reconciliation: ApiReconciliation | null;
+  taxCodes: ApiTaxCodeOption[];
+  accounts: ApiAccountOption[];
+}
+
+export const EMPTY_P2P_SNAPSHOT: P2PSnapshot = {
+  suppliers: [],
+  purchaseOrders: [],
+  receipts: [],
+  invoices: [],
+  openItems: [],
+  reconciliation: null,
+  taxCodes: [],
+  accounts: []
+};

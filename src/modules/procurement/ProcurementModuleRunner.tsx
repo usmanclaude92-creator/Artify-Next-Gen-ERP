@@ -7,7 +7,10 @@ import {
   ERPRouteState,
   ERPUserRole
 } from '../../types/erp';
-import { ProcurementProvider } from './services/procurementStore';
+import { ProcurementProvider, useProcurement } from './services/procurementStore';
+import { ServerPurchaseOrdersView } from './components/server/ServerPurchaseOrdersView';
+import { ServerGoodsReceiptsView } from './components/server/ServerGoodsReceiptsView';
+import { ServerSupplierInvoicesView } from './components/server/ServerSupplierInvoicesView';
 import { ProcurementDashboardView } from './components/dashboard/ProcurementDashboardView';
 import { PurchasePlanningView } from './components/planning/PurchasePlanningView';
 import { PurchaseRequisitionView } from './components/requisition/PurchaseRequisitionView';
@@ -33,7 +36,40 @@ interface ProcurementModuleRunnerProps {
   isFavorite: boolean;
   onToggleFavorite: () => void;
   activeRole: ERPUserRole;
+  /** The company the module acts for (T-08). */
+  companyId?: string;
+  branchId?: string;
 }
+
+/** The areas whose documents live on the server when the module runs against the API (plan T-17b). */
+const SERVER_AREAS = ['purchase-orders', 'purchasing-receipts', 'purchase-invoice'];
+
+/** The server screen when the module runs against the API, the demo screen otherwise. */
+const ServerOrDemo: React.FC<{ server: React.ReactNode; demo: React.ReactNode }> = ({ server, demo }) => {
+  const { dataSource } = useProcurement();
+  return <>{dataSource === 'http' ? server : demo}</>;
+};
+
+/** With the API, says which screens are on the server and that the others are demo data, read-only (default D-54). */
+const DataSourceNotice: React.FC<{ areaId?: string }> = ({ areaId }) => {
+  const { demoReadOnly } = useProcurement();
+  if (!demoReadOnly) return null;
+  const onServer = !!areaId && SERVER_AREAS.includes(areaId);
+  return (
+    <div
+      role="note"
+      className={`px-4 py-3 rounded-2xl border text-sm ${
+        onServer
+          ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+          : 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200'
+      }`}
+    >
+      {onServer
+        ? 'This screen reads from and writes to the server. Every rule (approval, segregation of duties, matching, posting) is decided there.'
+        : 'Purchase orders (05.05), goods receipts (05.06) and supplier invoices (05.07) are on the server. This screen still shows demo data and is read-only.'}
+    </div>
+  );
+};
 
 export const ProcurementModuleRunner: React.FC<ProcurementModuleRunnerProps> = ({
   module,
@@ -43,7 +79,8 @@ export const ProcurementModuleRunner: React.FC<ProcurementModuleRunnerProps> = (
   onNavigate,
   isFavorite,
   onToggleFavorite,
-  activeRole
+  activeRole,
+  companyId
 }) => {
   const handleAreaNavigate = (faCodeOrId: string) => {
     const codeMap: Record<string, string> = {
@@ -81,11 +118,11 @@ export const ProcurementModuleRunner: React.FC<ProcurementModuleRunnerProps> = (
       case 'supplier-quotation':
         return <SupplierQuotationView />;
       case 'purchase-orders':
-        return <PurchaseOrdersView />;
+        return <ServerOrDemo server={<ServerPurchaseOrdersView />} demo={<PurchaseOrdersView />} />;
       case 'purchasing-receipts':
-        return <PurchasingReceiptsView />;
+        return <ServerOrDemo server={<ServerGoodsReceiptsView />} demo={<PurchasingReceiptsView />} />;
       case 'purchase-invoice':
-        return <PurchaseInvoiceView />;
+        return <ServerOrDemo server={<ServerSupplierInvoicesView />} demo={<PurchaseInvoiceView />} />;
       case 'purchase-returns':
         return <PurchaseReturnsView />;
       case 'supplier-mgmt':
@@ -96,7 +133,7 @@ export const ProcurementModuleRunner: React.FC<ProcurementModuleRunnerProps> = (
   };
 
   return (
-    <ProcurementProvider>
+    <ProcurementProvider companyId={companyId}>
       <div className="space-y-6 pb-12">
         {/* Module Header Bar */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-2xs">
@@ -191,6 +228,8 @@ export const ProcurementModuleRunner: React.FC<ProcurementModuleRunnerProps> = (
             })}
           </div>
         </div>
+
+        <DataSourceNotice areaId={functionalArea?.id} />
 
         {/* Sub-view Content */}
         {renderActiveSubView()}

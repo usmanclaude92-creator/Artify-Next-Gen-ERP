@@ -161,6 +161,7 @@ export const PurchaseReturnsView: React.FC = () => {
                     <button
                       onClick={() => {
                         const dn = generateDebitNoteFromReturn(ret.id, 'Procurement Accounting');
+                        if (!dn) return; // demo data is read-only against the server (D-54)
                         notify(`Debit Note Generated: ${dn.debitNoteNumber}`);
                       }}
                       className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold shadow-xs cursor-pointer"
