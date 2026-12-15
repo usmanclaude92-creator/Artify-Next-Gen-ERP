@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   canP2P,
+  closeBlockers,
+  inspectionErrors,
+  shortClosedQty,
   creditNotePostingLines,
   dueDate,
   invoicePostingLines,
@@ -167,5 +170,21 @@ describe('roles and dates', () => {
   it('adds payment terms to the invoice date', () => {
     expect(dueDate('2026-07-15', 30)).toBe('2026-08-14');
     expect(dueDate('2026-12-15', 30)).toBe('2027-01-14');
+  });
+});
+
+describe('inspection and closing (T-17e)', () => {
+  it('splits a delivery without changing its size', () => {
+    expect(inspectionErrors({ accepted: '10', rejected: '0' }, { accepted: '8', rejected: '2' }, 'Line 1')).toEqual([]);
+    expect(inspectionErrors({ accepted: '10', rejected: '0' }, { accepted: '8', rejected: '1' }, 'Line 1')[0]).toMatch(/must equal the 10.000 delivered/);
+    expect(inspectionErrors({ accepted: '10', rejected: '0' }, { accepted: '-1', rejected: '11' }, 'Line 1')[0]).toMatch(/zero or more/);
+  });
+
+  it('closes only when GR/IR is cleared, short-closing what was never received', () => {
+    const line = { lineNo: 1, quantity: '10', receivedQty: '6', invoicedQty: '6', receivedValue: '60.000', clearedValue: '60.000' };
+    expect(closeBlockers([line], 3)).toEqual([]);
+    expect(shortClosedQty(line)).toBe('4.000');
+    expect(closeBlockers([{ ...line, invoicedQty: '5' }], 3)[0]).toMatch(/6 received but 5 invoiced/);
+    expect(closeBlockers([{ ...line, clearedValue: '59.990' }], 3)[0]).toMatch(/0.010 is still on GR\/IR/);
   });
 });

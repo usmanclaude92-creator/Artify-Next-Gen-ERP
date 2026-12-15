@@ -4,7 +4,8 @@ Status: **T-17a APPROVED and built (2026-12-15)** with the recommendations of se
 (owner decisions register); where a recommendation left a value open, the most conservative one was taken (zero tolerances, a new
 fictional GR/IR account 2015). T-17b (the web screens on the API in http mode, default D-54) is built and merged. T-17c (purchase requisitions, their approval and
 conversion into a draft PO; defaults D-56 to D-59, section 14) is built and merged. T-17d (purchase returns, supplier credit notes and our
-debit notes; defaults D-60 to D-67, section 15) is built; T-17e to T-17g are not started. Migrations 0012 to 0017 exist in the repository and have not been
+debit notes; defaults D-60 to D-67, section 15) is built and merged. T-17e (service lines, receipt inspection, closing orders; defaults
+D-68 to D-75, section 16) is built; T-17f and T-17g are not started. Migrations 0012 to 0019 exist in the repository and have not been
 applied to any hosted database; no production setting was touched and real sign-in stays dormant. The assessment below is as
 inspected on 2026-12-15, `main` at `3a738dc`.
 
@@ -381,3 +382,18 @@ P-1 (the accounting model) was decided as option A in T-17a; P-8 (VAT) is still 
 | Tests | `apps/api/src/returns.test.ts` (return after invoicing and the credit note that clears it, exact figures, duplicate number, SoD, price-only debit note, exact remainders over two notes, reversal order, database rules, company isolation, reconciliation after every step); domain posting-rule tests; web repository and screen tests |
 | Not built | RMA and shipping, replacement deliveries, service returns, credit notes without an invoice or in another currency, rebates, tolerances or overrides on notes, VAT return mapping, settlement against payments (Wave 4) |
 
+## 16. T-17e: service lines, partial receipts and invoices, inspection, closing orders (built 2026-12-15, defaults D-68 to D-75)
+
+P-4 (two-way matching for services, invoices without a PO) is still open, so D-69 keeps three-way matching for services and D-43
+(no invoice without an order). Partial and multiple receipts and invoices already worked in T-17a (open-quantity checks, exact
+GR/IR remainder on the last invoice); T-17e adds tests for them and the cancel of a draft receipt.
+
+| Part | What was built |
+| --- | --- |
+| Schema (migration 0018) | `purchase_order_lines.line_type` (GOODS or SERVICE) and `inspection_required` (never on a service line, check); `goods_receipt_lines.inspection` (NOT_REQUIRED, PENDING, INSPECTED), `inspection_note`, `inspected_by`, `inspected_by_label`, `inspected_at`; `purchase_orders.closed_by`, `closed_by_label`, `closed_at`, `close_reason`. No new table |
+| Database rules (migration 0019) | Column grants for closing and inspecting; receipt lines get their own guard (on the receipt's order and company, no rejected quantity on a service line, PENDING exactly when the order line needs inspection, one inspection by someone other than the receipt's recorder that keeps the delivered quantity); a receipt cannot post with a pending line; an order closes only from ISSUED, with who, when and why, once GR/IR is cleared on every line and no draft document is open; the line type and inspection flag are fixed after DRAFT; nothing on a closed order's lines changes; no receipt, invoice, return or note is inserted against a closed order. Rollbacks in `apps/api/rollback/` (0019 puts the 0013 receipt line guard back) |
+| Domain | `inspectionErrors`, `closeBlockers` and `shortClosedQty` in `@artify/domain` `p2p.ts` |
+| API | `POST /v1/procurement/purchase-orders/:id/close` (`po.issue`), `POST /v1/procurement/goods-receipts/:id/inspect` and `/cancel` (`receipt.post`); `lineType` and `inspectionRequired` on order lines; inspection fields on receipt lines; close fields on orders; every receipt, invoice, return and note action refused against a closed order |
+| Web | 05.05: a type (goods or service) and an inspection flag per line, Close on an issued order with a reason, close details and short-closed quantities on a closed order; 05.06: service lines labelled as confirmed, pending and inspected lines, an Inspect dialog (rejected quantity and note per pending line), Cancel on a draft; demo mode unchanged |
+| Tests | `apps/api/src/receiptsClose.test.ts` (three partial receipts with rounding and an over-receipt refused, two partial invoices clearing the exact remainder, service confirmation and its match exception beyond what was confirmed, inspection SoD and quantity rules in the service and the database, closing refused then allowed with short-close, closed orders final, database close and line guards, reconciliation after every step); domain tests; web screen tests |
+| Not built | Automatic close, reopening a closed order, over-delivery tolerances, service entry sheets, timesheets and milestones, inspection plans and sampling, a link to module 13 Quality, two-way matching and invoices without a PO (P-4) |

@@ -439,6 +439,10 @@ export const supplierStatus = pgEnum('supplier_status', ['ACTIVE', 'BLOCKED', 'I
 export const purchaseOrderStatus = pgEnum('purchase_order_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'ISSUED', 'CLOSED', 'CANCELLED']);
 export const p2pDocumentStatus = pgEnum('p2p_document_status', ['DRAFT', 'POSTED', 'REVERSED', 'CANCELLED']);
 export const openItemStatus = pgEnum('open_item_status', ['OPEN', 'CLOSED', 'REVERSED']);
+/** T-17e (D-68): a service line is received by a service confirmation instead of a delivery. */
+export const poLineType = pgEnum('po_line_type', ['GOODS', 'SERVICE']);
+/** T-17e (D-71): a receipt line on a PO line that needs inspection stays PENDING until someone inspects it. */
+export const inspectionStatus = pgEnum('inspection_status', ['NOT_REQUIRED', 'PENDING', 'INSPECTED']);
 
 const qty = (name: string) => numeric(name, { precision: 18, scale: 3 });
 const money = (name: string) => numeric(name, { precision: 18, scale: 3 });
@@ -512,6 +516,11 @@ export const purchaseOrders = pgTable(
     approvedBy: uuid('approved_by').references(() => users.id),
     approvedByLabel: text('approved_by_label'),
     issuedAt: timestamp('issued_at', { withTimezone: true }),
+    /** T-17e (D-73): set once when an issued order is closed; a closed order never changes again. */
+    closedBy: uuid('closed_by').references(() => users.id),
+    closedByLabel: text('closed_by_label'),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    closeReason: text('close_reason'),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id),
@@ -553,12 +562,17 @@ export const purchaseOrderLines = pgTable(
     invoicedQty: qty('invoiced_qty').notNull().default('0'),
     clearedValue: money('cleared_value').notNull().default('0'),
     /** The requisition line this order line came from (T-17c, D-58). */
-    requisitionLineId: uuid('requisition_line_id').references((): AnyPgColumn => purchaseRequisitionLines.id)
+    requisitionLineId: uuid('requisition_line_id').references((): AnyPgColumn => purchaseRequisitionLines.id),
+    /** T-17e (D-68): GOODS or SERVICE. */
+    lineType: poLineType('line_type').notNull().default('GOODS'),
+    /** T-17e (D-71): receipts of this line must be inspected before they post (goods lines only). */
+    inspectionRequired: boolean('inspection_required').notNull().default(false)
   },
   t => [
     uniqueIndex('purchase_order_lines_po_line_uq').on(t.poId, t.lineNo),
     check('purchase_order_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.unitPrice} >= 0`),
-    check('purchase_order_lines_received_ck', sql`${t.receivedQty} >= 0 AND ${t.receivedQty} <= ${t.quantity} AND ${t.invoicedQty} >= 0`)
+    check('purchase_order_lines_received_ck', sql`${t.receivedQty} >= 0 AND ${t.receivedQty} <= ${t.quantity} AND ${t.invoicedQty} >= 0`),
+    check('purchase_order_lines_inspection_ck', sql`NOT (${t.lineType} = 'SERVICE' AND ${t.inspectionRequired})`)
   ]
 );
 
@@ -604,7 +618,13 @@ export const goodsReceiptLines = pgTable(
     quantityAccepted: qty('quantity_accepted').notNull(),
     quantityRejected: qty('quantity_rejected').notNull().default('0'),
     /** Accepted quantity × PO unit price, set when the receipt is posted. */
-    value: money('value').notNull().default('0')
+    value: money('value').notNull().default('0'),
+    /** T-17e (D-71, D-72): inspection of the delivered quantity (accepted + rejected) before posting. */
+    inspection: inspectionStatus('inspection').notNull().default('NOT_REQUIRED'),
+    inspectionNote: text('inspection_note').notNull().default(''),
+    inspectedBy: uuid('inspected_by').references(() => users.id),
+    inspectedByLabel: text('inspected_by_label'),
+    inspectedAt: timestamp('inspected_at', { withTimezone: true })
   },
   t => [uniqueIndex('goods_receipt_lines_receipt_line_uq').on(t.receiptId, t.lineNo), check('goods_receipt_lines_qty_ck', sql`${t.quantityAccepted} >= 0 AND ${t.quantityRejected} >= 0`)]
 );

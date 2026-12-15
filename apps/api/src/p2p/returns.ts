@@ -31,7 +31,7 @@ import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.t
 import type { Session } from '../session.ts';
 import { baseCurrencyOf, findPostingEvent, p2pAudit, p2pRefused, pgCode, recordPostingEvent, settingsOf, sodRefused, yearOf } from './common.ts';
 import { accountCodes, dimensionCodes, getInvoice, getReceipt, openPeriodFor, reversalPeriod } from './documents.ts';
-import { getPurchaseOrder, poLines } from './purchasing.ts';
+import { assertOrderOpen, getPurchaseOrder, poLines } from './purchasing.ts';
 
 // Purchase returns, supplier credit notes and our debit notes (plan T-17d, defaults D-60 to D-67). A return posts its receipt in
 // reverse; a credit or debit note posts its invoice in reverse and opens a negative AP item. Both post exactly once through the
@@ -127,6 +127,7 @@ export async function createReturn(db: Database, session: Session, companyId: st
   await requireSeries(db, companyId, 'PRET', 'Purchase returns');
   const receipt = await getReceipt(db, companyId, input.receiptId);
   if (receipt.status !== 'POSTED') throw p2pRefused([`${receipt.number} is ${receipt.status.toLowerCase()}; goods are returned only against a posted receipt (default D-60)`]);
+  await assertOrderOpen(db, companyId, receipt.poId);
   const errors: string[] = [];
   if (input.returnDate < receipt.receiptDate) errors.push(`The return date is before the receipt date ${receipt.receiptDate}`);
   const { errors: lineErrors, checked } = await checkReturnLines(db, receipt.id, receipt.number, input.lines);
@@ -158,6 +159,7 @@ export async function postReturn(db: Database, session: Session, companyId: stri
     const ret = await getReturn(tx, companyId, id, true);
     if (await findPostingEvent(tx, companyId, 'purchase_return', id, 'PURCHASE_RETURN_POSTED')) return returnDto(tx, ret);
     if (ret.status !== 'DRAFT') throw p2pRefused([`${ret.number} is ${ret.status.toLowerCase()}`]);
+    await assertOrderOpen(tx, companyId, ret.poId);
     const receipt = await getReceipt(tx, companyId, ret.receiptId, true);
     if (receipt.status !== 'POSTED') throw p2pRefused([`${receipt.number} is ${receipt.status.toLowerCase()}; goods are returned only against a posted receipt`]);
     const po = await getPurchaseOrder(tx, companyId, ret.poId, true);
@@ -214,6 +216,7 @@ export async function reverseReturn(db: Database, session: Session, companyId: s
   return db.transaction(async tx => {
     const ret = await getReturn(tx, companyId, id, true);
     if (ret.status !== 'POSTED' || !ret.journalId) throw p2pRefused([`${ret.number} is ${ret.status.toLowerCase()}; only a posted return can be reversed`]);
+    await assertOrderOpen(tx, companyId, ret.poId);
     const pl = await poLines(tx, ret.poId, true);
     const lines = await tx.select().from(purchaseReturnLines).where(eq(purchaseReturnLines.returnId, id));
     const errors: string[] = [];
@@ -393,6 +396,7 @@ export async function createNote(db: Database, session: Session, companyId: stri
   const s = base.scale;
   const inv = await getInvoice(db, companyId, input.invoiceId);
   if (inv.status !== 'POSTED') throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}; a ${what} is raised only against a posted invoice (default D-62)`]);
+  await assertOrderOpen(db, companyId, inv.poId);
   const errors: string[] = [];
   if (input.documentDate < inv.invoiceDate) errors.push(`The ${what} date is before the invoice date ${inv.invoiceDate}`);
   const docNo = (input.supplierDocumentNo ?? '').trim();
@@ -477,6 +481,7 @@ export async function postNote(db: Database, session: Session, companyId: string
     const what = KIND_LABEL[note.kind];
     if (await findPostingEvent(tx, companyId, 'supplier_credit_note', id, 'SUPPLIER_NOTE_POSTED')) return noteDto(tx, note);
     if (note.status !== 'DRAFT') throw p2pRefused([`${note.number} is ${note.status.toLowerCase()}`]);
+    await assertOrderOpen(tx, companyId, note.poId);
     if (session.user.id === note.createdBy) throw sodRefused(`You entered ${note.number}; someone else must post it (segregation of duties, default D-67)`);
     const inv = await getInvoice(tx, companyId, note.invoiceId, true);
     if (inv.status !== 'POSTED') throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}; a ${what} is posted only against a posted invoice`]);
@@ -556,6 +561,7 @@ export async function reverseNote(db: Database, session: Session, companyId: str
   return db.transaction(async tx => {
     const note = await getNote(tx, companyId, id, true);
     if (note.status !== 'POSTED' || !note.journalId) throw p2pRefused([`${note.number} is ${note.status.toLowerCase()}; only a posted note can be reversed`]);
+    await assertOrderOpen(tx, companyId, note.poId);
     const [item] = await tx.select().from(apOpenItems).where(eq(apOpenItems.creditNoteId, id)).for('update');
     if (!item || item.status !== 'OPEN') throw p2pRefused([`${note.number} has been settled and cannot be reversed`]);
     const pl = await poLines(tx, note.poId, true);

@@ -1,11 +1,13 @@
 // 05.06 Goods receipts on the AFE API (plan T-17b). A receipt against an issued purchase order is saved as a draft, then
-// posted: the server books the GR/IR accrual (rule P2P-GRN-1) and refuses quantities above what is still open.
+// posted: the server books the GR/IR accrual (rule P2P-GRN-1) and refuses quantities above what is still open. T-17e: a
+// service line is confirmed (no rejected quantity), a line that needs inspection is inspected by someone other than the
+// receiver before the receipt posts, and a draft can be cancelled.
 
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { FormModal } from '@/src/components/common/FormModal';
 import { SelectField, TextField } from '@/src/components/common/FormField';
-import type { ApiGoodsReceipt, GoodsReceiptDraft } from '../../types/p2pApi';
+import type { ApiGoodsReceipt, GoodsReceiptDraft, ReceiptInspection } from '../../types/p2pApi';
 import { actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from './serverShared';
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 
@@ -74,14 +76,18 @@ const CreateReceiptDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
               <th className={th}>Description</th>
               <th className={`${th} text-end`}>Ordered</th>
               <th className={`${th} text-end`}>Received before</th>
-              <th className={th}>Received now</th>
+              <th className={th}>Received or confirmed now</th>
             </tr>
           </thead>
           <tbody>
             {po.lines.map(l => (
               <tr key={l.id}>
                 <td className={td}>{l.lineNo}</td>
-                <td className={td}>{l.description}</td>
+                <td className={td}>
+                  {l.description}
+                  {l.lineType === 'SERVICE' && <span className="ms-1.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300">Service</span>}
+                  {l.inspectionRequired && <span className="ms-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Needs inspection</span>}
+                </td>
                 <td className={`${td} text-end`}>
                   {qty(l.quantity)} {l.uom}
                 </td>
@@ -104,11 +110,92 @@ const CreateReceiptDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
   );
 };
 
+/** Splits each pending line's delivered quantity into accepted and rejected (D-72); only the accepted part posts. */
+const InspectDialog: React.FC<{ receipt: ApiGoodsReceipt; onClose: () => void }> = ({ receipt, onClose }) => {
+  const { act, busy } = useServerAction();
+  const pending = receipt.lines.filter(l => l.inspection === 'PENDING');
+  const delivered = (l: (typeof pending)[number]) => Number(l.quantityAccepted) + Number(l.quantityRejected);
+  const [rejected, setRejected] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const found: string[] = [];
+    const lines: ReceiptInspection['lines'] = [];
+    pending.forEach(l => {
+      const value = (rejected[l.id] ?? '0').trim();
+      if (!DECIMAL.test(value) || Number(value) > delivered(l)) found.push(`Line ${l.lineNo}: the rejected quantity must be between 0 and the ${qty(String(delivered(l)))} delivered.`);
+      else lines.push({ lineId: l.id, quantityAccepted: String(Math.round((delivered(l) - Number(value)) * 1000) / 1000), quantityRejected: value, note: notes[l.id]?.trim() || undefined });
+    });
+    setErrors(found);
+    if (found.length > 0) return;
+    if (await act((api, s) => api.inspectReceipt(receipt.id, { lines }, s), `${receipt.number} inspected`)) onClose();
+  };
+
+  return (
+    <FormModal isOpen onClose={onClose} title={`Inspect ${receipt.number}`} subtitle="Someone other than the receiver records what passed. Accepted plus rejected must equal what was delivered." onSubmit={submit} submitLabel="Record inspection" isSubmitting={busy} maxWidth="2xl">
+      {errors.length > 0 && (
+        <ul role="alert" className="px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 list-disc ps-6">
+          {errors.map(m => (
+            <li key={m}>{m}</li>
+          ))}
+        </ul>
+      )}
+      <table className="w-full">
+        <thead>
+          <tr>
+            <th className={th}>#</th>
+            <th className={th}>Description</th>
+            <th className={`${th} text-end`}>Delivered</th>
+            <th className={th}>Rejected</th>
+            <th className={`${th} text-end`}>Accepted</th>
+            <th className={th}>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pending.map(l => {
+            const value = rejected[l.id] ?? '0';
+            const accepted = DECIMAL.test(value.trim()) ? delivered(l) - Number(value) : null;
+            return (
+              <tr key={l.id}>
+                <td className={td}>{l.lineNo}</td>
+                <td className={td}>{l.description}</td>
+                <td className={`${td} text-end`}>{qty(String(delivered(l)))}</td>
+                <td className="p-1 w-28">
+                  <input aria-label={`Line ${l.lineNo} quantity rejected`} inputMode="decimal" className={inputClass} value={value} onChange={e => setRejected(prev => ({ ...prev, [l.id]: e.target.value }))} />
+                </td>
+                <td className={`${td} text-end font-mono`}>{accepted === null || accepted < 0 ? '—' : qty(String(accepted))}</td>
+                <td className="p-1">
+                  <input aria-label={`Line ${l.lineNo} inspection note`} className={inputClass} value={notes[l.id] ?? ''} onChange={e => setNotes(prev => ({ ...prev, [l.id]: e.target.value }))} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </FormModal>
+  );
+};
+
+const inspectionLabel = (l: ApiGoodsReceipt['lines'][number]) => {
+  if (l.inspection === 'PENDING') return <span className="ms-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Pending inspection</span>;
+  if (l.inspection === 'INSPECTED')
+    return (
+      <span className="ms-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300" title={l.inspectionNote || undefined}>
+        Inspected by {l.inspectedByLabel}
+      </span>
+    );
+  return null;
+};
+
 export const ServerGoodsReceiptsView: React.FC = () => {
   const { data, status } = useServer();
   const { act, busy } = useServerAction();
   const [creating, setCreating] = useState(false);
   const [reversing, setReversing] = useState<ApiGoodsReceipt | null>(null);
+  const [inspecting, setInspecting] = useState<ApiGoodsReceipt | null>(null);
+  const [cancelling, setCancelling] = useState<ApiGoodsReceipt | null>(null);
   const valueOf = (r: ApiGoodsReceipt) => String(r.lines.reduce((sum, l) => sum + Number(l.value), 0));
 
   return (
@@ -118,7 +205,7 @@ export const ServerGoodsReceiptsView: React.FC = () => {
         <div className="px-4 py-3 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Goods receipts</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">From the server. Posting books the receipt to GR/IR; a receipt already invoiced cannot be reversed.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">From the server. Posting books the receipt to GR/IR; services are confirmed, lines that need inspection are inspected first, and a receipt already invoiced cannot be reversed.</p>
           </div>
           <button type="button" className={primaryButton} disabled={status !== 'ready'} onClick={() => setCreating(true)}>
             <Plus className="w-3.5 h-3.5 inline me-1" />
@@ -159,16 +246,29 @@ export const ServerGoodsReceiptsView: React.FC = () => {
                   <td className={td}>
                     {r.lines.map(l => (
                       <div key={l.id}>
-                        {l.poLineNo}. {l.description}: {qty(l.quantityAccepted)}
+                        {l.poLineNo}. {l.description}
+                        {l.lineType === 'SERVICE' ? ' (service confirmed)' : ''}: {qty(l.quantityAccepted)}
+                        {Number(l.quantityRejected) > 0 && <span className="text-rose-700 dark:text-rose-300"> · {qty(l.quantityRejected)} rejected</span>}
+                        {inspectionLabel(l)}
                       </div>
                     ))}
                   </td>
                   <td className={`${td} text-end font-mono`}>{money(valueOf(r))}</td>
                   <td className={td}>
                     <div className="flex flex-wrap gap-1.5">
+                      {r.status === 'DRAFT' && r.lines.some(l => l.inspection === 'PENDING') && (
+                        <button type="button" disabled={busy} className={actionButton} onClick={() => setInspecting(r)}>
+                          Inspect
+                        </button>
+                      )}
                       {r.status === 'DRAFT' && (
                         <button type="button" disabled={busy} className={actionButton} onClick={() => void act((api, s) => api.postReceipt(r.id, s), `${r.number} posted`)}>
                           Post
+                        </button>
+                      )}
+                      {r.status === 'DRAFT' && (
+                        <button type="button" disabled={busy} className={actionButton} onClick={() => setCancelling(r)}>
+                          Cancel
                         </button>
                       )}
                       {r.status === 'POSTED' && (
@@ -185,6 +285,17 @@ export const ServerGoodsReceiptsView: React.FC = () => {
         </div>
       </div>
       {creating && <CreateReceiptDialog onClose={() => setCreating(false)} />}
+      {inspecting && <InspectDialog receipt={inspecting} onClose={() => setInspecting(null)} />}
+      {cancelling && (
+        <ReasonDialog
+          title={`Cancel ${cancelling.number}`}
+          label="Why is it cancelled?"
+          required
+          submitLabel="Cancel receipt"
+          onClose={() => setCancelling(null)}
+          onSubmit={text => act((api, s) => api.cancelReceipt(cancelling.id, text, s), `${cancelling.number} cancelled`)}
+        />
+      )}
       {reversing && (
         <ReasonDialog
           title={`Reverse ${reversing.number}`}

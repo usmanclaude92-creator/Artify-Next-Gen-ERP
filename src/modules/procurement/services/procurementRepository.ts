@@ -24,6 +24,7 @@ import type {
   P2PSnapshot,
   PurchaseOrderDraft,
   PurchaseReturnDraft,
+  ReceiptInspection,
   RequisitionConversion,
   RequisitionDraft,
   SupplierInvoiceDraft,
@@ -49,10 +50,13 @@ export interface P2PApi {
   rejectPurchaseOrder(id: string, note: string, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
   issuePurchaseOrder(id: string, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
   cancelPurchaseOrder(id: string, reason: string, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
+  closePurchaseOrder(id: string, reason: string, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
 
   createReceipt(draft: GoodsReceiptDraft, scope?: RepositoryScope): Promise<ApiGoodsReceipt>;
   postReceipt(id: string, scope?: RepositoryScope): Promise<ApiGoodsReceipt>;
   reverseReceipt(id: string, reason: string, scope?: RepositoryScope): Promise<ApiGoodsReceipt>;
+  inspectReceipt(id: string, inspection: ReceiptInspection, scope?: RepositoryScope): Promise<ApiGoodsReceipt>;
+  cancelReceipt(id: string, reason: string, scope?: RepositoryScope): Promise<ApiGoodsReceipt>;
 
   createInvoice(draft: SupplierInvoiceDraft, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
   matchInvoice(id: string, scope?: RepositoryScope): Promise<ApiMatchResult>;
@@ -138,10 +142,13 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     rejectPurchaseOrder: (poId, text, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/reject`, scope, { note: text }),
     issuePurchaseOrder: (poId, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/issue`, scope, {}),
     cancelPurchaseOrder: (poId, reason, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/cancel`, scope, { reason }),
+    closePurchaseOrder: (poId, reason, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/close`, scope, { reason }),
 
     createReceipt: (draft, scope) => post('/v1/procurement/goods-receipts', scope, draft),
     postReceipt: (receiptId, scope) => post(`/v1/procurement/goods-receipts/${id(receiptId)}/post`, scope, {}),
     reverseReceipt: (receiptId, reason, scope) => post(`/v1/procurement/goods-receipts/${id(receiptId)}/reverse`, scope, { reason }),
+    inspectReceipt: (receiptId, inspection, scope) => post(`/v1/procurement/goods-receipts/${id(receiptId)}/inspect`, scope, inspection),
+    cancelReceipt: (receiptId, reason, scope) => post(`/v1/procurement/goods-receipts/${id(receiptId)}/cancel`, scope, { reason }),
 
     createInvoice: (draft, scope) => post('/v1/payables/invoices', scope, draft),
     matchInvoice: (invoiceId, scope) => get(`/v1/payables/invoices/${id(invoiceId)}/match`, scope),
