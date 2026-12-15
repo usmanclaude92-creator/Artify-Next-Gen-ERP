@@ -24,3 +24,35 @@ export function compareDecimal(a: string, b: string, scale = 3): -1 | 0 | 1 {
 export function isDecimal(value: string): boolean {
   return DECIMAL.test(value);
 }
+
+/** Number of digits after the decimal point ("12.50" has 2). */
+export function decimalPlaces(value: string): number {
+  if (!DECIMAL.test(value)) throw new Error(`Not a decimal amount: "${value}"`);
+  return value.split('.')[1]?.length ?? 0;
+}
+
+/** Turns an integer count of 10^-scale units back into a decimal string with exactly `scale` decimals ("1250.500"). */
+export function fromScaled(units: bigint, scale = 3): string {
+  const negative = units < 0n;
+  const digits = (negative ? -units : units).toString().padStart(scale + 1, '0');
+  const whole = scale > 0 ? digits.slice(0, -scale) : digits;
+  const fraction = scale > 0 ? `.${digits.slice(-scale)}` : '';
+  return `${negative ? '-' : ''}${whole}${fraction}`;
+}
+
+/** The canonical form with exactly `scale` decimals ("5" -> "5.000"). Throws if `value` has more decimals than `scale`. */
+export const normalizeDecimal = (value: string, scale = 3): string => fromScaled(toScaled(value, scale), scale);
+
+export const addDecimal = (a: string, b: string, scale = 3): string => fromScaled(toScaled(a, scale) + toScaled(b, scale), scale);
+export const subtractDecimal = (a: string, b: string, scale = 3): string => fromScaled(toScaled(a, scale) - toScaled(b, scale), scale);
+export const negateDecimal = (a: string, scale = 3): string => fromScaled(-toScaled(a, scale), scale);
+export const sumDecimal = (values: readonly string[], scale = 3): string => fromScaled(values.reduce((total, v) => total + toScaled(v, scale), 0n), scale);
+export const isZeroDecimal = (value: string, scale = 3): boolean => toScaled(value, scale) === 0n;
+
+/** For messages: thousands separators and exactly `scale` decimals ("1,250.500"). Not for storage. */
+export function formatDecimal(value: string, scale = 3): string {
+  const [whole = '0', fraction] = normalizeDecimal(value, scale).split('.');
+  const negative = whole.startsWith('-');
+  const grouped = (negative ? whole.slice(1) : whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '-' : ''}${grouped}${fraction === undefined ? '' : `.${fraction}`}`;
+}

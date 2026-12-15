@@ -213,3 +213,106 @@ export const approvalRequests = pgTable(
     check('approval_requests_decision_ck', sql`(${t.status} = 'PENDING' AND ${t.decidedBy} IS NULL AND ${t.decidedAt} IS NULL) OR (${t.status} <> 'PENDING' AND ${t.decidedBy} IS NOT NULL AND ${t.decidedAt} IS NOT NULL)`)
   ]
 );
+
+// ---------- Finance ledger (plan T-16a) ----------
+// The general ledger is the spine: every posting is a balanced journal of lines. Balances are never stored; they are the sum
+// of posted lines. Posted journals and their lines are immutable (database triggers, migration 0008); a correction is a
+// reversal. Lists below mirror @artify/domain (JOURNAL_TYPES, JOURNAL_STATUSES); a test keeps them in step.
+
+export const accountClass = pgEnum('account_class', ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE']);
+export const journalStatus = pgEnum('journal_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED']);
+export const journalType = pgEnum('journal_type', ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END']);
+
+/** A company's chart of accounts. An account with sub-accounts is a header or control account and is never posted to. */
+export const glAccounts = pgTable(
+  'gl_accounts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    nameAr: text('name_ar'),
+    accountClass: accountClass('account_class').notNull(),
+    /** Reporting sub-class (for example CURRENT_ASSET); the list is the web app's AccountSubClass. */
+    subClass: text('sub_class').notNull(),
+    parentId: uuid('parent_id'),
+    /** The currency the account is kept in; NULL means the company base currency. */
+    currency: char('currency', { length: 3 }).references(() => currencies.code),
+    isReconcilable: boolean('is_reconcilable').notNull().default(false),
+    isActive: boolean('is_active').notNull().default(true),
+    description: text('description'),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('gl_accounts_company_code_uq').on(t.companyId, t.code),
+    index('gl_accounts_parent_idx').on(t.companyId, t.parentId),
+    check('gl_accounts_parent_ck', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`)
+  ]
+);
+
+/** A journal voucher. Totals are in the company base currency and always equal the sum of the lines. */
+export const journalEntries = pgTable(
+  'journal_entries',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    voucherType: journalType('voucher_type').notNull(),
+    status: journalStatus('status').notNull().default('DRAFT'),
+    voucherDate: date('voucher_date').notNull(),
+    postingDate: date('posting_date').notNull(),
+    /** Set when the journal is posted: the fiscal period that contains the posting date. */
+    periodId: uuid('period_id').references(() => fiscalPeriods.id),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    totalDebit: numeric('total_debit', { precision: 18, scale: 3 }).notNull(),
+    totalCredit: numeric('total_credit', { precision: 18, scale: 3 }).notNull(),
+    reference: text('reference').notNull().default(''),
+    narration: text('narration').notNull().default(''),
+    /** On a reversal: the journal it reverses. At most one reversal per journal; the original is never changed. */
+    reversalOf: uuid('reversal_of'),
+    createdBy: uuid('created_by').references(() => users.id),
+    /** Name and email at the time, as on audit rows. */
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('journal_entries_company_number_uq').on(t.companyId, t.number),
+    uniqueIndex('journal_entries_reversal_uq').on(t.reversalOf),
+    index('journal_entries_company_date_idx').on(t.companyId, t.postingDate),
+    index('journal_entries_company_status_idx').on(t.companyId, t.status),
+    check('journal_entries_totals_ck', sql`${t.totalDebit} >= 0 AND ${t.totalCredit} >= 0`),
+    check('journal_entries_posted_ck', sql`${t.status} <> 'POSTED' OR (${t.periodId} IS NOT NULL AND ${t.postedAt} IS NOT NULL AND ${t.postedByLabel} IS NOT NULL)`),
+    check('journal_entries_reversal_ck', sql`${t.reversalOf} IS NULL OR ${t.reversalOf} <> ${t.id}`)
+  ]
+);
+
+/** One side of a journal: a debit or a credit on a posting account, in the line currency and in the base currency. */
+export const journalLines = pgTable(
+  'journal_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    entryId: uuid('entry_id').notNull().references(() => journalEntries.id),
+    /** The journal's company, repeated for row-level security; a trigger keeps it equal. */
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    accountId: uuid('account_id').notNull().references(() => glAccounts.id),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    rate: numeric('rate', { precision: 18, scale: 8 }).notNull().default('1'),
+    debit: numeric('debit', { precision: 18, scale: 3 }).notNull().default('0'),
+    credit: numeric('credit', { precision: 18, scale: 3 }).notNull().default('0'),
+    baseDebit: numeric('base_debit', { precision: 18, scale: 3 }).notNull().default('0'),
+    baseCredit: numeric('base_credit', { precision: 18, scale: 3 }).notNull().default('0'),
+    description: text('description').notNull().default('')
+  },
+  t => [
+    uniqueIndex('journal_lines_entry_line_uq').on(t.entryId, t.lineNo),
+    index('journal_lines_company_account_idx').on(t.companyId, t.accountId),
+    check('journal_lines_amounts_ck', sql`${t.debit} >= 0 AND ${t.credit} >= 0 AND ${t.baseDebit} >= 0 AND ${t.baseCredit} >= 0`),
+    check('journal_lines_one_side_ck', sql`NOT (${t.debit} > 0 AND ${t.credit} > 0) AND NOT (${t.baseDebit} > 0 AND ${t.baseCredit} > 0)`),
+    check('journal_lines_rate_ck', sql`${t.rate} > 0`)
+  ]
+);

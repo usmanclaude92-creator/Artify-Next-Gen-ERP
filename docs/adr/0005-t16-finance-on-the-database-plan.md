@@ -1,7 +1,26 @@
 # ADR 0005: T-16 Wave 1, Finance on the database (assessment and plan)
 
-Status: **PROPOSED, awaiting owner approval.** Nothing in this document has been implemented, migrated, deployed or applied
-to any hosted database. Inspection date 2026-12-15, `main` at `1bd0932`.
+Status: **T-16a APPROVED by the owner (2026-12-15) and built on branch `claude/eager-cerf-k8qrkr`; T-16b to T-16h still
+proposed.** Nothing has been migrated, deployed or applied to any hosted database. Inspection date 2026-12-15, `main` at `1bd0932`.
+
+**T-16a as built (VERIFIED by tests):** migrations 0007 (tables `gl_accounts`, `journal_entries`, `journal_lines`), 0008 (database
+guards: a posted journal and its lines are never changed or deleted, posting requires balanced lines, a period of the same
+company that contains the posting date and is open for request handlers, one reversal per journal, no truncation) and 0009
+(row-level security and column grants), each with a rollback script in `apps/api/rollback/`. Journal rules in
+`packages/domain/src/journal.ts` (same wording as the web app). Service `apps/api/src/finance/ledger.ts` and routes
+`apps/api/src/routes/finance.ts`: `GET /v1/finance/accounts`, `/periods`, `/journals`, `/journals/:id`, `/trial-balance`,
+`POST /v1/finance/journals` (draft, or create and post), `/journals/:id/post`, `/journals/:id/reverse`; CREATE, POST and REVERSE
+permissions, idempotency keys, audit rows in the same transaction. Demo seed `apps/api/src/db/seedFinance.ts`. The web app
+uses it with `VITE_DATA_SOURCE=http`: the General Ledger screen creates, posts and reverses through the API; other Finance
+screens show demo data and cannot post. Tests: `apps/api/src/finance.test.ts` (22), `packages/domain/src/journal.test.ts` (12),
+`src/test/financeRepository.test.tsx`.
+
+**Defaults applied for T-16a, each changeable by the owner** (register entries D-27 to D-30): Q-1 HOLD-01 holds the demo ledger and
+the other three companies get none (D-27); Q-2 opening-balances journal on 2025-12-31, the three demo vouchers unchanged, and
+one summary journal on 2026-03-31 for the rest of the period movements, which reproduces the web chart to the baisa (D-28);
+Q-6 one continuous JV series, continuing at JV-2026-0045 (D-29); Q-12 the other screens show demo data and cannot post (D-30).
+Known difference: the web demo has periods 2026-03 and 2026-04 open, the server seed (T-13) has FY2026 periods 1-6 closed, so
+server postings and reversals go to 2026-07 onwards.
 
 Evidence levels follow [governance/00](../governance/00-governance-overview-and-conventions.md). Questions for the owner are
 numbered Q-1 to Q-12 here; on approval they become entries in the decisions register

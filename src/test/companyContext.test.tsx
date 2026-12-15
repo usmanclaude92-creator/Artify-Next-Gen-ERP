@@ -15,6 +15,8 @@ import { scopeHeaders } from '@/src/services/dataSource';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+/** An empty answer that fits every finance list route of the API (accounts, periods, journals). */
+const EMPTY_LEDGER_PAGE = { data: [], page: { limit: 100, nextCursor: null } };
 const snapshotFor = (tag: string): FinanceSnapshot => ({ ...structuredClone(FINANCE_SEED), journalEntries: [{ ...FINANCE_SEED.journalEntries[0]!, id: `je-${tag}`, voucherNumber: `JV-${tag}` }] });
 
 const Probe: React.FC = () => {
@@ -43,11 +45,11 @@ describe('scopeHeaders and the http Finance repository', () => {
   it('sends X-Company-Id only when a company is given', async () => {
     expect(scopeHeaders()).toEqual({});
     expect(scopeHeaders({ companyId: 'c-1' })).toEqual({ 'X-Company-Id': 'c-1' });
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify(snapshotFor('A')), { status: 200 }));
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(EMPTY_LEDGER_PAGE), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     await createHttpFinanceRepository('https://api.test').load({ companyId: 'company-A' });
-    const headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
-    expect(headers['X-Company-Id']).toBe('company-A');
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(0);
+    for (const call of fetchMock.mock.calls as unknown as [string, RequestInit][]) expect((call[1].headers as Record<string, string>)['X-Company-Id']).toBe('company-A');
   });
 });
 
@@ -136,8 +138,9 @@ describe('company selector with real sign-in', () => {
       vi.fn(async (url: string, init?: RequestInit) => {
         const headers = (init?.headers ?? {}) as Record<string, string>;
         if (url.endsWith('/v1/me')) return new Response(JSON.stringify(profile), { status: 200 });
-        snapshotCalls.push(headers['X-Company-Id'] ?? null);
-        return new Response(JSON.stringify(structuredClone(FINANCE_SEED)), { status: 200 });
+        // One Finance load reads the chart, the periods and the journals (plan T-16a); count loads by the chart request.
+        if (url.endsWith('/v1/finance/accounts')) snapshotCalls.push(headers['X-Company-Id'] ?? null);
+        return new Response(JSON.stringify(EMPTY_LEDGER_PAGE), { status: 200 });
       })
     );
     window.history.replaceState(null, '', '/m/financial-accounting');

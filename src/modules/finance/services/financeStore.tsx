@@ -5,7 +5,8 @@
 
 import React, { createContext, useContext, useState, useMemo, useEffect, useRef } from 'react';
 import { getFinanceRepository, FINANCE_SEED, EMPTY_FINANCE_SNAPSHOT, type FinanceRepository } from './financeRepository';
-import type { DataSourceKind } from '@/src/services/dataSource';
+import { HttpError, type DataSourceKind } from '@/src/services/dataSource';
+import { notify } from '@/src/components/common/Feedback';
 import {
   POSTABLE_STATUSES,
   currentPostingPeriod,
@@ -44,6 +45,8 @@ interface FinanceContextType {
   /** Where the data came from, and whether it has loaded. */
   dataSourceKind: DataSourceKind;
   dataStatus: 'ready' | 'loading' | 'error';
+  /** True when the general ledger (chart, periods, journals) lives on the server (plan T-16a); other screens then show demo data and cannot post. */
+  ledgerOnServer: boolean;
   chartOfAccounts: ChartOfAccount[];
   journalEntries: JournalEntry[];
   recurringJournals: RecurringJournal[];
@@ -69,6 +72,10 @@ interface FinanceContextType {
   postJournalEntry: (id: string) => PostingResult;
   /** Posts an equal and opposite voucher in the current open period and links the two; the original is never edited. */
   reverseJournalEntry: (id: string, reason?: string) => PostingResult;
+  /** The same three actions for any data source: on the server the API decides and posts; with demo data they run the actions above. */
+  createJournal: (entry: Omit<JournalEntry, 'id' | 'voucherNumber'>) => Promise<PostingResult>;
+  postJournal: (id: string) => Promise<PostingResult>;
+  reverseJournal: (id: string, reason?: string) => Promise<PostingResult>;
   addSupplierInvoice: (invoice: Omit<SupplierInvoice, 'id' | 'systemRef'>) => void;
   approveSupplierInvoice: (id: string) => void;
   postSupplierInvoiceToGL: (id: string) => PostingResult;
@@ -168,6 +175,13 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
     };
   }, [repository, companyId]);
 
+  // The general ledger on the server (plan T-16a), when the repository has one.
+  const ledger = repository.ledger;
+  const activeCompany = useRef(companyId);
+  activeCompany.current = companyId;
+  const notOnServer = (what: string) =>
+    `${what} is not available yet while Finance runs on the server: only manual journals are posted there so far; this screen shows demo data`;
+
   // Actions
   const idSequence = useRef(0);
   const nextId = (prefix: string) => `${prefix}-${Date.now()}-${++idSequence.current}`;
@@ -181,6 +195,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
   const refuse = (...errors: string[]): PostingResult => ({ ok: false, errors });
 
   const addJournalEntry = (entry: Omit<JournalEntry, 'id' | 'voucherNumber'>): PostingResult => {
+    if (ledger) return refuse(notOnServer('Posting from this screen'));
     const prepared = prepareJournalEntry(entry, postingContext(), { post: entry.status === 'POSTED' });
     if (prepared.ok === false) return prepared;
     const newEntry: JournalEntry = { ...prepared.entry, id: nextId('jv'), voucherNumber: nextVoucherNumber() };
@@ -191,6 +206,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
   };
 
   const postJournalEntry = (id: string): PostingResult => {
+    if (ledger) return refuse(notOnServer('Posting from this screen'));
     const entry = journalEntries.find(jv => jv.id === id);
     if (!entry) return refuse('Voucher not found');
     if (entry.status === 'POSTED') return refuse(`${entry.voucherNumber} is already posted`);
@@ -210,6 +226,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
   };
 
   const reverseJournalEntry = (id: string, reason?: string): PostingResult => {
+    if (ledger) return refuse(notOnServer('Reversing from this screen'));
     const original = journalEntries.find(jv => jv.id === id);
     if (!original) return refuse('Voucher not found');
     if (original.status !== 'POSTED') return refuse(`${original.voucherNumber} is not posted; only posted vouchers can be reversed`);
@@ -225,6 +242,54 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
     setJournalEntries(prev => [stored, ...prev.map(jv => (jv.id === id ? { ...jv, reversedBy: stored.id } : jv))]);
     return { ok: true, entry: stored };
   };
+
+  /** Reloads the chart, periods and journals from the server after a posting, unless the user has switched company meanwhile. */
+  const refreshLedger = async () => {
+    if (!ledger) return;
+    const company = companyId;
+    try {
+      const fresh = await ledger.loadLedger({ companyId: company });
+      if (activeCompany.current !== company) return;
+      setChartOfAccounts(fresh.chartOfAccounts);
+      setFiscalPeriods(fresh.fiscalPeriods);
+      setJournalEntries(fresh.journalEntries);
+    } catch {
+      notify('Posted, but the ledger could not be reloaded; reopen Finance to see the new balances', 'error');
+    }
+  };
+
+  const onServer = async (call: (api: NonNullable<typeof ledger>) => Promise<JournalEntry>): Promise<PostingResult> => {
+    if (!ledger) return refuse('The general ledger is not on the server');
+    try {
+      const entry = await call(ledger);
+      await refreshLedger();
+      return { ok: true, entry };
+    } catch (error) {
+      return refuse(...(error instanceof HttpError ? error.reasons : ['The server could not be reached; nothing was saved']));
+    }
+  };
+
+  const createJournal = (entry: Omit<JournalEntry, 'id' | 'voucherNumber'>): Promise<PostingResult> => {
+    if (!ledger) return Promise.resolve(addJournalEntry(entry));
+    return onServer(api =>
+      api.createJournal(
+        {
+          voucherType: entry.voucherType,
+          voucherDate: entry.voucherDate,
+          postingDate: entry.postingDate,
+          reference: entry.reference,
+          narration: entry.narration,
+          // Amounts typed in the form go to the server as written; it refuses more than the currency's decimals.
+          lines: entry.lines.map(l => ({ accountCode: l.accountCode, debit: String(l.debit || 0), credit: String(l.credit || 0), currency: l.currency, description: l.description })),
+          post: entry.status === 'POSTED'
+        },
+        { companyId }
+      )
+    );
+  };
+  const postJournal = (id: string): Promise<PostingResult> => (ledger ? onServer(api => api.postJournal(id, { companyId })) : Promise.resolve(postJournalEntry(id)));
+  const reverseJournal = (id: string, reason?: string): Promise<PostingResult> =>
+    ledger ? onServer(api => api.reverseJournal(id, reason, { companyId })) : Promise.resolve(reverseJournalEntry(id, reason));
 
   const updateCoaBalancesFromLines = (lines: JournalEntry['lines']) => {
     setChartOfAccounts(prev => applyLinesToChart(prev, lines));
@@ -255,6 +320,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
   };
 
   const postSupplierInvoiceToGL = (id: string): PostingResult => {
+    if (ledger) return refuse(notOnServer('Posting supplier invoices'));
     const inv = supplierInvoices.find(i => i.id === id);
     if (!inv) return refuse('Supplier invoice not found');
     if (inv.status === 'POSTED') return refuse(`${inv.invoiceNumber} is already posted`);
@@ -340,6 +406,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
   };
 
   const runDepreciationPosting = (): PostingResult => {
+    if (ledger) return refuse(notOnServer('Depreciation posting'));
     let totalDeprExpense = 0;
     fixedAssets.forEach(fa => {
       if (fa.status === 'ACTIVE') {
@@ -413,6 +480,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
   };
 
   const lockFiscalPeriod = (periodId: string, subledger: 'gl' | 'ap' | 'ar' | 'all', lockType: 'SOFT_CLOSED' | 'HARD_CLOSED' | 'OPEN') => {
+    if (ledger) {
+      notify(notOnServer('Closing or reopening a period'), 'error');
+      return;
+    }
     setFiscalPeriods(prev => prev.map(p => {
       if (p.id === periodId) {
         if (subledger === 'all') {
@@ -465,6 +536,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
   };
 
   const updateCurrencyRate = (currencyCode: string, exchangeRateToBase: number) => {
+    if (ledger) {
+      notify(notOnServer('Changing exchange rates'), 'error');
+      return;
+    }
     if (!(exchangeRateToBase > 0)) return;
     const today = new Date().toISOString().slice(0, 10);
     setCurrencyRates(prev => prev.map(r =>
@@ -475,6 +550,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
   };
 
   const triggerYearEndClosing = (fiscalYear: string): PostingResult => {
+    if (ledger) return refuse(notOnServer('Year-end closing'));
     // Close every revenue and expense posting (leaf) account to zero and move the net result to Retained Earnings (3020).
     // Header and control accounts are skipped: they only hold roll-ups of their children.
     const isLeaf = (code: string) => !chartOfAccounts.some(a => a.parentCode === code);
@@ -529,6 +605,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
     currency,
     dataSourceKind: repository.kind,
     dataStatus,
+    ledgerOnServer: !!ledger,
     chartOfAccounts,
     journalEntries,
     recurringJournals,
@@ -553,6 +630,9 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode; companyId?: 
     addJournalEntry,
     postJournalEntry,
     reverseJournalEntry,
+    createJournal,
+    postJournal,
+    reverseJournal,
     addSupplierInvoice,
     approveSupplierInvoice,
     postSupplierInvoiceToGL,

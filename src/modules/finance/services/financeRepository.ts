@@ -45,6 +45,7 @@ import {
   initialFinancialRatios
 } from '../data/initialFinanceData';
 import { getDataSourceConfig, fetchJson, scopeHeaders, type DataSourceKind, type RepositoryScope } from '@/src/services/dataSource';
+import type { AccountSubClass, VoucherStatus, VoucherType } from '../types/financeTypes';
 
 /** Everything the Finance module loads at start-up. */
 export interface FinanceSnapshot {
@@ -68,10 +69,34 @@ export interface FinanceSnapshot {
   financialRatios: FinancialRatio[];
 }
 
+/** What the server keeps today (plan T-16a): the chart with balances, the fiscal periods and the journals. */
+export type FinanceLedger = Pick<FinanceSnapshot, 'chartOfAccounts' | 'fiscalPeriods' | 'journalEntries'>;
+
+/** A manual journal as the API takes it: amounts are decimal strings, never floating-point numbers. */
+export interface JournalDraft {
+  voucherType: VoucherType;
+  voucherDate: string;
+  postingDate: string;
+  reference: string;
+  narration: string;
+  lines: { accountCode: string; debit: string; credit: string; currency?: string; description: string }[];
+  post: boolean;
+}
+
+/** The general ledger on the server: every rule (balance, period, accounts, permissions) is decided there. */
+export interface FinanceLedgerApi {
+  loadLedger(scope?: RepositoryScope): Promise<FinanceLedger>;
+  createJournal(draft: JournalDraft, scope?: RepositoryScope): Promise<JournalEntry>;
+  postJournal(id: string, scope?: RepositoryScope): Promise<JournalEntry>;
+  reverseJournal(id: string, reason: string | undefined, scope?: RepositoryScope): Promise<JournalEntry>;
+}
+
 export interface FinanceRepository {
   readonly kind: DataSourceKind;
   /** Loads the full module state for one company (the API refuses a company the user does not belong to). */
   load(scope?: RepositoryScope): Promise<FinanceSnapshot>;
+  /** Present when the general ledger lives on the server; absent for the demo data, which the store posts to itself. */
+  readonly ledger?: FinanceLedgerApi;
 }
 
 /** The fictional demo tenant. */
@@ -136,11 +161,178 @@ export const mockFinanceRepository: FinanceRepository = {
   load: async () => structuredClone(FINANCE_SEED)
 };
 
-/** API-backed repository; the endpoint is defined in Phase B (docs/DEVELOPMENT_PLAN.md). */
-export const createHttpFinanceRepository = (apiBaseUrl: string): FinanceRepository => ({
-  kind: 'http',
-  load: scope => fetchJson<FinanceSnapshot>(`${apiBaseUrl}/finance/snapshot`, { headers: scopeHeaders(scope) })
+// ---------- the API (plan T-16a) ----------
+
+interface ApiAccount {
+  id: string;
+  code: string;
+  name: string;
+  nameAr: string | null;
+  accountClass: ChartOfAccount['accountClass'];
+  subClass: string;
+  parentCode: string | null;
+  level: number;
+  isPostable: boolean;
+  isReconcilable: boolean;
+  isActive: boolean;
+  currency: string | null;
+  description: string;
+  opening: string;
+  debit: string;
+  credit: string;
+  balance: string;
+}
+
+interface ApiPeriod {
+  id: string;
+  code: string;
+  startsOn: string;
+  endsOn: string;
+  status: 'OPEN' | 'CLOSED' | 'LOCKED';
+}
+
+interface ApiJournal {
+  id: string;
+  number: string;
+  voucherType: VoucherType;
+  status: VoucherStatus;
+  voucherDate: string;
+  postingDate: string;
+  periodCode: string | null;
+  currency: string;
+  totalDebit: string;
+  totalCredit: string;
+  reference: string;
+  narration: string;
+  reversalOf: string | null;
+  reversedBy: string | null;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  postedAt: string | null;
+  lines: { lineNo: number; accountId: string; accountCode: string; accountName: string; currency: string; rate: string; debit: string; credit: string; baseDebit: string; baseCredit: string; description: string }[];
+}
+
+// Amounts arrive as exact decimal strings; the screens display numbers, so they are converted only here, for display.
+const num = (v: string) => Number(v);
+
+const toAccount = (a: ApiAccount, baseCurrency: string): ChartOfAccount => ({
+  id: a.id,
+  code: a.code,
+  name: a.name,
+  nameAr: a.nameAr ?? undefined,
+  accountClass: a.accountClass,
+  subClass: a.subClass as AccountSubClass,
+  parentCode: a.parentCode ?? undefined,
+  level: a.level,
+  currency: a.currency ?? baseCurrency,
+  isReconcilable: a.isReconcilable,
+  isActive: a.isActive,
+  // Header and control accounts show their rolled-up balance only, as in the demo data, so totals never count a movement twice.
+  openingBalance: a.isPostable ? num(a.opening) : 0,
+  currentDebit: a.isPostable ? num(a.debit) : 0,
+  currentCredit: a.isPostable ? num(a.credit) : 0,
+  closingBalance: num(a.balance),
+  description: a.description || undefined
 });
+
+const GL_STATUS: Record<ApiPeriod['status'], FiscalPeriod['glStatus']> = { OPEN: 'OPEN', CLOSED: 'SOFT_CLOSED', LOCKED: 'HARD_CLOSED' };
+const toPeriod = (p: ApiPeriod): FiscalPeriod => {
+  const status = GL_STATUS[p.status];
+  return {
+    id: p.id,
+    periodCode: p.code,
+    periodName: new Date(`${p.startsOn}T00:00:00Z`).toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+    startDate: p.startsOn,
+    endDate: p.endsOn,
+    // Only the general-ledger status is kept on the server so far; the sub-ledgers follow it.
+    glStatus: status,
+    apStatus: status,
+    arStatus: status,
+    inventoryStatus: status
+  };
+};
+
+export const toJournalEntry = (j: ApiJournal): JournalEntry => ({
+  id: j.id,
+  voucherNumber: j.number,
+  voucherDate: j.voucherDate,
+  postingDate: j.postingDate,
+  period: j.periodCode ?? j.postingDate.slice(0, 7),
+  voucherType: j.voucherType,
+  reference: j.reference,
+  narration: j.narration,
+  currency: j.currency,
+  totalDebit: num(j.totalDebit),
+  totalCredit: num(j.totalCredit),
+  status: j.status,
+  lines: j.lines.map(l => ({
+    id: `${j.id}-${l.lineNo}`,
+    accountId: l.accountId,
+    accountCode: l.accountCode,
+    accountName: l.accountName,
+    debit: num(l.debit),
+    credit: num(l.credit),
+    currency: l.currency,
+    exchangeRate: num(l.rate),
+    baseDebit: num(l.baseDebit),
+    baseCredit: num(l.baseCredit),
+    description: l.description
+  })),
+  createdBy: j.createdByLabel,
+  postedBy: j.postedByLabel ?? undefined,
+  postedAt: j.postedAt ? j.postedAt.replace('T', ' ').slice(0, 16) : undefined,
+  reversalOf: j.reversalOf ?? undefined,
+  reversedBy: j.reversedBy ?? undefined
+});
+
+const newIdempotencyKey = () => globalThis.crypto.randomUUID();
+
+/**
+ * API-backed repository. The general ledger (chart, periods, journals) comes from the server. The other Finance screens are
+ * not on the server yet: they keep showing the demo data, read-only for posting (owner decision Q-12, proposed default).
+ */
+export const createHttpFinanceRepository = (apiBaseUrl: string, baseCurrency = 'OMR'): FinanceRepository => {
+  const url = (path: string) => `${apiBaseUrl}/v1/finance${path}`;
+  const send = (path: string, scope: RepositoryScope | undefined, body: unknown) =>
+    fetchJson<ApiJournal>(url(path), {
+      method: 'POST',
+      headers: { ...scopeHeaders(scope), 'Content-Type': 'application/json', 'Idempotency-Key': newIdempotencyKey() },
+      body: JSON.stringify(body ?? {})
+    }).then(toJournalEntry);
+
+  const loadLedger = async (scope?: RepositoryScope): Promise<FinanceLedger> => {
+    const headers = scopeHeaders(scope);
+    const [accounts, periods] = await Promise.all([
+      fetchJson<{ data: ApiAccount[] }>(url('/accounts'), { headers }),
+      fetchJson<{ data: ApiPeriod[] }>(url('/periods'), { headers })
+    ]);
+    const journals: ApiJournal[] = [];
+    for (let cursor: string | null = null, pages = 0; pages < 50; pages++) {
+      const page: { data: ApiJournal[]; page: { nextCursor: string | null } } = await fetchJson(url(`/journals?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`), { headers });
+      journals.push(...page.data);
+      cursor = page.page.nextCursor;
+      if (!cursor) break;
+    }
+    return {
+      chartOfAccounts: accounts.data.map(a => toAccount(a, baseCurrency)),
+      fiscalPeriods: periods.data.map(toPeriod),
+      journalEntries: journals.map(toJournalEntry)
+    };
+  };
+
+  const ledger: FinanceLedgerApi = {
+    loadLedger,
+    createJournal: (draft, scope) => send('/journals', scope, draft),
+    postJournal: (id, scope) => send(`/journals/${encodeURIComponent(id)}/post`, scope, {}),
+    reverseJournal: (id, reason, scope) => send(`/journals/${encodeURIComponent(id)}/reverse`, scope, reason ? { reason } : {})
+  };
+
+  return {
+    kind: 'http',
+    ledger,
+    load: async scope => ({ ...structuredClone(FINANCE_SEED), ...(await loadLedger(scope)) })
+  };
+};
 
 export const getFinanceRepository = (): FinanceRepository => {
   const config = getDataSourceConfig();
