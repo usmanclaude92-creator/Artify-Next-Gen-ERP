@@ -1,4 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { notify } from '@/src/components/common/Feedback';
+import { HttpError, type DataSourceKind } from '@/src/services/dataSource';
+import { getSalesRepository, type O2CApi, type SalesRepository } from './salesRepository';
+import { EMPTY_O2C_SNAPSHOT, type O2CSnapshot } from '../types/o2cApi';
 import {
   Lead,
   Customer,
@@ -1029,6 +1033,12 @@ interface SalesCrmContextType {
   serviceRequests: FieldServiceRequest[];
   followUps: CustomerFollowUpSurvey[];
   stats: SalesCrmStats;
+  /** Where the data comes from: the demo seed, or the AFE API (plan T-18b). */
+  dataSource: DataSourceKind;
+  /** True with the API: the screens outside the server slice show demo data and refuse changes (default D-100). */
+  demoReadOnly: boolean;
+  /** The order-to-cash documents on the server; null in demo mode. */
+  server: SalesServerState | null;
 
   // Actions — Leads
   addLead: (lead: Omit<Lead, 'id' | 'leadCode' | 'createdDate'>) => Lead;
@@ -1090,113 +1100,141 @@ const SalesCrmContext = createContext<SalesCrmContextType | undefined>(undefined
 
 const LOCAL_STORAGE_PREFIX = 'artify_erp_sales_crm_';
 
-export const SalesCrmProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // 1. Initialize State with localStorage support
+/** The outcome of an order-to-cash action on the server: the reasons it was refused, if it was. */
+export type O2CActionResult = { ok: true } | { ok: false; errors: string[] };
+
+/** The order-to-cash documents on the server (plan T-18b): present only when the module runs against the API. */
+export interface SalesServerState {
+  status: 'loading' | 'ready' | 'error';
+  data: O2CSnapshot;
+  reload: () => Promise<void>;
+  /** Runs one server action, then reloads the documents; a refusal returns the server's reasons and changes nothing here. */
+  run: (action: (api: O2CApi, scope: { companyId?: string }) => Promise<unknown>) => Promise<O2CActionResult>;
+}
+
+export const DEMO_READ_ONLY_MESSAGE =
+  'This screen still shows demo data and is read-only while Sales runs against the server. Customers, sales orders, deliveries and customer invoices are on the server.';
+
+export const SalesCrmProvider: React.FC<{ children: React.ReactNode; companyId?: string; repository?: SalesRepository }> = ({
+  children,
+  companyId,
+  repository: repositoryProp
+}) => {
+  const repository = useMemo(() => repositoryProp ?? getSalesRepository(), [repositoryProp]);
+  const onServer = repository.kind === 'http';
+  // Demo mode keeps the browser copy; with the API nothing is read from or written to localStorage (default D-100).
+  const readSaved = <T,>(key: string, seed: T): T => {
+    if (onServer) return seed;
+    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}${key}`);
+    return saved ? (JSON.parse(saved) as T) : seed;
+  };
+
+  // 1. Initialize State with localStorage support (demo mode only)
   const [leads, setLeads] = useState<Lead[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}leads`);
-    return saved ? JSON.parse(saved) : INITIAL_LEADS;
+    return readSaved('leads', INITIAL_LEADS);
   });
 
   const [customers, setCustomers] = useState<Customer[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}customers`);
-    return saved ? JSON.parse(saved) : INITIAL_CUSTOMERS;
+    return readSaved('customers', INITIAL_CUSTOMERS);
   });
 
   const [opportunities, setOpportunities] = useState<Opportunity[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}opportunities`);
-    return saved ? JSON.parse(saved) : INITIAL_OPPORTUNITIES;
+    return readSaved('opportunities', INITIAL_OPPORTUNITIES);
   });
 
   const [activities, setActivities] = useState<SalesActivity[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}activities`);
-    return saved ? JSON.parse(saved) : INITIAL_ACTIVITIES;
+    return readSaved('activities', INITIAL_ACTIVITIES);
   });
 
   const [quotations, setQuotations] = useState<SalesQuotation[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}quotations`);
-    return saved ? JSON.parse(saved) : INITIAL_QUOTATIONS;
+    return readSaved('quotations', INITIAL_QUOTATIONS);
   });
 
   const [salesOrders, setSalesOrders] = useState<SalesOrder[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}salesOrders`);
-    return saved ? JSON.parse(saved) : INITIAL_SALES_ORDERS;
+    return readSaved('salesOrders', INITIAL_SALES_ORDERS);
   });
 
   const [deliveryNotes, setDeliveryNotes] = useState<DeliveryNote[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}deliveryNotes`);
-    return saved ? JSON.parse(saved) : INITIAL_DELIVERY_NOTES;
+    return readSaved('deliveryNotes', INITIAL_DELIVERY_NOTES);
   });
 
   const [arInvoices, setArInvoices] = useState<ARInvoice[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}arInvoices`);
-    return saved ? JSON.parse(saved) : INITIAL_AR_INVOICES;
+    return readSaved('arInvoices', INITIAL_AR_INVOICES);
   });
 
   const [creditNotes, setCreditNotes] = useState<CustomerCreditNote[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}creditNotes`);
-    return saved ? JSON.parse(saved) : INITIAL_CREDIT_NOTES;
+    return readSaved('creditNotes', INITIAL_CREDIT_NOTES);
   });
 
   const [advances, setAdvances] = useState<CustomerAdvanceDeposit[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}advances`);
-    return saved ? JSON.parse(saved) : INITIAL_ADVANCES;
+    return readSaved('advances', INITIAL_ADVANCES);
   });
 
   const [complaints, setComplaints] = useState<CustomerComplaint[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}complaints`);
-    return saved ? JSON.parse(saved) : INITIAL_COMPLAINTS;
+    return readSaved('complaints', INITIAL_COMPLAINTS);
   });
 
   const [serviceRequests, setServiceRequests] = useState<FieldServiceRequest[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}serviceRequests`);
-    return saved ? JSON.parse(saved) : INITIAL_SERVICE_REQUESTS;
+    return readSaved('serviceRequests', INITIAL_SERVICE_REQUESTS);
   });
 
   const [followUps, setFollowUps] = useState<CustomerFollowUpSurvey[]>(() => {
-    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}followUps`);
-    return saved ? JSON.parse(saved) : INITIAL_FOLLOWUPS;
+    return readSaved('followUps', INITIAL_FOLLOWUPS);
   });
 
   // Save to localStorage
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}leads`, JSON.stringify(leads));
-  }, [leads]);
+  }, [leads, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}customers`, JSON.stringify(customers));
-  }, [customers]);
+  }, [customers, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}opportunities`, JSON.stringify(opportunities));
-  }, [opportunities]);
+  }, [opportunities, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}activities`, JSON.stringify(activities));
-  }, [activities]);
+  }, [activities, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}quotations`, JSON.stringify(quotations));
-  }, [quotations]);
+  }, [quotations, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}salesOrders`, JSON.stringify(salesOrders));
-  }, [salesOrders]);
+  }, [salesOrders, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}deliveryNotes`, JSON.stringify(deliveryNotes));
-  }, [deliveryNotes]);
+  }, [deliveryNotes, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}arInvoices`, JSON.stringify(arInvoices));
-  }, [arInvoices]);
+  }, [arInvoices, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}creditNotes`, JSON.stringify(creditNotes));
-  }, [creditNotes]);
+  }, [creditNotes, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}advances`, JSON.stringify(advances));
-  }, [advances]);
+  }, [advances, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}complaints`, JSON.stringify(complaints));
-  }, [complaints]);
+  }, [complaints, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}serviceRequests`, JSON.stringify(serviceRequests));
-  }, [serviceRequests]);
+  }, [serviceRequests, onServer]);
   useEffect(() => {
+    if (onServer) return;
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}followUps`, JSON.stringify(followUps));
-  }, [followUps]);
+  }, [followUps, onServer]);
 
   // Compute Module Statistics
   const totalPipelineValueOMR = opportunities
@@ -1996,9 +2034,67 @@ export const SalesCrmProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
+  // ==========================================
+  // ORDER TO CASH ON THE SERVER (plan T-18b)
+  // ==========================================
+  const o2cApi = repository.o2c;
+  const [o2cData, setO2cData] = useState<O2CSnapshot>(EMPTY_O2C_SNAPSHOT);
+  const [o2cStatus, setO2cStatus] = useState<SalesServerState['status']>(o2cApi ? 'loading' : 'ready');
+  const activeCompany = useRef(companyId);
+  activeCompany.current = companyId;
+
+  const reloadO2C = useCallback(async () => {
+    if (!o2cApi) return;
+    const company = companyId;
+    try {
+      const fresh = await o2cApi.load({ companyId: company });
+      // A company switch while loading: keep only the answer for the company now active.
+      if (activeCompany.current !== company) return;
+      setO2cData(fresh);
+      setO2cStatus('ready');
+    } catch {
+      if (activeCompany.current === company) setO2cStatus('error');
+    }
+  }, [o2cApi, companyId]);
+
+  useEffect(() => {
+    if (!o2cApi) return;
+    // A new company starts empty: never show one company's documents under another.
+    setO2cData(EMPTY_O2C_SNAPSHOT);
+    setO2cStatus('loading');
+    void reloadO2C();
+  }, [o2cApi, reloadO2C]);
+
+  const runO2C = useCallback<SalesServerState['run']>(
+    async action => {
+      if (!o2cApi) return { ok: false, errors: ['Sales is not connected to the server'] };
+      try {
+        await action(o2cApi, { companyId });
+      } catch (error) {
+        return { ok: false, errors: error instanceof HttpError ? error.reasons : ['The server could not be reached; nothing was saved'] };
+      }
+      await reloadO2C();
+      return { ok: true };
+    },
+    [o2cApi, companyId, reloadO2C]
+  );
+
+  const server: SalesServerState | null = o2cApi ? { status: o2cStatus, data: o2cData, reload: reloadO2C, run: runO2C } : null;
+
+  /** With the API, the demo-only actions change nothing and say why (default D-100); one that returns a document returns none. */
+  const demoOnly = <A extends unknown[], R>(fn: (...args: A) => R) =>
+    (...args: A): R => {
+      if (!onServer) return fn(...args);
+      notify(DEMO_READ_ONLY_MESSAGE, 'error');
+      return undefined as R;
+    };
+
   return (
     <SalesCrmContext.Provider
       value={{
+        dataSource: repository.kind,
+        demoReadOnly: onServer,
+        server,
         leads,
         customers,
         opportunities,
@@ -2013,41 +2109,41 @@ export const SalesCrmProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         serviceRequests,
         followUps,
         stats,
-        addLead,
-        updateLead,
-        convertLead,
-        addCustomer,
-        updateCustomer,
-        addContactToCustomer,
-        updateCreditLimit,
-        addOpportunity,
-        updateOpportunityStage,
-        updateOpportunity,
-        addActivity,
-        updateActivityStatus,
-        updateSalesOrderStatus,
-        addQuotation,
-        completeActivity,
-        createQuotation,
-        approveQuotation,
-        updateQuotationStatus,
-        createSalesOrderFromQuotation,
-        createSalesOrder,
-        approveSalesOrder,
-        createDeliveryNoteFromSO,
-        createDeliveryNoteFromOrder,
-        confirmDeliveryNote,
-        createARInvoiceFromDN,
-        createInvoiceFromDeliveryNote,
-        createARInvoiceDirect,
-        settleInvoicePayment,
-        createCreditNote,
-        recordCustomerAdvance,
-        logComplaint,
-        addComplaint,
-        resolveComplaint,
-        createServiceRequest,
-        recordFollowUpSurvey,
+        addLead: demoOnly(addLead),
+        updateLead: demoOnly(updateLead),
+        convertLead: demoOnly(convertLead),
+        addCustomer: demoOnly(addCustomer),
+        updateCustomer: demoOnly(updateCustomer),
+        addContactToCustomer: demoOnly(addContactToCustomer),
+        updateCreditLimit: demoOnly(updateCreditLimit),
+        addOpportunity: demoOnly(addOpportunity),
+        updateOpportunityStage: demoOnly(updateOpportunityStage),
+        updateOpportunity: demoOnly(updateOpportunity),
+        addActivity: demoOnly(addActivity),
+        updateActivityStatus: demoOnly(updateActivityStatus),
+        updateSalesOrderStatus: demoOnly(updateSalesOrderStatus),
+        addQuotation: demoOnly(addQuotation),
+        completeActivity: demoOnly(completeActivity),
+        createQuotation: demoOnly(createQuotation),
+        approveQuotation: demoOnly(approveQuotation),
+        updateQuotationStatus: demoOnly(updateQuotationStatus),
+        createSalesOrderFromQuotation: demoOnly(createSalesOrderFromQuotation),
+        createSalesOrder: demoOnly(createSalesOrder),
+        approveSalesOrder: demoOnly(approveSalesOrder),
+        createDeliveryNoteFromSO: demoOnly(createDeliveryNoteFromSO),
+        createDeliveryNoteFromOrder: demoOnly(createDeliveryNoteFromOrder),
+        confirmDeliveryNote: demoOnly(confirmDeliveryNote),
+        createARInvoiceFromDN: demoOnly(createARInvoiceFromDN),
+        createInvoiceFromDeliveryNote: demoOnly(createInvoiceFromDeliveryNote),
+        createARInvoiceDirect: demoOnly(createARInvoiceDirect),
+        settleInvoicePayment: demoOnly(settleInvoicePayment),
+        createCreditNote: demoOnly(createCreditNote),
+        recordCustomerAdvance: demoOnly(recordCustomerAdvance),
+        logComplaint: demoOnly(logComplaint),
+        addComplaint: demoOnly(addComplaint),
+        resolveComplaint: demoOnly(resolveComplaint),
+        createServiceRequest: demoOnly(createServiceRequest),
+        recordFollowUpSurvey: demoOnly(recordFollowUpSurvey),
         scoreLeadAI,
         predictOpportunityWinAI
       }}

@@ -7,7 +7,10 @@ import {
   ERPRouteState,
   ERPUserRole
 } from '../../types/erp';
-import { SalesCrmProvider } from './services/salesCrmStore';
+import { SalesCrmProvider, useSalesCrm } from './services/salesCrmStore';
+import { ServerCustomersView } from './components/server/ServerCustomersView';
+import { ServerSalesOrdersView } from './components/server/ServerSalesOrdersView';
+import { ServerDeliveryBillingView } from './components/server/ServerDeliveryBillingView';
 import { SalesCrmDashboardView } from './components/dashboard/SalesCrmDashboardView';
 import { LeadManagementView } from './components/leads/LeadManagementView';
 import { CustomerManagementView } from './components/customer/CustomerManagementView';
@@ -41,7 +44,40 @@ interface SalesCrmModuleRunnerProps {
   isFavorite: boolean;
   onToggleFavorite: () => void;
   activeRole: ERPUserRole;
+  /** The company the module acts for (T-08). */
+  companyId?: string;
+  branchId?: string;
 }
+
+/** The areas whose documents live on the server when the module runs against the API (plan T-18b). */
+const SERVER_AREAS = ['customer-management', 'sales-orders', 'delivery-billing'];
+
+/** The server screen when the module runs against the API, the demo screen otherwise. */
+const ServerOrDemo: React.FC<{ server: React.ReactNode; demo: React.ReactNode }> = ({ server, demo }) => {
+  const { dataSource } = useSalesCrm();
+  return <>{dataSource === 'http' ? server : demo}</>;
+};
+
+/** With the API, says which screens are on the server and that the others are demo data, read-only (default D-100). */
+const DataSourceNotice: React.FC<{ areaId?: string }> = ({ areaId }) => {
+  const { demoReadOnly } = useSalesCrm();
+  if (!demoReadOnly) return null;
+  const onServer = !!areaId && SERVER_AREAS.includes(areaId);
+  return (
+    <div
+      role="note"
+      className={`px-4 py-3 rounded-2xl border text-sm ${
+        onServer
+          ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+          : 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200'
+      }`}
+    >
+      {onServer
+        ? 'This screen reads from and writes to the server. Every rule (credit check, credit release, segregation of duties, posting) is decided there.'
+        : 'Customers (06.02), sales orders (06.06) and delivery and billing (06.07) are on the server. This screen still shows demo data and is read-only.'}
+    </div>
+  );
+};
 
 export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
   module,
@@ -51,7 +87,8 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
   onNavigate,
   isFavorite,
   onToggleFavorite,
-  activeRole
+  activeRole,
+  companyId
 }) => {
   const handleAreaNavigate = (faCodeOrId: string) => {
     const codeMap: Record<string, string> = {
@@ -94,10 +131,9 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
         );
       case 'customer-management':
         return (
-          <CustomerManagementView
-            activeTransactionId={transaction?.id}
-            onNavigate={onNavigate}
-            activeRole={activeRole}
+          <ServerOrDemo
+            server={<ServerCustomersView />}
+            demo={<CustomerManagementView activeTransactionId={transaction?.id} onNavigate={onNavigate} activeRole={activeRole} />}
           />
         );
       case 'opportunity-management':
@@ -126,18 +162,16 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
         );
       case 'sales-orders':
         return (
-          <SalesOrdersView
-            activeTransactionId={transaction?.id}
-            onNavigate={onNavigate}
-            activeRole={activeRole}
+          <ServerOrDemo
+            server={<ServerSalesOrdersView />}
+            demo={<SalesOrdersView activeTransactionId={transaction?.id} onNavigate={onNavigate} activeRole={activeRole} />}
           />
         );
       case 'delivery-billing':
         return (
-          <DeliveryAndBillingView
-            activeTransactionId={transaction?.id}
-            onNavigate={onNavigate}
-            activeRole={activeRole}
+          <ServerOrDemo
+            server={<ServerDeliveryBillingView />}
+            demo={<DeliveryAndBillingView activeTransactionId={transaction?.id} onNavigate={onNavigate} activeRole={activeRole} />}
           />
         );
       case 'customer-service':
@@ -159,7 +193,7 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
   };
 
   return (
-    <SalesCrmProvider>
+    <SalesCrmProvider companyId={companyId}>
       <div className="space-y-6 pb-12">
         {/* Module Header Bar */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xs">
@@ -254,6 +288,8 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
             })}
           </div>
         </div>
+
+        <DataSourceNotice areaId={functionalArea?.id} />
 
         {/* Sub-view Content */}
         {renderActiveSubView()}

@@ -184,13 +184,15 @@ export const SalesQuotationsView: React.FC<SalesQuotationsViewProps> = ({
       }))
     });
 
-    setSelectedQuote(created);
+    if (created) setSelectedQuote(created);
     setShowCreateModal(false);
   };
 
   const handleConvertToOrder = (quote: Quotation) => {
     try {
       const order = createSalesOrderFromQuotation(quote.id, `LPO-${quote.quotationNumber}`);
+      // With the API the demo action makes no order (it has said why).
+      if (!order) return;
       setOrderCreatedMsg(
         `Sales Order ${(order.orderNumber ?? order.soNumber)} successfully booked and confirmed for ${order.customerName} (Total: ${formatOMR((order.totalAmountOMR ?? order.grandTotalOMR))})! Inventory reserved.`
       );

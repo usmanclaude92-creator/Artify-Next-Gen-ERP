@@ -1,0 +1,328 @@
+// Sales on the AFE API (plan T-18b, defaults D-89 to D-100): the repository's http calls, the store in http mode (loading, error,
+// company switch, no localStorage), the demo-only screens refusing changes, and the server screens acting through the API.
+// Demo mode stays as it was.
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createHttpSalesRepository, getSalesRepository, mockSalesRepository, type O2CApi, type SalesRepository } from '@/src/modules/sales-crm/services/salesRepository';
+import { DEMO_READ_ONLY_MESSAGE, SalesCrmProvider, useSalesCrm } from '@/src/modules/sales-crm/services/salesCrmStore';
+import { ServerSalesOrdersView } from '@/src/modules/sales-crm/components/server/ServerSalesOrdersView';
+import { ServerDeliveryBillingView } from '@/src/modules/sales-crm/components/server/ServerDeliveryBillingView';
+import { ServerCustomersView } from '@/src/modules/sales-crm/components/server/ServerCustomersView';
+import { FeedbackHost } from '@/src/components/common/Feedback';
+import { EMPTY_O2C_SNAPSHOT, type ApiCustomerInvoice, type ApiSalesOrder, type O2CSnapshot } from '@/src/modules/sales-crm/types/o2cApi';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+const order = (number: string, over: Partial<ApiSalesOrder> = {}): ApiSalesOrder => ({
+  id: uuid(Number(number.replace(/\D/g, ''))),
+  number,
+  customerId: 'c-1',
+  customerName: 'Al Noor Trading LLC (demo)',
+  currency: 'OMR',
+  orderDate: '2026-12-01',
+  customerReference: '',
+  status: 'DRAFT',
+  netTotal: '7700.000',
+  vatTotal: '385.000',
+  grossTotal: '8085.000',
+  uninvoicedGross: '8085.000',
+  notes: '',
+  creditExposure: null,
+  creditLimitChecked: null,
+  creditCheckedAt: null,
+  creditRequestId: null,
+  releasedByLabel: null,
+  releasedAt: null,
+  closedByLabel: null,
+  closedAt: null,
+  closeReason: null,
+  createdByLabel: 'Yousuf',
+  lines: [
+    {
+      id: 'l-1',
+      lineNo: 1,
+      lineType: 'GOODS',
+      description: 'Display shelving units',
+      quantity: '100.000',
+      uom: 'EA',
+      unitPrice: '80.000000',
+      discountPercent: '10.0000',
+      taxCode: 'VAT-STD',
+      vatRate: '5.0000',
+      netAmount: '7200.000',
+      vatAmount: '360.000',
+      accountCode: '4020',
+      costCenter: null,
+      profitCenter: null,
+      deliveredQty: '60.000',
+      invoicedQty: '0.000'
+    }
+  ],
+  ...over
+});
+
+const invoice = (over: Partial<ApiCustomerInvoice> = {}): ApiCustomerInvoice => ({
+  id: 'i-1',
+  number: null,
+  customerId: 'c-1',
+  customerName: 'Al Noor Trading LLC (demo)',
+  orderId: uuid(1),
+  orderNumber: 'SO-2026-0001',
+  invoiceDate: '2026-12-05',
+  dueDate: '2027-01-04',
+  currency: 'OMR',
+  netTotal: '4320.000',
+  vatTotal: '216.000',
+  grossTotal: '4536.000',
+  notes: '',
+  status: 'DRAFT',
+  journalId: null,
+  journalNumber: null,
+  reversalJournalId: null,
+  reversalJournalNumber: null,
+  createdByLabel: 'Huda',
+  postedByLabel: null,
+  postedAt: null,
+  lines: [],
+  ...over
+});
+
+const snapshot = (over: Partial<O2CSnapshot> = {}): O2CSnapshot => ({
+  ...EMPTY_O2C_SNAPSHOT,
+  customers: [
+    { id: 'c-1', code: 'CUS-0001', name: 'Al Noor Trading LLC (demo)', nameAr: null, vatNumber: null, crNumber: null, country: 'Oman', currency: 'OMR', paymentTermsDays: 30, creditLimit: '50000.000', creditHold: false, creditHoldReason: null, creditChangedAt: null, status: 'ACTIVE' }
+  ],
+  orders: [order('SO-2026-0001')],
+  reconciliation: { currency: 'OMR', accountCode: '1020', ledgerBalance: '5680000.000', postedBySubLedger: '0.000', balanceBeforeSubLedger: '5680000.000', openItems: '0.000', difference: '0.000', reconciled: true },
+  ...over
+});
+
+/** A stand-in for the server: records the calls and answers from `data`. */
+const fakeApi = (data: (companyId?: string) => O2CSnapshot, refuse?: string[]) => {
+  const calls: string[] = [];
+  const answer = async (name: string) => {
+    calls.push(name);
+    if (refuse) {
+      const { HttpError } = await import('@/src/services/dataSource');
+      throw new HttpError(422, 'o2c_refused', '/x', { errors: refuse.map(message => ({ message })) });
+    }
+    return {} as never;
+  };
+  const api = new Proxy({} as O2CApi, {
+    get: (_t, prop: string) => {
+      if (prop === 'load') return async (scope?: { companyId?: string }) => (calls.push(`load:${scope?.companyId ?? ''}`), data(scope?.companyId));
+      return (...args: unknown[]) => answer(`${prop}:${typeof args[0] === 'string' ? args[0] : JSON.stringify(args[0])}`);
+    }
+  });
+  const repository: SalesRepository = { kind: 'http', o2c: api };
+  return { repository, calls };
+};
+
+describe('sales repository', () => {
+  it('is demo data unless the API is configured', () => {
+    expect(getSalesRepository()).toBe(mockSalesRepository);
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    expect(getSalesRepository().kind).toBe('http');
+  });
+
+  it('loads every document list with the company header, and tolerates no Finance access', async () => {
+    const seen: { url: string; company: string | null }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        seen.push({ url, company: new Headers(init?.headers).get('X-Company-Id') });
+        if (url.includes('/v1/finance/')) return json({ code: 'forbidden' }, 403);
+        if (url.endsWith('/v1/receivables/reconciliation')) return json(snapshot().reconciliation);
+        if (url.endsWith('/v1/sales/orders')) return json({ data: [order('SO-2026-0001')] });
+        return json({ data: [] });
+      })
+    );
+    const data = await createHttpSalesRepository('https://api.test').o2c!.load({ companyId: 'c-1' });
+    expect(data.orders.map(o => o.number)).toEqual(['SO-2026-0001']);
+    expect(data.taxCodes).toEqual([]);
+    expect(data.reconciliation?.reconciled).toBe(true);
+    expect(seen.every(s => s.company === 'c-1')).toBe(true);
+    expect(seen.map(s => new URL(s.url).pathname).sort()).toEqual(
+      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/sales/deliveries', '/v1/sales/orders'].sort()
+    );
+  });
+
+  it('sends actions as idempotent POSTs with the fields and reasons the API needs', async () => {
+    const sent: { url: string; body: unknown; key: string | null }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        sent.push({ url: String(input), body: init?.body ? JSON.parse(String(init.body)) : undefined, key: new Headers(init?.headers).get('Idempotency-Key') });
+        return json(order('SO-2026-0001'), 200);
+      })
+    );
+    const api = createHttpSalesRepository('https://api.test').o2c!;
+    const scope = { companyId: 'c-1' };
+    await api.submitOrder('o 1', scope);
+    await api.approveCredit('o1', ' ', scope);
+    await api.rejectCredit('o1', 'Over exposure', scope);
+    await api.createDelivery({ orderId: 'o1', date: '2026-12-03', lines: [{ orderLineId: 'l-1', quantity: '60' }] }, scope);
+    await api.createInvoice({ orderId: 'o1', date: '2026-12-05', lines: [{ orderLineId: 'l-1', quantity: '60' }] }, scope);
+    await api.reverseInvoice('i1', 'Wrong customer', scope);
+    await api.changeCredit('c1', { creditLimit: '20000.000', creditHold: false, reason: 'Annual review' }, scope);
+    expect(sent.map(s => new URL(s.url).pathname)).toEqual([
+      '/v1/sales/orders/o%201/submit',
+      '/v1/sales/orders/o1/approve-credit',
+      '/v1/sales/orders/o1/reject-credit',
+      '/v1/sales/deliveries',
+      '/v1/receivables/invoices',
+      '/v1/receivables/invoices/i1/reverse',
+      '/v1/customers/c1/credit'
+    ]);
+    expect(sent[1].body).toEqual({});
+    expect(sent[2].body).toEqual({ note: 'Over exposure' });
+    expect(sent[3].body).toEqual({ orderId: 'o1', deliveryDate: '2026-12-03', lines: [{ orderLineId: 'l-1', quantity: '60' }] });
+    expect(sent[4].body).toEqual({ orderId: 'o1', invoiceDate: '2026-12-05', lines: [{ orderLineId: 'l-1', quantity: '60' }] });
+    expect(sent[5].body).toEqual({ reason: 'Wrong customer' });
+    expect(new Set(sent.map(s => s.key)).size).toBe(7);
+  });
+});
+
+const Probe: React.FC = () => {
+  const { dataSource, server, addLead, leads } = useSalesCrm();
+  return (
+    <div>
+      <p data-testid="probe">{`${dataSource}|${server?.status ?? 'none'}|${server?.data.orders.map(o => o.number).join(',') ?? ''}|demo leads ${leads.length > 0}`}</p>
+      <button type="button" onClick={() => addLead({} as never)}>
+        demo change
+      </button>
+    </div>
+  );
+};
+
+describe('sales store against the API', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('loads from the server, keeps demo screens read-only and writes nothing to localStorage', async () => {
+    const { repository, calls } = fakeApi(() => snapshot());
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    localStorage.setItem('artify_erp_sales_crm_leads', '[]');
+    setItem.mockClear();
+    render(
+      <>
+        <FeedbackHost />
+        <SalesCrmProvider repository={repository} companyId="c-1">
+          <Probe />
+        </SalesCrmProvider>
+      </>
+    );
+    // The browser copy is ignored with the API: the demo seed is shown read-only.
+    await waitFor(() => expect(screen.getByTestId('probe').textContent).toBe('http|ready|SO-2026-0001|demo leads true'));
+    expect(calls).toEqual(['load:c-1']);
+    fireEvent.click(screen.getByText('demo change'));
+    expect(await screen.findByText(DEMO_READ_ONLY_MESSAGE)).toBeTruthy();
+    expect(setItem.mock.calls.filter(([key]) => String(key).startsWith('artify_erp_sales_crm'))).toEqual([]);
+    setItem.mockRestore();
+  });
+
+  it('starts empty and reloads when the company changes, and shows a load error', async () => {
+    const { repository, calls } = fakeApi(companyId => (companyId === 'c-2' ? snapshot({ orders: [order('SO-2026-0101')] }) : snapshot()));
+    const { rerender } = render(
+      <SalesCrmProvider repository={repository} companyId="c-1">
+        <Probe />
+      </SalesCrmProvider>
+    );
+    await waitFor(() => expect(screen.getByTestId('probe').textContent).toContain('SO-2026-0001'));
+    rerender(
+      <SalesCrmProvider repository={repository} companyId="c-2">
+        <Probe />
+      </SalesCrmProvider>
+    );
+    await waitFor(() => expect(screen.getByTestId('probe').textContent).toContain('ready|SO-2026-0101|'));
+    expect(calls).toEqual(['load:c-1', 'load:c-2']);
+
+    const failing: SalesRepository = { kind: 'http', o2c: { load: async () => Promise.reject(new Error('down')) } as unknown as O2CApi };
+    render(
+      <SalesCrmProvider repository={failing}>
+        <ServerSalesOrdersView />
+      </SalesCrmProvider>
+    );
+    expect(await screen.findByText('Sales documents could not be loaded from the server.')).toBeTruthy();
+  });
+
+  it('keeps the demo data and the browser copy in demo mode', () => {
+    render(
+      <SalesCrmProvider repository={mockSalesRepository}>
+        <Probe />
+      </SalesCrmProvider>
+    );
+    expect(screen.getByTestId('probe').textContent).toBe('mock|none||demo leads true');
+    expect(localStorage.getItem('artify_erp_sales_crm_leads')).not.toBeNull();
+  });
+});
+
+describe('sales server screens', () => {
+  const renderWith = (repository: SalesRepository, view: React.ReactNode) =>
+    render(
+      <>
+        <FeedbackHost />
+        <SalesCrmProvider repository={repository} companyId="c-1">
+          {view}
+        </SalesCrmProvider>
+      </>
+    );
+
+  it('submits a draft order and releases a credit hold through the order, then reloads', async () => {
+    const held = order('SO-2026-0002', { status: 'ON_CREDIT_HOLD', grossTotal: '12600.000' });
+    const { repository, calls } = fakeApi(() => snapshot({ orders: [order('SO-2026-0001'), held] }));
+    renderWith(repository, <ServerSalesOrdersView />);
+    const row = (await screen.findByText('SO-2026-0001')).closest('tr')!;
+    fireEvent.click(within(row).getByText('Submit'));
+    await waitFor(() => expect(calls).toContain(`submitOrder:${order('SO-2026-0001').id}`));
+    const heldRow = screen.getByText('SO-2026-0002').closest('tr')!;
+    fireEvent.click(within(heldRow).getByText('Release credit hold'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Release hold' }));
+    await waitFor(() => expect(calls).toContain(`approveCredit:${held.id}`));
+    expect(calls.filter(c => c.startsWith('load:')).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("shows the server's reasons when it refuses", async () => {
+    const { repository } = fakeApi(() => snapshot(), ['Your roles in this company do not allow credit.release in sales and receivables']);
+    renderWith(repository, <ServerSalesOrdersView />);
+    const row = (await screen.findByText('SO-2026-0001')).closest('tr')!;
+    fireEvent.click(within(row).getByText('Submit'));
+    expect(await screen.findByText('Your roles in this company do not allow credit.release in sales and receivables')).toBeTruthy();
+  });
+
+  it('invoices what was delivered: a draft has no number until it posts', async () => {
+    const released = order('SO-2026-0001', { status: 'RELEASED' });
+    const { repository, calls } = fakeApi(() => snapshot({ orders: [released], invoices: [invoice(), invoice({ id: 'i-2', number: 'INV-2026-0001', status: 'POSTED', journalNumber: 'JV-2026-0045' })] }));
+    renderWith(repository, <ServerDeliveryBillingView />);
+    expect(await screen.findByText('Draft invoice')).toBeTruthy();
+    expect(screen.getByText('JV-2026-0045')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /New invoice/ }));
+    const quantity = await screen.findByLabelText('Line 1 quantity to invoice');
+    // Goods are invoiced up to what was delivered (60 of 100).
+    expect((quantity as HTMLInputElement).value).toBe('60');
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('createInvoice:') && c.includes('"quantity":"60"'))).toBe(true));
+    const draftRow = screen.getByText('Draft invoice').closest('tr')!;
+    fireEvent.click(within(draftRow).getByText('Post'));
+    await waitFor(() => expect(calls).toContain('postInvoice:i-1'));
+  });
+
+  it('lists customers and changes credit with a reason', async () => {
+    const { repository, calls } = fakeApi(() => snapshot());
+    renderWith(repository, <ServerCustomersView />);
+    const row = (await screen.findByText('CUS-0001')).closest('tr')!;
+    fireEvent.click(within(row).getByText('Change credit'));
+    fireEvent.change(await screen.findByLabelText(/Reason/), { target: { value: 'Annual review' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save credit' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('changeCredit:c-1'))).toBe(true));
+  });
+});

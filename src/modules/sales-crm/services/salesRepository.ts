@@ -1,0 +1,133 @@
+// ==========================================
+// MODULE 06: SALES & CRM. Repository (plan T-18b, defaults D-89 to D-100).
+// Where the order-to-cash screens get their data. In demo mode (the default) there is no server: the store keeps its fictional
+// seed and browser storage, unchanged. With the API (VITE_DATA_SOURCE=http) customers, sales orders, delivery notes, customer
+// invoices and the AR sub-ledger come from the server, every action is decided there, and nothing is written to localStorage.
+// Every call carries the active company (T-08 scope headers).
+// ==========================================
+
+import { fetchJson, getDataSourceConfig, scopeHeaders, type DataSourceKind, type RepositoryScope } from '@/src/services/dataSource';
+import type { ApiAccountOption, ApiTaxCodeOption } from '@/src/modules/procurement/types/p2pApi';
+import type {
+  ApiArOpenItem,
+  ApiArReconciliation,
+  ApiCustomer,
+  ApiCustomerCredit,
+  ApiCustomerInvoice,
+  ApiDeliveryNote,
+  ApiSalesOrder,
+  CreditChange,
+  CustomerDraft,
+  O2CDocumentDraft,
+  O2CSnapshot,
+  SalesOrderDraft
+} from '../types/o2cApi';
+
+/** The order-to-cash documents on the server. Each action returns the document as the server stored it. */
+export interface O2CApi {
+  load(scope?: RepositoryScope): Promise<O2CSnapshot>;
+  /** The AR sub-ledger alone (open items and reconciliation), for the Finance receivables screen. */
+  loadReceivables(scope?: RepositoryScope): Promise<Pick<O2CSnapshot, 'openItems' | 'reconciliation'>>;
+  loadCredit(customerId: string, scope?: RepositoryScope): Promise<ApiCustomerCredit>;
+
+  createCustomer(draft: CustomerDraft, scope?: RepositoryScope): Promise<ApiCustomer>;
+  changeCredit(customerId: string, change: CreditChange, scope?: RepositoryScope): Promise<ApiCustomer>;
+
+  createOrder(draft: SalesOrderDraft, scope?: RepositoryScope): Promise<ApiSalesOrder>;
+  submitOrder(id: string, scope?: RepositoryScope): Promise<ApiSalesOrder>;
+  releaseOrder(id: string, scope?: RepositoryScope): Promise<ApiSalesOrder>;
+  approveCredit(id: string, note: string | undefined, scope?: RepositoryScope): Promise<ApiSalesOrder>;
+  rejectCredit(id: string, note: string, scope?: RepositoryScope): Promise<ApiSalesOrder>;
+  cancelOrder(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSalesOrder>;
+  closeOrder(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSalesOrder>;
+
+  createDelivery(draft: O2CDocumentDraft, scope?: RepositoryScope): Promise<ApiDeliveryNote>;
+  postDelivery(id: string, scope?: RepositoryScope): Promise<ApiDeliveryNote>;
+  reverseDelivery(id: string, reason: string, scope?: RepositoryScope): Promise<ApiDeliveryNote>;
+  cancelDelivery(id: string, reason: string, scope?: RepositoryScope): Promise<ApiDeliveryNote>;
+
+  createInvoice(draft: O2CDocumentDraft, scope?: RepositoryScope): Promise<ApiCustomerInvoice>;
+  postInvoice(id: string, scope?: RepositoryScope): Promise<ApiCustomerInvoice>;
+  reverseInvoice(id: string, reason: string, scope?: RepositoryScope): Promise<ApiCustomerInvoice>;
+  cancelInvoice(id: string, reason: string, scope?: RepositoryScope): Promise<ApiCustomerInvoice>;
+}
+
+export interface SalesRepository {
+  readonly kind: DataSourceKind;
+  /** Present when the order-to-cash documents live on the server; absent for the demo data. */
+  readonly o2c?: O2CApi;
+}
+
+export const mockSalesRepository: SalesRepository = { kind: 'mock' };
+
+const newIdempotencyKey = () => globalThis.crypto.randomUUID();
+const id = (value: string) => encodeURIComponent(value);
+
+export const createHttpSalesRepository = (apiBaseUrl: string): SalesRepository => {
+  const get = <T,>(path: string, scope?: RepositoryScope) => fetchJson<T>(`${apiBaseUrl}${path}`, { headers: scopeHeaders(scope) });
+  const post = <T,>(path: string, scope: RepositoryScope | undefined, body: unknown) =>
+    fetchJson<T>(`${apiBaseUrl}${path}`, {
+      method: 'POST',
+      headers: { ...scopeHeaders(scope), 'Content-Type': 'application/json', 'Idempotency-Key': newIdempotencyKey() },
+      body: JSON.stringify(body ?? {})
+    });
+  const list = <T,>(path: string, scope?: RepositoryScope) => get<{ data: T[] }>(path, scope).then(r => r.data);
+  // The order form offers the Finance VAT codes and revenue accounts. A user without Finance access still sees the sales
+  // documents; the form then takes the codes as typed, and the server checks them.
+  const optional = <T,>(path: string, scope?: RepositoryScope) => list<T>(path, scope).catch((): T[] => []);
+  const note = (text: string | undefined) => (text && text.trim() ? { note: text.trim() } : {});
+
+  const loadReceivables = async (scope?: RepositoryScope) => {
+    const [openItems, reconciliation] = await Promise.all([
+      list<ApiArOpenItem>('/v1/receivables/open-items', scope),
+      get<ApiArReconciliation>('/v1/receivables/reconciliation', scope)
+    ]);
+    return { openItems, reconciliation };
+  };
+
+  const o2c: O2CApi = {
+    load: async scope => {
+      const today = new Date().toISOString().slice(0, 10);
+      const [customers, orders, deliveries, invoices, receivables, taxCodes, accounts] = await Promise.all([
+        list<ApiCustomer>('/v1/customers', scope),
+        list<ApiSalesOrder>('/v1/sales/orders', scope),
+        list<ApiDeliveryNote>('/v1/sales/deliveries', scope),
+        list<ApiCustomerInvoice>('/v1/receivables/invoices', scope),
+        loadReceivables(scope),
+        optional<ApiTaxCodeOption>(`/v1/finance/tax-codes?on=${today}`, scope),
+        optional<ApiAccountOption>('/v1/finance/accounts', scope)
+      ]);
+      return { customers, orders, deliveries, invoices, ...receivables, taxCodes, accounts };
+    },
+    loadReceivables,
+    loadCredit: (customerId, scope) => get(`/v1/customers/${id(customerId)}/credit`, scope),
+
+    createCustomer: (draft, scope) => post('/v1/customers', scope, draft),
+    changeCredit: (customerId, change, scope) => post(`/v1/customers/${id(customerId)}/credit`, scope, change),
+
+    createOrder: (draft, scope) => post('/v1/sales/orders', scope, draft),
+    submitOrder: (orderId, scope) => post(`/v1/sales/orders/${id(orderId)}/submit`, scope, {}),
+    releaseOrder: (orderId, scope) => post(`/v1/sales/orders/${id(orderId)}/release`, scope, {}),
+    approveCredit: (orderId, text, scope) => post(`/v1/sales/orders/${id(orderId)}/approve-credit`, scope, note(text)),
+    rejectCredit: (orderId, text, scope) => post(`/v1/sales/orders/${id(orderId)}/reject-credit`, scope, { note: text }),
+    cancelOrder: (orderId, reason, scope) => post(`/v1/sales/orders/${id(orderId)}/cancel`, scope, { reason }),
+    closeOrder: (orderId, reason, scope) => post(`/v1/sales/orders/${id(orderId)}/close`, scope, { reason }),
+
+    createDelivery: ({ orderId, date, lines }, scope) => post('/v1/sales/deliveries', scope, { orderId, deliveryDate: date, lines }),
+    postDelivery: (deliveryId, scope) => post(`/v1/sales/deliveries/${id(deliveryId)}/post`, scope, {}),
+    reverseDelivery: (deliveryId, reason, scope) => post(`/v1/sales/deliveries/${id(deliveryId)}/reverse`, scope, { reason }),
+    cancelDelivery: (deliveryId, reason, scope) => post(`/v1/sales/deliveries/${id(deliveryId)}/cancel`, scope, { reason }),
+
+    createInvoice: ({ orderId, date, lines }, scope) => post('/v1/receivables/invoices', scope, { orderId, invoiceDate: date, lines }),
+    postInvoice: (invoiceId, scope) => post(`/v1/receivables/invoices/${id(invoiceId)}/post`, scope, {}),
+    reverseInvoice: (invoiceId, reason, scope) => post(`/v1/receivables/invoices/${id(invoiceId)}/reverse`, scope, { reason }),
+    cancelInvoice: (invoiceId, reason, scope) => post(`/v1/receivables/invoices/${id(invoiceId)}/cancel`, scope, { reason })
+  };
+
+  return { kind: 'http', o2c };
+};
+
+export const getSalesRepository = (): SalesRepository => {
+  const config = getDataSourceConfig();
+  return config.kind === 'http' && config.apiBaseUrl ? createHttpSalesRepository(config.apiBaseUrl) : mockSalesRepository;
+};
