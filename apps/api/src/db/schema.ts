@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   bigint,
   bigserial,
   boolean,
@@ -550,7 +551,9 @@ export const purchaseOrderLines = pgTable(
     receivedQty: qty('received_qty').notNull().default('0'),
     receivedValue: money('received_value').notNull().default('0'),
     invoicedQty: qty('invoiced_qty').notNull().default('0'),
-    clearedValue: money('cleared_value').notNull().default('0')
+    clearedValue: money('cleared_value').notNull().default('0'),
+    /** The requisition line this order line came from (T-17c, D-58). */
+    requisitionLineId: uuid('requisition_line_id').references((): AnyPgColumn => purchaseRequisitionLines.id)
   },
   t => [
     uniqueIndex('purchase_order_lines_po_line_uq').on(t.poId, t.lineNo),
@@ -727,4 +730,64 @@ export const postingEvents = pgTable(
     createdAt: createdAt()
   },
   t => [uniqueIndex('posting_events_source_event_uq').on(t.companyId, t.sourceType, t.sourceId, t.eventType), uniqueIndex('posting_events_journal_uq').on(t.journalId)]
+);
+
+// ---------- purchase requisitions (plan T-17c, defaults D-56 to D-59) ----------
+
+export const purchaseRequisitionStatus = pgEnum('purchase_requisition_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'CONVERTED', 'CANCELLED']);
+
+/** An internal request to buy. One approval (D-56), then converted whole into one draft purchase order (D-58). */
+export const purchaseRequisitions = pgTable(
+  'purchase_requisitions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    title: text('title').notNull(),
+    neededBy: date('needed_by'),
+    notes: text('notes').notNull().default(''),
+    status: purchaseRequisitionStatus('status').notNull().default('DRAFT'),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    /** Quantity times estimated unit price, before VAT: the amount approved (D-56). */
+    estimatedTotal: money('estimated_total').notNull(),
+    approvalRequestId: uuid('approval_request_id').references(() => approvalRequests.id),
+    approvedBy: uuid('approved_by').references(() => users.id),
+    approvedByLabel: text('approved_by_label'),
+    /** The purchase order it was converted into (D-58). */
+    poId: uuid('po_id').references(() => purchaseOrders.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('purchase_requisitions_company_number_uq').on(t.companyId, t.number),
+    index('purchase_requisitions_company_status_idx').on(t.companyId, t.status),
+    uniqueIndex('purchase_requisitions_po_uq').on(t.poId),
+    check('purchase_requisitions_converted_ck', sql`(${t.status} = 'CONVERTED') = (${t.poId} IS NOT NULL)`)
+  ]
+);
+
+export const purchaseRequisitionLines = pgTable(
+  'purchase_requisition_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    requisitionId: uuid('requisition_id')
+      .notNull()
+      .references(() => purchaseRequisitions.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    description: text('description').notNull(),
+    quantity: qty('quantity').notNull(),
+    uom: text('uom').notNull(),
+    estimatedUnitPrice: numeric('estimated_unit_price', { precision: 18, scale: 6 }).notNull(),
+    estimatedAmount: money('estimated_amount').notNull(),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    costCenterId: uuid('cost_center_id').references(() => financeDimensions.id)
+  },
+  t => [uniqueIndex('purchase_requisition_lines_line_uq').on(t.requisitionId, t.lineNo), check('purchase_requisition_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.estimatedUnitPrice} >= 0`)]
 );

@@ -1,7 +1,7 @@
 // ==========================================
-// MODULE 05: PROCUREMENT. Repository (plan T-17b, default D-54).
+// MODULE 05: PROCUREMENT. Repository (plans T-17b and T-17c, defaults D-54, D-56 to D-59).
 // Where the procure-to-pay screens get their data. In demo mode (the default) there is no server: the store keeps its
-// fictional seed and browser storage, unchanged. With the API (VITE_DATA_SOURCE=http) suppliers, purchase orders, goods
+// fictional seed and browser storage, unchanged. With the API (VITE_DATA_SOURCE=http) suppliers, requisitions, purchase orders, goods
 // receipts, supplier invoices and the AP sub-ledger come from the server, every action is decided there, and nothing is
 // written to localStorage. Every call carries the active company (T-08 scope headers).
 // ==========================================
@@ -14,12 +14,15 @@ import type {
   ApiOpenItem,
   ApiPurchaseOrder,
   ApiReconciliation,
+  ApiRequisition,
   ApiSupplier,
   ApiSupplierInvoice,
   ApiTaxCodeOption,
   GoodsReceiptDraft,
   P2PSnapshot,
   PurchaseOrderDraft,
+  RequisitionConversion,
+  RequisitionDraft,
   SupplierInvoiceDraft
 } from '../types/p2pApi';
 
@@ -28,6 +31,13 @@ export interface P2PApi {
   load(scope?: RepositoryScope): Promise<P2PSnapshot>;
   /** The AP sub-ledger alone (open items and reconciliation), for the Finance payables screen. */
   loadPayables(scope?: RepositoryScope): Promise<Pick<P2PSnapshot, 'openItems' | 'reconciliation'>>;
+
+  createRequisition(draft: RequisitionDraft, scope?: RepositoryScope): Promise<ApiRequisition>;
+  submitRequisition(id: string, scope?: RepositoryScope): Promise<ApiRequisition>;
+  approveRequisition(id: string, note: string | undefined, scope?: RepositoryScope): Promise<ApiRequisition>;
+  rejectRequisition(id: string, note: string, scope?: RepositoryScope): Promise<ApiRequisition>;
+  cancelRequisition(id: string, reason: string, scope?: RepositoryScope): Promise<ApiRequisition>;
+  convertRequisition(id: string, conversion: RequisitionConversion, scope?: RepositoryScope): Promise<{ requisition: ApiRequisition; purchaseOrder: ApiPurchaseOrder }>;
 
   createPurchaseOrder(draft: PurchaseOrderDraft, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
   submitPurchaseOrder(id: string, scope?: RepositoryScope): Promise<ApiPurchaseOrder>;
@@ -85,8 +95,9 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
   const p2p: P2PApi = {
     load: async scope => {
       const today = new Date().toISOString().slice(0, 10);
-      const [suppliers, purchaseOrders, receipts, invoices, payables, taxCodes, accounts] = await Promise.all([
+      const [suppliers, requisitions, purchaseOrders, receipts, invoices, payables, taxCodes, accounts] = await Promise.all([
         list<ApiSupplier>('/v1/suppliers', scope),
+        list<ApiRequisition>('/v1/procurement/requisitions', scope),
         list<ApiPurchaseOrder>('/v1/procurement/purchase-orders', scope),
         list<ApiGoodsReceipt>('/v1/procurement/goods-receipts', scope),
         list<ApiSupplierInvoice>('/v1/payables/invoices', scope),
@@ -94,9 +105,16 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
         optional<ApiTaxCodeOption>(`/v1/finance/tax-codes?on=${today}`, scope),
         optional<ApiAccountOption>('/v1/finance/accounts', scope)
       ]);
-      return { suppliers, purchaseOrders, receipts, invoices, ...payables, taxCodes, accounts };
+      return { suppliers, requisitions, purchaseOrders, receipts, invoices, ...payables, taxCodes, accounts };
     },
     loadPayables,
+
+    createRequisition: (draft, scope) => post('/v1/procurement/requisitions', scope, draft),
+    submitRequisition: (prId, scope) => post(`/v1/procurement/requisitions/${id(prId)}/submit`, scope, {}),
+    approveRequisition: (prId, text, scope) => post(`/v1/procurement/requisitions/${id(prId)}/approve`, scope, note(text)),
+    rejectRequisition: (prId, text, scope) => post(`/v1/procurement/requisitions/${id(prId)}/reject`, scope, { note: text }),
+    cancelRequisition: (prId, reason, scope) => post(`/v1/procurement/requisitions/${id(prId)}/cancel`, scope, { reason }),
+    convertRequisition: (prId, conversion, scope) => post(`/v1/procurement/requisitions/${id(prId)}/convert`, scope, conversion),
 
     createPurchaseOrder: (draft, scope) => post('/v1/procurement/purchase-orders', scope, draft),
     submitPurchaseOrder: (poId, scope) => post(`/v1/procurement/purchase-orders/${id(poId)}/submit`, scope, {}),

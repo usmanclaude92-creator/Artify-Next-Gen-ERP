@@ -5,6 +5,7 @@
 
 export type ApiSupplierStatus = 'ACTIVE' | 'BLOCKED' | 'INACTIVE';
 export type ApiPurchaseOrderStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'ISSUED' | 'CLOSED' | 'CANCELLED';
+export type ApiRequisitionStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'CONVERTED' | 'CANCELLED';
 export type ApiDocumentStatus = 'DRAFT' | 'POSTED' | 'REVERSED' | 'CANCELLED';
 export type ApiMatchOutcome = 'MATCHED' | 'WITHIN_TOLERANCE' | 'EXCEPTION';
 
@@ -39,6 +40,8 @@ export interface ApiPurchaseOrderLine {
   receivedValue: string;
   invoicedQty: string;
   clearedValue: string;
+  /** The requisition line this order line came from (T-17c). */
+  requisitionLineId?: string | null;
 }
 
 export interface ApiPurchaseOrder {
@@ -57,7 +60,42 @@ export interface ApiPurchaseOrder {
   approvedByLabel: string | null;
   issuedAt: string | null;
   createdByLabel: string;
+  requisitionId?: string | null;
+  requisitionNumber?: string | null;
   lines: ApiPurchaseOrderLine[];
+}
+
+export interface ApiRequisitionLine {
+  id: string;
+  lineNo: number;
+  description: string;
+  quantity: string;
+  uom: string;
+  estimatedUnitPrice: string;
+  estimatedAmount: string;
+  accountCode: string;
+  accountName: string;
+  costCenter: string | null;
+}
+
+/** A purchase requisition (plan T-17c, defaults D-56 to D-59). */
+export interface ApiRequisition {
+  id: string;
+  number: string;
+  title: string;
+  neededBy: string | null;
+  notes: string;
+  status: ApiRequisitionStatus;
+  currency: string;
+  estimatedTotal: string;
+  approvalRequestId: string | null;
+  approvedByLabel: string | null;
+  poId: string | null;
+  poNumber: string | null;
+  poStatus: ApiPurchaseOrderStatus | null;
+  createdByLabel: string;
+  createdAt: string;
+  lines: ApiRequisitionLine[];
 }
 
 export interface ApiGoodsReceipt {
@@ -156,6 +194,21 @@ export interface PurchaseOrderDraft {
   lines: { description: string; quantity: string; uom: string; unitPrice: string; taxCode: string; accountCode: string; costCenter?: string }[];
 }
 
+export interface RequisitionDraft {
+  title: string;
+  neededBy?: string;
+  notes?: string;
+  lines: { description: string; quantity: string; uom: string; estimatedUnitPrice: string; accountCode: string; costCenter?: string }[];
+}
+
+/** Converts a whole approved requisition into one draft purchase order (D-58). */
+export interface RequisitionConversion {
+  supplierId: string;
+  orderDate?: string;
+  notes?: string;
+  lines: { lineId: string; taxCode: string; unitPrice?: string }[];
+}
+
 export interface GoodsReceiptDraft {
   poId: string;
   receiptDate: string;
@@ -177,6 +230,7 @@ export interface SupplierInvoiceDraft {
 /** Everything the procure-to-pay screens read for one company. */
 export interface P2PSnapshot {
   suppliers: ApiSupplier[];
+  requisitions: ApiRequisition[];
   purchaseOrders: ApiPurchaseOrder[];
   receipts: ApiGoodsReceipt[];
   invoices: ApiSupplierInvoice[];
@@ -188,6 +242,7 @@ export interface P2PSnapshot {
 
 export const EMPTY_P2P_SNAPSHOT: P2PSnapshot = {
   suppliers: [],
+  requisitions: [],
   purchaseOrders: [],
   receipts: [],
   invoices: [],

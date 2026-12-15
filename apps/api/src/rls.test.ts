@@ -152,7 +152,7 @@ describe('company isolation', () => {
 
 describe('missing context', () => {
   it('returns no rows from any table when no request context was set', async () => {
-    for (const table of ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'attachments', 'approval_requests', 'suppliers', 'purchase_orders', 'supplier_invoices', 'ap_open_items', 'posting_events']) {
+    for (const table of ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'attachments', 'approval_requests', 'suppliers', 'purchase_orders', 'supplier_invoices', 'ap_open_items', 'posting_events', 'purchase_requisitions']) {
       const n = await h.conn.db.transaction(async tx => {
         await tx.execute(sql`set local role afe_app`);
         return Number(((await tx.execute(sql.raw(`select count(*)::int as n from ${table}`))) as unknown as { rows: { n: number }[] }).rows[0]!.n);

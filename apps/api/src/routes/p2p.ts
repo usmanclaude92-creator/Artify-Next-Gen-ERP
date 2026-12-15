@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import type { Database } from '../db/connect.ts';
-import { p2pDocumentStatus, purchaseOrderStatus, supplierStatus } from '../db/schema.ts';
+import { canP2P } from '@artify/domain';
+import { p2pDocumentStatus, purchaseOrderStatus, purchaseRequisitionStatus, supplierStatus } from '../db/schema.ts';
 import { p2pCompany } from '../p2p/common.ts';
+import { cancelRequisition, convertRequisition, createRequisition, decideRequisition, getRequisition, listRequisitions, prDto, submitRequisition, updateRequisition } from '../p2p/requisitions.ts';
 import {
   cancelInvoice,
   createInvoice,
@@ -117,6 +119,8 @@ const poDtoSchema = z.object({
   approvedByLabel: z.string().nullable(),
   issuedAt: z.string().nullable(),
   createdByLabel: z.string(),
+  requisitionId: z.uuid().nullable(),
+  requisitionNumber: z.string().nullable(),
   lines: z.array(
     z.object({
       id: z.uuid(),
@@ -135,7 +139,8 @@ const poDtoSchema = z.object({
       receivedQty: z.string(),
       receivedValue: z.string(),
       invoicedQty: z.string(),
-      clearedValue: z.string()
+      clearedValue: z.string(),
+      requisitionLineId: z.uuid().nullable()
     })
   )
 });
@@ -264,6 +269,65 @@ const postingEventDto = z.object({
   createdAt: z.string()
 });
 
+const prInput = z.object({
+  title: z.string().trim().min(3).max(200),
+  neededBy: isoDate.optional(),
+  notes: z.string().trim().max(1000).optional(),
+  lines: z
+    .array(
+      z.object({
+        description: z.string().trim().min(1).max(300),
+        quantity,
+        uom: z.string().trim().min(1).max(20),
+        estimatedUnitPrice: price,
+        accountCode: code,
+        costCenter: code.optional()
+      })
+    )
+    .min(1)
+    .max(200)
+});
+const prDtoSchema = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  title: z.string(),
+  neededBy: isoDate.nullable(),
+  notes: z.string(),
+  status: z.enum(purchaseRequisitionStatus.enumValues),
+  currency: z.string(),
+  estimatedTotal: z.string(),
+  approvalRequestId: z.uuid().nullable(),
+  approvedByLabel: z.string().nullable(),
+  poId: z.uuid().nullable(),
+  poNumber: z.string().nullable(),
+  poStatus: z.enum(purchaseOrderStatus.enumValues).nullable(),
+  createdByLabel: z.string(),
+  createdAt: z.string(),
+  lines: z.array(
+    z.object({
+      id: z.uuid(),
+      lineNo: z.number().int(),
+      description: z.string(),
+      quantity: z.string(),
+      uom: z.string(),
+      estimatedUnitPrice: z.string(),
+      estimatedAmount: z.string(),
+      accountCode: z.string(),
+      accountName: z.string(),
+      costCenter: z.string().nullable()
+    })
+  )
+});
+const prConvertInput = z.object({
+  supplierId: z.uuid(),
+  orderDate: isoDate.optional(),
+  notes: z.string().trim().max(1000).optional(),
+  lines: z
+    .array(z.object({ lineId: z.uuid(), taxCode: code, unitPrice: price.optional() }))
+    .min(1)
+    .max(200)
+});
+
 const TAG = 'Procure to pay';
 
 export const p2pRoutes = (_db: Database) => [
@@ -298,6 +362,110 @@ export const p2pRoutes = (_db: Database) => [
     body: supplierPatch,
     success: { status: 200, schema: supplierDto },
     handler: async ({ session, db, params, body }) => updateSupplier(db, session, p2pCompany(session, 'supplier.manage'), params.id, body)
+  }),
+
+  // ---------- purchase requisitions (T-17c, defaults D-56 to D-59) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/procurement/requisitions',
+    tag: TAG,
+    summary: 'Purchase requisitions of the active company, newest first',
+    auth: 'user',
+    query: z.object({ status: z.enum(purchaseRequisitionStatus.enumValues).optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(prDtoSchema) }) },
+    handler: async ({ session, db, query }) => ({ data: await listRequisitions(db, p2pCompany(session, 'view'), query.status) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/procurement/requisitions/:id',
+    tag: TAG,
+    summary: 'A purchase requisition with its lines and the order it became',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: prDtoSchema },
+    handler: async ({ session, db, params }) => prDto(db, await getRequisition(db, p2pCompany(session, 'view'), params.id))
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/requisitions',
+    tag: TAG,
+    summary: 'Raise a draft purchase requisition (estimated prices before VAT, base currency)',
+    auth: 'user',
+    idempotent: true,
+    body: prInput,
+    success: { status: 201, schema: prDtoSchema },
+    handler: async ({ session, db, body }) => createRequisition(db, session, p2pCompany(session, 'pr.create'), body)
+  }),
+  defineRoute({
+    method: 'patch',
+    url: '/v1/procurement/requisitions/:id',
+    tag: TAG,
+    summary: 'Replace your own draft requisition',
+    auth: 'user',
+    params: idParams,
+    body: prInput,
+    success: { status: 200, schema: prDtoSchema },
+    handler: async ({ session, db, params, body }) => updateRequisition(db, session, p2pCompany(session, 'pr.create'), params.id, body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/requisitions/:id/submit',
+    tag: TAG,
+    summary: 'Submit your draft for its approval (every requisition needs one, default D-56)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: prDtoSchema },
+    handler: async ({ session, db, params }) => submitRequisition(db, session, p2pCompany(session, 'pr.create'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/requisitions/:id/approve',
+    tag: TAG,
+    summary: 'Approve a submitted requisition (APPROVE, within your limit, never your own)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: noteBody,
+    success: { status: 200, schema: prDtoSchema },
+    handler: async ({ session, db, params, body }) => decideRequisition(db, session, p2pCompany(session, 'view'), params.id, true, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/requisitions/:id/reject',
+    tag: TAG,
+    summary: 'Reject a submitted requisition back to draft; a reason is required',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: rejectBody,
+    success: { status: 200, schema: prDtoSchema },
+    handler: async ({ session, db, params, body }) => decideRequisition(db, session, p2pCompany(session, 'view'), params.id, false, body.note)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/requisitions/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a requisition that has not been converted (the requester, or anyone who may raise orders)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: prDtoSchema },
+    handler: async ({ session, db, params, body }) =>
+      cancelRequisition(db, session, p2pCompany(session, 'pr.create'), params.id, body.reason, canP2P(session.principal?.roles ?? [], 'po.create'))
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/procurement/requisitions/:id/convert',
+    tag: TAG,
+    summary: 'Convert an approved requisition, whole, into one draft purchase order for one supplier (default D-58)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: prConvertInput,
+    success: { status: 201, schema: z.object({ requisition: prDtoSchema, purchaseOrder: poDtoSchema }) },
+    handler: async ({ session, db, params, body }) => convertRequisition(db, session, p2pCompany(session, 'po.create'), params.id, body)
   }),
 
   // ---------- purchase orders ----------

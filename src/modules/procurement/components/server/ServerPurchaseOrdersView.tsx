@@ -281,6 +281,7 @@ export const ServerPurchaseOrdersView: React.FC = () => {
               Created by {selected.createdByLabel}
               {selected.approvedByLabel ? ` · approved by ${selected.approvedByLabel}` : ''}
               {selected.issuedAt ? ` · issued ${selected.issuedAt.slice(0, 10)}` : ''}
+              {selected.requisitionNumber ? ` · from requisition ${selected.requisitionNumber}` : ''}
               {selected.notes ? ` · ${selected.notes}` : ''}
             </p>
           </div>

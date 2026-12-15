@@ -8,6 +8,7 @@ import {
   ERPUserRole
 } from '../../types/erp';
 import { ProcurementProvider, useProcurement } from './services/procurementStore';
+import { ServerRequisitionsView } from './components/server/ServerRequisitionsView';
 import { ServerPurchaseOrdersView } from './components/server/ServerPurchaseOrdersView';
 import { ServerGoodsReceiptsView } from './components/server/ServerGoodsReceiptsView';
 import { ServerSupplierInvoicesView } from './components/server/ServerSupplierInvoicesView';
@@ -41,8 +42,8 @@ interface ProcurementModuleRunnerProps {
   branchId?: string;
 }
 
-/** The areas whose documents live on the server when the module runs against the API (plan T-17b). */
-const SERVER_AREAS = ['purchase-orders', 'purchasing-receipts', 'purchase-invoice'];
+/** The areas whose documents live on the server when the module runs against the API (plans T-17b, T-17c). */
+const SERVER_AREAS = ['purchase-requisition', 'purchase-orders', 'purchasing-receipts', 'purchase-invoice'];
 
 /** The server screen when the module runs against the API, the demo screen otherwise. */
 const ServerOrDemo: React.FC<{ server: React.ReactNode; demo: React.ReactNode }> = ({ server, demo }) => {
@@ -66,7 +67,7 @@ const DataSourceNotice: React.FC<{ areaId?: string }> = ({ areaId }) => {
     >
       {onServer
         ? 'This screen reads from and writes to the server. Every rule (approval, segregation of duties, matching, posting) is decided there.'
-        : 'Purchase orders (05.05), goods receipts (05.06) and supplier invoices (05.07) are on the server. This screen still shows demo data and is read-only.'}
+        : 'Purchase requisitions (05.02), purchase orders (05.05), goods receipts (05.06) and supplier invoices (05.07) are on the server. This screen still shows demo data and is read-only.'}
     </div>
   );
 };
@@ -112,7 +113,7 @@ export const ProcurementModuleRunner: React.FC<ProcurementModuleRunnerProps> = (
       case 'purchase-planning':
         return <PurchasePlanningView />;
       case 'purchase-requisition':
-        return <PurchaseRequisitionView />;
+        return <ServerOrDemo server={<ServerRequisitionsView />} demo={<PurchaseRequisitionView />} />;
       case 'rfq-mgmt':
         return <RequestForQuotationView />;
       case 'supplier-quotation':

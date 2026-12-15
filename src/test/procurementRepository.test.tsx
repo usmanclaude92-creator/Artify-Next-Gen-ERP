@@ -1,4 +1,4 @@
-// Procurement on the AFE API (plan T-17b, default D-54): the repository's http calls, the store in http mode (loading,
+// Procurement on the AFE API (plans T-17b and T-17c, defaults D-54, D-56 to D-59): the repository's http calls, the store in http mode (loading,
 // error, company switch, no localStorage) and the demo-only screens refusing changes. Demo mode stays as it was.
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,9 +6,10 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createHttpProcurementRepository, getProcurementRepository, mockProcurementRepository, type P2PApi, type ProcurementRepository } from '@/src/modules/procurement/services/procurementRepository';
 import { DEMO_READ_ONLY_MESSAGE, ProcurementProvider, useProcurement } from '@/src/modules/procurement/services/procurementStore';
 import { ServerPurchaseOrdersView } from '@/src/modules/procurement/components/server/ServerPurchaseOrdersView';
+import { ServerRequisitionsView } from '@/src/modules/procurement/components/server/ServerRequisitionsView';
 import { ServerSupplierInvoicesView } from '@/src/modules/procurement/components/server/ServerSupplierInvoicesView';
 import { FeedbackHost } from '@/src/components/common/Feedback';
-import { EMPTY_P2P_SNAPSHOT, type ApiPurchaseOrder, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
+import { EMPTY_P2P_SNAPSHOT, type ApiPurchaseOrder, type ApiRequisition, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -100,7 +101,7 @@ describe('procurement repository', () => {
     expect(data.reconciliation?.payables.reconciled).toBe(true);
     expect(seen.every(s => s.company === 'c-1')).toBe(true);
     expect(seen.map(s => new URL(s.url).pathname).sort()).toEqual(
-      ['/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/payables/invoices', '/v1/payables/open-items', '/v1/payables/reconciliation', '/v1/procurement/goods-receipts', '/v1/procurement/purchase-orders', '/v1/suppliers'].sort()
+      ['/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/payables/invoices', '/v1/payables/open-items', '/v1/payables/reconciliation', '/v1/procurement/goods-receipts', '/v1/procurement/purchase-orders', '/v1/procurement/requisitions', '/v1/suppliers'].sort()
     );
   });
 
@@ -120,17 +121,20 @@ describe('procurement repository', () => {
     await api.approvePurchaseOrder('p 1', '  ', scope);
     await api.rejectPurchaseOrder('p1', 'Over budget', scope);
     await api.reverseInvoice('i1', 'Duplicate', scope);
+    await api.convertRequisition('r1', { supplierId: 's-1', orderDate: '2026-12-10', lines: [{ lineId: 'l1', taxCode: 'VAT-STD', unitPrice: '9.5' }] }, scope);
     expect(sent.map(s => s.url)).toEqual([
       'https://api.test/v1/procurement/purchase-orders',
       'https://api.test/v1/procurement/purchase-orders/p%201/approve',
       'https://api.test/v1/procurement/purchase-orders/p1/reject',
-      'https://api.test/v1/payables/invoices/i1/reverse'
+      'https://api.test/v1/payables/invoices/i1/reverse',
+      'https://api.test/v1/procurement/requisitions/r1/convert'
     ]);
     expect(sent[0].body).toMatchObject({ lines: [{ quantity: '100', unitPrice: '10.000' }] });
     expect(sent[1].body).toEqual({});
     expect(sent[2].body).toEqual({ note: 'Over budget' });
     expect(sent[3].body).toEqual({ reason: 'Duplicate' });
-    expect(new Set(sent.map(s => s.key)).size).toBe(4);
+    expect(sent[4].body).toEqual({ supplierId: 's-1', orderDate: '2026-12-10', lines: [{ lineId: 'l1', taxCode: 'VAT-STD', unitPrice: '9.5' }] });
+    expect(new Set(sent.map(s => s.key)).size).toBe(5);
     expect(sent.every(s => s.company === 'c-1')).toBe(true);
   });
 });
@@ -246,5 +250,79 @@ describe('server screens', () => {
     expect(await screen.findByText('AP sub-ledger (server)')).toBeTruthy();
     expect(screen.getAllByText('Reconciled')).toHaveLength(2);
     expect(screen.getByText('No supplier invoices yet.')).toBeTruthy();
+  });
+});
+
+const requisition = (number: string, over: Partial<ApiRequisition> = {}): ApiRequisition => ({
+  id: `10000000-0000-4000-8000-${number.replace(/\D/g, '').padStart(12, '0')}`,
+  number,
+  title: 'Printer paper for the finance office (demo)',
+  neededBy: '2026-12-20',
+  notes: '',
+  status: 'APPROVED',
+  currency: 'OMR',
+  estimatedTotal: '1102.000',
+  approvalRequestId: null,
+  approvedByLabel: 'Zaid',
+  poId: null,
+  poNumber: null,
+  poStatus: null,
+  createdByLabel: 'Aisha',
+  createdAt: '2026-12-01T08:00:00.000Z',
+  lines: [
+    { id: 'l-1', lineNo: 1, description: 'Printer paper, boxes', quantity: '100.000', uom: 'BOX', estimatedUnitPrice: '10.000000', estimatedAmount: '1000.000', accountCode: '6020', accountName: 'Office supplies', costCenter: 'CC-ADM' },
+    { id: 'l-2', lineNo: 2, description: 'Toner cartridges', quantity: '4.000', uom: 'EA', estimatedUnitPrice: '25.500000', estimatedAmount: '102.000', accountCode: '6020', accountName: 'Office supplies', costCenter: null }
+  ],
+  ...over
+});
+
+describe('requisitions on the server (T-17c)', () => {
+  it('lists requisitions with their order, and converts an approved one whole into a draft order', async () => {
+    const converted: unknown[] = [];
+    const { repository, calls } = fakeApi(() =>
+      snapshot({ requisitions: [requisition('PR-2026-0002'), requisition('PR-2026-0001', { status: 'CONVERTED', poId: 'p-1', poNumber: 'PO-2026-0007', poStatus: 'DRAFT' })] })
+    );
+    const api = repository.p2p!;
+    const spy: ProcurementRepository = {
+      kind: 'http',
+      p2p: new Proxy(api, { get: (t, prop: string) => (prop === 'convertRequisition' ? async (id: string, body: unknown) => (converted.push({ id, body }), {}) : (t as never)[prop]) })
+    };
+    render(
+      <ProcurementProvider repository={spy} companyId="c-1">
+        <ServerRequisitionsView />
+      </ProcurementProvider>
+    );
+    expect(await screen.findByText('PR-2026-0002')).toBeTruthy();
+    expect(screen.getByText('PO-2026-0007')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Convert to PO' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Convert to PO' }));
+    fireEvent.change(screen.getByLabelText('Line 1 unit price'), { target: { value: '9.5' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Create draft order' }));
+    });
+    await waitFor(() => expect(converted).toHaveLength(1));
+    expect(converted[0]).toMatchObject({
+      id: requisition('PR-2026-0002').id,
+      body: { supplierId: 's-1', lines: [{ lineId: 'l-1', taxCode: 'VAT-STD', unitPrice: '9.5' }, { lineId: 'l-2', taxCode: 'VAT-STD', unitPrice: '25.5' }] }
+    });
+    expect(calls.filter(c => c.startsWith('load:'))).toHaveLength(2);
+  });
+
+  it('checks a new requisition before sending it', async () => {
+    const { repository, calls } = fakeApi(() => snapshot());
+    render(
+      <ProcurementProvider repository={repository} companyId="c-1">
+        <ServerRequisitionsView />
+      </ProcurementProvider>
+    );
+    expect(await screen.findByText('No requisitions yet.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'New requisition' }));
+    fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'ab' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    });
+    expect(screen.getByText('Enter a title of at least 3 characters.')).toBeTruthy();
+    expect(screen.getByText('Line 1: choose an expense or asset account.')).toBeTruthy();
+    expect(calls.some(c => c.startsWith('createRequisition'))).toBe(false);
   });
 });
