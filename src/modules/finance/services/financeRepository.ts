@@ -70,7 +70,10 @@ export interface FinanceSnapshot {
 }
 
 /** What the server keeps today (plan T-16a): the chart with balances, the fiscal periods and the journals. */
-export type FinanceLedger = Pick<FinanceSnapshot, 'chartOfAccounts' | 'fiscalPeriods' | 'journalEntries'>;
+export type FinanceLedger = Pick<FinanceSnapshot, 'chartOfAccounts' | 'fiscalPeriods' | 'journalEntries'> & Partial<Pick<FinanceSnapshot, 'currencyRates'>>;
+
+/** Period actions on the server (plan T-16b, default D-31): close (soft), reopen with a reason, lock (hard). */
+export type PeriodAction = 'CLOSE' | 'REOPEN' | 'LOCK';
 
 /** A manual journal as the API takes it: amounts are decimal strings, never floating-point numbers. */
 export interface JournalDraft {
@@ -89,6 +92,11 @@ export interface FinanceLedgerApi {
   createJournal(draft: JournalDraft, scope?: RepositoryScope): Promise<JournalEntry>;
   postJournal(id: string, scope?: RepositoryScope): Promise<JournalEntry>;
   reverseJournal(id: string, reason: string | undefined, scope?: RepositoryScope): Promise<JournalEntry>;
+  changePeriodStatus(periodId: string, action: PeriodAction, reason: string | undefined, scope?: RepositoryScope): Promise<void>;
+  /** `rate` is in base units per one unit of `currency` (default D-33), as a decimal string. */
+  setExchangeRate(currency: string, rate: string, rateDate: string, scope?: RepositoryScope): Promise<void>;
+  /** Year-end closing (default D-32); null when there was nothing to move to retained earnings. */
+  closeFiscalYear(fiscalYear: number, scope?: RepositoryScope): Promise<JournalEntry | null>;
 }
 
 export interface FinanceRepository {
@@ -287,6 +295,21 @@ export const toJournalEntry = (j: ApiJournal): JournalEntry => ({
 
 const newIdempotencyKey = () => globalThis.crypto.randomUUID();
 
+interface ApiRate {
+  currency: string;
+  rateDate: string;
+  rate: string;
+}
+
+/** Server rates are base units per foreign unit; the screens show foreign units per base unit (and the inverse). */
+const withServerRates = (rates: FinanceSnapshot['currencyRates'], server: ApiRate[]): FinanceSnapshot['currencyRates'] =>
+  rates.map(r => {
+    const found = server.find(s => s.currency === r.currencyCode);
+    if (!found || r.isBaseCurrency) return r;
+    const inverse = Number(found.rate);
+    return { ...r, inverseRate: inverse, exchangeRateToBase: Number((1 / inverse).toFixed(4)), lastUpdated: found.rateDate };
+  });
+
 /**
  * API-backed repository. The general ledger (chart, periods, journals) comes from the server. The other Finance screens are
  * not on the server yet: they keep showing the demo data, read-only for posting (owner decision Q-12, proposed default).
@@ -313,18 +336,41 @@ export const createHttpFinanceRepository = (apiBaseUrl: string, baseCurrency = '
       cursor = page.page.nextCursor;
       if (!cursor) break;
     }
+    // Exchange rates in force today (plan T-16d). The other screens still work on the demo rates if they cannot be read.
+    const today = new Date().toISOString().slice(0, 10);
+    const rates = await fetchJson<{ data: ApiRate[] }>(url(`/exchange-rates?on=${today}`), { headers }).then(
+      r => (Array.isArray(r?.data) ? r.data : null),
+      () => null
+    );
     return {
       chartOfAccounts: accounts.data.map(a => toAccount(a, baseCurrency)),
       fiscalPeriods: periods.data.map(toPeriod),
-      journalEntries: journals.map(toJournalEntry)
+      journalEntries: journals.map(toJournalEntry),
+      ...(rates ? { currencyRates: withServerRates(FINANCE_SEED.currencyRates, rates) } : {})
     };
   };
+  const call = <T,>(path: string, scope: RepositoryScope | undefined, body: unknown) =>
+    fetchJson<T>(url(path), {
+      method: 'POST',
+      headers: { ...scopeHeaders(scope), 'Content-Type': 'application/json', 'Idempotency-Key': newIdempotencyKey() },
+      body: JSON.stringify(body ?? {})
+    });
 
   const ledger: FinanceLedgerApi = {
     loadLedger,
     createJournal: (draft, scope) => send('/journals', scope, draft),
     postJournal: (id, scope) => send(`/journals/${encodeURIComponent(id)}/post`, scope, {}),
-    reverseJournal: (id, reason, scope) => send(`/journals/${encodeURIComponent(id)}/reverse`, scope, reason ? { reason } : {})
+    reverseJournal: (id, reason, scope) => send(`/journals/${encodeURIComponent(id)}/reverse`, scope, reason ? { reason } : {}),
+    changePeriodStatus: async (periodId, action, reason, scope) => {
+      await call(`/periods/${encodeURIComponent(periodId)}/${action.toLowerCase()}`, scope, reason ? { reason } : {});
+    },
+    setExchangeRate: async (currency, rate, rateDate, scope) => {
+      await call('/exchange-rates', scope, { currency, rate, rateDate });
+    },
+    closeFiscalYear: async (fiscalYear, scope) => {
+      const result = await call<{ journal: ApiJournal | null }>(`/fiscal-years/${fiscalYear}/close`, scope, {});
+      return result.journal ? toJournalEntry(result.journal) : null;
+    }
   };
 
   return {

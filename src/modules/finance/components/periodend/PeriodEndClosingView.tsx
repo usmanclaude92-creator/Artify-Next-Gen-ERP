@@ -41,8 +41,8 @@ export const PeriodEndClosingView: React.FC<{ /** The tab the current URL select
   const [selectedFiscalYear, setSelectedFiscalYear] = useState('2025');
   const [yearEndSuccess, setYearEndSuccess] = useState(false);
 
-  const handleYearEndClose = () => {
-    const result = triggerYearEndClosing(selectedFiscalYear);
+  const handleYearEndClose = async () => {
+    const result = await triggerYearEndClosing(selectedFiscalYear);
     if (result.ok === false) {
       notify(describeRefusal(result.errors).replace('Not posted', 'Year-end closing not posted'), 'error');
       return;

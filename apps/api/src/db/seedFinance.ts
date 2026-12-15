@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import { initialChartOfAccounts, initialJournalEntries } from '../../../../src/modules/finance/data/initialFinanceData.ts';
 import type { Database } from './connect.ts';
-import { fiscalPeriods, glAccounts, journalEntries, journalLines, numberSeries } from './schema.ts';
+import { exchangeRates, financeDimensions, financeSettings, fiscalPeriods, glAccounts, journalEntries, journalLines, numberSeries, taxCodes } from './schema.ts';
 
 /**
  * The Finance demo ledger (plan T-16a): the web demo's fictional chart of accounts and balances, as real journals, in ONE
@@ -20,6 +20,27 @@ const SEED_LABEL = 'Demo data (seed)';
 const toAmount = (n: number) => n.toFixed(3);
 
 type SeedLine = { accountCode: string; debit: string; credit: string; description: string };
+
+/** Fictional demo rates: OMR per one unit of the currency, from 2026-01-01 (D-33). Not market data. */
+export const DEMO_RATES: Record<string, string> = { USD: '0.38450000', EUR: '0.41800000', GBP: '0.48700000', AED: '0.10470000', SAR: '0.10250000', INR: '0.00462000' };
+
+/** Oman VAT at 5% from 16 April 2021 (default D-34; treatments and accounts to be confirmed with a tax advisor). */
+export const VAT_EFFECTIVE_FROM = '2021-04-16';
+export const DEMO_TAX_CODES = [
+  { code: 'VAT-STD', name: 'Standard rated 5%', treatment: 'STANDARD', rate: '5.0000', accounts: true },
+  { code: 'VAT-ZERO', name: 'Zero rated 0%', treatment: 'ZERO_RATED', rate: '0.0000', accounts: true },
+  { code: 'VAT-EXEMPT', name: 'Exempt', treatment: 'EXEMPT', rate: '0.0000', accounts: false },
+  { code: 'VAT-OOS', name: 'Out of scope', treatment: 'OUT_OF_SCOPE', rate: '0.0000', accounts: false },
+  { code: 'VAT-RC', name: 'Reverse charge 5% (imported services)', treatment: 'REVERSE_CHARGE', rate: '5.0000', accounts: true }
+] as const;
+
+export const DEMO_DIMENSIONS = [
+  { kind: 'COST_CENTER', code: 'CC-ADM', name: 'Administration' },
+  { kind: 'COST_CENTER', code: 'CC-FIN', name: 'Finance' },
+  { kind: 'COST_CENTER', code: 'CC-OPS', name: 'Site operations' },
+  { kind: 'PROFIT_CENTER', code: 'PC-MCT', name: 'Muscat head office' },
+  { kind: 'PROFIT_CENTER', code: 'PC-SOH', name: 'Sohar branch' }
+] as const;
 
 export async function seedFinanceDemo(db: Database, tenantId: string, companyId: string): Promise<void> {
   const existing = await db.select({ id: glAccounts.id }).from(glAccounts).where(eq(glAccounts.companyId, companyId)).limit(1);
@@ -115,6 +136,26 @@ export async function seedFinanceDemo(db: Database, tenantId: string, companyId:
         ];
       });
     await post({ number: 'JV-2026-0041', voucherType: 'GENERAL', date: '2026-03-31', reference: 'Q1-2026-SUMMARY', narration: 'Q1 2026 activity of the demo ledger that is not itemised as separate vouchers (summary).', createdBy: SEED_LABEL, postedBy: SEED_LABEL, postedAt: new Date('2026-03-31T12:00:00Z'), lines: summary });
+
+    // Finance configuration (plan T-16b, d, e; defaults D-32 to D-37): system accounts, fictional demo exchange rates, the VAT
+    // tax codes (to be confirmed with a tax advisor, D-34) and a few cost and profit centres.
+    await tx.insert(financeSettings).values({ companyId, retainedEarningsAccountId: idOf.get('3020')!, fxGainLossAccountId: idOf.get('6050')! });
+    await tx.insert(exchangeRates).values(
+      Object.entries(DEMO_RATES).map(([currency, rate]) => ({ companyId, currency, rateDate: '2026-01-01', rate, createdByLabel: SEED_LABEL }))
+    );
+    await tx.insert(taxCodes).values(
+      DEMO_TAX_CODES.map(t => ({
+        companyId,
+        code: t.code,
+        name: t.name,
+        treatment: t.treatment,
+        rate: t.rate,
+        outputAccountId: t.accounts ? idOf.get('2020')! : null,
+        inputAccountId: t.accounts ? idOf.get('1050')! : null,
+        effectiveFrom: VAT_EFFECTIVE_FROM
+      }))
+    );
+    await tx.insert(financeDimensions).values(DEMO_DIMENSIONS.map(d => ({ companyId, ...d })));
 
     // The next journal number continues after the demo vouchers: JV-2026-0045.
     await tx.update(numberSeries).set({ nextValue: sql`greatest(${numberSeries.nextValue}, 45)` }).where(and(eq(numberSeries.companyId, companyId), eq(numberSeries.documentType, 'JV')));

@@ -1,6 +1,9 @@
-import { and, asc, eq, gte, inArray, lt, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lt, lte, sql } from 'drizzle-orm';
 import {
   checkPostingPeriod,
+  compareDecimal,
+  formatDecimal,
+  rateOn,
   computeStatementTotals,
   currentPostingPeriod,
   fromScaled,
@@ -17,7 +20,7 @@ import {
 import { writeAudit } from '../db/audit.ts';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { companies, currencies, fiscalPeriods, glAccounts, journalEntries, journalLines } from '../db/schema.ts';
+import { approvalRequests, companies, currencies, exchangeRates, financeDimensions, fiscalPeriods, glAccounts, journalEntries, journalLines } from '../db/schema.ts';
 import { AppError, conflict, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
 
@@ -57,8 +60,9 @@ export async function loadAccounts(db: Database, companyId: string): Promise<Acc
   return db.select().from(glAccounts).where(eq(glAccounts.companyId, companyId)).orderBy(asc(glAccounts.code));
 }
 
-/** What the journal rules need: base currency, currency decimals and the chart with each account's sub-accounts. */
-async function ledgerContext(db: Database, companyId: string) {
+/** What the journal rules need: base currency, currency decimals, the chart with each account's sub-accounts, and the
+ * exchange rates in force on `onDate` (default D-33: the latest manual rate on or before the date). */
+export async function ledgerContext(db: Database, companyId: string, onDate: string = today()) {
   const [company] = await db.select({ baseCurrency: companies.baseCurrency }).from(companies).where(eq(companies.id, companyId));
   if (!company) throw notFound('Company');
   const scales = new Map((await db.select().from(currencies)).map(c => [c.code.trim(), c.minorUnits]));
@@ -69,14 +73,52 @@ async function ledgerContext(db: Database, companyId: string) {
     code: a.code,
     name: a.name,
     isActive: a.isActive,
-    childCodes: accounts.filter(c => c.parentId === a.id).map(c => c.code)
+    childCodes: accounts.filter(c => c.parentId === a.id).map(c => c.code),
+    currency: a.currency?.trim() ?? null
   }));
+  const rates = await db
+    .select({ currency: exchangeRates.currency, rateDate: exchangeRates.rateDate, rate: exchangeRates.rate })
+    .from(exchangeRates)
+    .where(and(eq(exchangeRates.companyId, companyId), lte(exchangeRates.rateDate, onDate)));
   return {
     baseCurrency: company.baseCurrency.trim(),
     currencyScale: (code: string) => scales.get(code),
+    rateFor: (code: string) => rateOn(rates.filter(r => r.currency.trim() === code), onDate)?.rate,
     accounts: ledgerAccounts,
     codeById
   };
+}
+
+type LineDimensions = { costCenterId: string | null; profitCenterId: string | null; counterpartyCompanyId: string | null };
+
+/** Resolves the dimension and counterparty codes of prepared lines to ids of the company (default D-37 and D-38). */
+async function resolveDimensions(db: Database, companyId: string, lines: readonly PreparedLine[]): Promise<{ dims: Map<number, LineDimensions>; errors: string[] }> {
+  const dims = new Map<number, LineDimensions>();
+  const errors: string[] = [];
+  if (!lines.some(l => l.costCenter || l.profitCenter || l.counterparty)) return { dims, errors };
+  const values = await db.select().from(financeDimensions).where(eq(financeDimensions.companyId, companyId));
+  const others = await db.select({ id: companies.id, code: companies.code }).from(companies);
+  for (const l of lines) {
+    const where = `Line ${l.lineNo}`;
+    const find = (kind: 'COST_CENTER' | 'PROFIT_CENTER', code: string | undefined, label: string) => {
+      if (!code) return null;
+      const d = values.find(v => v.kind === kind && v.code === code);
+      if (!d || !d.isActive) {
+        errors.push(`${where}: ${label} ${code} does not exist or is inactive`);
+        return null;
+      }
+      return d.id;
+    };
+    let counterpartyCompanyId: string | null = null;
+    if (l.counterparty) {
+      const c = others.find(o => o.code === l.counterparty);
+      if (!c) errors.push(`${where}: intercompany counterparty ${l.counterparty} is not a company you can see`);
+      else if (c.id === companyId) errors.push(`${where}: a company cannot be its own intercompany counterparty`);
+      else counterpartyCompanyId = c.id;
+    }
+    dims.set(l.lineNo, { costCenterId: find('COST_CENTER', l.costCenter, 'cost centre'), profitCenterId: find('PROFIT_CENTER', l.profitCenter, 'profit centre'), counterpartyCompanyId });
+  }
+  return { dims, errors };
 }
 
 // ---------- reading journals ----------
@@ -93,6 +135,9 @@ export interface JournalLineDto {
   baseDebit: string;
   baseCredit: string;
   description: string;
+  costCenter: string | null;
+  profitCenter: string | null;
+  counterparty: string | null;
 }
 
 export interface JournalDto {
@@ -140,6 +185,10 @@ export async function journalsWithLines(db: Database, entries: Entry[]): Promise
     .where(inArray(journalEntries.reversalOf, ids));
   const periodIds = [...new Set(entries.map(e => e.periodId).filter((p): p is string => !!p))];
   const periods = periodIds.length ? await db.select().from(fiscalPeriods).where(inArray(fiscalPeriods.id, periodIds)) : [];
+  const dimIds = [...new Set(lines.flatMap(l => [l.line.costCenterId, l.line.profitCenterId]).filter((d): d is string => !!d))];
+  const dimCode = new Map((dimIds.length ? await db.select({ id: financeDimensions.id, code: financeDimensions.code }).from(financeDimensions).where(inArray(financeDimensions.id, dimIds)) : []).map(d => [d.id, d.code]));
+  const companyIds = [...new Set(lines.map(l => l.line.counterpartyCompanyId).filter((d): d is string => !!d))];
+  const companyCode = new Map((companyIds.length ? await db.select({ id: companies.id, code: companies.code }).from(companies).where(inArray(companies.id, companyIds)) : []).map(c => [c.id, c.code]));
   return entries.map(e => {
     const period = periods.find(p => p.id === e.periodId);
     return {
@@ -177,7 +226,10 @@ export async function journalsWithLines(db: Database, entries: Entry[]): Promise
           credit: normalizeDecimal(l.line.credit, SCALE),
           baseDebit: normalizeDecimal(l.line.baseDebit, SCALE),
           baseCredit: normalizeDecimal(l.line.baseCredit, SCALE),
-          description: l.line.description
+          description: l.line.description,
+          costCenter: l.line.costCenterId ? (dimCode.get(l.line.costCenterId) ?? null) : null,
+          profitCenter: l.line.profitCenterId ? (dimCode.get(l.line.profitCenterId) ?? null) : null,
+          counterparty: l.line.counterpartyCompanyId ? (companyCode.get(l.line.counterpartyCompanyId) ?? null) : null
         }))
     };
   });
@@ -252,7 +304,8 @@ async function insertJournal(
     reversalOf?: string;
   },
   lines: PreparedLine[],
-  totals: { debit: string; credit: string }
+  totals: { debit: string; credit: string },
+  dims: Map<number, LineDimensions> = new Map()
 ): Promise<string> {
   const number = await allocateNumber(tx, companyId, JOURNAL_NUMBER_SERIES, Number(header.postingDate.slice(0, 4)));
   const [entry] = await tx
@@ -287,7 +340,10 @@ async function insertJournal(
         credit: l.credit,
         baseDebit: l.baseDebit,
         baseCredit: l.baseCredit,
-        description: l.description
+        description: l.description,
+        costCenterId: dims.get(l.lineNo)?.costCenterId ?? null,
+        profitCenterId: dims.get(l.lineNo)?.profitCenterId ?? null,
+        counterpartyCompanyId: dims.get(l.lineNo)?.counterpartyCompanyId ?? null
       }))
     );
   }
@@ -296,6 +352,9 @@ async function insertJournal(
 
 /** Moves a journal to POSTED in one guarded statement, so two simultaneous posts cannot both win. */
 async function markPosted(tx: Database, session: Session, id: string, number: string, periodId: string) {
+  // Holds the period while posting, so a simultaneous close (which takes the period FOR UPDATE) waits or is waited for.
+  const [period] = await tx.select({ status: fiscalPeriods.status }).from(fiscalPeriods).where(eq(fiscalPeriods.id, periodId)).for('share');
+  if (period?.status !== 'OPEN') throw refused([`${number} cannot be posted: its period is no longer open`]);
   const [row] = await tx
     .update(journalEntries)
     .set({
@@ -321,23 +380,58 @@ export interface CreateJournalInput {
   post: boolean;
 }
 
+const asInput = (lines: readonly JournalLineDto[]): JournalLineInput[] =>
+  lines.map(l => ({
+    accountCode: l.accountCode,
+    debit: l.debit,
+    credit: l.credit,
+    currency: l.currency,
+    description: l.description,
+    // The stored rate: the base amounts on the lines were computed with it and do not change when the journal is posted.
+    rate: l.rate,
+    ...(l.costCenter ? { costCenter: l.costCenter } : {}),
+    ...(l.profitCenter ? { profitCenter: l.profitCenter } : {}),
+    ...(l.counterparty ? { counterparty: l.counterparty } : {})
+  }));
+
+/**
+ * Default D-36 (owner decision Q-4): whoever posts a journal may do so alone up to their approval limit in the company. Above it,
+ * or with no limit, the journal needs an APPROVED approval request (another person, within their own limit; see T-14) for
+ * exactly its amount. Reasons it may not be posted now; empty when it may.
+ */
+async function approvalGate(db: Database, session: Session, companyId: string, journal: { id?: string; number: string; total: string; currency: string }): Promise<string[]> {
+  const limit = session.principal?.approvalLimit ?? null;
+  if (limit !== null && compareDecimal(normalizeDecimal(journal.total, SCALE), normalizeDecimal(limit, SCALE), SCALE) <= 0) return [];
+  if (journal.id) {
+    const [approved] = await db
+      .select({ amount: approvalRequests.amount })
+      .from(approvalRequests)
+      .where(and(eq(approvalRequests.companyId, companyId), eq(approvalRequests.documentType, 'journal_entry'), eq(approvalRequests.documentId, journal.id), eq(approvalRequests.status, 'APPROVED')))
+      .orderBy(desc(approvalRequests.decidedAt))
+      .limit(1);
+    if (approved && compareDecimal(normalizeDecimal(approved.amount, SCALE), normalizeDecimal(journal.total, SCALE), SCALE) === 0) return [];
+  }
+  const yours = limit === null ? 'you have no posting limit in this company' : `your posting limit is ${journal.currency} ${formatDecimal(limit, SCALE)}`;
+  return [`${journal.number} totals ${journal.currency} ${formatDecimal(journal.total, SCALE)} and ${yours}; save it as a draft, submit it for approval and post it once it is approved`];
+}
+
 /** Creates a draft journal, or creates and posts it in one transaction (nothing is stored when posting is refused). */
 export async function createJournal(db: Database, session: Session, companyId: string, input: CreateJournalInput): Promise<JournalDto> {
-  const ctx = await ledgerContext(db, companyId);
-  const prepared = prepareJournalLines(input.lines, ctx, { post: input.post });
+  const ctx = await ledgerContext(db, companyId, input.postingDate);
+  const prepared = prepareJournalLines(input.lines, ctx, { post: input.post, voucherType: input.voucherType });
   const errors = prepared.ok ? [] : [...prepared.errors];
+  const resolved = prepared.ok ? await resolveDimensions(db, companyId, prepared.lines) : { dims: new Map<number, LineDimensions>(), errors: [] };
+  errors.push(...resolved.errors);
   let period: (PostingPeriod & { row: Period }) | undefined;
   if (input.post) {
     period = (await loadPeriods(db, companyId)).find(p => input.postingDate >= p.startsOn && input.postingDate <= p.endsOn);
     errors.push(...checkPostingPeriod(input.postingDate, period));
+    if (prepared.ok && errors.length === 0) errors.push(...(await approvalGate(db, session, companyId, { number: 'This journal', total: prepared.totalDebit, currency: ctx.baseCurrency })));
   }
   if (errors.length > 0 || !prepared.ok) throw refused(errors);
 
   return db.transaction(async tx => {
-    const id = await insertJournal(tx, session, companyId, { ...input, currency: ctx.baseCurrency }, prepared.lines, {
-      debit: prepared.totalDebit,
-      credit: prepared.totalCredit
-    });
+    const id = await insertJournal(tx, session, companyId, { ...input, currency: ctx.baseCurrency }, prepared.lines, { debit: prepared.totalDebit, credit: prepared.totalCredit }, resolved.dims);
     const draft = await getJournal(tx, companyId, id);
     await audit(tx, session, companyId, id, 'CREATE', null, summary(draft));
     if (!input.post) return draft;
@@ -348,25 +442,21 @@ export async function createJournal(db: Database, session: Session, companyId: s
   });
 }
 
+/** Checks a stored journal again against today's chart, rates and periods, as posting would. */
+async function recheck(db: Database, companyId: string, journal: JournalDto) {
+  const ctx = await ledgerContext(db, companyId, journal.postingDate);
+  const prepared = prepareJournalLines(asInput(journal.lines), ctx, { post: true, voucherType: journal.voucherType });
+  const period = (await loadPeriods(db, companyId)).find(p => journal.postingDate >= p.startsOn && journal.postingDate <= p.endsOn);
+  return { ctx, prepared, period, errors: [...(prepared.ok ? [] : prepared.errors), ...checkPostingPeriod(journal.postingDate, period)] };
+}
+
 /** Posts a draft (or submitted or approved) journal after checking it again against today's chart and periods. */
 export async function postJournal(db: Database, session: Session, companyId: string, id: string): Promise<JournalDto> {
   const before = await getJournal(db, companyId, id);
   if (before.status === 'POSTED') throw conflict('journal_already_posted', `${before.number} is already posted`);
   if (!['DRAFT', 'SUBMITTED', 'APPROVED'].includes(before.status)) throw refused([`${before.number} is ${before.status.toLowerCase()} and cannot be posted`]);
-  const ctx = await ledgerContext(db, companyId);
-  const prepared = prepareJournalLines(
-    before.lines.map(l => ({
-      accountCode: l.accountCode,
-      debit: l.debit,
-      credit: l.credit,
-      currency: l.currency,
-      description: l.description
-    })),
-    ctx,
-    { post: true }
-  );
-  const period = (await loadPeriods(db, companyId)).find(p => before.postingDate >= p.startsOn && before.postingDate <= p.endsOn);
-  const errors = [...(prepared.ok ? [] : prepared.errors), ...checkPostingPeriod(before.postingDate, period)];
+  const { period, errors } = await recheck(db, companyId, before);
+  if (errors.length === 0) errors.push(...(await approvalGate(db, session, companyId, { id, number: before.number, total: before.totalDebit, currency: before.currency })));
   if (errors.length > 0) throw refused(errors);
 
   return db.transaction(async tx => {
@@ -375,6 +465,107 @@ export async function postJournal(db: Database, session: Session, companyId: str
     await audit(tx, session, companyId, id, 'POST', { status: before.status }, summary(posted));
     return posted;
   });
+}
+
+/**
+ * Submits a draft for approval (default D-36): the journal must be postable as it stands; it becomes SUBMITTED and an approval
+ * request for its total is opened in the same transaction. Someone else approves it with POST /v1/approvals/:id/approve.
+ */
+export async function submitJournal(db: Database, session: Session, companyId: string, id: string): Promise<JournalDto & { approvalRequestId: string }> {
+  const before = await getJournal(db, companyId, id);
+  if (before.status !== 'DRAFT') throw refused([`${before.number} is ${before.status.toLowerCase()}; only a draft can be submitted for approval`]);
+  const { errors } = await recheck(db, companyId, before);
+  if (errors.length > 0) throw refused(errors);
+  try {
+    return await db.transaction(async tx => {
+      const [row] = await tx
+        .update(journalEntries)
+        .set({ status: 'SUBMITTED' })
+        .where(and(eq(journalEntries.id, id), eq(journalEntries.status, 'DRAFT')))
+        .returning({ id: journalEntries.id });
+      if (!row) throw conflict('journal_not_draft', `${before.number} is no longer a draft`);
+      const [request] = await tx
+        .insert(approvalRequests)
+        .values({
+          tenantId: session.tenantId,
+          companyId,
+          documentType: 'journal_entry',
+          documentId: id,
+          description: `${before.number}: ${before.narration}`.slice(0, 500),
+          amount: before.totalDebit,
+          currency: before.currency,
+          requestedBy: session.user.id
+        })
+        .returning({ id: approvalRequests.id });
+      const submitted = await getJournal(tx, companyId, id);
+      await audit(tx, session, companyId, id, 'SUBMIT', { status: before.status }, { ...summary(submitted), approvalRequestId: request!.id });
+      return { ...submitted, approvalRequestId: request!.id };
+    });
+  } catch (error) {
+    if (pgCode(error) === '23505') throw conflict('approval_already_pending', `${before.number} already has an open approval request`);
+    throw error;
+  }
+}
+
+/**
+ * Inserts and posts a journal the system builds (year-end closing, FX revaluation) or a reversal, inside the caller's
+ * transaction. The lines are checked by the same rules; the period must be open.
+ */
+export async function postSystemJournal(
+  tx: Database,
+  session: Session,
+  companyId: string,
+  header: { voucherType: Entry['voucherType']; date: string; period: PostingPeriod; reference: string; narration: string; reversalOf?: string },
+  lines: JournalLineInput[],
+  action: string,
+  before: unknown
+): Promise<JournalDto> {
+  const ctx = await ledgerContext(tx, companyId, header.date);
+  const prepared = prepareJournalLines(lines, ctx, { post: true, voucherType: header.voucherType });
+  const errors = [...(prepared.ok ? [] : prepared.errors), ...checkPostingPeriod(header.date, header.period)];
+  const resolved = prepared.ok ? await resolveDimensions(tx, companyId, prepared.lines) : { dims: new Map<number, LineDimensions>(), errors: [] };
+  errors.push(...resolved.errors);
+  if (errors.length > 0 || !prepared.ok) throw refused(errors);
+  const newId = await insertJournal(
+    tx,
+    session,
+    companyId,
+    { voucherType: header.voucherType, voucherDate: header.date, postingDate: header.date, currency: ctx.baseCurrency, reference: header.reference, narration: header.narration, reversalOf: header.reversalOf },
+    prepared.lines,
+    { debit: prepared.totalDebit, credit: prepared.totalCredit },
+    resolved.dims
+  );
+  const number = (await tx.select({ n: journalEntries.number }).from(journalEntries).where(eq(journalEntries.id, newId)))[0]!.n;
+  await markPosted(tx, session, newId, number, header.period.id);
+  const posted = await getJournal(tx, companyId, newId);
+  await audit(tx, session, companyId, newId, action, before, summary(posted));
+  return posted;
+}
+
+/** The equal and opposite journal of `original`, at the original rates, posted on `date` in `period`. */
+export async function postReversal(tx: Database, session: Session, companyId: string, original: JournalDto, period: PostingPeriod, date: string, reason: string | undefined): Promise<JournalDto> {
+  const lines = reversalLines(
+    original.lines.map(l => ({
+      ...l,
+      ...(l.costCenter ? { costCenter: l.costCenter } : { costCenter: undefined }),
+      ...(l.profitCenter ? { profitCenter: l.profitCenter } : { profitCenter: undefined }),
+      ...(l.counterparty ? { counterparty: l.counterparty } : { counterparty: undefined })
+    }))
+  );
+  try {
+    return await postSystemJournal(
+      tx,
+      session,
+      companyId,
+      { voucherType: original.voucherType, date, period, reference: `REV-${original.number}`, narration: `Reversal of ${original.number}${reason ? `: ${reason}` : ''}`, reversalOf: original.id },
+      lines,
+      'REVERSE',
+      { reverses: original.number }
+    );
+  } catch (error) {
+    if (pgCode(error) === '23505') throw conflict('journal_already_reversed', `${original.number} has already been reversed`);
+    throw error;
+  }
 }
 
 /** Posts an equal and opposite journal in the earliest open period and links it to the original, which is never changed. */
@@ -386,34 +577,8 @@ export async function reverseJournal(db: Database, session: Session, companyId: 
   const period = currentPostingPeriod(await loadPeriods(db, companyId));
   if (!period) throw refused(['There is no open fiscal period to post the reversal to']);
   const date = postingDateFor(period, today());
-  const ctx = await ledgerContext(db, companyId);
-  const prepared = prepareJournalLines(reversalLines(original.lines.map(l => ({ ...l, lineNo: l.lineNo, rate: l.rate }))), ctx, { post: true });
-  if (!prepared.ok) throw refused(prepared.errors);
-
   try {
-    return await db.transaction(async tx => {
-      const newId = await insertJournal(
-        tx,
-        session,
-        companyId,
-        {
-          voucherType: original.voucherType,
-          voucherDate: date,
-          postingDate: date,
-          currency: ctx.baseCurrency,
-          reference: `REV-${original.number}`,
-          narration: `Reversal of ${original.number}${reason ? `: ${reason}` : ''}`,
-          reversalOf: original.id
-        },
-        prepared.lines,
-        { debit: prepared.totalDebit, credit: prepared.totalCredit }
-      );
-      const number = (await tx.select({ n: journalEntries.number }).from(journalEntries).where(eq(journalEntries.id, newId)))[0]!.n;
-      await markPosted(tx, session, newId, number, period.id);
-      const reversal = await getJournal(tx, companyId, newId);
-      await audit(tx, session, companyId, newId, 'REVERSE', { reverses: original.number }, summary(reversal));
-      return reversal;
-    });
+    return await db.transaction(tx => postReversal(tx, session, companyId, original, period, date, reason));
   } catch (error) {
     if (pgCode(error) === '23505') throw conflict('journal_already_reversed', `${original.number} has already been reversed`);
     throw error;

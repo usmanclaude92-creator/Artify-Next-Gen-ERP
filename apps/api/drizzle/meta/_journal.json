@@ -71,6 +71,20 @@
       "when": 1797318257636,
       "tag": "0009_finance_ledger_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797321836768,
+      "tag": "0010_finance_wave1_config",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797321840945,
+      "tag": "0011_finance_wave1_rls",
+      "breakpoints": true
     }
   ]
 }

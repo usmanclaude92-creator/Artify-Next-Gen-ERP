@@ -57,6 +57,10 @@ const apiStub = (opts: { refuse?: string[] } = {}) =>
     if (url.endsWith('/v1/finance/periods')) return json({ data: [{ id: 'p-7', code: '2026-07', fiscalYear: 2026, periodNo: 7, startsOn: '2026-07-01', endsOn: '2026-07-31', status: 'OPEN' }] });
     if (url.endsWith('/v1/finance/journals?limit=100')) return json({ data: [apiJournal('JV-2026-0045')], page: { limit: 100, nextCursor: 'next' } });
     if (url.endsWith('cursor=next')) return json({ data: [apiJournal('JV-2026-0044')], page: { limit: 100, nextCursor: null } });
+    if (url.includes('/v1/finance/exchange-rates?on=')) return json({ data: [{ currency: 'USD', rateDate: '2026-11-30', rate: '0.38500000' }] });
+    if (init?.method === 'POST' && url.includes('/v1/finance/periods/')) return json({ id: 'p-7', status: 'CLOSED' });
+    if (init?.method === 'POST' && url.endsWith('/v1/finance/exchange-rates')) return json({ currency: 'USD', rate: '0.38500000' }, 201);
+    if (init?.method === 'POST' && url.endsWith('/v1/finance/fiscal-years/2026/close')) return json({ journal: apiJournal('JV-2026-0050', { voucherType: 'YEAR_END' }), period: {} });
     if (init?.method === 'POST' && url.endsWith('/v1/finance/journals') && opts.refuse) {
       return json({ code: 'journal_refused', title: 'The journal was refused', errors: opts.refuse.map(message => ({ in: 'body', path: '', message })) }, 422);
     }
@@ -115,6 +119,24 @@ describe('finance repository', () => {
     expect(init.method).toBe('POST');
     expect(init.headers).toMatchObject({ 'Content-Type': 'application/json', 'X-Company-Id': 'co-1', 'Idempotency-Key': expect.any(String) });
     expect(JSON.parse(String(init.body)).lines[0]).toMatchObject({ debit: '600.25', credit: '0' });
+  });
+
+  it('http repository closes periods, sets rates in base units per foreign unit and runs the year-end on the server (T-16b, T-16d)', async () => {
+    const fetchMock = apiStub();
+    vi.stubGlobal('fetch', fetchMock);
+    const repo = createHttpFinanceRepository('https://api.test');
+    const snap = await repo.load({ companyId: 'co-1' });
+    expect(snap.currencyRates.find(r => r.currencyCode === 'USD')).toMatchObject({ inverseRate: 0.385, exchangeRateToBase: 2.5974, lastUpdated: '2026-11-30' });
+    await repo.ledger!.changePeriodStatus('p-7', 'REOPEN', 'Late invoice', { companyId: 'co-1' });
+    await repo.ledger!.setExchangeRate('USD', '0.38500000', '2026-12-15', { companyId: 'co-1' });
+    const closing = await repo.ledger!.closeFiscalYear(2026, { companyId: 'co-1' });
+    expect(closing).toMatchObject({ voucherNumber: 'JV-2026-0050', voucherType: 'YEAR_END' });
+    const posts = fetchMock.mock.calls.filter(c => (c[1] as RequestInit)?.method === 'POST').map(c => [String(c[0]), JSON.parse(String((c[1] as RequestInit).body))]);
+    expect(posts).toEqual([
+      ['https://api.test/v1/finance/periods/p-7/reopen', { reason: 'Late invoice' }],
+      ['https://api.test/v1/finance/exchange-rates', { currency: 'USD', rate: '0.38500000', rateDate: '2026-12-15' }],
+      ['https://api.test/v1/finance/fiscal-years/2026/close', {}]
+    ]);
   });
 
   it('store uses demo data immediately in mock mode', () => {

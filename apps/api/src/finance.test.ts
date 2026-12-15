@@ -172,7 +172,7 @@ describe('refusals', () => {
     const bad = async (l: Record<string, unknown>[]) => messages((await create('demo-finance', { post: true, lines: l })).body);
     expect(await bad([{ accountCode: '5000', debit: '1', credit: '0' }, { accountCode: '2020', debit: '0', credit: '1' }])).toMatch(/5000/);
     expect(await bad([{ accountCode: '9999', debit: '1', credit: '0' }, { accountCode: '2020', debit: '0', credit: '1' }])).toMatch(/9999/);
-    expect(await bad([{ accountCode: '5020', debit: '1', credit: '0', currency: 'USD' }, { accountCode: '2020', debit: '0', credit: '1', currency: 'USD' }])).toMatch(/only OMR lines can be posted/);
+    expect(await bad([{ accountCode: '5020', debit: '1', credit: '0', currency: 'JPY' }, { accountCode: '2020', debit: '0', credit: '1', currency: 'JPY' }])).toMatch(/no JPY exchange rate is set/);
     expect(await bad([{ accountCode: '5020', debit: '1.0001', credit: '0' }, { accountCode: '2020', debit: '0', credit: '1.0001' }])).toMatch(/at most 3 decimals/);
     expect(await bad([{ accountCode: '5020', debit: '-1', credit: '0' }, { accountCode: '2020', debit: '0', credit: '-1' }])).toMatch(/negative/i);
     expect(await bad([{ accountCode: '5020', debit: '1', credit: '1' }, { accountCode: '2020', debit: '0', credit: '0' }])).toMatch(/both/i);
@@ -289,7 +289,7 @@ describe('row-level security on the ledger', () => {
     expect(await fails(() => withRls(h.conn.db, s, tx => tx.execute(sql`delete from journal_entries`)))).toMatch(/permission denied/);
     expect(await fails(() => withRls(h.conn.db, s, tx => tx.execute(sql`update journal_entries set narration = 'x'`)))).toMatch(/permission denied/);
     expect(await fails(() => withRls(h.conn.db, s, tx => tx.execute(sql`update journal_lines set debit = 1`)))).toMatch(/permission denied/);
-    expect(await fails(() => withRls(h.conn.db, s, tx => tx.execute(sql`update gl_accounts set name = 'x'`)))).toMatch(/permission denied/);
+    expect(await fails(() => withRls(h.conn.db, s, tx => tx.execute(sql`update gl_accounts set code = 'x'`)))).toMatch(/permission denied/);
   });
 });
 

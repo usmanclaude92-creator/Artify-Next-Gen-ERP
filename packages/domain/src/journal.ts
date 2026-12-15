@@ -1,3 +1,4 @@
+import { convertToBase, isValidRate } from './fx.ts';
 import { compareDecimal, decimalPlaces, formatDecimal, isDecimal, isZeroDecimal, normalizeDecimal, subtractDecimal, sumDecimal, toScaled } from './decimal.ts';
 
 // Journal rules for the server ledger (plan T-16a). A decimal-string port of the web store's rules
@@ -23,6 +24,8 @@ export interface LedgerAccount {
   isActive: boolean;
   /** Codes of direct sub-accounts. An account with sub-accounts is a header or control account and is never posted to. */
   childCodes: readonly string[];
+  /** The currency the account is kept in; null or absent means the base currency. */
+  currency?: string | null;
 }
 
 export interface JournalLineInput {
@@ -33,6 +36,12 @@ export interface JournalLineInput {
   /** Defaults to the base currency. */
   currency?: string;
   description?: string;
+  /** Optional dimensions (plan T-16e/T-16h), resolved by the API: cost centre, profit centre and intercompany counterparty codes. */
+  costCenter?: string;
+  profitCenter?: string;
+  counterparty?: string;
+  /** A fixed rate for a foreign-currency line (a reversal keeps the original rate); otherwise the rate in force is used. */
+  rate?: string;
 }
 
 export interface PreparedLine {
@@ -41,13 +50,16 @@ export interface PreparedLine {
   accountCode: string;
   accountName: string;
   currency: string;
-  /** Rate from the line currency to the base currency. Always "1" until foreign currencies are supported. */
+  /** Base units per one unit of the line currency ("1" for base-currency lines). */
   rate: string;
   debit: string;
   credit: string;
   baseDebit: string;
   baseCredit: string;
   description: string;
+  costCenter?: string;
+  profitCenter?: string;
+  counterparty?: string;
 }
 
 export interface JournalContext {
@@ -55,6 +67,11 @@ export interface JournalContext {
   /** Decimal places of each supported currency (minor units). */
   currencyScale: (code: string) => number | undefined;
   accounts: readonly LedgerAccount[];
+  /**
+   * The exchange rate in force for a foreign currency (base units per unit) on the posting date. Without it, only base-currency
+   * lines are accepted.
+   */
+  rateFor?: (currency: string) => string | undefined;
 }
 
 export type JournalCheck = { ok: true; lines: PreparedLine[]; totalDebit: string; totalCredit: string } | { ok: false; errors: string[] };
@@ -67,7 +84,7 @@ export type JournalCheck = { ok: true; lines: PreparedLine[]; totalDebit: string
  * Checked when `post` is true: at least two lines with amounts; debits equal credits in the base currency, exactly.
  * Blank lines (both sides zero) are dropped. Base amounts and totals are computed here, never taken from the caller.
  */
-export function prepareJournalLines(input: readonly JournalLineInput[], ctx: JournalContext, options: { post: boolean }): JournalCheck {
+export function prepareJournalLines(input: readonly JournalLineInput[], ctx: JournalContext, options: { post: boolean; voucherType?: JournalType }): JournalCheck {
   const errors: string[] = [];
   const base = ctx.baseCurrency;
   const baseScale = ctx.currencyScale(base) ?? 3;
@@ -116,11 +133,24 @@ export function prepareJournalLines(input: readonly JournalLineInput[], ctx: Jou
       errors.push(`${where}: currency ${currency} is not supported`);
       return;
     }
+    let rate = '1';
     if (currency !== base) {
-      errors.push(`${where}: only ${base} lines can be posted for now; foreign-currency lines need exchange rates, which are not set up yet`);
+      const found = line.rate ?? ctx.rateFor?.(currency);
+      if (!ctx.rateFor && line.rate === undefined) {
+        errors.push(`${where}: only ${base} lines can be posted for now; foreign-currency lines need exchange rates, which are not set up yet`);
+        valid = false;
+      } else if (!found || !isValidRate(found)) {
+        errors.push(`${where}: no ${currency} exchange rate is set on or before the posting date`);
+        valid = false;
+      } else rate = found;
+    }
+    // An account kept in a foreign currency takes only lines in that currency; revaluation adjusts it in the base currency.
+    const accountCurrency = account?.currency?.trim().toUpperCase();
+    if (account && accountCurrency && accountCurrency !== base && currency !== accountCurrency && !(options.voucherType === 'FX_REVALUATION' && currency === base)) {
+      errors.push(`${where}: account ${account.code} ${account.name} is kept in ${accountCurrency}; enter the line in ${accountCurrency}`);
       valid = false;
     }
-    // Excess digits are refused, not rounded: the rounding rule is an owner decision (plan T-16, Q-5).
+    // Entered amounts with excess digits are refused, not rounded; only converted base amounts are rounded (default D-33).
     if (decimalPlaces(debitIn) > scale || decimalPlaces(creditIn) > scale) {
       errors.push(`${where}: ${currency} amounts have at most ${scale} decimals`);
       valid = false;
@@ -137,12 +167,15 @@ export function prepareJournalLines(input: readonly JournalLineInput[], ctx: Jou
       accountCode: account.code,
       accountName: account.name,
       currency,
-      rate: '1',
+      rate,
       debit,
       credit,
-      baseDebit: normalizeDecimal(debit, baseScale),
-      baseCredit: normalizeDecimal(credit, baseScale),
-      description: (line.description ?? '').trim()
+      baseDebit: currency === base ? normalizeDecimal(debit, baseScale) : convertToBase(debit, rate, baseScale),
+      baseCredit: currency === base ? normalizeDecimal(credit, baseScale) : convertToBase(credit, rate, baseScale),
+      description: (line.description ?? '').trim(),
+      ...(line.costCenter ? { costCenter: line.costCenter } : {}),
+      ...(line.profitCenter ? { profitCenter: line.profitCenter } : {}),
+      ...(line.counterparty ? { counterparty: line.counterparty } : {})
     });
   });
 
@@ -200,5 +233,15 @@ export const postingDateFor = (period: PostingPeriod, today: string): string =>
 
 /** A reversal swaps every line's debit and credit; the original is never edited. */
 export function reversalLines(lines: readonly PreparedLine[]): JournalLineInput[] {
-  return lines.map(l => ({ accountCode: l.accountCode, debit: l.credit, credit: l.debit, currency: l.currency, description: `Reversal: ${l.description}`.trim() }));
+  return lines.map(l => ({
+    accountCode: l.accountCode,
+    debit: l.credit,
+    credit: l.debit,
+    currency: l.currency,
+    rate: l.rate,
+    description: `Reversal: ${l.description}`.trim(),
+    ...(l.costCenter ? { costCenter: l.costCenter } : {}),
+    ...(l.profitCenter ? { profitCenter: l.profitCenter } : {}),
+    ...(l.counterparty ? { counterparty: l.counterparty } : {})
+  }));
 }

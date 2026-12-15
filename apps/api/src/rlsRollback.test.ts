@@ -8,8 +8,8 @@ import type { Connection } from './db/connect.ts';
 // Plan T-09: the hand-run rollback script really returns the database to its state before 0003.
 let conn: Connection;
 const rows = (r: unknown) => (r as { rows: Record<string, unknown>[] }).rows;
-// Newer migrations are rolled back first: 0009 (ledger RLS) and 0006 (approval requests RLS) before 0003 (which owns the policy functions).
-const DOWN = ['0009_finance_ledger_rls', '0006_approval_requests_rls', '0003_rls_tenant_isolation'].map(name => readFileSync(new URL(`../rollback/${name}.down.sql`, import.meta.url), 'utf8')).join('\n');
+// Newer migrations are rolled back first: 0011 (finance configuration RLS), 0009 (ledger RLS) and 0006 (approval requests RLS) before 0003 (which owns the policy functions).
+const DOWN = ['0011_finance_wave1_rls', '0009_finance_ledger_rls', '0006_approval_requests_rls', '0003_rls_tenant_isolation'].map(name => readFileSync(new URL(`../rollback/${name}.down.sql`, import.meta.url), 'utf8')).join('\n');
 
 beforeAll(async () => {
   conn = await freshDb();
@@ -24,9 +24,9 @@ describe('rollback of 0003_rls_tenant_isolation', () => {
   });
 
   it('removes policies, functions and RLS, and leaves the data and the (unused) role', async () => {
-    // Split into statements; the DO block is kept whole.
+    // Split into statements; DO blocks and function bodies ($$ ... $$) are kept whole.
     const script = DOWN.replace(/^--.*$/gm, '');
-    const statements = script.match(/\s*DO \$\$[\s\S]*?END \$\$;|[^;]+;/g) ?? [];
+    const statements = script.match(/\s*[^;$]*\$\$[\s\S]*?\$\$[^;]*;|[^;]+;/g) ?? [];
     expect(statements.length).toBeGreaterThan(30);
     for (const statement of statements) if (statement.trim()) await conn.db.execute(sql.raw(statement.trim()));
     expect(rows(await conn.db.execute(sql`select count(*)::int as n from pg_policies where schemaname = 'public'`))[0]!.n).toBe(0);

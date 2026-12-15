@@ -1,7 +1,9 @@
 # ADR 0005: T-16 Wave 1, Finance on the database (assessment and plan)
 
-Status: **T-16a APPROVED by the owner (2026-12-15) and built on branch `claude/eager-cerf-k8qrkr`; T-16b to T-16h still
-proposed.** Nothing has been migrated, deployed or applied to any hosted database. Inspection date 2026-12-15, `main` at `1bd0932`.
+Status: **T-16a APPROVED by the owner (2026-12-15) and built; T-16c built; T-16b and T-16d to T-16h built with recommended
+defaults the owner delegated on 2026-12-15 ("use your recommended defaults for Q-3 to Q-11"), register entries D-31 to D-39,
+each changeable by the owner.** Nothing has been migrated, deployed or applied to any hosted database. Inspection date
+2026-12-15, `main` at `1bd0932`.
 
 **T-16a as built (VERIFIED by tests):** migrations 0007 (tables `gl_accounts`, `journal_entries`, `journal_lines`), 0008 (database
 guards: a posted journal and its lines are never changed or deleted, posting requires balanced lines, a period of the same
@@ -22,6 +24,25 @@ chart's classification rules carried over unchanged), `GET /v1/finance/statement
 balance, closing balance; at most 1,000 lines, flagged `truncated`). Parity: `src/test/statementsParity.test.ts` and
 `apps/api/src/finance.test.ts` check the server figures equal the web figures to the baisa. The web screens still compute
 their reports from the loaded chart; they can switch to these routes when reports need server-side filtering.
+
+**T-16b, d, e, f, g, h as built (VERIFIED by tests; defaults D-31 to D-39, open to owner change):** migration 0010 (tables
+`finance_dimensions`, `finance_settings`, `exchange_rates`, `tax_codes`, `recurring_journals`; period status history columns;
+cost-centre, profit-centre and counterparty columns on journal lines) and 0011 (row-level security, column grants, a period guard
+so a locked period never reopens, a chart guard for parents, classes and deactivation with a balance, and the line guard extended
+to dimensions and counterparties), with rollback scripts. Domain rules in `packages/domain/src/periods.ts`, `fx.ts`, `chart.ts`,
+`recurring.ts` and foreign-currency lines in `journal.ts`. Services in `apps/api/src/finance/` (`periods.ts`, `setup.ts`,
+`recurring.ts`, `revaluation.ts`; approval gate and submit in `ledger.ts`), routes in `apps/api/src/routes/financeSetup.ts`:
+`POST /v1/finance/periods/:id/close|reopen|lock`, `POST /v1/finance/fiscal-years`, `POST /v1/finance/fiscal-years/:year/close`,
+`POST /v1/finance/journals/:id/submit`, `GET|POST /v1/finance/exchange-rates`, `GET|POST /v1/finance/tax-codes`,
+`POST /v1/finance/accounts`, `PATCH /v1/finance/accounts/:id`, `GET|POST /v1/finance/dimensions`, `PATCH /v1/finance/dimensions/:id`,
+`GET|PATCH /v1/finance/settings`, `GET|POST /v1/finance/recurring-journals`, `PATCH /v1/finance/recurring-journals/:id`,
+`POST /v1/finance/recurring-journals/run`, `POST /v1/finance/fx-revaluation`, `GET /v1/finance/intercompany`. Tests:
+`apps/api/src/financeSetup.test.ts` (20) and `packages/domain/src/financeWave.test.ts` (12). In http mode the Period-End screen
+closes, locks and reopens periods and runs the year-end on the server, and the FX screen saves rates on the server; the chart,
+dimension, tax-code, recurring and revaluation functions are API only (no new screens yet).
+**Not built, on purpose:** separate AP/AR/inventory period locks (D-31), statutory reserve transfer (D-32, advisor), rate feeds
+and average rates (D-33), VAT on documents and VAT returns (AP/AR, Phase E), a branch master (D-37), intercompany matching and
+elimination (D-38, no consolidation model), a scheduler for recurring journals (B6).
 
 **Defaults applied for T-16a, each changeable by the owner** (register entries D-27 to D-30): Q-1 HOLD-01 holds the demo ledger and
 the other three companies get none (D-27); Q-2 opening-balances journal on 2025-12-31, the three demo vouchers unchanged, and

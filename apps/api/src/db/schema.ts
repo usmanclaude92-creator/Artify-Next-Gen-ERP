@@ -104,7 +104,11 @@ export const fiscalPeriods = pgTable(
     periodNo: smallint('period_no').notNull(),
     startsOn: date('starts_on').notNull(),
     endsOn: date('ends_on').notNull(),
-    status: periodStatus('status').notNull().default('OPEN')
+    status: periodStatus('status').notNull().default('OPEN'),
+    /** Who last closed, reopened or locked the period, when, and why (plan T-16b). */
+    statusChangedBy: uuid('status_changed_by').references(() => users.id),
+    statusChangedAt: timestamp('status_changed_at', { withTimezone: true }),
+    statusNote: text('status_note')
   },
   t => [
     uniqueIndex('fiscal_periods_company_year_period_uq').on(t.companyId, t.fiscalYear, t.periodNo),
@@ -290,6 +294,108 @@ export const journalEntries = pgTable(
   ]
 );
 
+// ---------- Finance configuration (plan T-16b, d, e, g, h; defaults D-31 to D-38) ----------
+
+export const dimensionKind = pgEnum('dimension_kind', ['COST_CENTER', 'PROFIT_CENTER']);
+export const recurringFrequency = pgEnum('recurring_frequency', ['MONTHLY', 'QUARTERLY', 'YEARLY']);
+export const taxTreatment = pgEnum('tax_treatment', ['STANDARD', 'ZERO_RATED', 'EXEMPT', 'OUT_OF_SCOPE', 'REVERSE_CHARGE']);
+
+/** Reporting dimensions of a company (default D-37): cost centres and profit centres. Not an access boundary. */
+export const financeDimensions = pgTable(
+  'finance_dimensions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    kind: dimensionKind('kind').notNull(),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('finance_dimensions_company_kind_code_uq').on(t.companyId, t.kind, t.code)]
+);
+
+/** Per-company finance settings: the accounts the system postings use (year-end and FX revaluation). */
+export const financeSettings = pgTable('finance_settings', {
+  companyId: uuid('company_id')
+    .primaryKey()
+    .references(() => companies.id),
+  retainedEarningsAccountId: uuid('retained_earnings_account_id')
+    .notNull()
+    .references(() => glAccounts.id),
+  fxGainLossAccountId: uuid('fx_gain_loss_account_id')
+    .notNull()
+    .references(() => glAccounts.id),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+});
+
+/** Manual exchange rates (default D-33): base units per one foreign unit, one rate per currency per day per company. */
+export const exchangeRates = pgTable(
+  'exchange_rates',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    rateDate: date('rate_date').notNull(),
+    rate: numeric('rate', { precision: 18, scale: 8 }).notNull(),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('exchange_rates_company_currency_date_uq').on(t.companyId, t.currency, t.rateDate), check('exchange_rates_rate_ck', sql`${t.rate} > 0`)]
+);
+
+/** VAT tax codes (default D-34, to be confirmed with a tax advisor). A change of rate is a new row with a new effective date. */
+export const taxCodes = pgTable(
+  'tax_codes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    treatment: taxTreatment('treatment').notNull(),
+    /** Percentage, for example 5.0000. */
+    rate: numeric('rate', { precision: 7, scale: 4 }).notNull(),
+    outputAccountId: uuid('output_account_id').references(() => glAccounts.id),
+    inputAccountId: uuid('input_account_id').references(() => glAccounts.id),
+    effectiveFrom: date('effective_from').notNull(),
+    effectiveTo: date('effective_to'),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('tax_codes_company_code_from_uq').on(t.companyId, t.code, t.effectiveFrom),
+    check('tax_codes_rate_ck', sql`${t.rate} >= 0 AND ${t.rate} <= 100`),
+    check('tax_codes_dates_ck', sql`${t.effectiveTo} IS NULL OR ${t.effectiveTo} >= ${t.effectiveFrom}`)
+  ]
+);
+
+/** Recurring journal templates (default D-36): each due date creates a DRAFT journal from the stored lines. */
+export const recurringJournals = pgTable(
+  'recurring_journals',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    name: text('name').notNull(),
+    voucherType: journalType('voucher_type').notNull(),
+    reference: text('reference').notNull().default(''),
+    narration: text('narration').notNull(),
+    /** The journal lines as entered (account codes, amounts, currency, description, dimensions). */
+    lines: jsonb('lines').notNull(),
+    frequency: recurringFrequency('frequency').notNull(),
+    dayOfMonth: smallint('day_of_month').notNull(),
+    nextRunDate: date('next_run_date').notNull(),
+    endDate: date('end_date'),
+    isActive: boolean('is_active').notNull().default(true),
+    lastRunAt: timestamp('last_run_at', { withTimezone: true }),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [index('recurring_journals_company_next_idx').on(t.companyId, t.isActive, t.nextRunDate), check('recurring_journals_day_ck', sql`${t.dayOfMonth} BETWEEN 1 AND 31`)]
+);
+
 /** One side of a journal: a debit or a credit on a posting account, in the line currency and in the base currency. */
 export const journalLines = pgTable(
   'journal_lines',
@@ -306,7 +412,11 @@ export const journalLines = pgTable(
     credit: numeric('credit', { precision: 18, scale: 3 }).notNull().default('0'),
     baseDebit: numeric('base_debit', { precision: 18, scale: 3 }).notNull().default('0'),
     baseCredit: numeric('base_credit', { precision: 18, scale: 3 }).notNull().default('0'),
-    description: text('description').notNull().default('')
+    description: text('description').notNull().default(''),
+    /** Reporting dimensions (plan T-16e) and the intercompany counterparty (plan T-16h); all optional. */
+    costCenterId: uuid('cost_center_id').references(() => financeDimensions.id),
+    profitCenterId: uuid('profit_center_id').references(() => financeDimensions.id),
+    counterpartyCompanyId: uuid('counterparty_company_id').references(() => companies.id)
   },
   t => [
     uniqueIndex('journal_lines_entry_line_uq').on(t.entryId, t.lineNo),
