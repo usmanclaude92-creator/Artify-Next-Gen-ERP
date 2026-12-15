@@ -54,7 +54,7 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
     <div className={panel}>
       <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">AP sub-ledger (server)</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">Open items from posted supplier invoices. Payments are not on the server yet (Wave 4).</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Open items from posted supplier invoices and credit or debit notes. Payments are not on the server yet (Wave 4).</p>
       </div>
       {reconciliation && (
         <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
