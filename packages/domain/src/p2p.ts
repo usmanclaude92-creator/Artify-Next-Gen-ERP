@@ -231,6 +231,47 @@ export function invoicePostingLines(
   return out;
 }
 
+// ---------- returns, credit notes and debit notes (plan T-17d, defaults D-60 to D-67) ----------
+
+export const RETURN_RULE = 'P2P-RET-1';
+export const CREDIT_NOTE_RULE = 'P2P-CRN-1';
+
+/**
+ * Purchase return (rule P2P-RET-1, default D-61): the receipt in reverse at the PO price. Dr GR/IR for the total, Cr each line's
+ * account. Zero-value lines are left out.
+ */
+export function returnPostingLines(lines: readonly ReceiptPostingLine[], grirAccountCode: string, reference: string, scale: number): JournalLineInput[] {
+  const used = lines.filter(l => compareDecimal(l.value, '0', scale) !== 0);
+  const total = sumDecimal(used.map(l => l.value), scale);
+  return [
+    { accountCode: grirAccountCode, debit: total, credit: '0', description: `Goods returned to the supplier, ${reference}` },
+    ...used.map(l => ({ accountCode: l.accountCode, debit: '0', credit: l.value, description: l.description, ...dims(l) }))
+  ];
+}
+
+/**
+ * Supplier credit note or our debit note (rule P2P-CRN-1, default D-63): the invoice in reverse. Dr AP control for the gross,
+ * Cr GR/IR for the received value of the quantity credited (`clearing`), the price difference back to the PO line's account,
+ * Cr input VAT per input account. Balanced by construction when gross = net + VAT.
+ */
+export function creditNotePostingLines(
+  input: { lines: readonly InvoicePostingLine[]; vat: readonly { accountCode: string; amount: string }[]; grirAccountCode: string; apAccountCode: string; gross: string; reference: string; supplier: string },
+  scale: number
+): JournalLineInput[] {
+  const out: JournalLineInput[] = [{ accountCode: input.apAccountCode, debit: input.gross, credit: '0', description: `Credit from ${input.supplier}, ${input.reference}` }];
+  for (const l of input.lines) {
+    if (compareDecimal(l.clearing, '0', scale) !== 0) out.push({ accountCode: input.grirAccountCode, debit: '0', credit: l.clearing, description: `Goods credited, not yet invoiced again, ${l.description}` });
+    const diff = subtractDecimal(l.net, l.clearing, scale);
+    const sign = compareDecimal(diff, '0', scale);
+    if (sign > 0) out.push({ accountCode: l.accountCode, debit: '0', credit: diff, description: `Price credit, ${l.description}`, ...dims(l) });
+    if (sign < 0) out.push({ accountCode: l.accountCode, debit: abs(diff, scale), credit: '0', description: `Price credit, ${l.description}`, ...dims(l) });
+  }
+  for (const v of input.vat) {
+    if (compareDecimal(v.amount, '0', scale) !== 0) out.push({ accountCode: v.accountCode, debit: '0', credit: v.amount, description: `Input VAT reversed, ${input.reference}` });
+  }
+  return out;
+}
+
 /** Due date: the invoice date plus the payment terms in days (default D-52). */
 export function dueDate(invoiceDate: string, termsDays: number): string {
   const d = new Date(`${invoiceDate}T00:00:00Z`);

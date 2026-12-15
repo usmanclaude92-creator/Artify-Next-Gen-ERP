@@ -113,6 +113,20 @@
       "when": 1797347119518,
       "tag": "0015_p2p_requisitions_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797354596118,
+      "tag": "0016_p2p_returns_credit_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797354652395,
+      "tag": "0017_p2p_returns_credit_notes_rls",
+      "breakpoints": true
     }
   ]
 }

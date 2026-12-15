@@ -1,8 +1,8 @@
 // ==========================================
-// MODULE 05: PROCUREMENT. Repository (plans T-17b and T-17c, defaults D-54, D-56 to D-59).
+// MODULE 05: PROCUREMENT. Repository (plans T-17b to T-17d, defaults D-54, D-56 to D-67).
 // Where the procure-to-pay screens get their data. In demo mode (the default) there is no server: the store keeps its
 // fictional seed and browser storage, unchanged. With the API (VITE_DATA_SOURCE=http) suppliers, requisitions, purchase orders, goods
-// receipts, supplier invoices and the AP sub-ledger come from the server, every action is decided there, and nothing is
+// receipts, supplier invoices, returns, credit and debit notes and the AP sub-ledger come from the server, every action is decided there, and nothing is
 // written to localStorage. Every call carries the active company (T-08 scope headers).
 // ==========================================
 
@@ -13,17 +13,21 @@ import type {
   ApiMatchResult,
   ApiOpenItem,
   ApiPurchaseOrder,
+  ApiPurchaseReturn,
   ApiReconciliation,
   ApiRequisition,
   ApiSupplier,
   ApiSupplierInvoice,
+  ApiSupplierNote,
   ApiTaxCodeOption,
   GoodsReceiptDraft,
   P2PSnapshot,
   PurchaseOrderDraft,
+  PurchaseReturnDraft,
   RequisitionConversion,
   RequisitionDraft,
-  SupplierInvoiceDraft
+  SupplierInvoiceDraft,
+  SupplierNoteDraft
 } from '../types/p2pApi';
 
 /** The procure-to-pay documents on the server. Each action returns the document as the server stored it. */
@@ -60,6 +64,16 @@ export interface P2PApi {
   holdInvoice(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
   releaseInvoice(id: string, note: string | undefined, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
   cancelInvoice(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierInvoice>;
+
+  createReturn(draft: PurchaseReturnDraft, scope?: RepositoryScope): Promise<ApiPurchaseReturn>;
+  postReturn(id: string, scope?: RepositoryScope): Promise<ApiPurchaseReturn>;
+  reverseReturn(id: string, reason: string, scope?: RepositoryScope): Promise<ApiPurchaseReturn>;
+  cancelReturn(id: string, reason: string, scope?: RepositoryScope): Promise<ApiPurchaseReturn>;
+
+  createNote(draft: SupplierNoteDraft, scope?: RepositoryScope): Promise<ApiSupplierNote>;
+  postNote(id: string, scope?: RepositoryScope): Promise<ApiSupplierNote>;
+  reverseNote(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierNote>;
+  cancelNote(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierNote>;
 }
 
 export interface ProcurementRepository {
@@ -95,17 +109,19 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
   const p2p: P2PApi = {
     load: async scope => {
       const today = new Date().toISOString().slice(0, 10);
-      const [suppliers, requisitions, purchaseOrders, receipts, invoices, payables, taxCodes, accounts] = await Promise.all([
+      const [suppliers, requisitions, purchaseOrders, receipts, invoices, returns, notes, payables, taxCodes, accounts] = await Promise.all([
         list<ApiSupplier>('/v1/suppliers', scope),
         list<ApiRequisition>('/v1/procurement/requisitions', scope),
         list<ApiPurchaseOrder>('/v1/procurement/purchase-orders', scope),
         list<ApiGoodsReceipt>('/v1/procurement/goods-receipts', scope),
         list<ApiSupplierInvoice>('/v1/payables/invoices', scope),
+        list<ApiPurchaseReturn>('/v1/procurement/returns', scope),
+        list<ApiSupplierNote>('/v1/payables/credit-notes', scope),
         loadPayables(scope),
         optional<ApiTaxCodeOption>(`/v1/finance/tax-codes?on=${today}`, scope),
         optional<ApiAccountOption>('/v1/finance/accounts', scope)
       ]);
-      return { suppliers, requisitions, purchaseOrders, receipts, invoices, ...payables, taxCodes, accounts };
+      return { suppliers, requisitions, purchaseOrders, receipts, invoices, returns, notes, ...payables, taxCodes, accounts };
     },
     loadPayables,
 
@@ -136,7 +152,17 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     reverseInvoice: (invoiceId, reason, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/reverse`, scope, { reason }),
     holdInvoice: (invoiceId, reason, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/hold`, scope, { reason }),
     releaseInvoice: (invoiceId, text, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/release`, scope, note(text)),
-    cancelInvoice: (invoiceId, reason, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/cancel`, scope, { reason })
+    cancelInvoice: (invoiceId, reason, scope) => post(`/v1/payables/invoices/${id(invoiceId)}/cancel`, scope, { reason }),
+
+    createReturn: (draft, scope) => post('/v1/procurement/returns', scope, draft),
+    postReturn: (returnId, scope) => post(`/v1/procurement/returns/${id(returnId)}/post`, scope, {}),
+    reverseReturn: (returnId, reason, scope) => post(`/v1/procurement/returns/${id(returnId)}/reverse`, scope, { reason }),
+    cancelReturn: (returnId, reason, scope) => post(`/v1/procurement/returns/${id(returnId)}/cancel`, scope, { reason }),
+
+    createNote: (draft, scope) => post('/v1/payables/credit-notes', scope, draft),
+    postNote: (noteId, scope) => post(`/v1/payables/credit-notes/${id(noteId)}/post`, scope, {}),
+    reverseNote: (noteId, reason, scope) => post(`/v1/payables/credit-notes/${id(noteId)}/reverse`, scope, { reason }),
+    cancelNote: (noteId, reason, scope) => post(`/v1/payables/credit-notes/${id(noteId)}/cancel`, scope, { reason })
   };
 
   return { kind: 'http', p2p };

@@ -1,4 +1,4 @@
-// Procurement on the AFE API (plans T-17b and T-17c, defaults D-54, D-56 to D-59): the repository's http calls, the store in http mode (loading,
+// Procurement on the AFE API (plans T-17b to T-17d, defaults D-54, D-56 to D-67): the repository's http calls, the store in http mode (loading,
 // error, company switch, no localStorage) and the demo-only screens refusing changes. Demo mode stays as it was.
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,9 +7,10 @@ import { createHttpProcurementRepository, getProcurementRepository, mockProcurem
 import { DEMO_READ_ONLY_MESSAGE, ProcurementProvider, useProcurement } from '@/src/modules/procurement/services/procurementStore';
 import { ServerPurchaseOrdersView } from '@/src/modules/procurement/components/server/ServerPurchaseOrdersView';
 import { ServerRequisitionsView } from '@/src/modules/procurement/components/server/ServerRequisitionsView';
+import { ServerReturnsView } from '@/src/modules/procurement/components/server/ServerReturnsView';
 import { ServerSupplierInvoicesView } from '@/src/modules/procurement/components/server/ServerSupplierInvoicesView';
 import { FeedbackHost } from '@/src/components/common/Feedback';
-import { EMPTY_P2P_SNAPSHOT, type ApiPurchaseOrder, type ApiRequisition, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
+import { EMPTY_P2P_SNAPSHOT, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -101,7 +102,7 @@ describe('procurement repository', () => {
     expect(data.reconciliation?.payables.reconciled).toBe(true);
     expect(seen.every(s => s.company === 'c-1')).toBe(true);
     expect(seen.map(s => new URL(s.url).pathname).sort()).toEqual(
-      ['/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/payables/invoices', '/v1/payables/open-items', '/v1/payables/reconciliation', '/v1/procurement/goods-receipts', '/v1/procurement/purchase-orders', '/v1/procurement/requisitions', '/v1/suppliers'].sort()
+      ['/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/payables/credit-notes', '/v1/payables/invoices', '/v1/payables/open-items', '/v1/payables/reconciliation', '/v1/procurement/goods-receipts', '/v1/procurement/purchase-orders', '/v1/procurement/requisitions', '/v1/procurement/returns', '/v1/suppliers'].sort()
     );
   });
 
@@ -324,5 +325,128 @@ describe('requisitions on the server (T-17c)', () => {
     expect(screen.getByText('Enter a title of at least 3 characters.')).toBeTruthy();
     expect(screen.getByText('Line 1: choose an expense or asset account.')).toBeTruthy();
     expect(calls.some(c => c.startsWith('createRequisition'))).toBe(false);
+  });
+});
+
+const invoice: ApiSupplierInvoice = {
+  id: 'i-1',
+  number: 'PINV-2026-0001',
+  supplierId: 's-1',
+  supplierName: 'Sahil Office Supplies LLC (demo)',
+  poId: 'p-1',
+  poNumber: 'PO-2026-0001',
+  supplierInvoiceNo: 'SI-1',
+  invoiceDate: '2026-12-08',
+  postingDate: '2026-12-08',
+  dueDate: '2027-01-07',
+  currency: 'OMR',
+  statedNet: '1000.000',
+  statedVat: '50.000',
+  statedGross: '1050.000',
+  status: 'POSTED',
+  onHold: false,
+  matchOutcome: 'MATCHED',
+  overrideRequestId: null,
+  overrideStatus: null,
+  journalId: 'j-1',
+  reversalJournalId: null,
+  createdByLabel: 'Salim',
+  postedByLabel: 'Salim',
+  lines: [{ id: 'il-1', lineNo: 1, poLineId: 'pl-1', description: 'Printer paper, boxes', quantity: '100.000', unitPrice: '10.000000', taxCode: 'VAT-STD', vatRate: '5.0000', netAmount: '1000.000', vatAmount: '50.000', clearing: '1000.000' }]
+};
+const purchaseReturn: ApiPurchaseReturn = {
+  id: 'r-1',
+  number: 'PRET-2026-0001',
+  poId: 'p-1',
+  poNumber: 'PO-2026-0001',
+  receiptId: 'g-1',
+  receiptNumber: 'GRN-2026-0001',
+  returnDate: '2026-12-10',
+  reason: 'Damaged boxes',
+  status: 'POSTED',
+  journalId: 'j-2',
+  reversalJournalId: null,
+  createdByLabel: 'Khalid',
+  postedByLabel: 'Khalid',
+  value: '200.000',
+  lines: [{ id: 'rl-1', lineNo: 1, receiptLineId: 'gl-1', poLineId: 'pl-1', poLineNo: 1, description: 'Printer paper, boxes', unitPrice: '10.000000', quantity: '20.000', value: '200.000' }]
+};
+const creditNote: ApiSupplierNote = {
+  id: 'n-1',
+  number: 'PCN-2026-0001',
+  kind: 'CREDIT_NOTE',
+  supplierId: 's-1',
+  supplierName: 'Sahil Office Supplies LLC (demo)',
+  invoiceId: 'i-1',
+  invoiceNumber: 'PINV-2026-0001',
+  supplierInvoiceNo: 'SI-1',
+  poId: 'p-1',
+  poNumber: 'PO-2026-0001',
+  supplierDocumentNo: 'CN-77',
+  documentDate: '2026-12-12',
+  postingDate: '2026-12-12',
+  currency: 'OMR',
+  reason: 'Credit for the damaged boxes',
+  statedNet: '200.000',
+  statedVat: '10.000',
+  statedGross: '210.000',
+  status: 'DRAFT',
+  journalId: null,
+  reversalJournalId: null,
+  createdByLabel: 'Salim',
+  postedByLabel: null,
+  lines: []
+};
+
+describe('returns, credit notes and debit notes on the server (T-17d)', () => {
+  it('lists returns and notes with the actions their status allows', async () => {
+    const { repository, calls } = fakeApi(() => snapshot({ invoices: [invoice], returns: [purchaseReturn], notes: [creditNote] }));
+    render(
+      <ProcurementProvider repository={repository} companyId="c-1">
+        <ServerReturnsView />
+      </ProcurementProvider>
+    );
+    expect(await screen.findByText('PRET-2026-0001')).toBeTruthy();
+    expect(screen.getByText('PCN-2026-0001')).toBeTruthy();
+    expect(screen.getByText('CN-77')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reverse' })).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Post' }));
+    });
+    await waitFor(() => expect(calls).toContain('postNote:n-1'));
+  });
+
+  it('raises a debit note: a quantity proposes its net at the invoice price, and the server computes the VAT', async () => {
+    const created: unknown[] = [];
+    const { repository } = fakeApi(() => snapshot({ invoices: [invoice] }));
+    const spy: ProcurementRepository = {
+      kind: 'http',
+      p2p: new Proxy(repository.p2p!, { get: (t, prop: string) => (prop === 'createNote' ? async (body: unknown) => (created.push(body), {}) : (t as never)[prop]) })
+    };
+    render(
+      <ProcurementProvider repository={spy} companyId="c-1">
+        <ServerReturnsView />
+      </ProcurementProvider>
+    );
+    expect(await screen.findByText('No credit or debit notes yet.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'New credit or debit note' }));
+    // A credit note needs the supplier's number and printed figures.
+    fireEvent.change(screen.getByLabelText(/^Reason/), { target: { value: 'Short delivery' } });
+    fireEvent.change(screen.getByLabelText('Line 1 quantity credited'), { target: { value: '20' } });
+    fireEvent.change(screen.getByLabelText(/^Supplier credit note no/), { target: { value: '  ' } });
+    for (const label of [/^Net \(as printed/, /^VAT \(as printed/, /^Gross \(as printed/]) fireEvent.change(screen.getByLabelText(label), { target: { value: 'x' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    });
+    expect(screen.getByText("Enter the supplier's credit note number.")).toBeTruthy();
+    expect(screen.getByText("Enter the credit note's net, VAT and gross as printed.")).toBeTruthy();
+    expect(created).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText(/^Kind/), { target: { value: 'DEBIT_NOTE' } });
+    expect((screen.getByLabelText('Line 1 net amount credited') as HTMLInputElement).value).toBe('200.000');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    });
+    await waitFor(() => expect(created).toHaveLength(1));
+    expect(created[0]).toEqual({ kind: 'DEBIT_NOTE', invoiceId: 'i-1', documentDate: expect.any(String), reason: 'Short delivery', lines: [{ invoiceLineId: 'il-1', quantity: '20', netAmount: '200.000' }] });
   });
 });

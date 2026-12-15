@@ -3,7 +3,8 @@
 Status: **T-17a APPROVED and built (2026-12-15)** with the recommendations of section 11 as changeable defaults D-40 to D-55
 (owner decisions register); where a recommendation left a value open, the most conservative one was taken (zero tolerances, a new
 fictional GR/IR account 2015). T-17b (the web screens on the API in http mode, default D-54) is built and merged. T-17c (purchase requisitions, their approval and
-conversion into a draft PO; defaults D-56 to D-59, section 14) is built; T-17d to T-17g are not started. Migrations 0012 to 0015 exist in the repository and have not been
+conversion into a draft PO; defaults D-56 to D-59, section 14) is built and merged. T-17d (purchase returns, supplier credit notes and our
+debit notes; defaults D-60 to D-67, section 15) is built; T-17e to T-17g are not started. Migrations 0012 to 0017 exist in the repository and have not been
 applied to any hosted database; no production setting was touched and real sign-in stays dormant. The assessment below is as
 inspected on 2026-12-15, `main` at `3a738dc`.
 
@@ -364,3 +365,19 @@ The task register [04](../governance/04-phases-and-task-tracking.md) is behind `
 | Web | 05.02 renders `ServerRequisitionsView` in http mode (create, submit, approve, reject, cancel, convert with supplier, VAT code and price per line); the PO detail shows the requisition it came from; demo mode unchanged |
 | Tests | `apps/api/src/requisitions.test.ts` (happy path, refusals, SoD, limit, whole conversion, link kept on PO edit, database rules, company isolation); web repository and screen tests |
 | Not built | Partial or split conversion, RFQ and quotation steps, approval chains or delegation, budget checks, department requesters without buying rights |
+
+## 15. T-17d: purchase returns, supplier credit notes and debit notes (built 2026-12-15, defaults D-60 to D-67)
+
+P-1 (the accounting model) was decided as option A in T-17a; P-8 (VAT) is still open, so D-65 takes the most conservative reading
+(reverse at the original rate) until a tax advisor confirms it.
+
+| Part | What was built |
+| --- | --- |
+| Schema (migration 0016) | `purchase_returns` and `purchase_return_lines` (against one posted goods receipt and its lines, PRET series), `supplier_credit_notes` and `supplier_credit_note_lines` (kind CREDIT_NOTE or DEBIT_NOTE, against one posted invoice and its lines, PCN and PDN series, the supplier's document number and printed figures); `ap_open_items.invoice_id` is now nullable and `credit_note_id` added, with a check that exactly one is set |
+| Database rules (migration 0017) | RLS tables 32 to 35 with the 0013 model; column-level grants (lines are written once, posting sets only their value or clearing; no deletes); the 0013 document guard on both headers (POSTED only becomes REVERSED with its reversal journal); a document points only at a posted receipt or invoice of its own company, order and supplier; a line only at a line of that source document and the same order line; a note's AP item is negative and an invoice's is not, in the document's company. The control-account guard is unchanged: returns post as GOODS_RECEIPT and notes as AP_INVOICE vouchers. Rollbacks in `apps/api/rollback/` |
+| Domain | `returnPostingLines` (rule P2P-RET-1) and `creditNotePostingLines` (rule P2P-CRN-1) in `@artify/domain` `p2p.ts` |
+| API | `GET/POST /v1/procurement/returns`, `GET /:id`, `POST /:id/post, /reverse, /cancel`; `GET/POST /v1/payables/credit-notes`, `GET /:id`, `POST /:id/post, /reverse, /cancel` (`apps/api/src/p2p/returns.ts`); posting through the posting layer (locked document, posting event, exactly once); open items list both kinds (`documentType`, `documentNumber`); receipt and invoice reversal refused while a posted return or note stands |
+| Web | 05.08 renders `ServerReturnsView` in http mode (returns from a posted receipt; credit notes with the supplier's number and figures, debit notes with VAT computed by the server; post, cancel, reverse); the AP sub-ledger panel names notes; demo mode unchanged |
+| Tests | `apps/api/src/returns.test.ts` (return after invoicing and the credit note that clears it, exact figures, duplicate number, SoD, price-only debit note, exact remainders over two notes, reversal order, database rules, company isolation, reconciliation after every step); domain posting-rule tests; web repository and screen tests |
+| Not built | RMA and shipping, replacement deliveries, service returns, credit notes without an invoice or in another currency, rebates, tolerances or overrides on notes, VAT return mapping, settlement against payments (Wave 4) |
+

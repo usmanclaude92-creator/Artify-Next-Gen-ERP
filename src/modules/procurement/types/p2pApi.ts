@@ -151,9 +151,13 @@ export interface ApiMatchResult {
 
 export interface ApiOpenItem {
   id: string;
+  /** An invoice opens a positive item; a credit or debit note a negative one against the invoice it reduces (T-17d). */
+  documentType: 'INVOICE' | 'CREDIT_NOTE' | 'DEBIT_NOTE';
   invoiceId: string;
   invoiceNumber: string;
   supplierInvoiceNo: string;
+  creditNoteId: string | null;
+  documentNumber: string;
   supplierId: string;
   supplierName: string;
   documentDate: string;
@@ -162,6 +166,55 @@ export interface ApiOpenItem {
   amount: string;
   status: 'OPEN' | 'CLOSED' | 'REVERSED';
   onHold: boolean;
+}
+
+/** A return of goods against a posted receipt (T-17d, D-60, D-61). */
+export interface ApiPurchaseReturn {
+  id: string;
+  number: string;
+  poId: string;
+  poNumber: string;
+  receiptId: string;
+  receiptNumber: string;
+  returnDate: string;
+  reason: string;
+  status: ApiDocumentStatus;
+  journalId: string | null;
+  reversalJournalId: string | null;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  value: string;
+  lines: { id: string; lineNo: number; receiptLineId: string; poLineId: string; poLineNo: number; description: string; unitPrice: string; quantity: string; value: string }[];
+}
+
+export type ApiNoteKind = 'CREDIT_NOTE' | 'DEBIT_NOTE';
+
+/** A supplier's credit note or a debit note we raise, against a posted invoice (T-17d, D-62 to D-67). */
+export interface ApiSupplierNote {
+  id: string;
+  number: string;
+  kind: ApiNoteKind;
+  supplierId: string;
+  supplierName: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  supplierInvoiceNo: string;
+  poId: string;
+  poNumber: string;
+  supplierDocumentNo: string;
+  documentDate: string;
+  postingDate: string;
+  currency: string;
+  reason: string;
+  statedNet: string;
+  statedVat: string;
+  statedGross: string;
+  status: ApiDocumentStatus;
+  journalId: string | null;
+  reversalJournalId: string | null;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  lines: { id: string; lineNo: number; invoiceLineId: string; invoiceLineNo: number; poLineId: string; description: string; quantity: string; taxCode: string; vatRate: string; netAmount: string; vatAmount: string; clearing: string }[];
 }
 
 export interface ApiReconciliation {
@@ -216,6 +269,25 @@ export interface GoodsReceiptDraft {
   lines: { poLineId: string; quantityAccepted: string; quantityRejected?: string }[];
 }
 
+export interface PurchaseReturnDraft {
+  receiptId: string;
+  returnDate: string;
+  reason: string;
+  lines: { receiptLineId: string; quantity: string }[];
+}
+
+export interface SupplierNoteDraft {
+  kind: ApiNoteKind;
+  invoiceId: string;
+  supplierDocumentNo?: string;
+  documentDate: string;
+  reason: string;
+  statedNet?: string;
+  statedVat?: string;
+  statedGross?: string;
+  lines: { invoiceLineId: string; quantity: string; netAmount: string }[];
+}
+
 export interface SupplierInvoiceDraft {
   poId: string;
   supplierInvoiceNo: string;
@@ -234,6 +306,8 @@ export interface P2PSnapshot {
   purchaseOrders: ApiPurchaseOrder[];
   receipts: ApiGoodsReceipt[];
   invoices: ApiSupplierInvoice[];
+  returns: ApiPurchaseReturn[];
+  notes: ApiSupplierNote[];
   openItems: ApiOpenItem[];
   reconciliation: ApiReconciliation | null;
   taxCodes: ApiTaxCodeOption[];
@@ -246,6 +320,8 @@ export const EMPTY_P2P_SNAPSHOT: P2PSnapshot = {
   purchaseOrders: [],
   receipts: [],
   invoices: [],
+  returns: [],
+  notes: [],
   openItems: [],
   reconciliation: null,
   taxCodes: [],
