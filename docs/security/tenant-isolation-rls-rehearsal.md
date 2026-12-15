@@ -4,6 +4,9 @@ State snapshot script `apps/api/rehearsal/state.sql` was checked on the embedded
 Status: **not started, waiting for owner actions (section 1).** Nothing here has been run against any Supabase project.
 Applies to PR #7 only. Never run any of this against `Ecosystem` or production.
 
+## 0. One-command version (laptop)
+`bash apps/api/rehearsal/run-rehearsal.sh` runs steps 0 to 7 (apply, seed, serial tests, start-up and revoked-role checks, missing and invalid context) and prints PASS/FAIL per check; add `--rollback` for the rollback and reapply (it asks you to type ROLLBACK). It refuses any database whose connection string does not contain the Ecosystem project ref. The script was only syntax- and guard-tested in the cloud session, never run against a database.
+
 ## 1. Owner actions (all required)
 
 | # | Action | Why |
