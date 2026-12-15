@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTROL_VOUCHER_TYPES, MANUAL_JOURNAL_TYPES } from './journal.ts';
-import { canO2C, creditCheck, customerInvoicePostingLines, salesLineAmounts, ageReceivables, allocateOldestFirst, allocationErrors, customerReceiptPostingLines } from './o2c.ts';
+import { canO2C, creditCheck, customerInvoicePostingLines, salesLineAmounts, ageReceivables, allocateOldestFirst, allocationErrors, customerReceiptPostingLines, customerCreditNotePostingLines } from './o2c.ts';
 import { decideApproval } from './policy.ts';
 
 // Plan T-18a (docs/adr/0007-t18-order-to-cash-plan.md, defaults D-89 to D-99).
@@ -104,5 +104,17 @@ describe('customer receipts and allocation (T-18c)', () => {
       ['Batinah', '0.000', '0.000', '30.000', '-30.000']
     ]);
     expect(report.net).toBe('120.000');
+  });
+});
+
+describe('customer credit note posting (O2C-CRN-1, T-18d)', () => {
+  it('mirrors the invoice: Dr revenue and output VAT, Cr AR control', () => {
+    const lines = customerCreditNotePostingLines({ lines: [{ accountCode: '4030', net: '200.000', description: 'Credit, visit' }], vat: [{ accountCode: '2020', amount: '10.000' }], arAccountCode: '1020', gross: '210.000', reference: 'SCN-2026-0001', customer: 'Demo' }, 3);
+    expect(lines.map(l => [l.accountCode, l.debit, l.credit])).toEqual([
+      ['1020', '0', '210.000'],
+      ['4030', '200.000', '0'],
+      ['2020', '10.000', '0']
+    ]);
+    expect(() => customerCreditNotePostingLines({ lines: [], vat: [], arAccountCode: '1020', gross: '0', reference: 'x', customer: 'x' }, 3)).toThrow();
   });
 });

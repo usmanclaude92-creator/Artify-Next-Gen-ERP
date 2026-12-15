@@ -2,13 +2,14 @@ import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { CUSTOMER_INVOICE_RULE, QUANTITY_SCALE, addDecimal, compareDecimal, customerInvoicePostingLines, dueDate, salesLineAmounts, subtractDecimal, sumDecimal } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { arOpenItems, customerInvoiceLines, customerInvoices, customerReceipts, customers, journalEntries, journalLines, postingEvents, salesOrderLines, taxCodes } from '../db/schema.ts';
+import { arOpenItems, customerInvoiceLines, customerInvoices, customers, journalEntries, journalLines, postingEvents, salesOrderLines, taxCodes } from '../db/schema.ts';
 import { notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
 import { baseCurrencyOf, findPostingEvent, lineReferences, o2cAudit, o2cRefused, openPeriodFor, recordPostingEvent, reversalPeriod, salesSettingsOf, taxCodeOn, yearOf } from './common.ts';
 import { assertReleased, getOrder, orderLines } from './orders.ts';
-import { RECEIPT_SOURCE } from './receipts.ts';
+import { CREDIT_NOTE_SOURCE, hasPostedCreditNotes } from './creditNotes.ts';
+import { RECEIPT_SOURCE, unappliedCash } from './receipts.ts';
 
 // Customer invoices and the AR sub-ledger (plan T-18a, defaults D-89, D-95, D-96, D-98): an invoice is raised against a released
 // order, from posted deliveries for goods lines and directly for service lines; it takes the tax code's rate on the invoice date,
@@ -231,6 +232,7 @@ export async function reverseInvoice(db: Database, session: Session, companyId: 
     const inv = await getInvoice(tx, companyId, id, true);
     if (inv.status !== 'POSTED' || !inv.journalId) throw o2cRefused([`The invoice is ${inv.status.toLowerCase()}; only a posted invoice can be reversed`]);
     const so = await assertReleased(tx, companyId, inv.orderId, true);
+    if (await hasPostedCreditNotes(tx, id)) throw o2cRefused([`${inv.number} has posted credit notes; reverse them first (default D-110)`]);
     const [item] = await tx.select().from(arOpenItems).where(eq(arOpenItems.invoiceId, id)).for('update');
     // D-105: a receipt allocated to the invoice must be reversed (or its allocation released) first.
     if (!item || item.status !== 'OPEN' || compareDecimal(item.settledAmount, '0', 3) !== 0) throw o2cRefused([`${inv.number} has receipts allocated to it and cannot be reversed; reverse those receipts first (default D-105)`]);
@@ -299,14 +301,14 @@ export async function listArOpenItems(db: Database, companyId: string, filter: {
 
 /**
  * Sub-ledger to ledger reconciliation (ADR 0007 acceptance criterion): what the AR sub-ledger posted to the AR control account
- * equals its open items, less receipts not yet allocated (T-18c). The account also carries the demo's opening balance, which predates the sub-ledger; it is reported
+ * equals its open items, less receipts not yet allocated (T-18c) and credit notes not yet applied (T-18d). The account also carries the demo's opening balance, which predates the sub-ledger; it is reported
  * separately, not hidden.
  */
 export async function receivablesReconciliation(db: Database, companyId: string) {
   const settings = await salesSettingsOf(db, companyId);
   const base = await baseCurrencyOf(db, companyId);
   const s = base.scale;
-  const fromSubLedger = sql`exists (select 1 from ${postingEvents} pe where pe.journal_id = ${journalEntries.id} and pe.source_type in (${INVOICE_SOURCE}, ${RECEIPT_SOURCE}))`;
+  const fromSubLedger = sql`exists (select 1 from ${postingEvents} pe where pe.journal_id = ${journalEntries.id} and pe.source_type in (${INVOICE_SOURCE}, ${RECEIPT_SOURCE}, ${CREDIT_NOTE_SOURCE}))`;
   const balance = async (subLedgerOnly: boolean) => {
     const [row] = await db
       .select({ total: sql<string>`coalesce(sum(${journalLines.baseDebit} - ${journalLines.baseCredit}), 0)::text` })
@@ -317,14 +319,12 @@ export async function receivablesReconciliation(db: Database, companyId: string)
   };
   // What customers still owe on open items, less the cash received and not yet allocated (a credit they hold, D-102).
   const [open] = await db.select({ total: sql<string>`coalesce(sum(${arOpenItems.baseAmount} - ${arOpenItems.settledAmount}), 0)::text` }).from(arOpenItems).where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.status, 'OPEN')));
-  const [unapplied] = await db
-    .select({ total: sql<string>`coalesce(sum(${customerReceipts.amount} - ${customerReceipts.allocatedAmount}), 0)::text` })
-    .from(customerReceipts)
-    .where(and(eq(customerReceipts.companyId, companyId), eq(customerReceipts.status, 'POSTED')));
+  // Receipts not yet allocated and credit notes not yet applied (T-18d) are a credit the customers hold.
+  const unapplied = { total: sumDecimal((await unappliedCash(db, companyId, s)).map(u => u.amount), s) };
   const ledger = await balance(false);
   const posted = await balance(true);
-  const unappliedCash = addDecimal(unapplied!.total, '0', s);
-  const items = subtractDecimal(addDecimal(open!.total, '0', s), unappliedCash, s);
+  const unappliedCredit = unapplied.total;
+  const items = subtractDecimal(addDecimal(open!.total, '0', s), unappliedCredit, s);
   return {
     currency: base.code,
     accountCode: settings.arAccountCode,
@@ -332,7 +332,7 @@ export async function receivablesReconciliation(db: Database, companyId: string)
     postedBySubLedger: posted,
     balanceBeforeSubLedger: subtractDecimal(ledger, posted, s),
     openItems: items,
-    unappliedCash,
+    unappliedCash: unappliedCredit,
     difference: subtractDecimal(posted, items, s),
     reconciled: compareDecimal(posted, items, s) === 0
   };

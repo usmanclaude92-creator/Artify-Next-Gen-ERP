@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import { CUSTOMER_RECEIPT_RULE, addDecimal, ageReceivables, allocateOldestFirst, allocationErrors, compareDecimal, customerReceiptPostingLines, normalizeDecimal, subtractDecimal, sumDecimal, type AllocatableItem } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { arOpenItems, customerInvoices, customerReceipts, customers, glAccounts, journalEntries, receiptAllocations } from '../db/schema.ts';
+import { arOpenItems, customerCreditNotes, customerInvoices, customerReceipts, customers, glAccounts, journalEntries, receiptAllocations } from '../db/schema.ts';
 import { notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
@@ -15,6 +15,7 @@ import { baseCurrencyOf, findPostingEvent, o2cAudit, o2cRefused, openPeriodFor, 
 
 type Receipt = typeof customerReceipts.$inferSelect;
 type Account = typeof glAccounts.$inferSelect;
+type OpenItem = typeof arOpenItems.$inferSelect;
 
 export const RECEIPT_SOURCE = 'customer_receipt';
 
@@ -174,7 +175,7 @@ export async function postReceipt(db: Database, session: Session, companyId: str
   });
 }
 
-async function openItemsOf(db: Database, companyId: string, customerId: string, lock: boolean) {
+export async function openItemsOf(db: Database, companyId: string, customerId: string, lock: boolean) {
   const query = db
     .select()
     .from(arOpenItems)
@@ -183,7 +184,7 @@ async function openItemsOf(db: Database, companyId: string, customerId: string, 
   return lock ? query.for('update') : query;
 }
 
-const allocatable = (items: (typeof arOpenItems.$inferSelect)[], scale: number): AllocatableItem[] =>
+export const allocatable = (items: (typeof arOpenItems.$inferSelect)[], scale: number): AllocatableItem[] =>
   items.map(i => ({ id: i.id, dueDate: i.dueDate, documentDate: i.documentDate, outstanding: subtractDecimal(i.amount, i.settledAmount, scale) }));
 
 /**
@@ -204,12 +205,7 @@ export async function allocateReceipt(db: Database, session: Session, companyId:
     if (!plan.length) throw o2cRefused(['The customer has no open invoices to allocate to']);
     const errors = allocationErrors(plan, open, available, s);
     if (errors.length) throw o2cRefused(errors);
-    await tx.insert(receiptAllocations).values(plan.map(p => ({ tenantId: session.tenantId, companyId, receiptId: id, openItemId: p.itemId, amount: p.amount, allocatedBy: session.user.id, allocatedByLabel: session.actorLabel })));
-    for (const p of plan) {
-      const item = items.find(i => i.id === p.itemId)!;
-      const settled = addDecimal(item.settledAmount, p.amount, s);
-      await tx.update(arOpenItems).set({ settledAmount: settled, status: compareDecimal(settled, item.amount, s) === 0 ? 'CLOSED' : 'OPEN' }).where(eq(arOpenItems.id, item.id));
-    }
+    await settleItems(tx, session, companyId, { receiptId: id }, plan, items, s);
     const allocated = addDecimal(r.allocatedAmount, sumDecimal(plan.map(p => p.amount), s), s);
     const [after] = await tx.update(customerReceipts).set({ allocatedAmount: allocated }).where(eq(customerReceipts.id, id)).returning();
     await o2cAudit(tx, session, companyId, 'customer_receipt', id, 'ALLOCATE', { allocatedAmount: r.allocatedAmount }, { allocatedAmount: allocated, mode: input.mode, allocations: plan });
@@ -217,9 +213,22 @@ export async function allocateReceipt(db: Database, session: Session, companyId:
   });
 }
 
-/** Releases every allocation still in force on a receipt and reopens what it settled (D-105). Returns how much was released. */
-async function releaseAllocations(tx: Database, receiptId: string, scale: number) {
-  const active = await tx.select().from(receiptAllocations).where(and(eq(receiptAllocations.receiptId, receiptId), isNull(receiptAllocations.releasedAt))).for('update');
+export type SettlementSource = { receiptId: string } | { creditNoteId: string };
+
+/** Records allocations from a posted receipt or credit note and settles the items; an item closes when fully settled. */
+export async function settleItems(tx: Database, session: Session, companyId: string, source: SettlementSource, plan: { itemId: string; amount: string }[], items: OpenItem[], scale: number) {
+  await tx.insert(receiptAllocations).values(plan.map(p => ({ tenantId: session.tenantId, companyId, ...source, openItemId: p.itemId, amount: p.amount, allocatedBy: session.user.id, allocatedByLabel: session.actorLabel })));
+  for (const p of plan) {
+    const item = items.find(i => i.id === p.itemId)!;
+    const settled = addDecimal(item.settledAmount, p.amount, scale);
+    await tx.update(arOpenItems).set({ settledAmount: settled, status: compareDecimal(settled, item.amount, scale) === 0 ? 'CLOSED' : 'OPEN' }).where(eq(arOpenItems.id, item.id));
+  }
+}
+
+/** Releases every allocation still in force from a receipt or credit note and reopens what it settled (D-105). Returns the total. */
+export async function releaseAllocations(tx: Database, source: SettlementSource, scale: number) {
+  const bySource = 'receiptId' in source ? eq(receiptAllocations.receiptId, source.receiptId) : eq(receiptAllocations.creditNoteId, source.creditNoteId);
+  const active = await tx.select().from(receiptAllocations).where(and(bySource, isNull(receiptAllocations.releasedAt))).for('update');
   if (!active.length) return '0';
   await tx.update(receiptAllocations).set({ releasedAt: new Date() }).where(inArray(receiptAllocations.id, active.map(a => a.id)));
   const items = await tx.select().from(arOpenItems).where(inArray(arOpenItems.id, [...new Set(active.map(a => a.openItemId))])).for('update');
@@ -236,7 +245,7 @@ export async function reverseReceipt(db: Database, session: Session, companyId: 
   return db.transaction(async tx => {
     const r = await getReceipt(tx, companyId, id, true);
     if (r.status !== 'POSTED' || !r.journalId) throw o2cRefused([`The receipt is ${r.status.toLowerCase()}; only a posted receipt can be reversed`]);
-    const released = await releaseAllocations(tx, id, base.scale);
+    const released = await releaseAllocations(tx, { receiptId: id }, base.scale);
     const { period, date } = await reversalPeriod(tx, companyId);
     const original = await getJournal(tx, companyId, r.journalId);
     const reversal = await postReversal(tx, session, companyId, original, period, date, reason);
@@ -267,14 +276,20 @@ export async function listReceipts(db: Database, companyId: string, filter: { st
   return Promise.all(rows.map(r => receiptDto(db, r)));
 }
 
-/** Unallocated cash on posted receipts, by customer: a credit the customer holds until it is allocated (D-102). */
+/** Unallocated cash on posted receipts and unapplied credit notes, by customer: a credit the customer holds until allocated (D-102, D-107). */
 export async function unappliedCash(db: Database, companyId: string, scale: number) {
   const rows = await db
     .select({ customerId: customers.id, customerName: customers.name, amount: sql<string>`(${customerReceipts.amount} - ${customerReceipts.allocatedAmount})::text` })
     .from(customerReceipts)
     .innerJoin(customers, eq(customers.id, customerReceipts.customerId))
     .where(and(eq(customerReceipts.companyId, companyId), eq(customerReceipts.status, 'POSTED'), gt(customerReceipts.amount, customerReceipts.allocatedAmount)));
-  return rows.map(r => ({ ...r, amount: normalizeDecimal(r.amount, scale) }));
+  // Posted credit notes not fully applied are a customer credit as well (T-18d, D-107).
+  const notes = await db
+    .select({ customerId: customers.id, customerName: customers.name, amount: sql<string>`(${customerCreditNotes.grossTotal} - ${customerCreditNotes.allocatedAmount})::text` })
+    .from(customerCreditNotes)
+    .innerJoin(customers, eq(customers.id, customerCreditNotes.customerId))
+    .where(and(eq(customerCreditNotes.companyId, companyId), eq(customerCreditNotes.status, 'POSTED'), gt(customerCreditNotes.grossTotal, customerCreditNotes.allocatedAmount)));
+  return [...rows, ...notes].map(r => ({ ...r, amount: normalizeDecimal(r.amount, scale) }));
 }
 
 /** AR aging on a date (default D-104): computed from the open items and unallocated receipts, never stored. */

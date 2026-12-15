@@ -154,7 +154,7 @@ describe('sales repository', () => {
     expect(data.reconciliation?.reconciled).toBe(true);
     expect(seen.every(s => s.company === 'c-1')).toBe(true);
     expect(seen.map(s => new URL(s.url).pathname).sort()).toEqual(
-      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/receivables/receipts', '/v1/receivables/aging', '/v1/sales/deliveries', '/v1/sales/orders'].sort()
+      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/receivables/receipts', '/v1/receivables/credit-notes', '/v1/receivables/aging', '/v1/sales/deliveries', '/v1/sales/orders'].sort()
     );
   });
 
@@ -179,6 +179,7 @@ describe('sales repository', () => {
     await api.createReceipt({ customerId: 'c1', receiptDate: '2026-12-10', bankAccountCode: '1011', amount: '1500.000' }, scope);
     await api.allocateReceipt('r1', { mode: 'MANUAL', allocations: [{ openItemId: 'a1', amount: '200' }] }, scope);
     await api.reverseReceipt('r1', 'Returned by the bank', scope);
+    await api.createCreditNote({ invoiceId: 'i1', creditDate: '2026-12-08', reason: 'Damaged', lines: [{ invoiceLineId: 'il1', quantity: '10', goodsReturned: true }] }, scope);
     expect(sent.map(s => new URL(s.url).pathname)).toEqual([
       '/v1/sales/orders/o%201/submit',
       '/v1/sales/orders/o1/approve-credit',
@@ -189,7 +190,8 @@ describe('sales repository', () => {
       '/v1/customers/c1/credit',
       '/v1/receivables/receipts',
       '/v1/receivables/receipts/r1/allocate',
-      '/v1/receivables/receipts/r1/reverse'
+      '/v1/receivables/receipts/r1/reverse',
+      '/v1/receivables/credit-notes'
     ]);
     expect(sent[1].body).toEqual({});
     expect(sent[2].body).toEqual({ note: 'Over exposure' });
@@ -199,7 +201,8 @@ describe('sales repository', () => {
     expect(sent[7].body).toEqual({ customerId: 'c1', receiptDate: '2026-12-10', bankAccountCode: '1011', amount: '1500.000' });
     expect(sent[8].body).toEqual({ mode: 'MANUAL', allocations: [{ openItemId: 'a1', amount: '200' }] });
     expect(sent[9].body).toEqual({ reason: 'Returned by the bank' });
-    expect(new Set(sent.map(s => s.key)).size).toBe(10);
+    expect(sent[10].body).toEqual({ invoiceId: 'i1', creditDate: '2026-12-08', reason: 'Damaged', lines: [{ invoiceLineId: 'il1', quantity: '10', goodsReturned: true }] });
+    expect(new Set(sent.map(s => s.key)).size).toBe(11);
   });
 });
 
@@ -353,5 +356,22 @@ describe('sales server screens', () => {
     const draft = screen.getAllByText('TT-77', { selector: 'span' })[0]!.closest('tr')!;
     fireEvent.click(within(draft).getByText('Post'));
     await waitFor(() => expect(calls).toContain('postReceipt:r-1'));
+  });
+
+  it('raises a credit note on a posted invoice with returned goods, and posts a draft', async () => {
+    const released = order('SO-2026-0001', { status: 'RELEASED' });
+    const posted = invoice({ id: 'i-2', number: 'INV-2026-0001', status: 'POSTED', orderId: released.id, lines: [{ id: 'il-1', lineNo: 1, orderLineId: released.lines[0].id, description: 'Display shelving units', quantity: '60.000', unitPrice: '80', discountPercent: '10', taxCode: 'VAT-STD', vatRate: '5', netAmount: '4320.000', vatAmount: '216.000' }] } as never);
+    const draftNote = { id: 'cn-1', number: null, invoiceId: 'i-2', invoiceNumber: 'INV-2026-0001', customerId: 'c-1', customerName: 'Al Noor Trading LLC (demo)', creditDate: '2026-12-08', currency: 'OMR', reason: 'Damaged on arrival', netTotal: '720.000', vatTotal: '36.000', grossTotal: '756.000', allocatedAmount: '0.000', unallocatedAmount: '0.000', status: 'DRAFT' as const, journalId: null, journalNumber: null, reversalJournalId: null, reversalJournalNumber: null, createdByLabel: 'Huda', postedByLabel: null, postedAt: null, lines: [], allocations: [] };
+    const { repository, calls } = fakeApi(() => snapshot({ orders: [released], invoices: [posted], creditNotes: [draftNote] }));
+    renderWith(repository, <ServerDeliveryBillingView />);
+    const row = (await screen.findByText('Damaged on arrival')).closest('tr')!;
+    fireEvent.click(within(row).getByText('Post'));
+    await waitFor(() => expect(calls).toContain('postCreditNote:cn-1'));
+    fireEvent.click(screen.getByRole('button', { name: /New credit note/ }));
+    fireEvent.change(await screen.findByLabelText('Line 1 quantity to credit'), { target: { value: '10' } });
+    fireEvent.click(screen.getByLabelText('Returned'));
+    fireEvent.change(screen.getByLabelText(/^Reason/), { target: { value: 'Ten units damaged' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('createCreditNote:') && c.includes('"goodsReturned":true') && c.includes('"quantity":"10"'))).toBe(true));
   });
 });

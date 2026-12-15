@@ -1,7 +1,7 @@
 // 06.07 Delivery and billing on the AFE API (plan T-18b, defaults D-89, D-93, D-96, D-98). Delivery notes record quantities only
 // (no stock or cost before Wave 5). Customer invoices bill delivered goods and ordered services of a released order; the invoice
-// number is allocated only when it posts, and posting writes Dr AR control, Cr revenue and Cr output VAT. Customer receipts,
-// their allocation and AR aging (T-18c) follow.
+// number is allocated only when it posts, and posting writes Dr AR control, Cr revenue and Cr output VAT. Credit notes (T-18d),
+// customer receipts, their allocation and AR aging (T-18c) follow.
 
 import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
@@ -10,6 +10,7 @@ import { SelectField, TextField } from '@/src/components/common/FormField';
 import { actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from '@/src/modules/procurement/components/server/serverShared';
 import type { ApiCustomerInvoice, ApiDeliveryNote, ApiSalesOrder, ApiSalesOrderLine } from '../../types/o2cApi';
 import { ReceivablesSubLedger } from './ServerReceivablesPanel';
+import { CreditNotesSection } from './ServerCreditNotesSection';
 import { ReceiptsSection, ReceivablesAgingTable } from './ServerReceiptsSection';
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 
@@ -318,6 +319,7 @@ export const ServerDeliveryBillingView: React.FC = () => {
         )}
       </div>
 
+      <CreditNotesSection data={data} act={act} busy={busy} />
       <ReceiptsSection data={data} act={act} busy={busy} />
       <ReceivablesAgingTable aging={data.aging} />
       <ReceivablesSubLedger openItems={data.openItems} reconciliation={data.reconciliation} />

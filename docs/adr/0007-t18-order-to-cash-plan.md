@@ -1,6 +1,6 @@
 # ADR 0007: T-18 Wave 3, Order-to-Cash on the database (assessment and plan)
 
-Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; the owner then authorised T-18b to T-18h to be built one after another on 2026-12-15 (one pull request each, merged together at the end), with the conservative defaults recorded as **Owner may change**. **T-18b and T-18c BUILT on branches.** The owner approved the T-18a plan
+Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; the owner then authorised T-18b to T-18h to be built one after another on 2026-12-15 (one pull request each, merged together at the end), with the conservative defaults recorded as **Owner may change**. **T-18b to T-18d BUILT on branches.** The owner approved the T-18a plan
 with the recommended answers as changeable defaults (D-89 to D-99, section 15). No hosted database, production setting or
 deployment was touched; migrations 0022-0023 are not applied anywhere hosted. Sections 1 to 14 are the original assessment. Every proposal below is marked PROPOSED; every
 question the owner must answer is in section 11 (S-1 to S-18) and marked DECISION NEEDED. Where a recommendation leaves a value
@@ -303,4 +303,19 @@ S-13 → D-97, S-8 → D-98, S-10 and S-11 → D-99. Everything else in section 
   them with open balances less unallocated cash; credit exposure counts only what is still open on invoices.
 - **Web**: receipts (new, post, allocate oldest first or by hand, reverse, cancel) and the aging table on Sales 06.07 and Finance
   16.03; open items show settled and open amounts. Tests: `apps/api/src/o2cReceipts.test.ts`, `src/test/salesRepository.test.tsx`.
+
+## 18. T-18d: what was built (2026-12-15, defaults D-106 to D-110)
+
+- **Domain**: actions `credit_note.enter` and `credit_note.post` (D-109); `customerCreditNotePostingLines` (rule `O2C-CRN-1`, the
+  mirror of `O2C-INV-1`).
+- **Database** (migrations 0026-0027, rollbacks; RLS tables 47-48): `customer_credit_notes` and `customer_credit_note_lines`;
+  `receipt_allocations` now records applications from a receipt or a credit note (exactly one). The section 5 proposal of a
+  negative AR open item per credit note is replaced by this: the credit note settles open items like a receipt (D-107), so one
+  rule keeps every item's settled amount equal to its allocations. Triggers refuse a credit note on an unposted invoice or another
+  customer, crediting an invoice line above its quantity at posting, changing posted notes or their lines, deleting them, and
+  returning a service.
+- **API** (`apps/api/src/o2c/creditNotes.ts`): `GET/POST /v1/receivables/credit-notes`, `GET /:id`, `POST /:id/post|allocate|
+  reverse|cancel`. Invoices with posted credit notes refuse reversal; the reconciliation and aging count unapplied credit notes.
+- **Web**: credit notes (new against a posted invoice with quantities and "returned", post, apply oldest first, reverse, cancel) on
+  Sales 06.07 and Finance 16.03. Tests: `apps/api/src/o2cCreditNotes.test.ts`, `src/test/salesRepository.test.tsx`.
 

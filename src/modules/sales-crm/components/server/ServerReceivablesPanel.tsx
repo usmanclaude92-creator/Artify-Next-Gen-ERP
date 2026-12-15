@@ -8,6 +8,7 @@ import { HttpError } from '@/src/services/dataSource';
 import { money, panel, ServerStatus, td, th, today } from '@/src/modules/procurement/components/server/serverShared';
 import { getSalesRepository } from '../../services/salesRepository';
 import { EMPTY_O2C_SNAPSHOT, type ApiArOpenItem, type ApiArReconciliation, type O2CSnapshot } from '../../types/o2cApi';
+import { CreditNotesSection } from './ServerCreditNotesSection';
 import { ReceiptsSection, ReceivablesAgingTable, type ReceiptAct } from './ServerReceiptsSection';
 
 export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconciliation: ApiArReconciliation | null }> = ({ openItems, reconciliation }) => {
@@ -40,9 +41,9 @@ export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconc
               [
                 ['Ledger balance', reconciliation.ledgerBalance],
                 ['Balance before the sub-ledger (opening demo data)', reconciliation.balanceBeforeSubLedger],
-                ['Posted by customer invoices and receipts', reconciliation.postedBySubLedger],
-                ['Open items less unallocated receipts', reconciliation.openItems],
-                ['of which unallocated receipts (credit)', reconciliation.unappliedCash]
+                ['Posted by customer invoices, credit notes and receipts', reconciliation.postedBySubLedger],
+                ['Open items less unapplied credits', reconciliation.openItems],
+                ['of which unallocated receipts and credit notes', reconciliation.unappliedCash]
               ] as const
             ).map(([labelText, value]) => (
               <div key={labelText} className="flex justify-between text-slate-600 dark:text-slate-300">
@@ -162,6 +163,7 @@ export const ServerReceivablesPanel: React.FC<{ companyId?: string }> = ({ compa
     <div className="space-y-4">
       <ReceivablesAgingTable aging={data.aging} />
       <ReceiptsSection data={data} act={act} busy={busy} />
+      <CreditNotesSection data={data} act={act} busy={busy} />
       <ReceivablesSubLedger openItems={data.openItems} reconciliation={data.reconciliation} />
     </div>
   );

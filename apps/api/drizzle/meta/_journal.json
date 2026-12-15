@@ -183,6 +183,20 @@
       "when": 1797374569980,
       "tag": "0025_o2c_receipts_guards_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797375432964,
+      "tag": "0026_o2c_credit_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797375433958,
+      "tag": "0027_o2c_credit_notes_guards_rls",
+      "breakpoints": true
     }
   ]
 }

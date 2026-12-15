@@ -1,0 +1,11 @@
+-- ROLLBACK for migration 0026_o2c_credit_notes (plan T-18d). DESTRUCTIVE: it deletes customer credit notes and the allocations
+-- they made. Journals posted from them stay in the ledger (posted journals cannot be deleted, 0008). Run only after the 0027 down
+-- script, only when the rows were exported, and only with the owner's written approval. Also delete the 0026 row from
+-- drizzle.__drizzle_migrations.
+--   DELETE FROM receipt_allocations WHERE credit_note_id IS NOT NULL;
+--   ALTER TABLE receipt_allocations DROP CONSTRAINT receipt_allocations_source_ck;
+--   ALTER TABLE receipt_allocations DROP COLUMN credit_note_id;
+--   ALTER TABLE receipt_allocations ALTER COLUMN receipt_id SET NOT NULL;
+--   DROP TABLE customer_credit_note_lines;
+--   DROP TABLE customer_credit_notes;
+SELECT 'destructive statements are commented out on purpose' AS note;
