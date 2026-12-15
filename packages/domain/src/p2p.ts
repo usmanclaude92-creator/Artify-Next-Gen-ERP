@@ -43,7 +43,7 @@ const abs = (value: string, scale: number) => (compareDecimal(value, '0', scale)
 
 // ---------- who may do what (default D-45) ----------
 
-export const P2P_ACTIONS = ['view', 'supplier.manage', 'po.create', 'po.issue', 'receipt.post', 'invoice.enter', 'invoice.post', 'override.approve', 'reverse'] as const;
+export const P2P_ACTIONS = ['view', 'supplier.manage', 'pr.create', 'po.create', 'po.issue', 'receipt.post', 'invoice.enter', 'invoice.post', 'override.approve', 'reverse'] as const;
 export type P2PAction = (typeof P2P_ACTIONS)[number];
 
 /**
@@ -57,8 +57,8 @@ export const P2P_ROLE_ACTIONS: Record<string, readonly P2PAction[]> = {
   ceo: ['view'],
   coo: ['view'],
   finance_manager: ['view', 'invoice.enter', 'invoice.post', 'override.approve', 'reverse'],
-  procurement_manager: ['view', 'supplier.manage', 'po.create', 'po.issue'],
-  buyer: ['view', 'po.create', 'po.issue'],
+  procurement_manager: ['view', 'supplier.manage', 'pr.create', 'po.create', 'po.issue'],
+  buyer: ['view', 'pr.create', 'po.create', 'po.issue'],
   receiver: ['view', 'receipt.post'],
   ap_clerk: ['view', 'invoice.enter', 'invoice.post'],
   auditor: ['view']

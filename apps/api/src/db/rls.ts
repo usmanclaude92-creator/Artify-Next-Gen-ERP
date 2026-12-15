@@ -8,7 +8,7 @@ import type { Database } from './connect.ts';
 export const RLS_ROLE = 'afe_app';
 
 /** Tables that must have RLS enabled; assertRlsReady checks them at start-up. */
-export const RLS_TABLES = ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'idempotency_keys', 'attachments', 'currencies', 'approval_requests', 'gl_accounts', 'journal_entries', 'journal_lines', 'finance_dimensions', 'finance_settings', 'exchange_rates', 'tax_codes', 'recurring_journals', 'suppliers', 'procurement_settings', 'purchase_orders', 'purchase_order_lines', 'goods_receipts', 'goods_receipt_lines', 'supplier_invoices', 'supplier_invoice_lines', 'ap_open_items', 'posting_events'];
+export const RLS_TABLES = ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'idempotency_keys', 'attachments', 'currencies', 'approval_requests', 'gl_accounts', 'journal_entries', 'journal_lines', 'finance_dimensions', 'finance_settings', 'exchange_rates', 'tax_codes', 'recurring_journals', 'suppliers', 'procurement_settings', 'purchase_orders', 'purchase_order_lines', 'goods_receipts', 'goods_receipt_lines', 'supplier_invoices', 'supplier_invoice_lines', 'ap_open_items', 'posting_events', 'purchase_requisitions', 'purchase_requisition_lines'];
 
 export interface RlsScope {
   tenantId: string;

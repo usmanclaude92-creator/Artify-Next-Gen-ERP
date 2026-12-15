@@ -5,7 +5,7 @@ import { glAccounts, numberSeries, procurementSettings, suppliers } from './sche
 /**
  * Procure-to-pay demo data (plan T-17a, defaults D-40, D-42, D-49, D-55) in the finance demo company (HOLD-01): the GR/IR
  * clearing account 2015 (a new fictional demo account), the control-account markers on 2015 and 2010, the P2P settings with
- * zero tolerances, the supplier-invoice number series and a few fictional suppliers. Loaded on the owner connection after the
+ * zero tolerances, the supplier-invoice and requisition number series and a few fictional suppliers. Loaded on the owner connection after the
  * ledger seed. Safe to run repeatedly.
  */
 export const GRIR_ACCOUNT_CODE = '2015';
@@ -44,6 +44,8 @@ export async function seedP2PDemo(db: Database, tenantId: string, companyId: str
     const idOf = (code: string) => accounts.find(a => a.code === code)!.id;
     await tx.insert(procurementSettings).values({ companyId, grirAccountId: idOf(GRIR_ACCOUNT_CODE), apAccountId: idOf(AP_ACCOUNT_CODE) }).onConflictDoNothing();
     await tx.insert(numberSeries).values({ companyId, documentType: 'PINV', prefix: 'PINV', padding: 4 }).onConflictDoNothing();
+    // Purchase requisitions (plan T-17c, D-56).
+    await tx.insert(numberSeries).values({ companyId, documentType: 'PR', prefix: 'PR', padding: 4 }).onConflictDoNothing();
     await tx
       .insert(suppliers)
       .values(DEMO_SUPPLIERS.map(s => ({ tenantId, companyId, ...s, country: 'Oman', currency: 'OMR', createdByLabel: SEED_LABEL })))

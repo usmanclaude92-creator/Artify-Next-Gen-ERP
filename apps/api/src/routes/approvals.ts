@@ -65,7 +65,7 @@ const idParams = z.object({ id: z.uuid() });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Purchase orders and invoice overrides are approved through their own routes, which check the document itself (plan T-17a, D-44).
-const RESERVED_TYPES = ['purchase_order', 'supplier_invoice_override'];
+const RESERVED_TYPES = ['purchase_order', 'purchase_requisition', 'supplier_invoice_override'];
 const notReserved = (documentType: string) => {
   if (RESERVED_TYPES.includes(documentType)) throw conflict('use_document_route', `Approvals of type ${documentType} are requested and decided on the document itself`);
 };

@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { compareDecimal, decideApproval, lineAmounts, sumDecimal } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { approvalRequests, financeDimensions, glAccounts, purchaseOrderLines, purchaseOrders, suppliers, taxCodes } from '../db/schema.ts';
+import { approvalRequests, financeDimensions, glAccounts, purchaseOrderLines, purchaseOrders, purchaseRequisitions, suppliers, taxCodes } from '../db/schema.ts';
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
 import { baseCurrencyOf, p2pAudit, p2pRefused, pgCode, sodRefused, yearOf } from './common.ts';
@@ -88,6 +88,8 @@ export interface PoLineInput {
   accountCode: string;
   costCenter?: string | undefined;
   profitCenter?: string | undefined;
+  /** Set only by converting a requisition (T-17c, D-58); never taken from a request body. */
+  requisitionLineId?: string | undefined;
 }
 
 export interface PoInput {
@@ -119,6 +121,7 @@ export async function poDto(db: Database, po: PurchaseOrder, lines?: PurchaseOrd
   const taxes = taxIds.length ? await db.select({ id: taxCodes.id, code: taxCodes.code }).from(taxCodes).where(inArray(taxCodes.id, taxIds)) : [];
   const dims = dimIds.length ? await db.select({ id: financeDimensions.id, code: financeDimensions.code }).from(financeDimensions).where(inArray(financeDimensions.id, dimIds)) : [];
   const codeOf = (list: { id: string; code: string }[], id: string | null) => (id ? (list.find(x => x.id === id)?.code ?? null) : null);
+  const [requisition] = await db.select({ id: purchaseRequisitions.id, number: purchaseRequisitions.number }).from(purchaseRequisitions).where(eq(purchaseRequisitions.poId, po.id));
   return {
     id: po.id,
     number: po.number,
@@ -135,6 +138,8 @@ export async function poDto(db: Database, po: PurchaseOrder, lines?: PurchaseOrd
     approvedByLabel: po.approvedByLabel,
     issuedAt: po.issuedAt?.toISOString() ?? null,
     createdByLabel: po.createdByLabel,
+    requisitionId: requisition?.id ?? null,
+    requisitionNumber: requisition?.number ?? null,
     lines: ls.map(l => ({
       id: l.id,
       lineNo: l.lineNo,
@@ -152,13 +157,14 @@ export async function poDto(db: Database, po: PurchaseOrder, lines?: PurchaseOrd
       receivedQty: l.receivedQty,
       receivedValue: l.receivedValue,
       invoicedQty: l.invoicedQty,
-      clearedValue: l.clearedValue
+      clearedValue: l.clearedValue,
+      requisitionLineId: l.requisitionLineId
     }))
   };
 }
 
 /** Checks the lines against the chart, tax codes and dimensions on the order date and prices them (D-41, D-47, D-51). */
-async function priceLines(db: Database, companyId: string, orderDate: string, lines: PoLineInput[], scale: number) {
+export async function priceLines(db: Database, companyId: string, orderDate: string, lines: PoLineInput[], scale: number) {
   const errors: string[] = [];
   const accounts = await db.select().from(glAccounts).where(eq(glAccounts.companyId, companyId));
   const taxes = await db.select().from(taxCodes).where(eq(taxCodes.companyId, companyId));
@@ -186,7 +192,7 @@ async function priceLines(db: Database, companyId: string, orderDate: string, li
     const profitCenterId = dim(l.profitCenter, 'PROFIT_CENTER');
     const vatRate = tax?.rate ?? '0';
     const { net, vat } = lineAmounts({ quantity: l.quantity, unitPrice: l.unitPrice, vatRate }, scale);
-    return { lineNo: i + 1, description: l.description, quantity: l.quantity, uom: l.uom, unitPrice: l.unitPrice, netAmount: net, vatAmount: vat, vatRate, taxCodeId: tax?.id ?? '', accountId: account?.id ?? '', costCenterId, profitCenterId };
+    return { lineNo: i + 1, description: l.description, quantity: l.quantity, uom: l.uom, unitPrice: l.unitPrice, netAmount: net, vatAmount: vat, vatRate, taxCodeId: tax?.id ?? '', accountId: account?.id ?? '', costCenterId, profitCenterId, requisitionLineId: l.requisitionLineId ?? null };
   });
   if (errors.length) throw p2pRefused(errors);
   return { lines: priced, net: sumDecimal(priced.map(l => l.netAmount), scale), vat: sumDecimal(priced.map(l => l.vatAmount), scale) };
@@ -199,7 +205,7 @@ async function activeSupplier(db: Database, companyId: string, supplierId: strin
   return supplier;
 }
 
-export async function createPurchaseOrder(db: Database, session: Session, companyId: string, input: PoInput) {
+export async function createPurchaseOrder(db: Database, session: Session, companyId: string, input: PoInput, afterInsert?: (tx: Database, po: PurchaseOrder) => Promise<void>) {
   const base = await baseCurrencyOf(db, companyId);
   const supplier = await activeSupplier(db, companyId, input.supplierId);
   if (supplier.currency.trim() !== base.code) throw p2pRefused([`Purchases in ${supplier.currency} are not supported yet; T-17a works in ${base.code} only (default D-48)`]);
@@ -224,6 +230,7 @@ export async function createPurchaseOrder(db: Database, session: Session, compan
       })
       .returning();
     await tx.insert(purchaseOrderLines).values(priced.lines.map(l => ({ ...l, poId: po!.id, companyId })));
+    if (afterInsert) await afterInsert(tx, po!);
     const dto = await poDto(tx, po!);
     await p2pAudit(tx, session, companyId, 'purchase_order', po!.id, 'CREATE', null, dto);
     return dto;
@@ -239,13 +246,15 @@ export async function updatePurchaseOrder(db: Database, session: Session, compan
     const before = await getPurchaseOrder(tx, companyId, id, true);
     if (before.status !== 'DRAFT') throw p2pRefused([`${before.number} is ${before.status.toLowerCase()}; only a draft can be edited`]);
     const beforeDto = await poDto(tx, before);
+    // An order converted from a requisition keeps each line's link by line number (T-17c, D-58).
+    const links = new Map(beforeDto.lines.map(l => [l.lineNo, l.requisitionLineId]));
     await tx.delete(purchaseOrderLines).where(eq(purchaseOrderLines.poId, id));
     const [po] = await tx
       .update(purchaseOrders)
       .set({ supplierId: supplier.id, orderDate: input.orderDate, notes: input.notes ?? '', netTotal: priced.net, vatTotal: priced.vat, grossTotal: sumDecimal([priced.net, priced.vat], base.scale) })
       .where(eq(purchaseOrders.id, id))
       .returning();
-    await tx.insert(purchaseOrderLines).values(priced.lines.map(l => ({ ...l, poId: id, companyId })));
+    await tx.insert(purchaseOrderLines).values(priced.lines.map(l => ({ ...l, requisitionLineId: links.get(l.lineNo) ?? null, poId: id, companyId })));
     const dto = await poDto(tx, po!);
     await p2pAudit(tx, session, companyId, 'purchase_order', id, 'UPDATE', beforeDto, dto);
     return dto;

@@ -2,7 +2,8 @@
 
 Status: **T-17a APPROVED and built (2026-12-15)** with the recommendations of section 11 as changeable defaults D-40 to D-55
 (owner decisions register); where a recommendation left a value open, the most conservative one was taken (zero tolerances, a new
-fictional GR/IR account 2015). T-17b (the web screens on the API in http mode, default D-54) is built; T-17c to T-17g are not started. Migrations 0012 and 0013 exist in the repository and have not been
+fictional GR/IR account 2015). T-17b (the web screens on the API in http mode, default D-54) is built and merged. T-17c (purchase requisitions, their approval and
+conversion into a draft PO; defaults D-56 to D-59, section 14) is built; T-17d to T-17g are not started. Migrations 0012 to 0015 exist in the repository and have not been
 applied to any hosted database; no production setting was touched and real sign-in stays dormant. The assessment below is as
 inspected on 2026-12-15, `main` at `3a738dc`.
 
@@ -352,3 +353,14 @@ The task register [04](../governance/04-phases-and-task-tracking.md) is behind `
 | T-16 | "built on branch `claude/eager-cerf-k8qrkr`" | merged, PRs #17 and #18 | **Merged** (PRs #17, #18); migrations 0007-0011 not applied to any hosted database |
 | Header | "Status is as of `main` at `c9b138b`" | `3a738dc` | update the commit |
 | Phase C row | "Not started (Finance has front-end-only validation from T-02)" | Wave 1 on the server | Wave 1 (Finance core) built on the API, not deployed; waves 2-10 not started |
+
+## 14. T-17c: purchase requisitions (built 2026-12-15, defaults D-56 to D-59)
+
+| Part | What was built |
+| --- | --- |
+| Schema (migration 0014) | `purchase_requisitions` (number from a new yearly PR series, title, needed-by date, status DRAFT, SUBMITTED, APPROVED, CONVERTED, CANCELLED, estimated total before VAT, approval request, the PO it became) and `purchase_requisition_lines` (quantity, unit, estimated unit price, account, cost centre); `purchase_order_lines.requisition_line_id` links a converted PO line to its requisition line |
+| Database rules (migration 0015) | RLS tables 30 and 31 with the 0013 model (company scope, insert only as a DRAFT by the signed-in user), column-level grants, no delete of headers; a guard allows only DRAFT → SUBMITTED → APPROVED → CONVERTED (rejection back to DRAFT, cancel before conversion), fixes the amount and date after DRAFT and everything once CONVERTED or CANCELLED, and accepts conversion only into a PO of the same company; lines change only while DRAFT; a PO line may point only at a requisition line of its own company. Rollbacks in `apps/api/rollback/` |
+| API | `GET/POST /v1/procurement/requisitions`, `GET/PATCH /:id`, `POST /:id/submit, /approve, /reject, /cancel, /convert` (`apps/api/src/p2p/requisitions.ts`); approval with `decideApproval` on the estimated total, type `purchase_requisition`, refused by `/v1/approvals`; conversion creates the draft PO through the normal PO service (account, VAT code and dimension checks on the order date) in the same transaction; every step audited |
+| Web | 05.02 renders `ServerRequisitionsView` in http mode (create, submit, approve, reject, cancel, convert with supplier, VAT code and price per line); the PO detail shows the requisition it came from; demo mode unchanged |
+| Tests | `apps/api/src/requisitions.test.ts` (happy path, refusals, SoD, limit, whole conversion, link kept on PO edit, database rules, company isolation); web repository and screen tests |
+| Not built | Partial or split conversion, RFQ and quotation steps, approval chains or delegation, budget checks, department requesters without buying rights |

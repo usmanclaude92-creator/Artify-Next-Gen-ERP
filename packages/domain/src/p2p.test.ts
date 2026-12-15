@@ -127,6 +127,9 @@ describe('posting rules', () => {
 describe('roles and dates', () => {
   it('keeps procurement and payables duties apart', () => {
     expect(canP2P(['buyer'], 'po.create')).toBe(true);
+    expect(canP2P(['buyer'], 'pr.create')).toBe(true);
+    expect(canP2P(['receiver'], 'pr.create')).toBe(false);
+    expect(canP2P(['ap_clerk'], 'pr.create')).toBe(false);
     expect(canP2P(['buyer'], 'receipt.post')).toBe(false);
     expect(canP2P(['receiver'], 'invoice.post')).toBe(false);
     expect(canP2P(['ap_clerk'], 'override.approve')).toBe(false);
