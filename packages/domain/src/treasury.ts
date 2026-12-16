@@ -6,7 +6,7 @@ import type { JournalLineInput } from './journal.ts';
 
 // ---------- who may do what (default D-130) ----------
 
-export const TREASURY_ACTIONS = ['view', 'bank.manage', 'payment.enter', 'payment.approve', 'payment.release', 'reverse', 'statement.import', 'bank.reconcile', 'bank.signoff', 'supplier.bank', 'supplier.bank.verify', 'payment.file', 'transfer.enter', 'bank.entry', 'bank.charge'] as const;
+export const TREASURY_ACTIONS = ['view', 'bank.manage', 'payment.enter', 'payment.approve', 'payment.release', 'reverse', 'statement.import', 'bank.reconcile', 'bank.signoff', 'supplier.bank', 'supplier.bank.verify', 'payment.file', 'transfer.enter', 'bank.entry', 'bank.charge', 'pettycash.custodian', 'pettycash.post'] as const;
 export type TreasuryAction = (typeof TREASURY_ACTIONS)[number];
 
 /**
@@ -18,15 +18,16 @@ export type TreasuryAction = (typeof TREASURY_ACTIONS)[number];
  * managers, the CFO and admins (T-19c, default D-156). Transfers between own accounts are entered by AP clerks, finance managers,
  * the CFO and admins, approved and released as payments are; bank charges are entered by AP clerks too, interest and other receipts
  * only by finance managers, the CFO and admins, and every bank entry is posted by a `bank.entry` holder other than its creator
- * (T-19d, default D-166 as built).
+ * (T-19d, default D-166 as built). A petty cash fund's custodian holds `pettycash.custodian` (AP clerks, finance managers); vouchers
+ * are posted and counts signed off by `pettycash.post` holders (finance managers, the CFO, admins) who are not the custodian (T-19e, D-174).
  */
 export const TREASURY_ROLE_ACTIONS: Record<string, readonly TreasuryAction[]> = {
   admin: TREASURY_ACTIONS,
-  cfo: TREASURY_ACTIONS.filter(a => a !== 'supplier.bank'),
+  cfo: TREASURY_ACTIONS.filter(a => a !== 'supplier.bank' && a !== 'pettycash.custodian'),
   ceo: ['view'],
   coo: ['view'],
-  finance_manager: ['view', 'bank.manage', 'payment.enter', 'payment.approve', 'payment.release', 'reverse', 'statement.import', 'bank.reconcile', 'bank.signoff', 'supplier.bank', 'supplier.bank.verify', 'payment.file', 'transfer.enter', 'bank.entry', 'bank.charge'],
-  ap_clerk: ['view', 'payment.enter', 'supplier.bank', 'transfer.enter', 'bank.charge'],
+  finance_manager: ['view', 'bank.manage', 'payment.enter', 'payment.approve', 'payment.release', 'reverse', 'statement.import', 'bank.reconcile', 'bank.signoff', 'supplier.bank', 'supplier.bank.verify', 'payment.file', 'transfer.enter', 'bank.entry', 'bank.charge', 'pettycash.custodian', 'pettycash.post'],
+  ap_clerk: ['view', 'payment.enter', 'supplier.bank', 'transfer.enter', 'bank.charge', 'pettycash.custodian'],
   auditor: ['view']
 };
 

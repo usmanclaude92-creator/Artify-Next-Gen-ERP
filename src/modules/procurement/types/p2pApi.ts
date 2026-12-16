@@ -732,6 +732,8 @@ export interface ApiBankTransfer {
   amount: string;
   reference: string;
   notes: string;
+  /** Set when the transfer replenishes a petty cash fund (T-19e, D-172). */
+  pettyCashFundId?: string | null;
   status: ApiTransferStatus;
   createdBy: string;
   createdByLabel: string;
@@ -796,6 +798,9 @@ export interface ApiTreasurySettings {
   chargesAccountName: string | null;
   interestAccountCode: string | null;
   interestAccountName: string | null;
+  /** The petty cash over/short account (T-19e, D-173); a count with a difference is not signed off until it is set. */
+  pettyCashDifferenceAccountCode?: string | null;
+  pettyCashDifferenceAccountName?: string | null;
   updatedByLabel: string | null;
   updatedAt: string | null;
 }
@@ -822,4 +827,107 @@ export interface ApiCashPosition {
     pendingIn: string;
   }[];
   totals: { bank: string; cash: string; book: string; pendingOut: string; afterPending: string };
+}
+
+// ---------- T-19e (ADR 0008 section 25, defaults D-168 to D-177): petty cash funds, vouchers, replenishment and counts ----------
+
+/** A petty cash fund on one cash account with one custodian (D-168, D-169); figures computed by the server. */
+export interface ApiPettyCashFund {
+  id: string;
+  code: string;
+  name: string;
+  bankAccountId: string;
+  bankAccountCode: string;
+  bankAccountName: string;
+  glAccountCode: string;
+  glAccountName: string;
+  currency: string;
+  custodianId: string;
+  custodianLabel: string;
+  imprestAmount: string;
+  voucherLimit: string;
+  status: 'ACTIVE' | 'CLOSED';
+  glBalance: string;
+  submittedAmount: string;
+  availableAmount: string;
+  unreplenishedAmount: string;
+  unreplenishedCount: number;
+  openReplenishment: { id: string; number: string | null; status: ApiTransferStatus; amount: string; createdByLabel: string } | null;
+  createdByLabel: string;
+  updatedByLabel: string | null;
+  updatedAt: string | null;
+  closedAt: string | null;
+  reason: string | null;
+  createdAt: string;
+}
+
+export interface PettyCashFundDraft {
+  code: string;
+  name: string;
+  bankAccountId: string;
+  custodianId: string;
+  imprestAmount: string;
+  voucherLimit: string;
+}
+
+export type ApiPettyCashVoucherStatus = 'DRAFT' | 'SUBMITTED' | 'POSTED' | 'REVERSED' | 'CANCELLED';
+
+/** A petty cash voucher (D-170): entered by the custodian, posted once by someone else (TR-PC-1, PCV number). */
+export interface ApiPettyCashVoucher {
+  id: string;
+  number: string | null;
+  fundId: string;
+  fundCode: string;
+  fundName: string;
+  voucherDate: string;
+  payee: string;
+  receiptReference: string;
+  currency: string;
+  netAmount: string;
+  vatAmount: string;
+  amount: string;
+  status: ApiPettyCashVoucherStatus;
+  submittedAt: string | null;
+  replenishmentTransferId: string | null;
+  replenishmentNumber: string | null;
+  replenishmentStatus: ApiTransferStatus | null;
+  createdBy: string;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  postedAt: string | null;
+  journalId: string | null;
+  reversalJournalId: string | null;
+  reason: string | null;
+  createdAt: string;
+  lines: { lineNo: number; accountCode: string; accountName: string; description: string; netAmount: string; taxCode: string; vatRate: string; vatAmount: string; costCenter: string | null }[];
+}
+
+export interface PettyCashVoucherDraft {
+  fundId: string;
+  voucherDate: string;
+  payee: string;
+  receiptReference?: string;
+  lines: { accountCode: string; description: string; net: string; taxCode: string; costCenter?: string }[];
+}
+
+/** A cash count (D-173): recorded by the custodian, signed off by someone else; a difference posts on sign-off (TR-PC-3). */
+export interface ApiPettyCashCount {
+  id: string;
+  number: string | null;
+  fundId: string;
+  fundCode: string;
+  fundName: string;
+  countDate: string;
+  countedAmount: string;
+  expectedAmount: string;
+  difference: string;
+  note: string;
+  status: 'RECORDED' | 'SIGNED' | 'CANCELLED';
+  countedBy: string;
+  countedByLabel: string;
+  signedByLabel: string | null;
+  signedAt: string | null;
+  journalId: string | null;
+  reason: string | null;
+  createdAt: string;
 }

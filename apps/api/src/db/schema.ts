@@ -226,7 +226,7 @@ export const approvalRequests = pgTable(
 
 export const accountClass = pgEnum('account_class', ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE']);
 export const journalStatus = pgEnum('journal_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED']);
-export const journalType = pgEnum('journal_type', ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY']);
+export const journalType = pgEnum('journal_type', ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY', 'PETTY_CASH']);
 /** Sub-ledger control accounts (plan T-17a, default D-50; AR since T-18a, D-95): posted only by their sub-ledger's postings or by a reversal. */
 export const controlKind = pgEnum('control_kind', ['AP', 'GRIR', 'AR', 'BANK']);
 
@@ -2202,6 +2202,8 @@ export const treasurySettings = pgTable('treasury_settings', {
   tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
   chargesAccountId: uuid('charges_account_id').references(() => glAccounts.id),
   interestAccountId: uuid('interest_account_id').references(() => glAccounts.id),
+  /** The petty cash over/short account (T-19e, D-173): a count with a difference is signed off only once it is set. */
+  pettyCashDifferenceAccountId: uuid('petty_cash_difference_account_id').references(() => glAccounts.id),
   updatedBy: uuid('updated_by').references(() => users.id),
   updatedByLabel: text('updated_by_label').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
@@ -2243,6 +2245,8 @@ export const bankTransfers = pgTable(
     postedByLabel: text('posted_by_label'),
     postedAt: timestamp('posted_at', { withTimezone: true }),
     reason: text('reason'),
+    /** The petty cash fund this transfer replenishes (T-19e, D-172); its vouchers point back to it. */
+    pettyCashFundId: uuid('petty_cash_fund_id').references((): AnyPgColumn => pettyCashFunds.id),
     createdAt: createdAt()
   },
   t => [
@@ -2323,3 +2327,151 @@ export const bankEntryLines = pgTable(
   },
   t => [uniqueIndex('bank_entry_lines_entry_line_uq').on(t.entryId, t.lineNo), check('bank_entry_lines_amount_ck', sql`${t.netAmount} > 0 AND ${t.vatAmount} >= 0`)]
 );
+
+// ---------- Petty cash (plan T-19e, ADR 0008 section 25, defaults D-168 to D-177) ----------
+
+export const pettyCashFundStatus = pgEnum('petty_cash_fund_status', ['ACTIVE', 'CLOSED']);
+export const pettyCashVoucherStatus = pgEnum('petty_cash_voucher_status', ['DRAFT', 'SUBMITTED', 'POSTED', 'REVERSED', 'CANCELLED']);
+export const pettyCashCountStatus = pgEnum('petty_cash_count_status', ['RECORDED', 'SIGNED', 'CANCELLED']);
+
+/** A petty cash fund (D-168, D-169): one CASH account, one custodian, an imprest amount and a per-voucher limit. */
+export const pettyCashFunds = pgTable(
+  'petty_cash_funds',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    custodianId: uuid('custodian_id')
+      .notNull()
+      .references(() => users.id),
+    custodianLabel: text('custodian_label').notNull(),
+    imprestAmount: money('imprest_amount').notNull(),
+    voucherLimit: money('voucher_limit').notNull(),
+    status: pettyCashFundStatus('status').notNull().default('ACTIVE'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    updatedBy: uuid('updated_by').references(() => users.id),
+    updatedByLabel: text('updated_by_label'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    reason: text('reason'),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('petty_cash_funds_company_code_uq').on(t.companyId, t.code),
+    // A cash account carries at most one fund (D-168).
+    uniqueIndex('petty_cash_funds_account_uq').on(t.bankAccountId),
+    check('petty_cash_funds_amounts_ck', sql`${t.imprestAmount} > 0 AND ${t.voucherLimit} > 0 AND ${t.voucherLimit} <= ${t.imprestAmount}`)
+  ]
+);
+
+/** A petty cash voucher (D-170): entered by the custodian, posted once by someone else (TR-PC-1) with a PCV number. */
+export const pettyCashVouchers = pgTable(
+  'petty_cash_vouchers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    fundId: uuid('fund_id')
+      .notNull()
+      .references(() => pettyCashFunds.id),
+    number: text('number'),
+    voucherDate: date('voucher_date').notNull(),
+    payee: text('payee').notNull(),
+    receiptReference: text('receipt_reference').notNull().default(''),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    netAmount: money('net_amount').notNull(),
+    vatAmount: money('vat_amount').notNull(),
+    amount: money('amount').notNull(),
+    status: pettyCashVoucherStatus('status').notNull().default('DRAFT'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    replenishmentTransferId: uuid('replenishment_transfer_id').references(() => bankTransfers.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    reason: text('reason'),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('petty_cash_vouchers_company_number_uq').on(t.companyId, t.number),
+    index('petty_cash_vouchers_fund_status_idx').on(t.fundId, t.status),
+    check('petty_cash_vouchers_amount_ck', sql`${t.amount} > 0 AND ${t.netAmount} > 0 AND ${t.vatAmount} >= 0 AND ${t.amount} = ${t.netAmount} + ${t.vatAmount}`),
+    check('petty_cash_vouchers_number_ck', sql`(${t.number} IS NULL) = (${t.status} NOT IN ('POSTED', 'REVERSED'))`)
+  ]
+);
+
+/** A line of a voucher: expense account, description, net, tax code, VAT and an optional cost centre. Insert-only. */
+export const pettyCashVoucherLines = pgTable(
+  'petty_cash_voucher_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    voucherId: uuid('voucher_id')
+      .notNull()
+      .references(() => pettyCashVouchers.id),
+    lineNo: integer('line_no').notNull(),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    description: text('description').notNull(),
+    netAmount: money('net_amount').notNull(),
+    taxCodeId: uuid('tax_code_id')
+      .notNull()
+      .references(() => taxCodes.id),
+    vatRate: numeric('vat_rate', { precision: 7, scale: 4 }).notNull().default('0'),
+    vatAmount: money('vat_amount').notNull(),
+    costCenter: text('cost_center'),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('petty_cash_voucher_lines_voucher_line_uq').on(t.voucherId, t.lineNo), check('petty_cash_voucher_lines_amount_ck', sql`${t.netAmount} > 0 AND ${t.vatAmount} >= 0`)]
+);
+
+/** A cash count (D-173): recorded by the custodian, signed off by someone else; a difference posts on sign-off (TR-PC-3, PCD). */
+export const pettyCashCounts = pgTable(
+  'petty_cash_counts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    fundId: uuid('fund_id')
+      .notNull()
+      .references(() => pettyCashFunds.id),
+    number: text('number'),
+    countDate: date('count_date').notNull(),
+    countedAmount: money('counted_amount').notNull(),
+    expectedAmount: money('expected_amount').notNull(),
+    difference: money('difference').notNull(),
+    note: text('note').notNull().default(''),
+    status: pettyCashCountStatus('status').notNull().default('RECORDED'),
+    countedBy: uuid('counted_by')
+      .notNull()
+      .references(() => users.id),
+    countedByLabel: text('counted_by_label').notNull(),
+    signedBy: uuid('signed_by').references(() => users.id),
+    signedByLabel: text('signed_by_label'),
+    signedAt: timestamp('signed_at', { withTimezone: true }),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reason: text('reason'),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('petty_cash_counts_company_number_uq').on(t.companyId, t.number),
+    index('petty_cash_counts_fund_idx').on(t.fundId, t.countDate),
+    check('petty_cash_counts_amount_ck', sql`${t.countedAmount} >= 0 AND ${t.difference} = ${t.countedAmount} - ${t.expectedAmount}`)
+  ]
+);
+

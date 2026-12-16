@@ -14,6 +14,7 @@ import { ServerSupplierInvoicesView } from '@/src/modules/procurement/components
 import { BankReconciliationPanel } from '@/src/modules/procurement/components/server/ServerBankReconciliation';
 import { PaymentRunsPanel } from '@/src/modules/procurement/components/server/ServerPaymentRuns';
 import { BankEntriesPanel, CashPositionPanel, TransfersPanel } from '@/src/modules/procurement/components/server/ServerTreasury';
+import { PettyCashPanel } from '@/src/modules/procurement/components/server/ServerPettyCash';
 import { FeedbackHost } from '@/src/components/common/Feedback';
 import { EMPTY_P2P_SNAPSHOT, type ApiGoodsReceipt, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
 
@@ -972,3 +973,59 @@ describe('transfers, bank entries and the cash position on the server (T-19d)', 
   });
 });
 
+
+describe('petty cash on the server (T-19e)', () => {
+  const oper = { id: 'b-1', code: 'BA-OPER', name: 'Operating current account (demo)', kind: 'BANK', bankName: 'Muscat Demo Bank SAOG (demo)', accountNumberMasked: '••••••••1011', ibanMasked: '', currency: 'OMR', glAccountCode: '1011', glAccountName: 'Operating', status: 'ACTIVE', signatories: [{ id: 's-1', userId: 'u-1', userName: 'Nasser Al-Harthy', signingLimit: '5000000.000', validFrom: '2026-01-01', validTo: null, isActive: true }] };
+  const petty = { ...oper, id: 'b-2', code: 'CA-PC', name: 'HQ petty cash (demo)', kind: 'CASH', bankName: null, accountNumberMasked: '', glAccountCode: '1015', signatories: [] };
+  const fund = { id: 'f-1', code: 'PC-HQ', name: 'HQ petty cash', bankAccountId: 'b-2', bankAccountCode: 'CA-PC', bankAccountName: 'HQ petty cash (demo)', glAccountCode: '1015', glAccountName: 'HQ Petty Cash Imprest', currency: 'OMR', custodianId: 'u-3', custodianLabel: 'Maryam Al-Kindi <m@demo>', imprestAmount: '500.000', voucherLimit: '50.000', status: 'ACTIVE', glBalance: '485.500', submittedAmount: '0.000', availableAmount: '485.500', unreplenishedAmount: '14.500', unreplenishedCount: 1, openReplenishment: null, createdByLabel: 'Zaid', updatedByLabel: null, updatedAt: null, closedAt: null, reason: null, createdAt: '2026-12-16T08:00:00Z' };
+  const voucher = { id: 'v-1', number: null, fundId: 'f-1', fundCode: 'PC-HQ', fundName: 'HQ petty cash', voucherDate: '2026-12-15', payee: 'Corner stationery shop (demo)', receiptReference: 'R-1001', currency: 'OMR', netAmount: '14.000', vatAmount: '0.500', amount: '14.500', status: 'SUBMITTED', submittedAt: '2026-12-15T09:00:00Z', replenishmentTransferId: null, replenishmentNumber: null, replenishmentStatus: null, createdBy: 'u-3', createdByLabel: 'Maryam Al-Kindi <m@demo>', postedByLabel: null, postedAt: null, journalId: null, reversalJournalId: null, reason: null, createdAt: '2026-12-15T08:00:00Z', lines: [{ lineNo: 1, accountCode: '6020', accountName: 'Office', description: 'Printer paper', netAmount: '10.000', taxCode: 'VAT-STD', vatRate: '5', vatAmount: '0.500', costCenter: 'CC-ADM' }] };
+  const count = { id: 'k-1', number: null, fundId: 'f-1', fundCode: 'PC-HQ', fundName: 'HQ petty cash', countDate: '2026-12-15', countedAmount: '484.250', expectedAmount: '485.500', difference: '-1.250', note: 'Month end', status: 'RECORDED', countedBy: 'u-3', countedByLabel: 'Maryam Al-Kindi <m@demo>', signedByLabel: null, signedAt: null, journalId: null, reason: null, createdAt: '2026-12-15T10:00:00Z' };
+
+  it('lists funds, vouchers and counts, posts a voucher, replenishes the fund and sets the difference account', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    const posts: { path: string; body: unknown }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        if (init?.method === 'POST' || init?.method === 'PATCH') {
+          posts.push({ path: url.pathname, body: JSON.parse(String(init.body ?? '{}')) });
+          expect(new Headers(init.headers).get('X-Company-Id')).toBe('c-1');
+          return json({});
+        }
+        if (url.pathname === '/v1/bank-accounts') return json({ data: [oper, petty] });
+        if (url.pathname === '/v1/petty-cash/funds') return json({ data: [fund] });
+        if (url.pathname === '/v1/petty-cash/vouchers') return json({ data: [voucher] });
+        if (url.pathname === '/v1/petty-cash/counts') return json({ data: [count] });
+        if (url.pathname === '/v1/treasury/settings') return json({ chargesAccountCode: null, chargesAccountName: null, interestAccountCode: null, interestAccountName: null, pettyCashDifferenceAccountCode: null, pettyCashDifferenceAccountName: null, updatedByLabel: null, updatedAt: null });
+        return json({ data: [] });
+      })
+    );
+    render(
+      <>
+        <FeedbackHost />
+        <PettyCashPanel companyId="c-1" />
+      </>
+    );
+    expect(await screen.findByText('Petty cash (server)')).toBeTruthy();
+    expect(screen.getAllByText('OMR 485.500').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Printer paper · OMR 10.000 \+ VAT OMR 0.500 \(VAT-STD, CC-ADM\)/)).toBeTruthy();
+    expect(screen.getByText('−OMR 1.250')).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Post' }));
+    });
+    await waitFor(() => expect(posts.map(p => p.path)).toEqual(['/v1/petty-cash/vouchers/v-1/post']));
+    fireEvent.click(screen.getByRole('button', { name: 'Replenish' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Enter replenishment' }));
+    });
+    await waitFor(() => expect(posts[1]).toMatchObject({ path: '/v1/petty-cash/funds/f-1/replenish', body: { fromAccountId: 'b-1' } }));
+    fireEvent.click(screen.getByRole('button', { name: 'Difference account' }));
+    fireEvent.change(screen.getByLabelText(/Difference account \(code\)/), { target: { value: '6020' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    });
+    await waitFor(() => expect(posts[2]).toEqual({ path: '/v1/treasury/settings', body: { pettyCashDifferenceAccountCode: '6020' } }));
+  });
+});

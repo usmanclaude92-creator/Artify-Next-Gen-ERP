@@ -17,7 +17,7 @@ type Signatory = typeof bankAccountSignatories.$inferSelect;
 const isUnique = (error: unknown) => (error as { cause?: { code?: string }; code?: string })?.cause?.code === '23505' || (error as { code?: string })?.code === '23505';
 
 /** A member's name, for a company in the caller's scope (migration 0037 helper); null when the user is not a member. */
-async function memberName(db: Database, userId: string, companyId: string): Promise<string | null> {
+export async function memberName(db: Database, userId: string, companyId: string): Promise<string | null> {
   const result = await db.execute(sql`select treasury_member_name(${userId}::uuid, ${companyId}::uuid) as name`);
   const rows = (result as unknown as { rows: { name: string | null }[] }).rows;
   return rows[0]?.name ?? null;

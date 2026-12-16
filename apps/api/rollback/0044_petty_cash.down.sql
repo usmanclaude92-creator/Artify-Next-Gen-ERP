@@ -1,0 +1,14 @@
+-- ROLLBACK for migration 0044_petty_cash (plan T-19e). DESTRUCTIVE: it deletes petty cash funds, vouchers with their lines and
+-- counts, and the petty cash links on bank transfers and treasury settings. Journals are not touched. The enum value PETTY_CASH
+-- added to journal_type cannot be dropped by PostgreSQL and stays. Run only after the 0045 down script, only when the rows were
+-- exported, and only with the owner's written approval. Also delete the 0044 row from drizzle.__drizzle_migrations.
+--   ALTER TABLE bank_transfers DROP COLUMN petty_cash_fund_id;
+--   ALTER TABLE treasury_settings DROP COLUMN petty_cash_difference_account_id;
+--   DROP TABLE petty_cash_counts;
+--   DROP TABLE petty_cash_voucher_lines;
+--   DROP TABLE petty_cash_vouchers;
+--   DROP TABLE petty_cash_funds;
+--   DROP TYPE petty_cash_count_status;
+--   DROP TYPE petty_cash_voucher_status;
+--   DROP TYPE petty_cash_fund_status;
+SELECT 'destructive statements are commented out on purpose' AS note;

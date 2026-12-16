@@ -65,8 +65,8 @@ describe('treasury rules', () => {
     expect(settle({ amount: '1050.000', settled: '0' }, '500', 3)).toEqual({ settled: '500.000', closed: false });
   });
 
-  it('opens AP control to payments and bank accounts to payments, receipts, transfers and bank entries only', () => {
+  it('opens AP control to payments and bank accounts to payments, receipts, transfers, bank entries and petty cash only', () => {
     expect(CONTROL_VOUCHER_TYPES.AP).toEqual(['AP_INVOICE', 'PAYMENT']);
-    expect(CONTROL_VOUCHER_TYPES.BANK).toEqual(['PAYMENT', 'RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY']);
+    expect(CONTROL_VOUCHER_TYPES.BANK).toEqual(['PAYMENT', 'RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY', 'PETTY_CASH']);
   });
 });

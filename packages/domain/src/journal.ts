@@ -6,7 +6,7 @@ import { compareDecimal, decimalPlaces, formatDecimal, isDecimal, isZeroDecimal,
 // refuse the same vouchers for the same reasons. Pure functions: the API feeds them database state.
 
 /** Every voucher type the ledger knows (the same list as the web app). */
-export const JOURNAL_TYPES = ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY'] as const;
+export const JOURNAL_TYPES = ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY', 'PETTY_CASH'] as const;
 export type JournalType = (typeof JOURNAL_TYPES)[number];
 
 /**
@@ -25,7 +25,7 @@ export const CONTROL_VOUCHER_TYPES: Record<ControlKind, readonly JournalType[]> 
   AR: ['AR_INVOICE', 'RECEIPT'],
   // T-19a (D-129): a bank account's GL account takes only supplier payments and customer receipts; T-19d (D-159, D-160) adds
   // transfers between own accounts and bank entries (charges, interest, other receipts).
-  BANK: ['PAYMENT', 'RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY']
+  BANK: ['PAYMENT', 'RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY', 'PETTY_CASH']
 };
 
 export const JOURNAL_STATUSES = ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED'] as const;
