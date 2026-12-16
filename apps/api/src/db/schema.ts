@@ -1818,3 +1818,185 @@ export const paymentAllocations = pgTable(
     check('payment_allocations_amount_ck', sql`${t.amount} <> 0`)
   ]
 );
+
+// ---------- Bank statements and reconciliation (plan T-19b, docs/adr/0008-t19-banking-treasury-plan.md section 19, defaults D-139 to D-147) ----------
+
+export const statementFormat = pgEnum('statement_format', ['CSV', 'MT940']);
+export const bankMatchRule = pgEnum('bank_match_rule', ['R1', 'R2', 'MANUAL']);
+export const bankReconciliationStatus = pgEnum('bank_reconciliation_status', ['DRAFT', 'SUBMITTED', 'SIGNED']);
+
+/** How a bank account's CSV export maps to statement fields (D-139); one per bank account, columns counted from 1. */
+export const bankStatementFormats = pgTable(
+  'bank_statement_formats',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    /** COMMA or SEMICOLON (stored as words). */
+    delimiter: text('delimiter').notNull().default('COMMA'),
+    hasHeader: boolean('has_header').notNull().default(true),
+    dateFormat: text('date_format').notNull().default('YYYY-MM-DD'),
+    dateColumn: smallint('date_column').notNull(),
+    valueDateColumn: smallint('value_date_column'),
+    amountColumn: smallint('amount_column'),
+    debitColumn: smallint('debit_column'),
+    creditColumn: smallint('credit_column'),
+    referenceColumn: smallint('reference_column'),
+    counterpartyColumn: smallint('counterparty_column'),
+    descriptionColumn: smallint('description_column'),
+    updatedBy: uuid('updated_by').references(() => users.id),
+    updatedByLabel: text('updated_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('bank_statement_formats_account_uq').on(t.bankAccountId),
+    check('bank_statement_formats_ck', sql`${t.delimiter} IN ('COMMA', 'SEMICOLON') AND ${t.dateFormat} IN ('YYYY-MM-DD', 'DD/MM/YYYY') AND ((${t.amountColumn} IS NOT NULL) <> (${t.debitColumn} IS NOT NULL AND ${t.creditColumn} IS NOT NULL))`)
+  ]
+);
+
+/**
+ * An imported bank statement (D-139, D-140): insert-only. Its lines sum to closing − opening, it opens at the previous statement's
+ * closing balance (the first one at the book balance before its first day), and the same content is never imported twice.
+ */
+export const bankStatements = pgTable(
+  'bank_statements',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    statementNo: text('statement_no').notNull().default(''),
+    fromDate: date('from_date').notNull(),
+    statementDate: date('statement_date').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    openingBalance: numeric('opening_balance', { precision: 18, scale: 3 }).notNull(),
+    closingBalance: numeric('closing_balance', { precision: 18, scale: 3 }).notNull(),
+    format: statementFormat('format').notNull(),
+    fileHash: text('file_hash').notNull(),
+    lineCount: integer('line_count').notNull(),
+    importedBy: uuid('imported_by').references(() => users.id),
+    importedByLabel: text('imported_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('bank_statements_account_date_uq').on(t.bankAccountId, t.statementDate),
+    uniqueIndex('bank_statements_account_hash_uq').on(t.bankAccountId, t.fileHash),
+    check('bank_statements_dates_ck', sql`${t.fromDate} <= ${t.statementDate}`),
+    check('bank_statements_lines_ck', sql`${t.lineCount} >= 0 AND ${t.lineCount} <= 5000`)
+  ]
+);
+
+/** A line of a statement, signed from the bank's view (D-141): money in positive, money out negative. Insert-only. */
+export const bankStatementLines = pgTable(
+  'bank_statement_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    statementId: uuid('statement_id')
+      .notNull()
+      .references(() => bankStatements.id),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    lineNo: integer('line_no').notNull(),
+    bookingDate: date('booking_date').notNull(),
+    valueDate: date('value_date').notNull(),
+    amount: numeric('amount', { precision: 18, scale: 3 }).notNull(),
+    reference: text('reference').notNull().default(''),
+    counterparty: text('counterparty').notNull().default(''),
+    description: text('description').notNull().default(''),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('bank_statement_lines_statement_line_uq').on(t.statementId, t.lineNo), index('bank_statement_lines_account_idx').on(t.bankAccountId), check('bank_statement_lines_amount_ck', sql`${t.amount} <> 0`)]
+);
+
+/** A match of statement lines with posted journal lines of the bank's GL account (D-142, D-143); undone, never deleted. */
+export const bankMatches = pgTable(
+  'bank_matches',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    rule: bankMatchRule('rule').notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    undoneBy: uuid('undone_by').references(() => users.id),
+    undoneByLabel: text('undone_by_label'),
+    undoneAt: timestamp('undone_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [index('bank_matches_account_idx').on(t.bankAccountId), check('bank_matches_undone_ck', sql`${t.isActive} OR (${t.undoneAt} IS NOT NULL AND ${t.undoneByLabel} IS NOT NULL)`)]
+);
+
+/** One side of a match: a statement line or a journal line, with its signed amount. A line is in at most one active match. */
+export const bankMatchItems = pgTable(
+  'bank_match_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => bankMatches.id),
+    statementLineId: uuid('statement_line_id').references(() => bankStatementLines.id),
+    journalLineId: uuid('journal_line_id').references(() => journalLines.id),
+    amount: numeric('amount', { precision: 18, scale: 3 }).notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: createdAt()
+  },
+  t => [
+    index('bank_match_items_match_idx').on(t.matchId),
+    uniqueIndex('bank_match_items_statement_line_uq').on(t.statementLineId).where(sql`${t.isActive} AND ${t.statementLineId} IS NOT NULL`),
+    uniqueIndex('bank_match_items_journal_line_uq').on(t.journalLineId).where(sql`${t.isActive} AND ${t.journalLineId} IS NOT NULL`),
+    check('bank_match_items_side_ck', sql`(${t.statementLineId} IS NULL) <> (${t.journalLineId} IS NULL)`)
+  ]
+);
+
+/**
+ * A reconciliation of a bank account at a statement (D-145, D-146): book + bank-only − book-only = bank, difference zero to submit;
+ * prepared by one person and signed off by another; final once signed. Statements are reconciled in date order.
+ */
+export const bankReconciliations = pgTable(
+  'bank_reconciliations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    statementId: uuid('statement_id')
+      .notNull()
+      .references(() => bankStatements.id),
+    statementDate: date('statement_date').notNull(),
+    bookBalance: numeric('book_balance', { precision: 18, scale: 3 }).notNull(),
+    bankBalance: numeric('bank_balance', { precision: 18, scale: 3 }).notNull(),
+    bankOnlyTotal: numeric('bank_only_total', { precision: 18, scale: 3 }).notNull(),
+    bookOnlyTotal: numeric('book_only_total', { precision: 18, scale: 3 }).notNull(),
+    difference: numeric('difference', { precision: 18, scale: 3 }).notNull(),
+    status: bankReconciliationStatus('status').notNull().default('DRAFT'),
+    preparedBy: uuid('prepared_by').references(() => users.id),
+    preparedByLabel: text('prepared_by_label').notNull(),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    signedBy: uuid('signed_by').references(() => users.id),
+    signedByLabel: text('signed_by_label'),
+    signedAt: timestamp('signed_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('bank_reconciliations_statement_uq').on(t.statementId),
+    index('bank_reconciliations_account_idx').on(t.bankAccountId),
+    check('bank_reconciliations_signed_ck', sql`${t.status} <> 'SIGNED' OR (${t.signedAt} IS NOT NULL AND ${t.signedByLabel} IS NOT NULL AND ${t.difference} = 0)`),
+    check('bank_reconciliations_submitted_ck', sql`${t.status} = 'DRAFT' OR (${t.submittedAt} IS NOT NULL AND ${t.difference} = 0)`)
+  ]
+);

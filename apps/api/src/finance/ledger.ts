@@ -20,7 +20,7 @@ import {
 import { writeAudit } from '../db/audit.ts';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { approvalRequests, companies, currencies, exchangeRates, financeDimensions, fiscalPeriods, glAccounts, journalEntries, journalLines, postingEvents } from '../db/schema.ts';
+import { approvalRequests, bankMatchItems, companies, currencies, exchangeRates, financeDimensions, fiscalPeriods, glAccounts, journalEntries, journalLines, postingEvents } from '../db/schema.ts';
 import { AppError, conflict, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
 
@@ -547,6 +547,14 @@ export async function postSystemJournal(
 
 /** The equal and opposite journal of `original`, at the original rates, posted on `date` in `period`. */
 export async function postReversal(tx: Database, session: Session, companyId: string, original: JournalDto, period: PostingPeriod, date: string, reason: string | undefined): Promise<JournalDto> {
+  // A bank line matched to a statement is unmatched before its journal is reversed (plan T-19b, default D-144; migration 0039).
+  const [matched] = await tx
+    .select({ id: bankMatchItems.id })
+    .from(bankMatchItems)
+    .innerJoin(journalLines, eq(journalLines.id, bankMatchItems.journalLineId))
+    .where(and(eq(bankMatchItems.isActive, true), eq(journalLines.entryId, original.id)))
+    .limit(1);
+  if (matched) throw refused([`${original.number} has a bank line matched to a bank statement; undo the match before reversing it (default D-144)`]);
   const lines = reversalLines(
     original.lines.map(l => ({
       ...l,

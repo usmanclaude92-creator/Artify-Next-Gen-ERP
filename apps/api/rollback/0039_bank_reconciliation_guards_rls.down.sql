@@ -1,0 +1,47 @@
+-- ROLLBACK for migration 0039_bank_reconciliation_guards_rls (plan T-19b): removes the row-level security, grants and guards of the
+-- bank statement tables and the reversal guard on journal entries. Run by hand, before the 0037 down script, with the owner's
+-- approval; the tables and their rows stay (see 0038's down script).
+DROP TRIGGER IF EXISTS journal_entries_bank_match_guard ON journal_entries;
+DROP FUNCTION IF EXISTS bank_matched_reversal_guard();
+DROP TRIGGER IF EXISTS bank_reconciliations_guard ON bank_reconciliations;
+DROP FUNCTION IF EXISTS bank_reconciliation_guard();
+DROP TRIGGER IF EXISTS bank_match_items_balance_check ON bank_match_items;
+DROP TRIGGER IF EXISTS bank_matches_balance_check ON bank_matches;
+DROP FUNCTION IF EXISTS bank_match_balance_check();
+DROP TRIGGER IF EXISTS bank_match_items_guard ON bank_match_items;
+DROP FUNCTION IF EXISTS bank_match_item_guard();
+DROP TRIGGER IF EXISTS bank_matches_guard ON bank_matches;
+DROP FUNCTION IF EXISTS bank_match_guard();
+DROP TRIGGER IF EXISTS bank_statement_lines_balance_check ON bank_statement_lines;
+DROP TRIGGER IF EXISTS bank_statements_balance_check ON bank_statements;
+DROP FUNCTION IF EXISTS bank_statement_balance_check();
+DROP TRIGGER IF EXISTS bank_statement_lines_guard ON bank_statement_lines;
+DROP FUNCTION IF EXISTS bank_statement_line_guard();
+DROP TRIGGER IF EXISTS bank_statements_guard ON bank_statements;
+DROP FUNCTION IF EXISTS bank_statement_guard();
+DROP FUNCTION IF EXISTS bank_book_balance_before(uuid, date);
+DROP TRIGGER IF EXISTS bank_statement_formats_guard ON bank_statement_formats;
+DROP FUNCTION IF EXISTS bank_format_guard();
+DROP POLICY IF EXISTS bank_statement_formats_read ON bank_statement_formats;
+DROP POLICY IF EXISTS bank_statement_formats_insert ON bank_statement_formats;
+DROP POLICY IF EXISTS bank_statement_formats_update ON bank_statement_formats;
+DROP POLICY IF EXISTS bank_statements_read ON bank_statements;
+DROP POLICY IF EXISTS bank_statements_insert ON bank_statements;
+DROP POLICY IF EXISTS bank_statement_lines_read ON bank_statement_lines;
+DROP POLICY IF EXISTS bank_statement_lines_insert ON bank_statement_lines;
+DROP POLICY IF EXISTS bank_matches_read ON bank_matches;
+DROP POLICY IF EXISTS bank_matches_insert ON bank_matches;
+DROP POLICY IF EXISTS bank_matches_update ON bank_matches;
+DROP POLICY IF EXISTS bank_match_items_read ON bank_match_items;
+DROP POLICY IF EXISTS bank_match_items_insert ON bank_match_items;
+DROP POLICY IF EXISTS bank_match_items_update ON bank_match_items;
+DROP POLICY IF EXISTS bank_reconciliations_read ON bank_reconciliations;
+DROP POLICY IF EXISTS bank_reconciliations_insert ON bank_reconciliations;
+DROP POLICY IF EXISTS bank_reconciliations_update ON bank_reconciliations;
+REVOKE ALL ON bank_statement_formats, bank_statements, bank_statement_lines, bank_matches, bank_match_items, bank_reconciliations FROM afe_app;
+ALTER TABLE bank_statement_formats DISABLE ROW LEVEL SECURITY;
+ALTER TABLE bank_statements DISABLE ROW LEVEL SECURITY;
+ALTER TABLE bank_statement_lines DISABLE ROW LEVEL SECURITY;
+ALTER TABLE bank_matches DISABLE ROW LEVEL SECURITY;
+ALTER TABLE bank_match_items DISABLE ROW LEVEL SECURITY;
+ALTER TABLE bank_reconciliations DISABLE ROW LEVEL SECURITY;

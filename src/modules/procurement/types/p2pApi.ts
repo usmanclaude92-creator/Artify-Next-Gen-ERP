@@ -481,3 +481,102 @@ export const EMPTY_P2P_SNAPSHOT: P2PSnapshot = {
   taxCodes: [],
   accounts: []
 };
+
+// ---------- T-19b: bank statements and reconciliation (ADR 0008 section 19, defaults D-139 to D-147) ----------
+
+export type ApiReconciliationStatus = 'DRAFT' | 'SUBMITTED' | 'SIGNED';
+export interface ApiBankReconciliation {
+  id: string;
+  bankAccountId: string;
+  statementId: string;
+  statementDate: string;
+  bookBalance: string;
+  bankBalance: string;
+  bankOnlyTotal: string;
+  bookOnlyTotal: string;
+  difference: string;
+  status: ApiReconciliationStatus;
+  preparedBy: string | null;
+  preparedByLabel: string;
+  submittedAt: string | null;
+  signedByLabel: string | null;
+  signedAt: string | null;
+}
+export interface ApiBankStatement {
+  id: string;
+  bankAccountId: string;
+  statementNo: string;
+  fromDate: string;
+  statementDate: string;
+  currency: string;
+  openingBalance: string;
+  closingBalance: string;
+  format: 'CSV' | 'MT940';
+  lineCount: number;
+  importedByLabel: string;
+  importedAt: string;
+  reconciliation: ApiBankReconciliation | null;
+}
+export interface ApiStatementLine {
+  id: string;
+  lineNo: number;
+  bookingDate: string;
+  valueDate: string;
+  amount: string;
+  reference: string;
+  counterparty: string;
+  description: string;
+  matchId: string | null;
+  matchRule: 'R1' | 'R2' | 'MANUAL' | null;
+}
+export interface ApiOpenStatementLine {
+  id: string;
+  statementId: string;
+  bookingDate: string;
+  valueDate: string;
+  amount: string;
+  reference: string;
+  counterparty: string;
+  description: string;
+}
+export interface ApiBookLine {
+  id: string;
+  date: string;
+  amount: string;
+  journalId: string;
+  journalNumber: string;
+  voucherType: string;
+  reference: string;
+  narration: string;
+}
+export interface ApiUnmatched {
+  cutoff: string | null;
+  statementLines: ApiOpenStatementLine[];
+  bookLines: ApiBookLine[];
+}
+export interface ApiStatementDetail extends ApiBankStatement {
+  lines: ApiStatementLine[];
+}
+export interface StatementFormatDraft {
+  delimiter: ',' | ';';
+  hasHeader: boolean;
+  dateFormat: 'YYYY-MM-DD' | 'DD/MM/YYYY';
+  dateColumn: number;
+  valueDateColumn?: number | null;
+  amountColumn?: number | null;
+  debitColumn?: number | null;
+  creditColumn?: number | null;
+  referenceColumn?: number | null;
+  counterpartyColumn?: number | null;
+  descriptionColumn?: number | null;
+}
+export interface StatementImportDraft {
+  bankAccountId: string;
+  format: 'CSV' | 'MT940';
+  content: string;
+  statementNo?: string;
+  fromDate?: string;
+  statementDate?: string;
+  openingBalance?: string;
+  closingBalance?: string;
+}

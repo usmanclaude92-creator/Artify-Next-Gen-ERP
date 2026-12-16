@@ -1,0 +1,13 @@
+-- ROLLBACK for migration 0038_bank_statements (plan T-19b). DESTRUCTIVE: it deletes statement formats, imported statements and their
+-- lines, matches and reconciliations. Journals are not touched. Run only after the 0039 down script, only when the rows were
+-- exported, and only with the owner's written approval. Also delete the 0038 row from drizzle.__drizzle_migrations.
+--   DROP TABLE bank_reconciliations;
+--   DROP TABLE bank_match_items;
+--   DROP TABLE bank_matches;
+--   DROP TABLE bank_statement_lines;
+--   DROP TABLE bank_statements;
+--   DROP TABLE bank_statement_formats;
+--   DROP TYPE bank_reconciliation_status;
+--   DROP TYPE bank_match_rule;
+--   DROP TYPE statement_format;
+SELECT 'destructive statements are commented out on purpose' AS note;
