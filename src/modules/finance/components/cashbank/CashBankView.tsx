@@ -27,13 +27,16 @@ import {
   Coins
 } from 'lucide-react';
 import { formatAmount, formatMoney } from '@/src/utils/money';
+import { BankReconciliationPanel } from '@/src/modules/procurement/components/server/ServerBankReconciliation';
 
 export const CashBankView: React.FC<{ /** The tab the current URL selects (T-15). */ routeTab?: string }> = ({ routeTab }) => {
   const {
     currency,
     bankAccounts,
     bankTransactions,
-    reconcileBankTransaction
+    reconcileBankTransaction,
+    ledgerOnServer,
+    companyId
   } = useFinanceStore();
 
   const [activeTab, setActiveTab] = useRouteTab(routeTab, ['balances', 'transactions', 'reconciliation'] as const, 'balances');
@@ -56,6 +59,8 @@ export const CashBankView: React.FC<{ /** The tab the current URL selects (T-15)
 
   return (
     <div className="space-y-6">
+      {/* With the API, bank statements, matching and reconciliation come from the server (plan T-19b); the views below are demo data. */}
+      {ledgerOnServer && <BankReconciliationPanel companyId={companyId} />}
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">

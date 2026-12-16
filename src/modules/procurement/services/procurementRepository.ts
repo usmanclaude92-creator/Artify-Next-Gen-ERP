@@ -33,7 +33,13 @@ import type {
   SupplierInvoiceDraft,
   SupplierNoteDraft,
   ApiSupplierPayment,
-  SupplierPaymentDraft
+  SupplierPaymentDraft,
+  ApiBankReconciliation,
+  ApiBankStatement,
+  ApiStatementDetail,
+  ApiUnmatched,
+  StatementFormatDraft,
+  StatementImportDraft
 } from '../types/p2pApi';
 
 /** The procure-to-pay documents on the server. Each action returns the document as the server stored it. */
@@ -91,6 +97,18 @@ export interface P2PApi {
   loadTreasury(scope?: RepositoryScope): Promise<{ bankAccounts: ApiBankAccount[]; payments: ApiSupplierPayment[] }>;
   createPayment(draft: SupplierPaymentDraft, scope?: RepositoryScope): Promise<ApiSupplierPayment>;
   paymentAction(id: string, action: 'submit' | 'approve' | 'reject' | 'post' | 'reverse' | 'cancel', text: string | undefined, scope?: RepositoryScope): Promise<ApiSupplierPayment>;
+  // T-19b: bank statements, matching and reconciliation (Finance 16.04).
+  loadStatements(scope?: RepositoryScope): Promise<ApiBankStatement[]>;
+  loadStatement(id: string, scope?: RepositoryScope): Promise<ApiStatementDetail>;
+  loadUnmatched(bankAccountId: string, scope?: RepositoryScope): Promise<ApiUnmatched>;
+  loadStatementFormat(bankAccountId: string, scope?: RepositoryScope): Promise<StatementFormatDraft | null>;
+  saveStatementFormat(bankAccountId: string, format: StatementFormatDraft, scope?: RepositoryScope): Promise<StatementFormatDraft>;
+  importStatement(draft: StatementImportDraft, scope?: RepositoryScope): Promise<ApiBankStatement>;
+  autoMatch(statementId: string, scope?: RepositoryScope): Promise<{ matched: number; leftUnmatched: number }>;
+  matchLines(bankAccountId: string, statementLineIds: string[], journalLineIds: string[], scope?: RepositoryScope): Promise<unknown>;
+  undoMatch(matchId: string, reason: string, scope?: RepositoryScope): Promise<unknown>;
+  prepareReconciliation(statementId: string, scope?: RepositoryScope): Promise<ApiBankReconciliation>;
+  reconciliationAction(id: string, action: 'submit' | 'sign-off' | 'reject', reason: string | undefined, scope?: RepositoryScope): Promise<ApiBankReconciliation>;
 }
 
 export interface ProcurementRepository {
@@ -192,7 +210,18 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     },
     createPayment: (draft, scope) => post('/v1/payables/payments', scope, draft),
     paymentAction: (paymentId, action, text, scope) =>
-      post(`/v1/payables/payments/${id(paymentId)}/${action}`, scope, action === 'reverse' || action === 'cancel' ? { reason: text ?? '' } : action === 'approve' || action === 'reject' ? note(text) : {})
+      post(`/v1/payables/payments/${id(paymentId)}/${action}`, scope, action === 'reverse' || action === 'cancel' ? { reason: text ?? '' } : action === 'approve' || action === 'reject' ? note(text) : {}),
+    loadStatements: scope => list<ApiBankStatement>('/v1/bank-statements', scope),
+    loadStatement: (statementId, scope) => get(`/v1/bank-statements/${id(statementId)}`, scope),
+    loadUnmatched: (accountId, scope) => get(`/v1/bank-accounts/${id(accountId)}/unmatched`, scope),
+    loadStatementFormat: (accountId, scope) => get<{ format: StatementFormatDraft | null }>(`/v1/bank-accounts/${id(accountId)}/statement-format`, scope).then(r => r.format),
+    saveStatementFormat: (accountId, format, scope) => post(`/v1/bank-accounts/${id(accountId)}/statement-format`, scope, format),
+    importStatement: (draft, scope) => post('/v1/bank-statements', scope, draft),
+    autoMatch: (statementId, scope) => post(`/v1/bank-statements/${id(statementId)}/auto-match`, scope, {}),
+    matchLines: (bankAccountId, statementLineIds, journalLineIds, scope) => post('/v1/bank-matches', scope, { bankAccountId, statementLineIds, journalLineIds }),
+    undoMatch: (matchId, reason, scope) => post(`/v1/bank-matches/${id(matchId)}/undo`, scope, { reason }),
+    prepareReconciliation: (statementId, scope) => post('/v1/bank-reconciliations', scope, { statementId }),
+    reconciliationAction: (recId, action, reason, scope) => post(`/v1/bank-reconciliations/${id(recId)}/${action}`, scope, action === 'reject' ? { reason: reason ?? '' } : {})
   };
 
   return { kind: 'http', p2p };

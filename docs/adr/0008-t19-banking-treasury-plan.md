@@ -1,8 +1,9 @@
 # ADR 0008: T-19 Wave 4, Banking & Treasury on the database (assessment and plan)
 
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
-D-129 to D-138 (section 18). T-19b to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched;
-migrations 0036-0037 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
+T-19c to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched;
+migrations 0036-0039 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -301,10 +302,10 @@ Defaults D-129 to D-138 in the [owner decisions register](../governance/09-owner
 - **Tests:** `apps/api/src/treasury.test.ts` (acceptance criteria of section 14, the database backstops, isolation and audit),
   `packages/domain/src/treasury.test.ts`, the web repository test.
 
-## 19. T-19b plan: bank statements and reconciliation (PROPOSED, awaiting approval)
+## 19. T-19b plan: bank statements and reconciliation (APPROVED 2026-12-16)
 
 Assessed on 2026-12-16, `main` at `8d42e65` (T-19a merged, PR #34). Blocked by BT-10, BT-12 and BT-14; the recommended defaults
-below would be recorded as D-139 to D-147, each "Owner may change", only once the owner approves this plan. Nothing here is built.
+below are recorded as D-139 to D-147, each "Owner may change" (approved 2026-12-16; as built in section 20).
 
 **What exists:** bank accounts on one `BANK` GL account each (T-19a); PAY and RCPT journals post to those accounts; nothing else
 does (manual journals are refused). The demo seed has no opening balance on 1011, so the book side starts at zero. The web's
@@ -324,7 +325,7 @@ does (manual journals are refused). The demo seed has no opening balance on 1011
 | D-146 | Sign-off (BT-14) | Prepared by a `bank.reconcile` holder, signed off by a `bank.signoff` holder who is not the preparer; final once signed (never reopened); statements reconciled in date order; frequency is not enforced (monthly is the intent, recorded only, no scheduler) |
 | D-147 | Roles | `statement.import` and `bank.reconcile`: finance_manager, cfo, admin; `bank.signoff`: cfo, finance_manager, admin (never your own); ap_clerk, ceo, coo and auditor view only |
 
-**Data model (PROPOSED):** RLS tables 61-65: `bank_statement_formats` (CSV mapping per bank account), `bank_statements` (account,
+**Data model (PROPOSED):** RLS tables 61-66: `bank_statement_formats` (CSV mapping per bank account), `bank_statements` (account,
 number, statement date, period, opening and closing balance, currency, format, file hash, imported by), `bank_statement_lines`
 (line no, booking and value date, signed amount, reference, counterparty, description; insert-only), `bank_matches` and
 `bank_match_items` (a match with its rule and who made it; items pointing at statement lines or journal lines of the bank GL
@@ -334,7 +335,7 @@ company and sum to zero across the two sides; a line is matched once; a journal 
 nothing covered by a SIGNED reconciliation changes; a reversal of a journal with a matched line on a bank account is refused;
 statement balances and line sums as in D-140.
 
-**API (PROPOSED):** `/v1/bank-accounts/:id/statement-format` (GET, PUT), `/v1/bank-statements` (GET, POST import with the file as
+**API (PROPOSED):** `/v1/bank-accounts/:id/statement-format` (GET, POST), `/v1/bank-statements` (GET, POST import with the file as
 text), `/v1/bank-statements/:id` (GET, with lines and match state), `/:id/auto-match`, `/v1/bank-matches` (POST manual),
 `/v1/bank-matches/:id/undo`, `/v1/bank-accounts/:id/unmatched` (both sides), `/v1/bank-reconciliations` (POST prepare for a
 statement, GET), `/:id/submit`, `/:id/sign-off`, `/:id/reject`.
@@ -354,3 +355,33 @@ prepare, submit and sign-off. Module 04 stays demo data until T-19j.
    signed off by someone else; the preparer cannot sign it; afterwards its matches cannot be undone.
 5. Reversing a payment whose journal line is matched is refused until it is unmatched (service and database).
 6. Company isolation, audit of every step, and decimal amounts to the baisa; demo mode unchanged.
+
+## 20. T-19b as built (2026-12-16)
+
+Defaults D-139 to D-147 in the [owner decisions register](../governance/09-owner-decisions-register.md), each "Owner may change".
+
+- **Domain** (`packages/domain/src/bankStatements.ts`): `parseMt940`, `parseCsvStatement` and `csvMappingErrors` (text only, 1 MB
+  and 5,000 lines), `statementErrors` and `statementFingerprint` (D-140), `autoMatch` (R1, R2, single candidate on both sides),
+  `manualMatchErrors` (exact sums), `reconciliationFigures`; treasury actions `statement.import`, `bank.reconcile`, `bank.signoff`.
+- **Database** (migrations 0038-0039, rollback scripts in `apps/api/rollback/`): RLS tables 61-66 `bank_statement_formats`,
+  `bank_statements`, `bank_statement_lines`, `bank_matches`, `bank_match_items`, `bank_reconciliations` (no DELETE grant;
+  statements and lines without UPDATE). Guards: statements on an active account of the company in its currency, after the previous
+  one and opening at its closing balance (the first at the book balance before its first day, `bank_book_balance_before`); lines
+  within the statement's dates and after the previous statement; at commit, a statement has exactly its line count summing to
+  closing − opening; match items are statement lines of the account or posted journal lines of its GL account at their own
+  amounts, a line in one active match only, and at commit an active match balances; a match is only undone, never while a signed
+  reconciliation covers it; reconciliations move DRAFT → SUBMITTED → SIGNED (or back to DRAFT), submitted by the preparer, signed
+  by someone else in statement order, final once signed; a journal with a matched bank line is not reversed.
+- **API** (`apps/api/src/treasury/statements.ts`, `routes/bankStatements.ts`): `/v1/bank-accounts/:id/statement-format` (GET,
+  POST), `/v1/bank-accounts/:id/unmatched`, `/v1/bank-statements` (GET, POST import), `/:id`, `/:id/auto-match`,
+  `/v1/bank-matches` (POST), `/:id/undo`, `/v1/bank-reconciliations` (GET, POST prepare), `/:id`, `/:id/submit`, `/:id/sign-off`,
+  `/:id/reject`. `postReversal` refuses a journal with a matched bank line.
+- **As built, beyond the plan:** the demo ledger holds an opening balance on 1011 from before the sub-ledger (OMR 5,130,000), so the
+  first statement opens there (D-140). Reconciliation figures are computed as at the statement date (D-145), so a payment cleared
+  by a later statement stays outstanding in the earlier reconciliation and a signed one keeps its figures. The CSV delimiter is
+  stored as COMMA or SEMICOLON.
+- **Web:** Finance 16.04 in http mode shows the statements of the bank account, import (file or pasted text, MT940 or CSV), the
+  CSV column mapping, statement lines with their match rule, unmatched book lines, manual matching by sum, and the reconciliation
+  with prepare, submit, sign-off and reject. Module 04 stays demo data until T-19j.
+- **Tests:** `apps/api/src/bankStatements.test.ts` (acceptance criteria of section 19, database backstops, isolation, audit),
+  `packages/domain/src/bankStatements.test.ts`, the web repository test.

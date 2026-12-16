@@ -11,6 +11,7 @@ import { ServerRequisitionsView } from '@/src/modules/procurement/components/ser
 import { ServerReturnsView } from '@/src/modules/procurement/components/server/ServerReturnsView';
 import { ServerPayablesPanel } from '@/src/modules/procurement/components/server/ServerPayablesPanel';
 import { ServerSupplierInvoicesView } from '@/src/modules/procurement/components/server/ServerSupplierInvoicesView';
+import { BankReconciliationPanel } from '@/src/modules/procurement/components/server/ServerBankReconciliation';
 import { FeedbackHost } from '@/src/components/common/Feedback';
 import { EMPTY_P2P_SNAPSHOT, type ApiGoodsReceipt, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
 
@@ -753,5 +754,57 @@ describe('bank accounts and supplier payments on the server (T-19a)', () => {
     });
     await waitFor(() => expect(posts).toEqual(['/v1/payables/payments/p-1/post']));
     expect(await screen.findByText('PAY-2026-0001 is posted')).toBeTruthy();
+  });
+});
+
+describe('bank statements and reconciliation on the server (T-19b)', () => {
+  const account = { id: 'b-1', code: 'BA-OPER', name: 'Operating current account (demo)', bankName: 'Muscat Demo Bank SAOG (demo)', accountNumberMasked: '••••••••1011', ibanMasked: '', currency: 'OMR', glAccountCode: '1011', glAccountName: 'Operating', status: 'ACTIVE', signatories: [] };
+  const rec = { id: 'r-1', bankAccountId: 'b-1', statementId: 'st-1', statementDate: '2026-12-15', bookBalance: '5129345.000', bankBalance: '5129972.500', bankOnlyTotal: '-2.500', bookOnlyTotal: '-630.000', difference: '0.000', status: 'SUBMITTED', preparedBy: 'u-2', preparedByLabel: 'Zaid Al-Habsi <z@demo>', submittedAt: '2026-12-16T08:00:00Z', signedByLabel: null, signedAt: null };
+  const statement = { id: 'st-1', bankAccountId: 'b-1', statementNo: '00012/001', fromDate: '2026-12-01', statementDate: '2026-12-15', currency: 'OMR', openingBalance: '5130000.000', closingBalance: '5129972.500', format: 'MT940', lineCount: 2, importedByLabel: 'Zaid Al-Habsi <z@demo>', importedAt: '2026-12-16T08:00:00Z', reconciliation: rec };
+
+  it('lists statements, shows matches and reconciling items, and signs off on the server', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    const posts: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        if (init?.method === 'POST') {
+          posts.push(url.pathname);
+          expect(new Headers(init.headers).get('Idempotency-Key')).toBeTruthy();
+          return json({ ...rec, status: 'SIGNED', signedByLabel: 'Nasser Al-Harthy <n@demo>' });
+        }
+        if (url.pathname === '/v1/bank-accounts') return json({ data: [account] });
+        if (url.pathname === '/v1/bank-statements') return json({ data: [statement] });
+        if (url.pathname === '/v1/bank-statements/st-1')
+          return json({ ...statement, lines: [
+            { id: 'l-1', lineNo: 1, bookingDate: '2026-12-10', valueDate: '2026-12-10', amount: '-1050.000', reference: 'PAY-2026-0001 BK1', counterparty: '', description: 'Transfer', matchId: 'm-1', matchRule: 'R1' },
+            { id: 'l-2', lineNo: 2, bookingDate: '2026-12-15', valueDate: '2026-12-15', amount: '-2.500', reference: '', counterparty: '', description: 'Account maintenance charge', matchId: null, matchRule: null }
+          ] });
+        if (url.pathname === '/v1/bank-accounts/b-1/unmatched')
+          return json({ cutoff: '2026-12-01', statementLines: [], bookLines: [{ id: 'j-1', date: '2026-12-14', amount: '-630.000', journalId: 'jv-1', journalNumber: 'JV-2026-0050', voucherType: 'PAYMENT', reference: 'PAY-2026-0002', narration: 'Supplier payment' }] });
+        return json({ data: [] });
+      })
+    );
+    render(
+      <>
+        <FeedbackHost />
+        <BankReconciliationPanel companyId="c-1" />
+      </>
+    );
+    expect(await screen.findByText('Bank statements and reconciliation (server)')).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    });
+    expect(await screen.findByText('R1 · document number')).toBeTruthy();
+    expect(screen.getByText('Not matched')).toBeTruthy();
+    expect(screen.getByText('PAY-2026-0002')).toBeTruthy();
+    expect(screen.getByText('Prepared: Zaid Al-Habsi')).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Sign off' }));
+    });
+    await waitFor(() => expect(posts).toEqual(['/v1/bank-reconciliations/r-1/sign-off']));
+    expect(await screen.findByText('Reconciliation signed off')).toBeTruthy();
   });
 });
