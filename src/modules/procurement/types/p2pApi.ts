@@ -202,8 +202,59 @@ export interface ApiOpenItem {
   currency: string;
   amount: string;
   baseAmount?: string;
+  /** T-19a (D-133): what posted supplier payments settled, and what is still open. */
+  settledAmount?: string;
+  outstanding?: string;
   status: 'OPEN' | 'CLOSED' | 'REVERSED';
   onHold: boolean;
+}
+
+/** A bank account on the server (T-19a, D-129, D-136): linked to one BANK GL account, its number masked. */
+export interface ApiBankAccount {
+  id: string;
+  code: string;
+  name: string;
+  bankName: string;
+  accountNumberMasked: string;
+  ibanMasked: string;
+  currency: string;
+  glAccountCode: string;
+  glAccountName: string;
+  status: 'ACTIVE' | 'CLOSED';
+  signatories: { id: string; userId: string; userName: string; signingLimit: string; validFrom: string; validTo: string | null; isActive: boolean }[];
+}
+
+export type ApiSupplierPaymentStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'POSTED' | 'REVERSED' | 'CANCELLED';
+
+/** A supplier payment (T-19a, D-132 to D-135): entered, approved and released by three people; posts Dr AP, Cr bank once. */
+export interface ApiSupplierPayment {
+  id: string;
+  number: string | null;
+  supplierId: string;
+  supplierName: string;
+  bankAccountId: string;
+  bankAccountCode: string;
+  bankGlAccountCode: string;
+  paymentDate: string;
+  currency: string;
+  amount: string;
+  reference: string;
+  status: ApiSupplierPaymentStatus;
+  journalNumber: string | null;
+  reversalJournalNumber: string | null;
+  createdByLabel: string;
+  approvedByLabel: string | null;
+  postedByLabel: string | null;
+  lines: { id: string; openItemId: string; documentType: 'INVOICE' | 'CREDIT_NOTE'; documentNumber: string; dueDate: string; amount: string; releasedAt: string | null }[];
+}
+
+export interface SupplierPaymentDraft {
+  supplierId: string;
+  bankAccountId: string;
+  paymentDate: string;
+  reference?: string;
+  /** Omitted: every payable item of the supplier is paid in full. */
+  lines?: { openItemId: string; amount: string }[];
 }
 
 /** A return of goods against a posted receipt (T-17d, D-60, D-61). */

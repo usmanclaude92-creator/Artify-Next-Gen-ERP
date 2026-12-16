@@ -1,0 +1,302 @@
+# ADR 0008: T-19 Wave 4, Banking & Treasury on the database (assessment and plan)
+
+Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
+D-129 to D-138 (section 18). T-19b to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched;
+migrations 0036-0037 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+(BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
+assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
+
+Scope: module 04 Banking & Treasury (04.01 to 04.07), the settlement side of AP (16.02) and AR (16.03), and the posting of bank and
+cash movements into the T-16 ledger. Payroll payments (Wave 8), project schedules in the forecast (Wave 6) and any live connection
+to a bank are out of scope. All names, amounts, banks and accounts in examples are fictional demo values, not policies.
+
+## 1. The treasury lifecycle
+
+| # | Step | Web screen (04) | Server today | Proposed slice |
+| --- | --- | --- | --- | --- |
+| 1 | Bank master, bank accounts, signatories, limits | 04.01.01.01-04 | none (bank and cash are plain GL accounts 1011, 1012, 1015) | T-19a |
+| 2 | Supplier payment from open AP items (single) | 04.03.01.01, 04.03.01.04 | read-only payment proposal (T-17g, D-85 to D-88) | T-19a |
+| 3 | Payment run (batch) from the proposal, cheques, payment files | 04.03.01.02-03 | none | T-19c |
+| 4 | Customer receipts and allocation | 04.04.01.01, 04.04.01.04 | built in T-18c on bank GL accounts | T-19a links them to bank accounts |
+| 5 | Other receipts, deposits | 04.04.01.02-03 | none | T-19d |
+| 6 | Bank statement import (CSV, MT940) | 04.05.01.01 | none | T-19b |
+| 7 | Automatic and manual matching, adjustments, reconciliation report | 04.05.01.02-04 | none | T-19b |
+| 8 | Cash accounts, cash receipts and payments, cash position | 04.02 | none | T-19d |
+| 9 | Petty cash imprest: advances, expenses, replenishment, count | 04.06 | none | T-19e |
+| 10 | Bank transfers between own accounts, bank charges | 04.07.01.04 | none | T-19d |
+| 11 | Post-dated cheques received and issued | 04.07.01.05 | none | T-19f |
+| 12 | Facilities, guarantees, letters of credit | 04.07.01.03 | none | T-19g |
+| 13 | 13-week cash-flow forecast and treasury position | 04.07.01.01-02 | AP and AR aging exist (T-17g, T-18c) | T-19h |
+| 14 | Realised FX on foreign payments and receipts | none | refused today (D-82, D-127) | T-19i |
+
+## 2. What exists and the gaps
+
+### 2.1 Web (VERIFIED)
+
+- `src/modules/banking-treasury/` has 7 views (about 11,600 lines) and one store, `bankingTreasuryStore.tsx` (1,612 lines), with 36
+  actions: bank masters, accounts, signatories, limits; cash accounts and movements; bank payments, cheques, electronic batches and
+  a payment approval queue; customer and other receipts, allocation, deposit slips; statement import, an auto-matching "engine",
+  manual reconciliation and adjustments; petty cash accounts, advances, expenses and reconciliations; facilities, bank charge
+  audits and post-dated cheques.
+- The store keeps its **own** list of GL journal entries (`glJournalEntries`); nothing reaches the Finance ledger. Receipts are
+  "allocated" to invoice numbers that exist only in its mock data, not to AR open items.
+- Payment approval tiers are decided **in the browser** by `bankingWorkflowEngine.ts`, with OMR thresholds from 500 to 500,000 in
+  code. Under the security rules a permission decided in the browser grants nothing; these values are demo values, not policy.
+- Statement matching is simulated (a fixed "AI suggested 88%" score); it must be labelled as simulated or replaced.
+- State persists to `localStorage` (`artify_bnk_*`); the module has no repository and no `http` mode.
+
+### 2.2 Server (VERIFIED)
+
+- Bank and cash are GL accounts: 1010 "Cash & Bank Balances" (header) with 1011 and 1012 (bank, OMR) and 1015 (petty cash imprest).
+  No bank account entity, no account number, no statement and no reconciliation exist.
+- `journal_type` already has `PAYMENT` and `RECEIPT`. Customer receipts (T-18c) post Dr bank GL account, Cr AR 1020, and require an
+  active, reconcilable, non-control asset account in the base currency (D-101).
+- AP open items (`ap_open_items`) have an amount and a status but **no settled amount**: nothing pays them. The payment proposal
+  (`GET /v1/payables/payment-proposal`) is computed and read only (D-85 to D-88).
+- Foreign-currency settlement is refused on both sides (D-82 for AP notes and returns, D-127 for AR receipts and credit notes);
+  realised exchange differences have no rule yet.
+- Approvals are one level only (T-14, `decideApproval`); chains, delegation and dual signatures are open platform items (B6).
+- There is no background worker or scheduler (B6), so maturity alerts can only be computed on request.
+
+### 2.3 Gaps against the Wave 4 acceptance criteria (DEVELOPMENT_PLAN)
+
+| Criterion | Gap |
+| --- | --- |
+| A bank statement imports and auto-matches | No statement tables, no parser, no matching rules |
+| Unmatched items are listed | No reconciliation state |
+| Reconciled balances match the ledger | No link between a bank account and its GL account, no book-to-bank report |
+| (implied) payments, receipts, petty cash and PDCs post to the ledger | Only customer receipts post today |
+
+## 3. Proposed data model (PROPOSED)
+
+All tables carry `tenant_id` and `company_id`, are added to the RLS migration, `RLS_TABLES`, the grants, `rls.test.ts`,
+`EXPECTED_TABLES` and the rollback test, as every table since T-09.
+
+| Table | Purpose | Slice |
+| --- | --- | --- |
+| `banks` | Bank master: name, SWIFT/BIC, branch, country | T-19a |
+| `bank_accounts` | One per real account: bank, masked number and IBAN (BT-4), currency, **exactly one GL account** (unique), status, opening date | T-19a |
+| `bank_account_signatories` | Who may approve or release payments from the account, with a limit and validity dates (BT-6) | T-19a |
+| `supplier_payments`, `supplier_payment_lines` | A payment from one bank account to one supplier, allocated to AP open items | T-19a |
+| `payment_allocations` | Settlement of AP open items (mirror of `receipt_allocations`), adds `ap_open_items.settled_amount` | T-19a |
+| `payment_runs` | A batch built from the proposal; its payments; the exported file reference | T-19c |
+| `bank_statements`, `bank_statement_lines` | Imported statements: account, period, opening and closing balance, lines with value date, amount, reference, counterparty; insert-only | T-19b |
+| `bank_matches` | A statement line matched to one or more ledger lines of the bank's GL account (or the reverse), with method (rule, manual) and who matched | T-19b |
+| `bank_reconciliations` | A signed-off reconciliation per account and statement date: book balance, bank balance, outstanding items, difference (must be zero) | T-19b |
+| `cash_transfers`, `bank_charges`, `other_receipts` | Movements between own accounts, charges and income from the statement, receipts not from customers | T-19d |
+| `petty_cash_funds`, `petty_cash_vouchers`, `petty_cash_replenishments` | Imprest float per custodian, expense vouchers, replenishment back to the float | T-19e |
+| `post_dated_cheques` | Cheques received (customer) and issued (supplier) with maturity, status (held, deposited, cleared, bounced, cancelled) | T-19f |
+| `bank_facilities`, `bank_guarantees`, `letters_of_credit` | Limits, utilisation, expiry, margins and commissions | T-19g |
+
+## 4. Posting rules (PROPOSED rules; accounts DECISION NEEDED)
+
+Every posting goes through the posting layer (lock the document, return if its `posting_events` row exists, else
+`postSystemJournal` and record the event in the same transaction), as P2P and O2C do.
+
+| Event | Debit | Credit | Rule |
+| --- | --- | --- | --- |
+| Supplier payment posted | AP control (2010, or the AP account of the currency) for the allocated amounts | bank GL account of the bank account | `TR-PAY-1` |
+| Customer receipt posted (exists) | bank GL account | AR control | `O2C-RCPT-1` |
+| Transfer between own accounts | destination bank GL account | source bank GL account (or a transit account, BT-9) | `TR-XFER-1` |
+| Bank charge from the statement | bank charges expense (BT-8), input VAT where the bank charges VAT (BT-15) | bank GL account | `TR-CHG-1` |
+| Other receipt (interest, refund) | bank GL account | income or the account named on the receipt | `TR-ORC-1` |
+| Petty cash voucher | expense lines, input VAT | petty cash GL account (1015) | `TR-PC-1` |
+| Petty cash replenishment | petty cash GL account | bank GL account | `TR-PC-2` |
+| PDC received (BT-11) | nothing at receipt if held off-ledger; on deposit as a customer receipt | | `TR-PDC-1` |
+| Realised FX on settlement (T-19i, BT-13) | FX loss | FX gain (finance FX gain/loss account, 6050 in the demo) | `TR-FX-1` |
+
+- The bank GL accounts become a new `control_kind` `BANK` (PROPOSED, BT-7): only bank sub-ledger vouchers (payments, receipts,
+  transfers, charges, petty cash replenishment) and their reversals post to them, so the book side of every reconciliation comes
+  from documents. The demo's opening balances stay as "balance before the sub-ledger", as for AP and AR.
+- Payment and receipt numbers are allocated at posting (gap-free), as invoices (new series PAY, XFER, PCV, PDC; BT-17).
+
+## 5. Payments: approval, release and segregation of duties (PROPOSED; limits DECISION NEEDED)
+
+- A payment is created by an AP clerk from open items (or the proposal), **approved** by a `payment.approve` holder other than its
+  creator within their approval limit (`decideApproval`, base currency), and **released** (posted) by a signatory of the bank
+  account who is neither creator nor approver (BT-5, BT-6). The database refuses a posted payment without an approved request and
+  a release by the creator.
+- The browser tiers of `bankingWorkflowEngine.ts` (500 to 500,000 OMR, dual sign-off above 2,500) are **not** adopted: they are demo
+  values decided in the browser. Thresholds and the number of signatures are the owner's (BT-5); until chains exist (B6) the slice
+  has one approval plus a release by a different signatory.
+- A payment cannot exceed what is open on the items it settles; items on hold (D-88) are refused; a supplier credit (negative items)
+  is netted only on the same supplier and currency.
+- A posted payment is never edited; it is reversed (its allocations released, items reopened, equal and opposite journal), as
+  receipts (D-105).
+- Supplier bank details: a change is a sensitive event (fraud risk). PROPOSED: changes audited with before and after masked, and a
+  payment to details changed in the last N days needs a second approval (BT-4, BT-18).
+
+## 6. Bank statements and reconciliation (PROPOSED; formats DECISION NEEDED)
+
+- **Import:** CSV with a column mapping saved per bank account first; MT940 (and later camt.053) as a parser in
+  `@artify/domain`, pure and tested (BT-10). The file is parsed on the server, never executed; size and line limits; a statement
+  whose opening balance does not equal the previous closing balance is refused (or flagged, BT-10). Duplicate imports are refused by
+  account, statement date and a hash of the lines.
+- **Matching rules** (pure functions in the domain, deterministic, no "AI"): 1) same amount and the payment or receipt number in the
+  reference; 2) same amount and value date within N days (BT-12) with a single candidate; 3) one-to-many and many-to-one by sum only
+  when proposed to a person, never automatically. Each match records its rule. Unmatched lines are listed on both sides.
+- **From the statement:** charges and interest not in the books are created as documents (T-19d) from the line, by a person.
+- **Reconciliation:** per bank account and statement date: book balance of the GL account, plus payments not yet on the statement,
+  less receipts not yet on the statement, equals the statement closing balance. Signed off by someone other than the preparer
+  (BT-14); a signed-off reconciliation is final; matched ledger lines cannot be reversed without unmatching first.
+- The web's simulated matching score is replaced by the rule name; where the demo keeps a simulation it is labelled
+  "Demo · simulated".
+
+## 7. Petty cash (PROPOSED; limits DECISION NEEDED)
+
+Imprest per custodian (one GL account per float or one shared, BT-16): vouchers with receipts posted by someone other than the
+custodian, replenishment of the spent amount from a bank account, and a count that must equal float minus unreplenished vouchers;
+a difference is posted only by a finance manager to an account the owner names. Voucher limit per item and per float are the
+owner's (BT-16).
+
+## 8. Cheques, facilities, guarantees and letters of credit (PROPOSED)
+
+- **PDC register:** received and issued, maturity date, status changes with dates; a received PDC is deposited as a customer
+  receipt on or after maturity; a bounced cheque reverses that receipt and may put the customer on credit hold (BT-11). Alerts are
+  computed on request (no scheduler, B6).
+- **Facilities, guarantees, LCs:** limits, utilisation and expiry kept as records; commissions and margins posted through
+  documents only when the owner defines their accounting (BT-19). Not needed for the MVP criterion; proposed last.
+
+## 9. Cash-flow forecast (PROPOSED)
+
+13 weeks from the reconciled bank balances, AP open items by due date (and the payment proposal), AR open items by due date, PDCs by
+maturity and approved but unposted payments; computed on request, never stored; payroll and project schedules added in Waves 6 and
+8. Assumptions (collection delay, opening balance date) are the owner's (BT-20).
+
+## 10. Foreign currency (DECISION NEEDED, BT-13)
+
+The T-17f and T-18h pattern (document rate, base amounts, one control account per currency, system revaluation) extends to bank
+accounts kept in a foreign currency. PROPOSED for T-19i: a payment or receipt is converted at the rate of its posting date; the
+difference to the base amount booked on the open item goes to the FX gain/loss account; this lifts D-82 and D-127 once the owner
+approves the rule. Until then payments and receipts stay in the base currency, as today.
+
+## 11. Isolation, permissions, SoD, audit and security
+
+- **Isolation:** RLS on every new table; a bank account and its GL account in the same company (database).
+- **Permissions** (new `TREASURY_ROLE_ACTIONS`, as P2P and O2C; PROPOSED): `bank.manage` (finance manager), `payment.enter` (AP
+  clerk), `payment.approve` (finance manager, CFO), `payment.release` (signatories only), `statement.import` and `bank.reconcile`
+  (treasury or finance), `reconciliation.signoff` (finance manager), `pettycash.custodian`, `pettycash.post`. Roles map to the
+  existing demo users; a treasury role may be added (BT-3).
+- **SoD:** creator, approver and releaser of a payment are three people; preparer and signer of a reconciliation are two; the
+  custodian never posts their own vouchers.
+- **Audit:** every change writes `audit_log` in the same transaction. Account numbers and IBANs are written masked (last 4) in audit
+  rows and DTOs, as CRM contact details (D-122).
+- **No live bank connection** in Wave 4: payment files are generated for download only (BT-10); nothing is sent to a bank. Any
+  future connection needs its own security review, secrets outside the browser, and the CSP origins.
+
+## 12. Owner decision checklist (DECISION NEEDED)
+
+| Id | Question | Blocks | Recommendation (PROPOSED) |
+| --- | --- | --- | --- |
+| BT-1 | Scope of the MVP: which of sections 1 rows 1 to 14 must exist before a pilot | sequence | T-19a (payments), T-19b (statements and reconciliation), T-19d (transfers, charges) for the MVP; the rest after |
+| BT-2 | Bank accounts per company only, or shared; one GL account per bank account | T-19a | Per company; exactly one GL account each |
+| BT-3 | Roles: is there a treasury role, and which demo users hold which treasury actions | T-19a | Section 11 list; add `treasury_officer` only if the owner wants one |
+| BT-4 | Bank details: which fields (account number, IBAN, SWIFT), masking, who may change supplier bank details and what check applies | T-19a | Mask to last 4 everywhere but the edit form; changes audited; a cooling-off rule (BT-18) |
+| BT-5 | Payment approval thresholds, number of signatures, and whether approval is in base currency | T-19a | One approval within limit plus release by a different signatory; thresholds set by the owner |
+| BT-6 | Signatories per bank account: individual limits, joint signing (A and B), validity | T-19a | Record signatories with a limit; joint signing after approval chains (B6) |
+| BT-7 | Lock bank GL accounts as a `BANK` control account (sub-ledger only) | T-19a | Yes; opening balances reported apart |
+| BT-8 | Accounts: bank charges expense, interest income, transit account for transfers, petty cash difference | T-19d, T-19e | Owner names them; nothing invented |
+| BT-9 | Transfers between own accounts: one step or via a transit account when value dates differ | T-19d | One step on the same day; transit account when the owner names one |
+| BT-10 | Statement formats and banks: CSV mapping, MT940, camt.053; payment file formats (WPS, bank-specific CSV, ISO 20022 pain.001) | T-19b, T-19c | CSV and MT940 first; payment files for download only |
+| BT-11 | PDCs: on the ledger at receipt (PDC receivable) or off-ledger until deposit; bounced cheque handling and charges | T-19f | Off-ledger until deposit; a bounce reverses the receipt and flags the customer |
+| BT-12 | Matching tolerance: value-date window, partial matches, who confirms one-to-many matches | T-19b | Exact amount, ±3 days, single candidate automatic; everything else by a person |
+| BT-13 | Realised FX on settlement: rate date, account, and whether to lift D-82 and D-127 | T-19i | Posting-date rate; FX gain/loss account; lift both once approved |
+| BT-14 | Reconciliation sign-off: frequency, who signs, can a signed reconciliation be reopened | T-19b | Monthly per account; finance manager not the preparer; final once signed |
+| BT-15 | VAT on bank charges and on petty cash vouchers (tax advisor) | T-19d, T-19e | Tax codes per line, as P2P; confirm with the advisor |
+| BT-16 | Petty cash: one GL account per float or shared; float amounts; voucher limits; replenishment trigger | T-19e | One GL account per float; limits set by the owner |
+| BT-17 | Numbering: PAY, XFER, PCV, PDC series, yearly reset, allocated at posting | T-19a | As proposed |
+| BT-18 | Fraud controls: cooling-off period after bank detail changes, duplicate payment detection (same supplier, amount, reference) | T-19a | Refuse duplicates by default; cooling-off days set by the owner |
+| BT-19 | Facilities, guarantees, LCs: in Wave 4 or later; their accounting (commissions, margins) | T-19g | Records only, after the MVP |
+| BT-20 | Forecast assumptions: horizon, collection delay, which balances it starts from | T-19h | 13 weeks from the last reconciled balances, due dates as they are |
+
+Write-offs (S-17 from ADR 0007) remain DECISION NEEDED and are not part of this plan.
+
+## 13. Implementation sequence (PROPOSED)
+
+| Slice | Contents | Blocked by |
+| --- | --- | --- |
+| **T-19a** (first slice, section 14) | Banks and bank accounts linked to GL accounts, signatories; supplier payments from AP open items with approval and release, `payment_allocations` and `ap_open_items.settled_amount`, posting, reversal; customer receipts tied to a bank account; bank GL accounts locked (`BANK`); base currency only | BT-2 to BT-7, BT-17, BT-18 (defaults only) |
+| T-19b | Statement import (CSV, MT940), matching rules, unmatched lists, reconciliation with sign-off | BT-10, BT-12, BT-14 |
+| T-19c | Payment runs from the proposal; cheque register for issued cheques; payment files for download | BT-10 |
+| T-19d | Transfers, bank charges and other receipts (also created from statement lines); cash accounts and cash position | BT-8, BT-9, BT-15 |
+| T-19e | Petty cash imprest | BT-16, BT-15 |
+| T-19f | Post-dated cheques | BT-11 |
+| T-19g | Facilities, guarantees, letters of credit (records) | BT-19 |
+| T-19h | 13-week cash-flow forecast and treasury position (computed) | BT-20 |
+| T-19i | Realised FX on payments and receipts; foreign bank accounts | BT-13 |
+| T-19j | Web: banking repository (`mock` and `http`), 04.01, 04.03, 04.04, 04.05 (then the rest) on the API in http mode; no `localStorage` in http mode; demo unchanged | T-19a, after each server slice |
+
+## 14. Smallest vertical slice T-19a and acceptance criteria (PROPOSED)
+
+In HOLD-01, OMR only:
+
+1. A `bank.manage` holder creates a bank and a bank account linked to GL 1011 (one GL account per bank account; the database
+   refuses a second link and a GL account of another company); account numbers are masked in DTOs and audit rows.
+2. An AP clerk creates a draft payment to a supplier from open AP items (or the payment proposal), not above what is open, none on
+   hold.
+3. A `payment.approve` holder who is not the creator approves it within their limit (`decideApproval`, base currency).
+4. A signatory of the bank account who is neither creator nor approver releases it: one journal Dr 2010, Cr 1011, PAY number at
+   posting, exactly once; the items' settled amounts rise and close when fully paid.
+5. Reversing the payment releases the allocations, reopens the items and posts the equal and opposite journal.
+6. The AP reconciliation still holds; a manual journal to 1011 is refused once it is a `BANK` account; customer receipts post only
+   to bank GL accounts that have a bank account.
+7. Every step is audited; company isolation and SoD are tested in the service and in the database.
+
+**Acceptance (PROPOSED):** AP open items equal the AP control account after every step; no payment posts without an approval and a
+release by different people (service and database tests); amounts are decimal and match to the baisa; demo mode unchanged.
+
+## 15. Dependencies and risks
+
+| Risk | Mitigation (PROPOSED) |
+| --- | --- |
+| Payment fraud (changed bank details, duplicate payments, self-approval) | Three-person SoD, masked details, cooling-off and duplicate checks (BT-4, BT-18), database backstops |
+| Browser-decided approval tiers mistaken for policy | Not adopted; server decides; owner sets thresholds (BT-5) |
+| Statement files are untrusted input | Parsed on the server with limits, never executed; duplicate and balance checks |
+| Book side of reconciliation polluted by manual journals | `BANK` control accounts (BT-7) |
+| Opening balances of 1011 and 1012 predate the sub-ledger | Reported separately, as for AP and AR |
+| No scheduler for alerts and runs | Computed on request until B6 |
+| Approval chains and joint signatures not yet defined | One approval plus a different releaser until B6 |
+| Migrations not applied to any hosted database | Unchanged rule: nothing applied without owner approval |
+
+## 16. Governance corrections (applied with the approval of T-19a)
+
+The task register [04](../governance/04-phases-and-task-tracking.md) says "Status is as of `main` at `6e24006`" and lists T-18a to
+T-18h as built on branches; PRs #26 to #33 merged them (`main` at `a6ac69b`). Proposed text:
+
+| Row | Says | `main` shows | Proposed text |
+| --- | --- | --- | --- |
+| Header | `6e24006` | `a6ac69b` | update the commit |
+| C module waves | "T-18a … T-18h built on branches" | merged, PRs #26 to #33 | "Wave 3 merged (T-18a to T-18h, PRs #26 to #33)" |
+| T-18 to T-25 | "**T-18a built** on branch …" | merged | "T-18a to T-18h merged (PRs #26 to #33); T-19 assessed (ADR 0008), T-19a approved and built; T-20 to T-25 not started" |
+
+Applied on 2026-12-16 with the T-19a change.
+
+## 17. Unrelated issues found (reported, not fixed)
+
+- `ap_open_items` has no settled amount while `ar_open_items` has one; the asymmetry is closed by T-19a, not before.
+- The banking web module computes approval tiers and GL entries in the browser; it stays demo data until T-19j.
+
+## 18. T-19a as built (2026-12-16)
+
+Defaults D-129 to D-138 in the [owner decisions register](../governance/09-owner-decisions-register.md), each "Owner may change".
+
+- **Domain** (`packages/domain/src/treasury.ts`): `TREASURY_ROLE_ACTIONS` / `canTreasury`, `paymentAllocationErrors`, `payInFull`,
+  `signatoryErrors`, `supplierPaymentPostingLines` (rule TR-PAY-1), `settle`, `maskAccountNumber`; `CONTROL_VOUCHER_TYPES` gains
+  PAYMENT on AP and the new `BANK` kind (PAYMENT and RECEIPT).
+- **Database** (migrations 0036-0037, rollback scripts in `apps/api/rollback/`): RLS tables 56-60 `banks`, `bank_accounts`,
+  `bank_account_signatories`, `supplier_payments`, `payment_allocations` (no DELETE grant); `ap_open_items.settled_amount`; the
+  `BANK` control kind. Guards: a bank account on one active reconcilable asset posting account of its company in its currency
+  (unique); the request handler may mark that account BANK once, never unmark it; signatories are members of the company
+  (`treasury_member_name`, the one narrow SECURITY DEFINER helper, scoped to the caller's company), never deleted; the payment
+  status flow, its approved request decided by someone other than the creator, and release by neither creator nor approver who is
+  an active signatory within limit on the payment date; lines added only to drafts, with the item's sign, only released afterwards;
+  AP items settled exactly by the released lines in force, closed exactly when fully settled, reversed only while unpaid; the
+  control-line guard (PAYMENT on AP and BANK, RECEIPT on BANK) and the receipt guard (BANK accounts of an active bank account).
+- **API** (`apps/api/src/treasury/`, `routes/treasury.ts`): `/v1/banks`, `/v1/bank-accounts` (+ `/:id/close`, `/:id/signatories`,
+  `/:id/signatories/:signatoryId/deactivate`), `/v1/payables/payments` (create, patch, submit, approve, reject, post, reverse,
+  cancel). AP invoices and notes with payments are not reversed; aging, proposal and reconciliation use what is still open.
+- **Seed:** "Muscat Demo Bank SAOG (demo)", account BA-OPER on 1011 (marked BANK), signatories demo-cfo and demo-finance.
+- **Web:** Finance 16.02 in http mode shows the bank accounts (masked) and supplier payments with their actions, and what each
+  open item still owes. Module 04 stays demo data until T-19j.
+- **Tests:** `apps/api/src/treasury.test.ts` (acceptance criteria of section 14, the database backstops, isolation and audit),
+  `packages/domain/src/treasury.test.ts`, the web repository test.

@@ -686,7 +686,8 @@ describe('AP aging and the payment proposal on the server (T-17g)', () => {
     fireEvent.change(screen.getByLabelText('As of'), { target: { value: '2027-01-20' } });
     await waitFor(() => expect(seen.some(s => s.url.searchParams.get('asOf') === '2027-01-20')).toBe(true));
     expect(seen.every(s => s.company === 'c-1')).toBe(true);
-    expect(screen.queryByRole('button', { name: /pay/i })).toBeNull();
+    // T-19a: payments are entered from a bank account; with none set up the button stays disabled.
+    expect((await screen.findByRole('button', { name: 'Pay a supplier' })).hasAttribute('disabled')).toBe(true);
   });
 
   it('says so when the server cannot give the proposal', async () => {
@@ -704,6 +705,53 @@ describe('AP aging and the payment proposal on the server (T-17g)', () => {
     );
     render(<ServerPayablesPanel companyId="c-1" />);
     expect(await screen.findByText('The payment proposal could not be loaded from the server.')).toBeTruthy();
-    expect(await screen.findByText('No open items.', { selector: 'td[colspan="8"]' })).toBeTruthy();
+    expect((await screen.findAllByText('No open items.', { selector: 'td[colspan="8"]' })).length).toBeGreaterThan(0);
+  });
+});
+
+describe('bank accounts and supplier payments on the server (T-19a)', () => {
+  const account = { id: 'b-1', code: 'BA-OPER', name: 'Operating current account (demo)', bankName: 'Muscat Demo Bank SAOG (demo)', accountNumberMasked: '••••••••1011', ibanMasked: '', currency: 'OMR', glAccountCode: '1011', glAccountName: 'Operating', status: 'ACTIVE', signatories: [{ id: 's-1', userId: 'u-1', userName: 'Nasser Al-Harthy', signingLimit: '5000000.000', validFrom: '2026-01-01', validTo: null, isActive: true }] };
+  const payment = (over: Record<string, unknown>) => ({ id: 'p-1', number: null, supplierId: 's-1', supplierName: 'Sahil Office Supplies LLC (demo)', bankAccountId: 'b-1', bankAccountCode: 'BA-OPER', bankGlAccountCode: '1011', paymentDate: '2026-12-10', currency: 'OMR', amount: '945.000', reference: '', status: 'APPROVED', journalNumber: null, reversalJournalNumber: null, createdByLabel: 'Maryam Al-Kindi <m@demo>', approvedByLabel: 'Zaid Al-Habsi <z@demo>', postedByLabel: null, lines: [{ id: 'l-1', openItemId: 'i-1', documentType: 'INVOICE', documentNumber: 'PINV-2026-0001', dueDate: '2027-01-01', amount: '945.000', releasedAt: null }], ...over });
+
+  it('shows masked bank accounts and payments, and releases an approved payment on the server', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    const posts: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        if (init?.method === 'POST') {
+          posts.push(url.pathname);
+          expect(new Headers(init.headers).get('Idempotency-Key')).toBeTruthy();
+          return json(payment({ status: 'POSTED', number: 'PAY-2026-0001', journalNumber: 'JV-2026-0100', postedByLabel: 'Nasser Al-Harthy <n@demo>' }));
+        }
+        if (url.pathname === '/v1/payables/reconciliation') return json(snapshot().reconciliation);
+        if (url.pathname === '/v1/bank-accounts') return json({ data: [account] });
+        if (url.pathname === '/v1/payables/payments') return json({ data: [payment({})] });
+        const zero = { CURRENT: '0.000', DAYS_1_30: '0.000', DAYS_31_60: '0.000', DAYS_61_90: '0.000', OVER_90: '0.000' };
+        if (url.pathname === '/v1/payables/aging') return json({ currency: 'OMR', asOf: '2026-12-15', rows: [], baseBuckets: zero, baseTotal: '0.000' });
+        if (url.pathname === '/v1/payables/payment-proposal') return json({ currency: 'OMR', payBy: '2026-12-15', groups: [], held: [], totals: [], baseTotal: '0.000' });
+        if (url.pathname === '/v1/payables/open-items')
+          return json({ data: [{ id: 'i-1', documentType: 'INVOICE', invoiceId: 'v-1', invoiceNumber: 'PINV-2026-0001', supplierInvoiceNo: 'S-1', creditNoteId: null, documentNumber: 'PINV-2026-0001', supplierId: 's-1', supplierName: 'Sahil Office Supplies LLC (demo)', documentDate: '2026-12-02', dueDate: '2027-01-01', currency: 'OMR', amount: '1050.000', baseAmount: '1050.000', settledAmount: '300.000', outstanding: '750.000', status: 'OPEN', onHold: false }] });
+        return json({ data: [] });
+      })
+    );
+    render(
+      <>
+        <FeedbackHost />
+        <ServerPayablesPanel companyId="c-1" />
+      </>
+    );
+    expect(await screen.findByText('Supplier payments (server)')).toBeTruthy();
+    expect(screen.getByText(/••••••••1011/)).toBeTruthy();
+    expect(screen.getByText(/Nasser Al-Harthy \(up to OMR 5,000,000.000\)/)).toBeTruthy();
+    expect(screen.getByText('paid OMR 300.000')).toBeTruthy();
+    expect(screen.getByText('Approved: Zaid Al-Habsi')).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Release' }));
+    });
+    await waitFor(() => expect(posts).toEqual(['/v1/payables/payments/p-1/post']));
+    expect(await screen.findByText('PAY-2026-0001 is posted')).toBeTruthy();
   });
 });

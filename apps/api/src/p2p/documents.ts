@@ -669,7 +669,7 @@ export async function reverseInvoice(db: Database, session: Session, companyId: 
     if (inv.status !== 'POSTED' || !inv.journalId) throw p2pRefused([`${inv.number} is ${inv.status.toLowerCase()}; only a posted invoice can be reversed`]);
     await assertOrderOpen(tx, companyId, inv.poId);
     const [item] = await tx.select().from(apOpenItems).where(eq(apOpenItems.invoiceId, id)).for('update');
-    if (!item || item.status !== 'OPEN') throw p2pRefused([`${inv.number} has been paid or settled and cannot be reversed`]);
+    if (!item || item.status !== 'OPEN' || compareDecimal(item.settledAmount, '0') !== 0) throw p2pRefused([`${inv.number} has been paid or settled and cannot be reversed; reverse its payments first (T-19a)`]);
     const [note] = await tx.select({ number: supplierCreditNotes.number }).from(supplierCreditNotes).where(and(eq(supplierCreditNotes.invoiceId, id), eq(supplierCreditNotes.status, 'POSTED'))).limit(1);
     if (note) throw p2pRefused([`${inv.number} has a posted credit or debit note (${note.number}); reverse the note first`]);
     const pl = await poLines(tx, inv.poId, true);
@@ -766,6 +766,9 @@ export async function listOpenItems(db: Database, companyId: string, filter: { s
     currency: r.item.currency.trim(),
     amount: r.item.amount,
     baseAmount: r.item.baseAmount,
+    /** T-19a (D-133): what posted supplier payments settled, and what is still open (payments are in the base currency only). */
+    settledAmount: r.item.settledAmount,
+    outstanding: subtractDecimal(r.item.amount, r.item.settledAmount, 3),
     status: r.item.status,
     onHold: r.invoice.onHold
   }));
@@ -794,7 +797,7 @@ export async function reconciliation(db: Database, companyId: string) {
   };
   const apAccounts = (await db.select().from(glAccounts).where(and(eq(glAccounts.companyId, companyId), eq(glAccounts.controlKind, 'AP')))).sort((a, b) => a.code.localeCompare(b.code));
   const apIds = [...new Set([settings.apAccountId, ...apAccounts.map(a => a.id)])];
-  const [open] = await db.select({ total: sql<string>`coalesce(sum(${apOpenItems.baseAmount}), 0)::text` }).from(apOpenItems).where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.status, 'OPEN')));
+  const [open] = await db.select({ total: sql<string>`coalesce(sum(${apOpenItems.baseAmount} - ${apOpenItems.settledAmount}), 0)::text` }).from(apOpenItems).where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.status, 'OPEN')));
   const [grir] = await db
     .select({ total: sql<string>`coalesce(sum(${purchaseOrderLines.receivedBase} - ${purchaseOrderLines.clearedBase}), 0)::text` })
     .from(purchaseOrderLines)
@@ -818,7 +821,7 @@ export async function reconciliation(db: Database, companyId: string) {
       .innerJoin(journalEntries, eq(journalEntries.id, journalLines.entryId))
       .where(and(eq(journalLines.accountId, account.id), eq(journalEntries.status, 'POSTED'), fromSubLedger));
     const [items] = await db
-      .select({ amount: sql<string>`coalesce(sum(${apOpenItems.amount}), 0)::text`, base: sql<string>`coalesce(sum(${apOpenItems.baseAmount}), 0)::text` })
+      .select({ amount: sql<string>`coalesce(sum(${apOpenItems.amount} - ${apOpenItems.settledAmount}), 0)::text`, base: sql<string>`coalesce(sum(${apOpenItems.baseAmount} - ${apOpenItems.settledAmount}), 0)::text` })
       .from(apOpenItems)
       .where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.status, 'OPEN'), eq(apOpenItems.currency, currency)));
     const ledgerAmount = addDecimal(ledger!.amount, '0', scale);

@@ -253,6 +253,20 @@
       "when": 1797392400694,
       "tag": "0035_o2c_foreign_currency_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797401750699,
+      "tag": "0036_treasury_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797401752024,
+      "tag": "0037_treasury_guards_rls",
+      "breakpoints": true
     }
   ]
 }

@@ -228,7 +228,7 @@ export const accountClass = pgEnum('account_class', ['ASSET', 'LIABILITY', 'EQUI
 export const journalStatus = pgEnum('journal_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED']);
 export const journalType = pgEnum('journal_type', ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT']);
 /** Sub-ledger control accounts (plan T-17a, default D-50; AR since T-18a, D-95): posted only by their sub-ledger's postings or by a reversal. */
-export const controlKind = pgEnum('control_kind', ['AP', 'GRIR', 'AR']);
+export const controlKind = pgEnum('control_kind', ['AP', 'GRIR', 'AR', 'BANK']);
 
 /** A company's chart of accounts. An account with sub-accounts is a header or control account and is never posted to. */
 export const glAccounts = pgTable(
@@ -737,10 +737,13 @@ export const apOpenItems = pgTable(
     currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
     amount: money('amount').notNull(),
     baseAmount: money('base_amount').notNull(),
+    /** T-19a (D-133): what posted supplier payments settled, same sign as the amount; always equals the payment lines in force. */
+    settledAmount: money('settled_amount').notNull().default('0'),
     status: openItemStatus('status').notNull().default('OPEN'),
     createdAt: createdAt()
   },
   t => [
+    check('ap_open_items_settled_ck', sql`(${t.amount} >= 0 AND ${t.settledAmount} BETWEEN 0 AND ${t.amount}) OR (${t.amount} < 0 AND ${t.settledAmount} BETWEEN ${t.amount} AND 0)`),
     uniqueIndex('ap_open_items_invoice_uq').on(t.invoiceId),
     uniqueIndex('ap_open_items_credit_note_uq').on(t.creditNoteId),
     index('ap_open_items_company_due_idx').on(t.companyId, t.status, t.dueDate),
@@ -1652,5 +1655,166 @@ export const crmActivities = pgTable(
     index('crm_activities_company_due_idx').on(t.companyId, t.dueDate),
     check('crm_activities_link_ck', sql`num_nonnulls(${t.leadId}, ${t.opportunityId}, ${t.customerId}) >= 1`),
     check('crm_activities_subject_ck', sql`length(trim(${t.subject})) > 0`)
+  ]
+);
+
+// ---------- Banking and treasury (plan T-19a, docs/adr/0008-t19-banking-treasury-plan.md, defaults D-129 to D-138) ----------
+
+export const bankAccountStatus = pgEnum('bank_account_status', ['ACTIVE', 'CLOSED']);
+export const supplierPaymentStatus = pgEnum('supplier_payment_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REVERSED', 'CANCELLED']);
+
+/** A bank the company holds accounts with. Kept per company; never deleted. */
+export const banks = pgTable(
+  'banks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    swiftCode: text('swift_code').notNull().default(''),
+    country: text('country').notNull().default(''),
+    isActive: boolean('is_active').notNull().default(true),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('banks_company_code_uq').on(t.companyId, t.code), check('banks_name_ck', sql`length(trim(${t.name})) > 0 AND length(trim(${t.code})) > 0`)]
+);
+
+/**
+ * A bank account of the company (D-129): linked to exactly one GL posting account of the same company, which no other bank account
+ * uses and which becomes a BANK control account. The number is shown masked to its last four characters (D-136).
+ */
+export const bankAccounts = pgTable(
+  'bank_accounts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    bankId: uuid('bank_id')
+      .notNull()
+      .references(() => banks.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    accountNumber: text('account_number').notNull(),
+    iban: text('iban').notNull().default(''),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    glAccountId: uuid('gl_account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    status: bankAccountStatus('status').notNull().default('ACTIVE'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('bank_accounts_gl_account_uq').on(t.glAccountId),
+    uniqueIndex('bank_accounts_company_code_uq').on(t.companyId, t.code),
+    check('bank_accounts_number_ck', sql`length(trim(${t.accountNumber})) >= 4`)
+  ]
+);
+
+/** Who may release payments from a bank account, up to what amount and when (D-131). Never deleted; deactivated instead. */
+export const bankAccountSignatories = pgTable(
+  'bank_account_signatories',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    /** The signatory's name when added (users of other people are not readable under RLS). */
+    userLabel: text('user_label').notNull(),
+    signingLimit: money('signing_limit').notNull(),
+    validFrom: date('valid_from').notNull(),
+    validTo: date('valid_to'),
+    isActive: boolean('is_active').notNull().default(true),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    index('bank_account_signatories_account_idx').on(t.bankAccountId, t.userId),
+    check('bank_account_signatories_limit_ck', sql`${t.signingLimit} > 0`),
+    check('bank_account_signatories_dates_ck', sql`${t.validTo} IS NULL OR ${t.validTo} >= ${t.validFrom}`),
+    check('bank_account_signatories_not_self_ck', sql`${t.createdBy} IS NULL OR ${t.createdBy} <> ${t.userId}`)
+  ]
+);
+
+/**
+ * A payment to one supplier from one bank account (D-132): entered, approved by someone else within their limit, released by a
+ * third person who signs on the account; it posts once (rule TR-PAY-1) and takes its PAY number then.
+ */
+export const supplierPayments = pgTable(
+  'supplier_payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number'),
+    supplierId: uuid('supplier_id')
+      .notNull()
+      .references(() => suppliers.id),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    paymentDate: date('payment_date').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    amount: money('amount').notNull(),
+    reference: text('reference').notNull().default(''),
+    notes: text('notes').notNull().default(''),
+    status: supplierPaymentStatus('status').notNull().default('DRAFT'),
+    approvalRequestId: uuid('approval_request_id').references(() => approvalRequests.id),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    approvedBy: uuid('approved_by').references(() => users.id),
+    approvedByLabel: text('approved_by_label'),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    reversalReason: text('reversal_reason'),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('supplier_payments_company_number_uq').on(t.companyId, t.number),
+    index('supplier_payments_company_status_idx').on(t.companyId, t.status),
+    check('supplier_payments_number_ck', sql`(${t.number} IS NULL) = (${t.status} NOT IN ('POSTED', 'REVERSED'))`),
+    check('supplier_payments_amount_ck', sql`${t.amount} > 0`)
+  ]
+);
+
+/**
+ * The lines of a supplier payment (D-133): which AP open item it settles and by how much (positive for an invoice, negative for a
+ * credit or debit note netted in the payment). They settle their items once the payment posts; a reversal or cancellation releases them.
+ */
+export const paymentAllocations = pgTable(
+  'payment_allocations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    paymentId: uuid('payment_id')
+      .notNull()
+      .references(() => supplierPayments.id),
+    openItemId: uuid('open_item_id')
+      .notNull()
+      .references(() => apOpenItems.id),
+    amount: money('amount').notNull(),
+    releasedAt: timestamp('released_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('payment_allocations_payment_item_uq').on(t.paymentId, t.openItemId),
+    index('payment_allocations_item_idx').on(t.openItemId),
+    check('payment_allocations_amount_ck', sql`${t.amount} <> 0`)
   ]
 );

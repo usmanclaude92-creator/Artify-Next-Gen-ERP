@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import { CUSTOMER_RECEIPT_RULE, addDecimal, ageReceivables, allocateOldestFirst, allocationErrors, compareDecimal, customerReceiptPostingLines, normalizeDecimal, subtractDecimal, sumDecimal, type AllocatableItem } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { arOpenItems, customerCreditNotes, customerInvoices, customerReceipts, customers, glAccounts, journalEntries, receiptAllocations } from '../db/schema.ts';
+import { arOpenItems, bankAccounts, customerCreditNotes, customerInvoices, customerReceipts, customers, glAccounts, journalEntries, receiptAllocations } from '../db/schema.ts';
 import { notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
@@ -88,7 +88,7 @@ export async function receiptDto(db: Database, r: Receipt) {
   };
 }
 
-/** Default D-101: money is received into an active, reconcilable asset posting account of the company, in its base currency. */
+/** Default D-101: money is received into an active, reconcilable asset posting account of the company, in its base currency (since T-19a, D-137: a cash account or the GL account of an active bank account). */
 async function receivingAccount(db: Database, companyId: string, code: string, baseCode: string): Promise<Account> {
   const accounts = await db.select().from(glAccounts).where(eq(glAccounts.companyId, companyId));
   const account = accounts.find(a => a.code === code);
@@ -97,7 +97,11 @@ async function receivingAccount(db: Database, companyId: string, code: string, b
   const errors: string[] = [];
   if (!account.isActive) errors.push(`${where} is inactive`);
   if (accounts.some(c => c.parentId === account.id)) errors.push(`${where} is a header account; choose a posting account`);
-  if (account.controlKind) errors.push(`${where} is a control account`);
+  // T-19a (D-137): a bank account's GL account (BANK) receives money once it belongs to an active bank account of the company.
+  if (account.controlKind === 'BANK') {
+    const [bank] = await db.select({ status: bankAccounts.status }).from(bankAccounts).where(and(eq(bankAccounts.glAccountId, account.id), eq(bankAccounts.companyId, companyId)));
+    if (bank?.status !== 'ACTIVE') errors.push(`${where} belongs to no active bank account`);
+  } else if (account.controlKind) errors.push(`${where} is a control account`);
   if (account.accountClass !== 'ASSET' || !account.isReconcilable) errors.push(`${where} is not a bank or cash account (an active, reconcilable asset account, default D-101)`);
   if (account.currency && account.currency.trim() !== baseCode) errors.push(`${where} is in ${account.currency.trim()}; receipts are in ${baseCode} only`);
   if (errors.length) throw o2cRefused(errors);
