@@ -1,5 +1,5 @@
 // ==========================================
-// MODULE 06: SALES & CRM. The order-to-cash documents as the AFE API returns them (plans T-18a/T-18b, defaults D-89 to D-100).
+// MODULE 06: SALES & CRM. The order-to-cash documents as the AFE API returns them (plans T-18a to T-18c, defaults D-89 to D-105).
 // Money, quantities and prices are exact decimal strings; the screens convert them to numbers only to display them.
 // ==========================================
 
@@ -159,6 +159,9 @@ export interface ApiArOpenItem {
   currency: string;
   amount: string;
   baseAmount: string;
+  /** What receipts allocated to it have settled (T-18c). */
+  settledAmount: string;
+  outstanding: string;
   status: 'OPEN' | 'CLOSED' | 'REVERSED';
 }
 
@@ -169,8 +172,58 @@ export interface ApiArReconciliation {
   postedBySubLedger: string;
   balanceBeforeSubLedger: string;
   openItems: string;
+  /** Receipts not yet allocated: a credit the customers hold, deducted from the open items (D-102). */
+  unappliedCash: string;
   difference: string;
   reconciled: boolean;
+}
+
+export interface ApiReceiptAllocation {
+  id: string;
+  openItemId: string;
+  invoiceNumber: string;
+  amount: string;
+  allocatedByLabel: string;
+  allocatedAt: string;
+  releasedAt: string | null;
+}
+
+/** A customer receipt (plan T-18c, D-101 to D-105): numbered when it posts, Dr bank Cr AR control. */
+export interface ApiCustomerReceipt {
+  id: string;
+  number: string | null;
+  customerId: string;
+  customerName: string;
+  receiptDate: string;
+  bankAccountCode: string;
+  bankAccountName: string;
+  currency: string;
+  amount: string;
+  allocatedAmount: string;
+  unallocatedAmount: string;
+  reference: string;
+  notes: string;
+  status: ApiO2CDocumentStatus;
+  journalId: string | null;
+  journalNumber: string | null;
+  reversalJournalId: string | null;
+  reversalJournalNumber: string | null;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  postedAt: string | null;
+  allocations: ApiReceiptAllocation[];
+}
+
+export type ApiAgingBuckets = Record<'CURRENT' | 'DAYS_1_30' | 'DAYS_31_60' | 'DAYS_61_90' | 'OVER_90', string>;
+
+/** AR aging (D-104): computed by the server on a date, with unallocated cash apart. */
+export interface ApiReceivablesAging {
+  currency: string;
+  asOf: string;
+  rows: { customerId: string; customerName: string; buckets: ApiAgingBuckets; unapplied: string; net: string }[];
+  buckets: ApiAgingBuckets;
+  unapplied: string;
+  net: string;
 }
 
 // ---------- what the screens send ----------
@@ -211,6 +264,17 @@ export interface SalesOrderDraft {
   lines: SalesOrderLineDraft[];
 }
 
+export interface ReceiptDraft {
+  customerId: string;
+  receiptDate: string;
+  bankAccountCode: string;
+  amount: string;
+  reference?: string;
+  notes?: string;
+}
+
+export type ReceiptAllocationDraft = { mode: 'OLDEST_FIRST' } | { mode: 'MANUAL'; allocations: { openItemId: string; amount: string }[] };
+
 export interface O2CDocumentDraft {
   orderId: string;
   /** The delivery or invoice date. */
@@ -225,6 +289,8 @@ export interface O2CSnapshot {
   invoices: ApiCustomerInvoice[];
   openItems: ApiArOpenItem[];
   reconciliation: ApiArReconciliation | null;
+  receipts: ApiCustomerReceipt[];
+  aging: ApiReceivablesAging | null;
   taxCodes: ApiTaxCodeOption[];
   accounts: ApiAccountOption[];
 }
@@ -236,6 +302,8 @@ export const EMPTY_O2C_SNAPSHOT: O2CSnapshot = {
   invoices: [],
   openItems: [],
   reconciliation: null,
+  receipts: [],
+  aging: null,
   taxCodes: [],
   accounts: []
 };
