@@ -11,6 +11,7 @@ import { SalesCrmProvider, useSalesCrm } from './services/salesCrmStore';
 import { ServerCustomersView } from './components/server/ServerCustomersView';
 import { ServerSalesOrdersView } from './components/server/ServerSalesOrdersView';
 import { ServerDeliveryBillingView } from './components/server/ServerDeliveryBillingView';
+import { ServerActivitiesView, ServerLeadsView, ServerOpportunitiesView } from './components/server/ServerCrmViews';
 import { ServerQuotationsView } from './components/server/ServerQuotationsView';
 import { SalesCrmDashboardView } from './components/dashboard/SalesCrmDashboardView';
 import { LeadManagementView } from './components/leads/LeadManagementView';
@@ -50,8 +51,8 @@ interface SalesCrmModuleRunnerProps {
   branchId?: string;
 }
 
-/** The areas whose documents live on the server when the module runs against the API (plans T-18b, T-18e). */
-const SERVER_AREAS = ['customer-management', 'sales-quotations', 'sales-orders', 'delivery-billing'];
+/** The areas whose documents live on the server when the module runs against the API (plans T-18b, T-18e, T-18g). */
+const SERVER_AREAS = ['lead-management', 'customer-management', 'opportunity-management', 'sales-activities', 'sales-quotations', 'sales-orders', 'delivery-billing'];
 
 /** The server screen when the module runs against the API, the demo screen otherwise. */
 const ServerOrDemo: React.FC<{ server: React.ReactNode; demo: React.ReactNode }> = ({ server, demo }) => {
@@ -74,8 +75,8 @@ const DataSourceNotice: React.FC<{ areaId?: string }> = ({ areaId }) => {
       }`}
     >
       {onServer
-        ? 'This screen reads from and writes to the server. Every rule (quotation approval, credit check, credit release, segregation of duties, posting) is decided there.'
-        : 'Customers (06.02), quotations (06.05), sales orders (06.06) and delivery and billing (06.07) are on the server. This screen still shows demo data and is read-only.'}
+        ? 'This screen reads from and writes to the server. Every rule (lead and opportunity moves, quotation approval, credit check, credit release, segregation of duties, posting) is decided there.'
+        : 'Leads (06.01), customers (06.02), opportunities (06.03), activities (06.04), quotations (06.05), sales orders (06.06) and delivery and billing (06.07) are on the server. This screen still shows demo data and is read-only.'}
     </div>
   );
 };
@@ -124,10 +125,9 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
     switch (functionalArea.id) {
       case 'lead-management':
         return (
-          <LeadManagementView
-            activeTransactionId={transaction?.id}
-            onNavigate={onNavigate}
-            activeRole={activeRole}
+          <ServerOrDemo
+            server={<ServerLeadsView />}
+            demo={<LeadManagementView activeTransactionId={transaction?.id} onNavigate={onNavigate} activeRole={activeRole} />}
           />
         );
       case 'customer-management':
@@ -139,18 +139,16 @@ export const SalesCrmModuleRunner: React.FC<SalesCrmModuleRunnerProps> = ({
         );
       case 'opportunity-management':
         return (
-          <OpportunityManagementView
-            activeTransactionId={transaction?.id}
-            onNavigate={onNavigate}
-            activeRole={activeRole}
+          <ServerOrDemo
+            server={<ServerOpportunitiesView />}
+            demo={<OpportunityManagementView activeTransactionId={transaction?.id} onNavigate={onNavigate} activeRole={activeRole} />}
           />
         );
       case 'sales-activities':
         return (
-          <SalesActivitiesView
-            activeTransactionId={transaction?.id}
-            onNavigate={onNavigate}
-            activeRole={activeRole}
+          <ServerOrDemo
+            server={<ServerActivitiesView />}
+            demo={<SalesActivitiesView activeTransactionId={transaction?.id} onNavigate={onNavigate} activeRole={activeRole} />}
           />
         );
       case 'sales-quotations':

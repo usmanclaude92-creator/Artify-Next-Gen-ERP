@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTROL_VOUCHER_TYPES, MANUAL_JOURNAL_TYPES } from './journal.ts';
 import { canO2C, creditCheck, customerInvoicePostingLines, salesLineAmounts, ageReceivables, allocateOldestFirst, allocationErrors, customerReceiptPostingLines, customerCreditNotePostingLines, quotationValidityErrors, quotationExpired, maxDiscountPercent, dunningLevel, dunningLetters, customerStatement } from './o2c.ts';
 import { decideApproval } from './policy.ts';
+import { leadMoveErrors, opportunityMoveErrors, pipelineByStage, probabilityErrors } from './crm.ts';
 
 // Plan T-18a (docs/adr/0007-t18-order-to-cash-plan.md, defaults D-89 to D-99).
 describe('order-to-cash rules', () => {
@@ -171,5 +172,33 @@ describe('dunning and statements (T-18f, D-116 to D-119)', () => {
     );
     expect(st).toMatchObject({ openingBalance: '100.000', totalDebit: '10.000', totalCredit: '40.000', closingBalance: '70.000' });
     expect(st.lines.map(l => l.balance)).toEqual(['110.000', '70.000']);
+  });
+});
+
+describe('CRM (T-18g)', () => {
+  it('moves leads only along NEW -> QUALIFIED -> CONVERTED or to DISQUALIFIED', () => {
+    expect(leadMoveErrors('NEW', 'QUALIFIED')).toEqual([]);
+    expect(leadMoveErrors('NEW', 'CONVERTED')[0]).toMatch(/cannot become converted/);
+    expect(leadMoveErrors('QUALIFIED', 'DISQUALIFIED')).toEqual([]);
+    expect(leadMoveErrors('CONVERTED', 'NEW')[0]).toMatch(/no longer change/);
+  });
+
+  it('closes opportunities for good and wins them only for a customer', () => {
+    expect(opportunityMoveErrors('PROSPECTING', 'NEGOTIATION', false)).toEqual([]);
+    expect(opportunityMoveErrors('PROPOSAL', 'WON', false)[0]).toMatch(/customer/);
+    expect(opportunityMoveErrors('PROPOSAL', 'WON', true)).toEqual([]);
+    expect(opportunityMoveErrors('LOST', 'PROSPECTING', true)[0]).toMatch(/no longer change/);
+    expect(probabilityErrors(101)).toHaveLength(1);
+    expect(probabilityErrors(40)).toEqual([]);
+  });
+
+  it('weights the pipeline by probability', () => {
+    const p = pipelineByStage([
+      { stage: 'PROPOSAL', amount: '1000.000', probability: 40 },
+      { stage: 'PROPOSAL', amount: '333.333', probability: 50 },
+      { stage: 'WON', amount: '50.000', probability: 100 }
+    ], 3);
+    expect(p.find(s => s.stage === 'PROPOSAL')).toEqual({ stage: 'PROPOSAL', count: 2, amount: '1333.333', weighted: '566.667' });
+    expect(p.find(s => s.stage === 'LOST')!.count).toBe(0);
   });
 });

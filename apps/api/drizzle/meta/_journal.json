@@ -225,6 +225,20 @@
       "when": 1797376988135,
       "tag": "0031_o2c_dunning_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797391499937,
+      "tag": "0032_crm",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797391501328,
+      "tag": "0033_crm_guards_rls",
+      "breakpoints": true
     }
   ]
 }

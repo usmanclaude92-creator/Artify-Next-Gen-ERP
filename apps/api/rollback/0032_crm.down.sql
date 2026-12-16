@@ -1,0 +1,11 @@
+-- ROLLBACK for migration 0032_crm (plan T-18g). DESTRUCTIVE: it deletes every lead, opportunity and activity, including contact
+-- details. Run only after the 0033 down script, only when the rows were exported, and only with the owner's written approval. Also
+-- delete the 0032 row from drizzle.__drizzle_migrations.
+--   DROP TABLE crm_activities;
+--   ALTER TABLE crm_leads DROP CONSTRAINT crm_leads_opportunity_id_crm_opportunities_id_fk;
+--   DROP TABLE crm_opportunities;
+--   DROP TABLE crm_leads;
+--   DROP TYPE crm_activity_type;
+--   DROP TYPE crm_opportunity_stage;
+--   DROP TYPE crm_lead_status;
+SELECT 'destructive statements are commented out on purpose' AS note;

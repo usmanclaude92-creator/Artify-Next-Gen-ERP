@@ -1,6 +1,6 @@
 # ADR 0007: T-18 Wave 3, Order-to-Cash on the database (assessment and plan)
 
-Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; the owner then authorised T-18b to T-18h to be built one after another on 2026-12-15 (one pull request each, merged together at the end), with the conservative defaults recorded as **Owner may change**. **T-18b to T-18d BUILT on branches.** The owner approved the T-18a plan
+Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; the owner then authorised T-18b to T-18h to be built one after another on 2026-12-15 (one pull request each, merged together at the end), with the conservative defaults recorded as **Owner may change**. **T-18b to T-18g BUILT on branches.** The owner approved the T-18a plan
 with the recommended answers as changeable defaults (D-89 to D-99, section 15). No hosted database, production setting or
 deployment was touched; migrations 0022-0023 are not applied anywhere hosted. Sections 1 to 14 are the original assessment. Every proposal below is marked PROPOSED; every
 question the owner must answer is in section 11 (S-1 to S-18) and marked DECISION NEEDED. Where a recommendation leaves a value
@@ -345,3 +345,21 @@ S-13 → D-97, S-8 → D-98, S-10 and S-11 → D-99. Everything else in section 
 - **Web**: Sales 06.07 and Finance 16.03 show the dunning runs and letters by level, a "Run dunning" action and a customer statement;
   the customer credit panel (06.02) shows the oldest overdue days. Tests: `apps/api/src/o2cDunning.test.ts`,
   `src/test/salesRepository.test.tsx`.
+
+## 21. T-18g: what was built (2026-12-15, defaults D-120 to D-123)
+
+- **Domain** (`packages/domain/src/crm.ts`): actions `crm.manage` and `crm.supervise` (D-123); `leadMoveErrors`, `opportunityMoveErrors`,
+  `probabilityErrors`, `pipelineByStage` (weighted amount = amount × probability, rounded per opportunity) (D-121).
+- **Database** (migrations 0032-0033, rollbacks; RLS tables 53-55): `crm_leads`, `crm_opportunities`, `crm_activities`. CHECK
+  constraints tie CONVERTED to its opportunity, WON to a customer, LOST and DISQUALIFIED to a reason and closed stages to a closing
+  date. Triggers refuse moves outside the lifecycle, any change to a converted or disqualified lead, a won or lost opportunity or a
+  completed activity, an opportunity from a lead that is not qualified, a changed lead link, and links to another company's
+  customer, quotation, lead or opportunity. No DELETE grant (D-122). Number series LEAD and OPP.
+- **API** (`apps/api/src/o2c/crm.ts`, `routes/crm.ts`): `GET/POST /v1/crm/leads`, `GET/PATCH /:id`, `POST /:id/qualify|disqualify|convert`;
+  `GET/POST /v1/crm/opportunities`, `GET/PATCH /:id`, `POST /:id/win|lose`; `GET /v1/crm/pipeline`; `GET/POST /v1/crm/activities`,
+  `POST /:id/complete`. Audit rows carry a lead's contact details only as "(recorded)" (D-122).
+- **Web**: Sales 06.01, 06.03 and 06.04 render `ServerCrmViews` in http mode (leads with qualify, convert and disqualify;
+  opportunities with the pipeline by stage, stage moves, won and lost; activities with open and overdue marks and completion).
+  Demo mode is unchanged. Tests: `apps/api/src/crm.test.ts`, `src/test/salesRepository.test.tsx`.
+- **Still open**: retention and erasure of contacts' personal data (S-18, privacy owner); owner reassignment; lead scoring on the
+  server.

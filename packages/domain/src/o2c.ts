@@ -8,7 +8,7 @@ import { multiplyAndRound, percentOf } from './p2p.ts';
 
 // ---------- who may do what (default D-94) ----------
 
-export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'quote.create', 'quote.approve', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'dunning.run', 'reverse'] as const;
+export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'quote.create', 'quote.approve', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'dunning.run', 'reverse', 'crm.manage', 'crm.supervise'] as const;
 export type O2CAction = (typeof O2C_ACTIONS)[number];
 
 /**
@@ -21,8 +21,8 @@ export const O2C_ROLE_ACTIONS: Record<string, readonly O2CAction[]> = {
   ceo: ['view'],
   coo: ['view'],
   finance_manager: ['view', 'customer.manage', 'quote.approve', 'credit.manage', 'credit.release', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'dunning.run', 'reverse'],
-  sales_manager: ['view', 'customer.manage', 'quote.create', 'quote.approve', 'so.create', 'so.release'],
-  sales_rep: ['view', 'quote.create', 'so.create', 'so.release'],
+  sales_manager: ['view', 'customer.manage', 'quote.create', 'quote.approve', 'so.create', 'so.release', 'crm.manage', 'crm.supervise'],
+  sales_rep: ['view', 'quote.create', 'so.create', 'so.release', 'crm.manage'],
   credit_controller: ['view', 'credit.manage', 'credit.release', 'dunning.run'],
   dispatcher: ['view', 'delivery.post'],
   ar_clerk: ['view', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'dunning.run'],

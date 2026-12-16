@@ -1537,3 +1537,111 @@ export const dunningLetters = pgTable(
     check('dunning_letters_level_ck', sql`${t.level} BETWEEN 1 AND 3 AND ${t.oldestDaysOverdue} > 0 AND ${t.overdueAmount} > 0 AND ${t.unappliedCredit} >= 0`)
   ]
 );
+
+// ---------- CRM (plan T-18g, defaults D-120 to D-123): leads, opportunities, activities; no ledger effect ----------
+
+export const crmLeadStatus = pgEnum('crm_lead_status', ['NEW', 'QUALIFIED', 'CONVERTED', 'DISQUALIFIED']);
+export const crmOpportunityStage = pgEnum('crm_opportunity_stage', ['PROSPECTING', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST']);
+export const crmActivityType = pgEnum('crm_activity_type', ['CALL', 'MEETING', 'EMAIL', 'TASK']);
+
+/** A lead: the minimal fields of D-120 (no address, no date of birth, no scoring). Its contact details stay out of the audit log (D-122). */
+export const crmLeads = pgTable(
+  'crm_leads',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    organisation: text('organisation').notNull(),
+    contactName: text('contact_name').notNull(),
+    contactEmail: text('contact_email').notNull().default(''),
+    contactPhone: text('contact_phone').notNull().default(''),
+    source: text('source').notNull().default(''),
+    estimatedValue: money('estimated_value').notNull().default('0'),
+    status: crmLeadStatus('status').notNull().default('NEW'),
+    notes: text('notes').notNull().default(''),
+    /** The opportunity it was converted into. */
+    opportunityId: uuid('opportunity_id').references((): AnyPgColumn => crmOpportunities.id),
+    disqualifyReason: text('disqualify_reason'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('crm_leads_company_number_uq').on(t.companyId, t.number),
+    index('crm_leads_company_status_idx').on(t.companyId, t.status),
+    uniqueIndex('crm_leads_opportunity_uq').on(t.opportunityId),
+    check('crm_leads_value_ck', sql`${t.estimatedValue} >= 0`),
+    check('crm_leads_converted_ck', sql`(${t.status} = 'CONVERTED') = (${t.opportunityId} IS NOT NULL)`),
+    check('crm_leads_disqualified_ck', sql`${t.status} <> 'DISQUALIFIED' OR length(trim(${t.disqualifyReason})) > 0`)
+  ]
+);
+
+/** An opportunity: for a customer of the master or a named prospect; WON needs a customer, LOST a reason (D-121). */
+export const crmOpportunities = pgTable(
+  'crm_opportunities',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    title: text('title').notNull(),
+    customerId: uuid('customer_id').references(() => customers.id),
+    prospectName: text('prospect_name').notNull().default(''),
+    leadId: uuid('lead_id').references((): AnyPgColumn => crmLeads.id),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    amount: money('amount').notNull().default('0'),
+    probability: smallint('probability').notNull().default(10),
+    stage: crmOpportunityStage('stage').notNull().default('PROSPECTING'),
+    expectedCloseDate: date('expected_close_date'),
+    /** The quotation that carried the deal, when there is one. */
+    quotationId: uuid('quotation_id').references(() => salesQuotations.id),
+    lostReason: text('lost_reason'),
+    closedOn: date('closed_on'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('crm_opportunities_company_number_uq').on(t.companyId, t.number),
+    index('crm_opportunities_company_stage_idx').on(t.companyId, t.stage),
+    index('crm_opportunities_customer_idx').on(t.customerId),
+    check('crm_opportunities_amount_ck', sql`${t.amount} >= 0 AND ${t.probability} BETWEEN 0 AND 100`),
+    check('crm_opportunities_party_ck', sql`${t.customerId} IS NOT NULL OR length(trim(${t.prospectName})) > 0`),
+    check('crm_opportunities_won_ck', sql`${t.stage} <> 'WON' OR ${t.customerId} IS NOT NULL`),
+    check('crm_opportunities_lost_ck', sql`${t.stage} <> 'LOST' OR length(trim(${t.lostReason})) > 0`),
+    check('crm_opportunities_closed_ck', sql`(${t.stage} IN ('WON', 'LOST')) = (${t.closedOn} IS NOT NULL)`)
+  ]
+);
+
+/** A call, meeting, e-mail or task about a lead, an opportunity or a customer; kept as done once completed (D-121). */
+export const crmActivities = pgTable(
+  'crm_activities',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    activityType: crmActivityType('activity_type').notNull(),
+    subject: text('subject').notNull(),
+    dueDate: date('due_date').notNull(),
+    leadId: uuid('lead_id').references(() => crmLeads.id),
+    opportunityId: uuid('opportunity_id').references(() => crmOpportunities.id),
+    customerId: uuid('customer_id').references(() => customers.id),
+    completedOn: date('completed_on'),
+    outcome: text('outcome').notNull().default(''),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    index('crm_activities_company_due_idx').on(t.companyId, t.dueDate),
+    check('crm_activities_link_ck', sql`num_nonnulls(${t.leadId}, ${t.opportunityId}, ${t.customerId}) >= 1`),
+    check('crm_activities_subject_ck', sql`length(trim(${t.subject})) > 0`)
+  ]
+);
