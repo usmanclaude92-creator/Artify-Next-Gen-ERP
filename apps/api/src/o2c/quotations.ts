@@ -5,7 +5,7 @@ import { allocateNumber } from '../db/numbering.ts';
 import { approvalRequests, customers, salesQuotationLines, salesQuotations } from '../db/schema.ts';
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
-import { baseCurrencyOf, lineReferences, o2cAudit, o2cRefused, today, yearOf } from './common.ts';
+import { baseCurrencyOf, documentCurrency, toBase, lineReferences, o2cAudit, o2cRefused, today, yearOf } from './common.ts';
 import { activeCustomer, createOrder, priceLines, type OrderLineInput } from './orders.ts';
 
 // Sales quotations (plan T-18e, defaults D-111 to D-115): priced like orders (free-text lines, line discount, tax code, rounding per
@@ -58,6 +58,8 @@ export async function quotationDto(db: Database, q: Quotation, lines?: Quotation
     netTotal: q.netTotal,
     vatTotal: q.vatTotal,
     grossTotal: q.grossTotal,
+    exchangeRate: q.exchangeRate,
+    baseGrossTotal: q.baseGrossTotal ?? q.grossTotal,
     maxDiscountPercent: q.maxDiscountPercent,
     notes: q.notes,
     approvalRequestId: q.approvalRequestId,
@@ -90,13 +92,15 @@ async function priceQuotation(db: Database, companyId: string, input: QuotationI
   const errors = quotationValidityErrors(input.quoteDate, validUntil);
   if (errors.length) throw o2cRefused(errors);
   const customer = await activeCustomer(db, companyId, input.customerId);
-  const base = await baseCurrencyOf(db, companyId);
+  // D-125: in the customer's currency at the rate on the quotation date; approved on its gross in the base currency.
+  const base = await documentCurrency(db, companyId, customer.currency, input.quoteDate, 'quoting in this currency');
   const priced = await priceLines(db, companyId, input.quoteDate, input.lines, base.scale);
-  return { customer, base, priced, validUntil, maxDiscount: maxDiscountPercent(priced.lines) };
+  const fx = { exchangeRate: base.rate, baseGrossTotal: base.foreign ? toBase(priced.gross, base.rate, base.base.scale) : priced.gross };
+  return { customer, base, priced, fx, validUntil, maxDiscount: maxDiscountPercent(priced.lines) };
 }
 
 export async function createQuotation(db: Database, session: Session, companyId: string, input: QuotationInput) {
-  const { customer, base, priced, validUntil, maxDiscount } = await priceQuotation(db, companyId, input);
+  const { customer, base, priced, fx, validUntil, maxDiscount } = await priceQuotation(db, companyId, input);
   return db.transaction(async tx => {
     const number = await allocateNumber(tx, companyId, 'QUO', yearOf(input.quoteDate));
     const [q] = await tx
@@ -107,6 +111,7 @@ export async function createQuotation(db: Database, session: Session, companyId:
         number,
         customerId: customer.id,
         currency: base.code,
+        ...fx,
         quoteDate: input.quoteDate,
         validUntil,
         customerReference: input.customerReference ?? '',
@@ -127,16 +132,17 @@ export async function createQuotation(db: Database, session: Session, companyId:
 }
 
 export async function updateQuotation(db: Database, session: Session, companyId: string, id: string, input: QuotationInput) {
-  const { customer, priced, validUntil, maxDiscount } = await priceQuotation(db, companyId, input);
+  const { customer, base, priced, fx, validUntil, maxDiscount } = await priceQuotation(db, companyId, input);
   return db.transaction(async tx => {
     const before = await getQuotation(tx, companyId, id, true);
     if (before.status !== 'DRAFT') throw o2cRefused([`${before.number} is ${before.status.toLowerCase()}; only a draft can be edited (default D-114)`]);
     if (before.createdBy !== session.user.id) throw forbidden('not_creator', `Only ${before.createdByLabel}, who raised ${before.number}, can change it`);
+    if (before.currency.trim() !== base.code) throw o2cRefused([`${before.number} is in ${before.currency.trim()}; a customer kept in ${base.code} needs a new quotation`]);
     const beforeDto = await quotationDto(tx, before);
     await tx.delete(salesQuotationLines).where(eq(salesQuotationLines.quotationId, id));
     const [q] = await tx
       .update(salesQuotations)
-      .set({ customerId: customer.id, quoteDate: input.quoteDate, validUntil, customerReference: input.customerReference ?? '', notes: input.notes ?? '', netTotal: priced.net, vatTotal: priced.vat, grossTotal: priced.gross, maxDiscountPercent: maxDiscount })
+      .set({ customerId: customer.id, quoteDate: input.quoteDate, validUntil, customerReference: input.customerReference ?? '', notes: input.notes ?? '', netTotal: priced.net, vatTotal: priced.vat, grossTotal: priced.gross, ...fx, maxDiscountPercent: maxDiscount })
       .where(eq(salesQuotations.id, id))
       .returning();
     await tx.insert(salesQuotationLines).values(priced.lines.map(l => ({ ...l, quotationId: id, companyId })));
@@ -157,7 +163,7 @@ export async function submitQuotation(db: Database, session: Session, companyId:
     const discount = compareDecimal(q.maxDiscountPercent, '0', 4) > 0 ? `, largest discount ${Number(q.maxDiscountPercent)}%` : '';
     const [request] = await tx
       .insert(approvalRequests)
-      .values({ tenantId: session.tenantId, companyId, documentType: QUOTATION_APPROVAL_TYPE, documentId: q.id, description: `Sales quotation ${q.number}${discount}`, amount: q.grossTotal, currency: q.currency, requestedBy: session.user.id })
+      .values({ tenantId: session.tenantId, companyId, documentType: QUOTATION_APPROVAL_TYPE, documentId: q.id, description: `Sales quotation ${q.number}${discount}`, amount: q.baseGrossTotal ?? q.grossTotal, currency: (await baseCurrencyOf(tx, companyId)).code, requestedBy: session.user.id })
       .returning();
     const [after] = await tx.update(salesQuotations).set({ status: 'SUBMITTED', approvalRequestId: request!.id }).where(eq(salesQuotations.id, id)).returning();
     await o2cAudit(tx, session, companyId, 'sales_quotation', id, 'SUBMIT', { status: q.status }, { status: after!.status, approvalRequestId: request!.id, amount: q.grossTotal, maxDiscountPercent: q.maxDiscountPercent });
@@ -174,8 +180,9 @@ export async function decideQuotation(db: Database, session: Session, companyId:
     if (!request || request.status !== 'PENDING') throw conflict('approval_not_pending', 'This request has already been decided or cancelled');
     const base = await baseCurrencyOf(tx, companyId);
     if (request.currency.trim() !== base.code) throw new AppError(422, 'approval_currency_unsupported', `Approval limits are in ${base.code}; this quotation is in ${request.currency}`);
-    if (compareDecimal(request.amount, q.grossTotal) !== 0) throw o2cRefused([`The approval request of ${q.number} is for ${request.amount}, but the quotation is for ${q.grossTotal}`]);
-    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: QUOTATION_APPROVAL_TYPE, amount: q.grossTotal, createdBy: q.createdBy });
+    const baseGross = q.baseGrossTotal ?? q.grossTotal;
+    if (compareDecimal(request.amount, baseGross) !== 0) throw o2cRefused([`The approval request of ${q.number} is for ${request.amount}, but the quotation is for ${baseGross} in ${base.code}`]);
+    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: QUOTATION_APPROVAL_TYPE, amount: baseGross, createdBy: q.createdBy });
     if (decision.allowed === false) throw forbidden(decision.code.toLowerCase(), decision.message);
     await tx
       .update(approvalRequests)
@@ -223,8 +230,8 @@ export async function convertQuotation(db: Database, session: Session, companyId
     if (orderDate < q.quoteDate) throw o2cRefused([`The order cannot be dated before the quotation (${q.quoteDate})`]);
     if (quotationExpired(q.validUntil, orderDate)) throw o2cRefused([`${q.number} expired on ${q.validUntil}; cancel it and quote again (default D-113)`]);
     const [request] = await tx.select().from(approvalRequests).where(eq(approvalRequests.id, q.approvalRequestId));
-    if (!request || request.status !== 'APPROVED' || request.documentType !== QUOTATION_APPROVAL_TYPE || request.documentId !== q.id || compareDecimal(request.amount, q.grossTotal) !== 0 || request.decidedBy === q.createdBy) {
-      throw o2cRefused([`${q.number} has no valid approval for ${q.grossTotal}`]);
+    if (!request || request.status !== 'APPROVED' || request.documentType !== QUOTATION_APPROVAL_TYPE || request.documentId !== q.id || compareDecimal(request.amount, q.baseGrossTotal ?? q.grossTotal) !== 0 || request.decidedBy === q.createdBy) {
+      throw o2cRefused([`${q.number} has no valid approval for ${q.baseGrossTotal ?? q.grossTotal}`]);
     }
     const lines = await quotationLines(tx, id);
     const refs = await lineReferences(tx, companyId);

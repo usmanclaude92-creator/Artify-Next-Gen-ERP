@@ -1,6 +1,6 @@
 # ADR 0007: T-18 Wave 3, Order-to-Cash on the database (assessment and plan)
 
-Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; the owner then authorised T-18b to T-18h to be built one after another on 2026-12-15 (one pull request each, merged together at the end), with the conservative defaults recorded as **Owner may change**. **T-18b to T-18g BUILT on branches.** The owner approved the T-18a plan
+Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; the owner then authorised T-18b to T-18h to be built one after another on 2026-12-15 (one pull request each, merged together at the end), with the conservative defaults recorded as **Owner may change**. **T-18b to T-18h BUILT on branches.** The owner approved the T-18a plan
 with the recommended answers as changeable defaults (D-89 to D-99, section 15). No hosted database, production setting or
 deployment was touched; migrations 0022-0023 are not applied anywhere hosted. Sections 1 to 14 are the original assessment. Every proposal below is marked PROPOSED; every
 question the owner must answer is in section 11 (S-1 to S-18) and marked DECISION NEEDED. Where a recommendation leaves a value
@@ -363,3 +363,23 @@ S-13 → D-97, S-8 → D-98, S-10 and S-11 → D-99. Everything else in section 
   Demo mode is unchanged. Tests: `apps/api/src/crm.test.ts`, `src/test/salesRepository.test.tsx`.
 - **Still open**: retention and erasure of contacts' personal data (S-18, privacy owner); owner reassignment; lead scoring on the
   server.
+
+## 22. T-18h: what was built (2026-12-15, defaults D-124 to D-128)
+
+- **Domain**: `foreignCustomerInvoicePostingLines` (`o2c.ts`): Dr AR in the currency at the invoice rate, Cr revenue and VAT
+  converted, conversion rounding to the FX account (D-126); `systemRevaluation` accepts AR as well as AP control accounts (D-128).
+- **Database** (migrations 0034-0035, rollbacks; no new table): `exchange_rate` and `base_gross_total` on `sales_orders` and
+  `sales_quotations`, `exchange_rate` and `base_gross` on `customer_invoices`. Triggers: a sales document is in its customer's
+  currency, at rate 1 in the base currency, with a positive rate and a base gross in a foreign one, and its rate is fixed after the
+  draft; receipts and credit notes only in the base currency for base-currency customers (D-127); open items carry the invoice's
+  base gross; quotation and credit-release approvals are for the base gross; the FXR revaluation may post base-only lines to an
+  AR account kept in a foreign currency.
+- **API**: `POST /v1/customers` takes `currency` (D-124); orders, quotations and invoices return `exchangeRate` and the base gross;
+  credit exposure and approvals in the base currency (D-125); invoices post to the AR account of their currency (D-126);
+  receipts, credit notes and statements refuse foreign customers and dunning leaves them out (D-127); `GET
+  /v1/receivables/reconciliation` adds `accountCodes` and `byCurrency` (D-128). Demo account 1021 (USD, AR control) in HOLD-01.
+- **Web**: currency on customer creation and in the customer list (credit limits shown in OMR); orders, quotations and invoices
+  show the OMR equivalent and rate; the AR sub-ledger shows booked OMR amounts and the per-currency reconciliation.
+  Tests: `apps/api/src/o2cForeign.test.ts`, `src/test/salesRepository.test.tsx`.
+- **Still open**: realised exchange differences on receipts and credit notes in a foreign currency (S-10 remainder); statements
+  and dunning letters in the customer's currency; write-offs (S-17, DECISION NEEDED).

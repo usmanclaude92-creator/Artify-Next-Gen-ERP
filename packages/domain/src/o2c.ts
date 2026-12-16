@@ -1,6 +1,7 @@
 import { addDecimal, compareDecimal, normalizeDecimal, subtractDecimal, sumDecimal } from './decimal.ts';
 import { AGING_BUCKETS, agingBucket, daysPastDue, type BucketAmounts } from './payables.ts';
 import type { JournalLineInput } from './journal.ts';
+import { convertToBase } from './fx.ts';
 import { multiplyAndRound, percentOf } from './p2p.ts';
 
 // Order-to-cash rules (plan T-18a, docs/adr/0007-t18-order-to-cash-plan.md, defaults D-89 to D-99). Pure functions: the API feeds
@@ -238,6 +239,41 @@ export function customerInvoicePostingLines(
   for (const v of input.vat) {
     if (compareDecimal(v.amount, '0', scale) !== 0) out.push({ accountCode: v.accountCode, debit: '0', credit: v.amount, description: `Output VAT, ${input.reference}` });
   }
+  return out;
+}
+
+/**
+ * Customer invoice in a foreign currency (T-18h, defaults D-124 to D-126): Dr the AR control account kept in the invoice currency for
+ * the gross at the invoice rate; Cr revenue per line and output VAT per account, each converted to base at the same rate. What the
+ * per-line conversion leaves over (rounding only) goes to the FX gain or loss account, so the voucher balances in the base currency.
+ */
+export function foreignCustomerInvoicePostingLines(
+  input: { lines: readonly CustomerInvoicePostingLine[]; vat: readonly { accountCode: string; amount: string }[]; arAccountCode: string; fxAccountCode: string; gross: string; currency: string; rate: string; reference: string; customer: string },
+  scale: number,
+  baseScale: number
+): JournalLineInput[] {
+  const net = sumDecimal(input.lines.map(l => l.net), scale);
+  const vat = sumDecimal(input.vat.map(v => v.amount), scale);
+  if (compareDecimal(addDecimal(net, vat, scale), input.gross, scale) !== 0) throw new Error(`Invoice gross ${input.gross} is not net ${net} plus VAT ${vat}`);
+  if (compareDecimal(input.gross, '0', scale) <= 0) throw new Error('An invoice must have a positive gross amount');
+  const out: JournalLineInput[] = [{ accountCode: input.arAccountCode, debit: input.gross, credit: '0', currency: input.currency, rate: input.rate, description: `Receivable from ${input.customer}, ${input.reference}` }];
+  const credits: string[] = [];
+  for (const l of input.lines) {
+    const amount = convertToBase(l.net, input.rate, baseScale);
+    if (compareDecimal(amount, '0', baseScale) === 0) continue;
+    out.push({ accountCode: l.accountCode, debit: '0', credit: amount, description: `${l.description} (${input.currency} ${l.net})`, ...dims(l) });
+    credits.push(amount);
+  }
+  for (const v of input.vat) {
+    const amount = convertToBase(v.amount, input.rate, baseScale);
+    if (compareDecimal(amount, '0', baseScale) === 0) continue;
+    out.push({ accountCode: v.accountCode, debit: '0', credit: amount, description: `Output VAT ${input.currency} ${v.amount}, ${input.reference}` });
+    credits.push(amount);
+  }
+  const diff = subtractDecimal(convertToBase(input.gross, input.rate, baseScale), sumDecimal(credits, baseScale), baseScale);
+  const sign = compareDecimal(diff, '0', baseScale);
+  if (sign > 0) out.push({ accountCode: input.fxAccountCode, debit: '0', credit: diff, description: `Conversion rounding, ${input.reference}` });
+  if (sign < 0) out.push({ accountCode: input.fxAccountCode, debit: subtractDecimal('0', diff, baseScale), credit: '0', description: `Conversion rounding, ${input.reference}` });
   return out;
 }
 

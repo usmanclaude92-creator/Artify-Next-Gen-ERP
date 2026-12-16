@@ -6,7 +6,7 @@ import { arOpenItems, customerCreditNoteLines, customerCreditNotes, customerInvo
 import { notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
-import { baseCurrencyOf, findPostingEvent, lineReferences, o2cAudit, o2cRefused, openPeriodFor, recordPostingEvent, reversalPeriod, salesSettingsOf, sodRefused, yearOf } from './common.ts';
+import { baseCurrencyOf, findPostingEvent, lineReferences, o2cAudit, o2cRefused, openPeriodFor, recordPostingEvent, reversalPeriod, salesSettingsOf, sodRefused, yearOf, requireBaseCurrencyCustomer } from './common.ts';
 import { allocatable, openItemsOf, releaseAllocations, settleItems } from './receipts.ts';
 
 // Customer credit notes (plan T-18d, defaults D-106 to D-110). A credit note credits quantities of one posted invoice's lines at
@@ -144,6 +144,8 @@ export async function createCreditNote(db: Database, session: Session, companyId
     const [inv] = await tx.select().from(customerInvoices).where(and(eq(customerInvoices.id, input.invoiceId), eq(customerInvoices.companyId, companyId)));
     if (!inv) throw notFound('Customer invoice');
     if (inv.status !== 'POSTED') throw o2cRefused([`The invoice is ${inv.status.toLowerCase()}; a credit note is raised only against a posted invoice (default D-106)`]);
+    const [customer] = await tx.select().from(customers).where(eq(customers.id, inv.customerId));
+    await requireBaseCurrencyCustomer(tx, companyId, customer!, 'Credit notes');
     const invLines = await tx.select().from(customerInvoiceLines).where(eq(customerInvoiceLines.invoiceId, inv.id));
     const ol = await tx.select().from(salesOrderLines).where(eq(salesOrderLines.orderId, inv.orderId));
     const errors = lineErrors(input.lines, invLines, ol, await creditedSoFar(tx, inv.id, null));

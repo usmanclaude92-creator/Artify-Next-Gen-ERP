@@ -3,10 +3,10 @@ import type { Database } from '../db/connect.ts';
 import { customers } from '../db/schema.ts';
 import { conflict, forbidden, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
-import { baseCurrencyOf, canDo, o2cAudit, o2cRefused, pgCode } from './common.ts';
+import { arAccountFor, baseCurrencyOf, canDo, o2cAudit, o2cRefused, pgCode } from './common.ts';
 
 // Customer master (plan T-18a, default D-90): one per company for Sales (06) and Receivables (16.03); VAT number unique per company
-// when given; OMR only (D-99). The credit limit and the manual credit hold are changed only by credit.manage holders (D-94).
+// when given; in the base currency or (T-18h, D-124) a currency with exactly one AR control account kept in it. The credit limit and the manual credit hold are changed only by credit.manage holders (D-94).
 
 type Customer = typeof customers.$inferSelect;
 
@@ -34,6 +34,7 @@ export interface CustomerInput {
   vatNumber?: string | undefined;
   crNumber?: string | undefined;
   country: string;
+  currency?: string | undefined;
   paymentTermsDays: number;
   creditLimit?: string | undefined;
 }
@@ -72,6 +73,9 @@ export async function listCustomers(db: Database, companyId: string) {
 export async function createCustomer(db: Database, session: Session, companyId: string, input: CustomerInput) {
   if (input.creditLimit !== undefined && !canDo(session, 'credit.manage')) throw forbidden('permission_denied', 'Only a credit.manage holder sets a credit limit; the customer starts with a limit of zero (default D-90)');
   const base = await baseCurrencyOf(db, companyId);
+  const currency = (input.currency ?? base.code).trim().toUpperCase();
+  // D-124: a customer kept in a foreign currency needs exactly one active AR control account in that currency.
+  if (currency !== base.code) await arAccountFor(db, companyId, currency);
   try {
     return await db.transaction(async tx => {
       const credit = input.creditLimit !== undefined;
@@ -86,7 +90,7 @@ export async function createCustomer(db: Database, session: Session, companyId: 
           vatNumber: input.vatNumber ?? null,
           crNumber: input.crNumber ?? null,
           country: input.country,
-          currency: base.code,
+          currency,
           paymentTermsDays: input.paymentTermsDays,
           creditLimit: input.creditLimit ?? '0',
           ...(credit ? { creditChangedBy: session.user.id, creditChangedAt: new Date() } : {}),

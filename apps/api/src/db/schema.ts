@@ -1040,6 +1040,9 @@ export const salesOrders = pgTable(
       .notNull()
       .references(() => customers.id),
     currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    /** T-18h (D-125, D-126): base units per one document-currency unit (1 in the base currency) and the gross in base at that rate. */
+    exchangeRate: numeric('exchange_rate', { precision: 18, scale: 8 }).notNull().default('1'),
+    baseGrossTotal: money('base_gross_total'),
     orderDate: date('order_date').notNull(),
     customerReference: text('customer_reference').notNull().default(''),
     status: salesOrderStatus('status').notNull().default('DRAFT'),
@@ -1131,6 +1134,9 @@ export const salesQuotations = pgTable(
       .notNull()
       .references(() => customers.id),
     currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    /** T-18h (D-125, D-126): base units per one document-currency unit (1 in the base currency) and the gross in base at that rate. */
+    exchangeRate: numeric('exchange_rate', { precision: 18, scale: 8 }).notNull().default('1'),
+    baseGrossTotal: money('base_gross_total'),
     quoteDate: date('quote_date').notNull(),
     validUntil: date('valid_until').notNull(),
     customerReference: text('customer_reference').notNull().default(''),
@@ -1260,6 +1266,9 @@ export const customerInvoices = pgTable(
     invoiceDate: date('invoice_date').notNull(),
     dueDate: date('due_date').notNull(),
     currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    /** T-18h (D-125, D-126): base units per one document-currency unit (1 in the base currency) and the gross in base at that rate. */
+    exchangeRate: numeric('exchange_rate', { precision: 18, scale: 8 }).notNull().default('1'),
+    baseGross: money('base_gross'),
     netTotal: money('net_total').notNull(),
     vatTotal: money('vat_total').notNull(),
     grossTotal: money('gross_total').notNull(),

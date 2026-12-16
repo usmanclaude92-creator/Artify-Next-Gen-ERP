@@ -35,6 +35,7 @@ const customerInput = z.object({
   vatNumber: z.string().trim().min(3).max(30).optional(),
   crNumber: z.string().trim().max(30).optional(),
   country: z.string().trim().min(2).max(60),
+  currency: z.string().trim().regex(/^[A-Za-z]{3}$/).optional(),
   paymentTermsDays: z.number().int().min(0).max(365),
   /** Only a credit.manage holder may set it; otherwise the customer starts at zero (D-90). */
   creditLimit: money.optional()
@@ -114,6 +115,8 @@ const orderDtoSchema = z.object({
   netTotal: z.string(),
   vatTotal: z.string(),
   grossTotal: z.string(),
+  exchangeRate: z.string(),
+  baseGrossTotal: z.string(),
   uninvoicedGross: z.string(),
   notes: z.string(),
   creditExposure: z.string().nullable(),
@@ -165,6 +168,8 @@ const quotationDtoSchema = z.object({
   netTotal: z.string(),
   vatTotal: z.string(),
   grossTotal: z.string(),
+  exchangeRate: z.string(),
+  baseGrossTotal: z.string(),
   maxDiscountPercent: z.string(),
   notes: z.string(),
   approvalRequestId: z.uuid().nullable(),
@@ -262,6 +267,8 @@ const invoiceDtoSchema = z.object({
   netTotal: z.string(),
   vatTotal: z.string(),
   grossTotal: z.string(),
+  exchangeRate: z.string(),
+  baseGross: z.string(),
   notes: z.string(),
   status: z.enum(p2pDocumentStatus.enumValues),
   journalId: z.uuid().nullable(),
@@ -311,7 +318,11 @@ const reconciliationDto = z.object({
   openItems: z.string(),
   unappliedCash: z.string(),
   difference: z.string(),
-  reconciled: z.boolean()
+  reconciled: z.boolean(),
+  accountCodes: z.array(z.string()),
+  byCurrency: z.array(
+    z.object({ currency: z.string(), accountCode: z.string(), postedBySubLedger: z.string(), openItems: z.string(), ledgerBalanceBase: z.string(), openItemsBase: z.string(), reconciled: z.boolean() })
+  )
 });
 
 const receiptInput = z.object({

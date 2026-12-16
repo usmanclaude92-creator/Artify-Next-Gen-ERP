@@ -35,6 +35,8 @@ const order = (number: string, over: Partial<ApiSalesOrder> = {}): ApiSalesOrder
   netTotal: '7700.000',
   vatTotal: '385.000',
   grossTotal: '8085.000',
+  exchangeRate: '1.00000000',
+  baseGrossTotal: '8085.000',
   uninvoicedGross: '8085.000',
   notes: '',
   creditExposure: null,
@@ -84,6 +86,8 @@ const invoice = (over: Partial<ApiCustomerInvoice> = {}): ApiCustomerInvoice => 
   netTotal: '4320.000',
   vatTotal: '216.000',
   grossTotal: '4536.000',
+  exchangeRate: '1.00000000',
+  baseGross: '4536.000',
   notes: '',
   status: 'DRAFT',
   journalId: null,
@@ -103,7 +107,7 @@ const snapshot = (over: Partial<O2CSnapshot> = {}): O2CSnapshot => ({
     { id: 'c-1', code: 'CUS-0001', name: 'Al Noor Trading LLC (demo)', nameAr: null, vatNumber: null, crNumber: null, country: 'Oman', currency: 'OMR', paymentTermsDays: 30, creditLimit: '50000.000', creditHold: false, creditHoldReason: null, creditChangedAt: null, status: 'ACTIVE' }
   ],
   orders: [order('SO-2026-0001')],
-  reconciliation: { currency: 'OMR', accountCode: '1020', ledgerBalance: '5680000.000', postedBySubLedger: '0.000', balanceBeforeSubLedger: '5680000.000', openItems: '0.000', unappliedCash: '0.000', difference: '0.000', reconciled: true },
+  reconciliation: { currency: 'OMR', accountCode: '1020', ledgerBalance: '5680000.000', postedBySubLedger: '0.000', balanceBeforeSubLedger: '5680000.000', openItems: '0.000', unappliedCash: '0.000', difference: '0.000', reconciled: true, accountCodes: ['1020', '1021'], byCurrency: [] },
   ...over
 });
 
@@ -342,6 +346,23 @@ describe('sales server screens', () => {
     await waitFor(() => expect(calls.some(c => c.startsWith('changeCredit:c-1'))).toBe(true));
   });
 
+  it('creates a customer in USD and shows foreign orders with their OMR equivalent (T-18h)', async () => {
+    const usdOrder = order('SO-2026-0009', { currency: 'USD', grossTotal: '2683.280', exchangeRate: '0.38450000', baseGrossTotal: '1031.721' });
+    const { repository, calls } = fakeApi(() => snapshot({ orders: [usdOrder] }));
+    const view = renderWith(repository, <ServerCustomersView />);
+    fireEvent.click(await screen.findByRole('button', { name: /New customer/ }));
+    fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: 'CUS-USD' } });
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Gulf Data Centres FZE (demo)' } });
+    fireEvent.change(screen.getByLabelText(/^Currency/), { target: { value: 'USD' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create customer' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('createCustomer:') && c.includes('"currency":"USD"'))).toBe(true));
+    view.unmount();
+    renderWith(repository, <ServerSalesOrdersView />);
+    const row = (await screen.findByText('SO-2026-0009')).closest('tr')!;
+    expect(within(row).getByText(/USD 2,683\.28/)).toBeTruthy();
+    expect(within(row).getByText(/OMR 1,031\.721 at 0\.3845/)).toBeTruthy();
+  });
+
   it('posts a draft receipt, allocates a posted one oldest first, and shows aging with unallocated cash apart', async () => {
     const receipt = (over: Partial<ApiCustomerReceipt>): ApiCustomerReceipt => ({
       id: 'r-1', number: null, customerId: 'c-1', customerName: 'Al Noor Trading LLC (demo)', receiptDate: '2026-12-10', bankAccountCode: '1011', bankAccountName: 'Bank', currency: 'OMR',
@@ -382,7 +403,7 @@ describe('sales server screens', () => {
     const base = order('SO-2026-0001');
     const quote = (id: string, number: string, status: 'DRAFT' | 'SUBMITTED' | 'APPROVED', expired = false) => ({
       id, number, customerId: 'c-1', customerName: 'Al Noor Trading LLC (demo)', currency: 'OMR', quoteDate: '2026-12-10', validUntil: '2027-01-09', expired, customerReference: '', status,
-      netTotal: '7200.000', vatTotal: '360.000', grossTotal: '7560.000', maxDiscountPercent: '10.0000', notes: '', approvalRequestId: null, approvedByLabel: null, orderId: null, cancelReason: null, createdByLabel: 'Yousuf',
+      netTotal: '7200.000', vatTotal: '360.000', grossTotal: '7560.000', exchangeRate: '1.00000000', baseGrossTotal: '7560.000', maxDiscountPercent: '10.0000', notes: '', approvalRequestId: null, approvedByLabel: null, orderId: null, cancelReason: null, createdByLabel: 'Yousuf',
       lines: base.lines.map(({ deliveredQty: _d, invoicedQty: _i, ...l }) => l)
     });
     const taxCodes = [{ code: 'VAT-STD', name: 'Standard', rate: '5', isActive: true }] as never;

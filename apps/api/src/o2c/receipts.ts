@@ -6,7 +6,7 @@ import { arOpenItems, customerCreditNotes, customerInvoices, customerReceipts, c
 import { notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
-import { baseCurrencyOf, findPostingEvent, o2cAudit, o2cRefused, openPeriodFor, recordPostingEvent, reversalPeriod, salesSettingsOf, sodRefused, today, yearOf } from './common.ts';
+import { baseCurrencyOf, findPostingEvent, o2cAudit, o2cRefused, openPeriodFor, recordPostingEvent, reversalPeriod, salesSettingsOf, sodRefused, today, yearOf, requireBaseCurrencyCustomer } from './common.ts';
 
 // Customer receipts, allocation and AR aging (plan T-18c, defaults D-101 to D-105). A receipt is money received from one customer
 // into a bank or cash account; it posts once (rule O2C-RCPT-1: Dr bank, Cr AR control) and takes its RCPT number then. Allocation
@@ -110,6 +110,7 @@ export async function createReceipt(db: Database, session: Session, companyId: s
   return db.transaction(async tx => {
     const [customer] = await tx.select().from(customers).where(and(eq(customers.id, input.customerId), eq(customers.companyId, companyId)));
     if (!customer) throw notFound('Customer');
+    await requireBaseCurrencyCustomer(tx, companyId, customer, 'Receipts');
     const errors: string[] = [];
     if (customer.status !== 'ACTIVE') errors.push(`${customer.name} is ${customer.status.toLowerCase()}`);
     if (compareDecimal(input.amount, '0', base.scale) <= 0) errors.push('The amount must be positive');
@@ -301,6 +302,7 @@ export async function receivablesAging(db: Database, companyId: string, asOf: st
     .from(arOpenItems)
     .innerJoin(customers, eq(customers.id, arOpenItems.customerId))
     .where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.status, 'OPEN')));
-  const items = rows.map(r => ({ customerId: r.item.customerId, customerName: r.customerName, dueDate: r.item.dueDate, outstanding: subtractDecimal(r.item.amount, r.item.settledAmount, s) }));
+  // T-18h: items in a foreign currency are aged at their booked base amount (settlements exist only in the base currency, D-127).
+  const items = rows.map(r => ({ customerId: r.item.customerId, customerName: r.customerName, dueDate: r.item.dueDate, outstanding: subtractDecimal(r.item.baseAmount, r.item.settledAmount, s) }));
   return { currency: base.code, ...ageReceivables(items, await unappliedCash(db, companyId, s), asOf ?? today(), s) };
 }

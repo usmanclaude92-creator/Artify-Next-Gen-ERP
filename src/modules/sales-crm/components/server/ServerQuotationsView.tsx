@@ -4,7 +4,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { actionButton, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th } from '@/src/modules/procurement/components/server/serverShared';
+import { FxNote, actionButton, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th } from '@/src/modules/procurement/components/server/serverShared';
 import type { ApiSalesQuotation } from '../../types/o2cApi';
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 import { CreateSalesOrderDialog } from './ServerSalesOrdersView';
@@ -52,7 +52,7 @@ export const ServerQuotationsView: React.FC = () => {
 
   const dialog = pending
     ? {
-        approve: { title: `Approve ${pending.quote.number}`, label: `Note (optional). Gross ${money(pending.quote.grossTotal)}, largest discount ${Number(pending.quote.maxDiscountPercent)}%.`, required: false, submit: 'Approve quotation' },
+        approve: { title: `Approve ${pending.quote.number}`, label: `Note (optional). Gross ${money(pending.quote.grossTotal, pending.quote.currency)}${pending.quote.currency !== 'OMR' ? ` (OMR ${pending.quote.baseGrossTotal} for the approval limit)` : ''}, largest discount ${Number(pending.quote.maxDiscountPercent)}%.`, required: false, submit: 'Approve quotation' },
         reject: { title: `Reject ${pending.quote.number}`, label: 'Why is it rejected? The quotation returns to draft.', required: true, submit: 'Reject' },
         cancel: { title: `Cancel ${pending.quote.number}`, label: 'Why is it cancelled (for example, the customer declined)?', required: true, submit: 'Cancel quotation' },
         convert: { title: `Convert ${pending.quote.number} into a sales order`, label: `Order date (YYYY-MM-DD), empty for today. Valid until ${pending.quote.validUntil}.`, required: false, submit: 'Create draft order' }
@@ -117,7 +117,9 @@ export const ServerQuotationsView: React.FC = () => {
                     <ServerStatus value={q.status} />
                   </td>
                   <td className={`${td} text-end`}>{Number(q.maxDiscountPercent)}</td>
-                  <td className={`${td} text-end font-mono font-semibold`}>{money(q.grossTotal, q.currency)}</td>
+                  <td className={`${td} text-end font-mono font-semibold`}>{money(q.grossTotal, q.currency)}
+                    <FxNote rate={q.exchangeRate} base={q.baseGrossTotal} />
+                  </td>
                   <td className={`${td} font-mono`}>{orderNumber(q.orderId)}</td>
                   <td className={td}>{actions(q)}</td>
                 </tr>

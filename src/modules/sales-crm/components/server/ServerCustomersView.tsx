@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { notify } from '@/src/components/common/Feedback';
 import { FormModal } from '@/src/components/common/FormModal';
-import { TextAreaField, TextField } from '@/src/components/common/FormField';
+import { SelectField, TextAreaField, TextField } from '@/src/components/common/FormField';
 import { actionButton, money, panel, primaryButton, td, th } from '@/src/modules/procurement/components/server/serverShared';
 import type { ApiCustomer, ApiCustomerCredit, CustomerDraft } from '../../types/o2cApi';
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
@@ -14,7 +14,7 @@ const AMOUNT = /^\d{1,15}(\.\d{1,3})?$/;
 
 const CreateCustomerDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { act, busy } = useServerAction();
-  const [form, setForm] = useState({ code: '', name: '', vatNumber: '', crNumber: '', country: 'Oman', terms: '30', creditLimit: '' });
+  const [form, setForm] = useState({ code: '', name: '', vatNumber: '', crNumber: '', country: 'Oman', currency: 'OMR', terms: '30', creditLimit: '' });
   const [errors, setErrors] = useState<string[]>([]);
   const set = (patch: Partial<typeof form>) => setForm(prev => ({ ...prev, ...patch }));
 
@@ -33,6 +33,7 @@ const CreateCustomerDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
       vatNumber: form.vatNumber.trim() || undefined,
       crNumber: form.crNumber.trim() || undefined,
       country: form.country.trim() || 'Oman',
+      currency: form.currency === 'OMR' ? undefined : form.currency,
       paymentTermsDays: Number(form.terms),
       creditLimit: form.creditLimit || undefined
     };
@@ -40,7 +41,7 @@ const CreateCustomerDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
   };
 
   return (
-    <FormModal isOpen onClose={onClose} title="New customer" subtitle="Saved on the server. OMR only." onSubmit={submit} submitLabel="Create customer" isSubmitting={busy} maxWidth="xl">
+    <FormModal isOpen onClose={onClose} title="New customer" subtitle="Saved on the server. Credit limits are in OMR." onSubmit={submit} submitLabel="Create customer" isSubmitting={busy} maxWidth="xl">
       {errors.length > 0 && (
         <ul role="alert" className="px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 list-disc ps-6">
           {errors.map(m => (
@@ -54,6 +55,16 @@ const CreateCustomerDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
         <TextField label="VAT number" value={form.vatNumber} onChange={e => set({ vatNumber: e.target.value })} hint="Unique in the company when given" />
         <TextField label="CR number" value={form.crNumber} onChange={e => set({ crNumber: e.target.value })} />
         <TextField label="Country" required value={form.country} onChange={e => set({ country: e.target.value })} />
+        <SelectField
+          label="Currency"
+          value={form.currency}
+          onChange={e => set({ currency: e.target.value })}
+          options={[
+            { value: 'OMR', label: 'OMR (base currency)' },
+            { value: 'USD', label: 'USD' }
+          ]}
+          hint="A foreign currency needs its own receivables control account; receipts and credit notes stay OMR only (D-127)."
+        />
         <TextField label="Payment terms (days)" required inputMode="numeric" value={form.terms} onChange={e => set({ terms: e.target.value })} />
         <TextField
           label="Credit limit (OMR)"
@@ -148,8 +159,9 @@ export const ServerCustomersView: React.FC = () => {
                 <th className={th}>Code</th>
                 <th className={th}>Name</th>
                 <th className={th}>VAT number</th>
+                <th className={th}>Currency</th>
                 <th className={th}>Terms</th>
-                <th className={`${th} text-end`}>Credit limit</th>
+                <th className={`${th} text-end`}>Credit limit (OMR)</th>
                 <th className={th}>Credit</th>
                 <th className={th}>Status</th>
                 <th className={th}>Actions</th>
@@ -158,7 +170,7 @@ export const ServerCustomersView: React.FC = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {data.customers.length === 0 && status === 'ready' && (
                 <tr>
-                  <td className={td} colSpan={8}>
+                  <td className={td} colSpan={9}>
                     No customers yet.
                   </td>
                 </tr>
@@ -170,8 +182,9 @@ export const ServerCustomersView: React.FC = () => {
                     {c.name}
                   </td>
                   <td className={td}>{c.vatNumber ?? '—'}</td>
+                  <td className={`${td} font-mono`}>{c.currency}</td>
                   <td className={td}>{c.paymentTermsDays} days</td>
-                  <td className={`${td} text-end font-mono`}>{money(c.creditLimit, c.currency)}</td>
+                  <td className={`${td} text-end font-mono`}>{money(c.creditLimit, 'OMR')}</td>
                   <td className={td}>
                     {c.creditHold ? (
                       <span className="text-amber-800 dark:text-amber-300 font-semibold" title={c.creditHoldReason ?? undefined}>

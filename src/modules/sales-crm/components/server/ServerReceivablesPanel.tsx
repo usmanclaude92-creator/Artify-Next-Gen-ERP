@@ -13,6 +13,7 @@ import { CustomerStatementSection, DunningSection } from './ServerDunningSection
 import { ReceiptsSection, ReceivablesAgingTable, type ReceiptAct } from './ServerReceiptsSection';
 
 export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconciliation: ApiArReconciliation | null }> = ({ openItems, reconciliation }) => {
+  const baseCurrency = reconciliation?.currency ?? 'OMR';
   const now = today();
   const open = openItems.filter(o => o.status === 'OPEN');
   return (
@@ -26,7 +27,7 @@ export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconc
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 space-y-1 text-xs max-w-xl">
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-900 dark:text-slate-100">
-                AR control <span className="font-mono text-slate-500 dark:text-slate-400">({reconciliation.accountCode})</span>
+                AR control <span className="font-mono text-slate-500 dark:text-slate-400">({(reconciliation.accountCodes ?? [reconciliation.accountCode]).join(', ')})</span>
               </span>
               <span
                 className={`px-2 py-0.5 rounded-md border text-[11px] font-bold ${
@@ -56,6 +57,14 @@ export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconc
               <span>Difference</span>
               <span className="font-mono">{money(reconciliation.difference, reconciliation.currency)}</span>
             </div>
+            {(reconciliation.byCurrency ?? []).map(c => (
+              <div key={c.currency} className="flex justify-between text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200 dark:border-slate-700">
+                <span>
+                  {c.currency} account <span className="font-mono">{c.accountCode}</span>: posted {money(c.postedBySubLedger, c.currency)}, open items {money(c.openItems, c.currency)}
+                </span>
+                <span className={`font-semibold ${c.reconciled ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>{c.reconciled ? 'Reconciled' : 'Difference'}</span>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -95,7 +104,10 @@ export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconc
                 <td className={td}>
                   <ServerStatus value={o.status} />
                 </td>
-                <td className={`${td} text-end font-mono`}>{money(o.amount, o.currency)}</td>
+                <td className={`${td} text-end font-mono`}>
+                  {money(o.amount, o.currency)}
+                  {o.currency !== baseCurrency && <span className="block text-[11px] font-normal text-slate-500 dark:text-slate-400">booked {money(o.baseAmount, baseCurrency)}</span>}
+                </td>
                 <td className={`${td} text-end font-mono`}>{money(o.settledAmount, o.currency)}</td>
                 <td className={`${td} text-end font-mono`}>{o.status === 'REVERSED' ? '—' : money(o.outstanding, o.currency)}</td>
               </tr>
@@ -105,9 +117,9 @@ export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconc
             <tfoot>
               <tr>
                 <td className={`${td} font-semibold`} colSpan={7}>
-                  Total open
+                  Total open (booked {baseCurrency})
                 </td>
-                <td className={`${td} text-end font-mono font-semibold`}>{money(String(open.reduce((sum, o) => sum + Number(o.outstanding), 0)), open[0].currency)}</td>
+                <td className={`${td} text-end font-mono font-semibold`}>{money(String(open.reduce((sum, o) => sum + Number(o.baseAmount) - Number(o.settledAmount), 0)), baseCurrency)}</td>
               </tr>
             </tfoot>
           )}
