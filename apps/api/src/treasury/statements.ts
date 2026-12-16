@@ -22,6 +22,7 @@ import type { Database } from '../db/connect.ts';
 import { bankMatchItems, bankMatches, bankReconciliations, bankStatementFormats, bankStatementLines, bankStatements, journalEntries, journalLines } from '../db/schema.ts';
 import { conflict, forbidden, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
+import { chequeNumbersOfJournals } from './cheques.ts';
 import { getBankAccount } from './banks.ts';
 import { baseCurrencyOf, treasuryAudit, treasuryRefused } from './common.ts';
 
@@ -342,7 +343,9 @@ export async function autoMatchStatement(db: Database, session: Session, company
     const a = await getBankAccount(tx, companyId, s.bankAccountId, true);
     const open = await unmatched(tx, companyId, a.id);
     const bank = open.statementLines.filter(l => l.statementId === s.id).map(l => ({ id: l.id, valueDate: l.valueDate, amount: l.amount, reference: l.reference, description: l.description }));
-    const book = open.bookLines.map(l => ({ id: l.id, date: l.date, amount: l.amount, documentNumbers: [l.journalNumber, l.reference].filter(Boolean) }));
+    // T-19c (D-152): a cheque payment is also found by its cheque number.
+    const cheques = await chequeNumbersOfJournals(tx, open.bookLines.map(l => l.journalId));
+    const book = open.bookLines.map(l => ({ id: l.id, date: l.date, amount: l.amount, documentNumbers: [l.journalNumber, l.reference, cheques.get(l.journalId) ?? ''].filter(Boolean) }));
     const pairs = autoMatch(bank, book, scale);
     const created = [];
     for (const p of pairs) {

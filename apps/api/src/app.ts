@@ -21,6 +21,7 @@ import { o2cRoutes } from './routes/o2c.ts';
 import { crmRoutes } from './routes/crm.ts';
 import { treasuryRoutes } from './routes/treasury.ts';
 import { bankStatementRoutes } from './routes/bankStatements.ts';
+import { paymentRunRoutes } from './routes/paymentRuns.ts';
 import { p2pRoutes } from './routes/p2p.ts';
 import { healthRoute, readyRoute } from './routes/system.ts';
 
@@ -36,7 +37,7 @@ export const LOGGER_OPTIONS = { level: 'info', redact: ['req.headers.authorizati
 const SAFE_REQUEST_ID = /^[A-Za-z0-9._-]{1,100}$/;
 
 export function allRoutes(db: Database): AnyRoute[] {
-  return [healthRoute(db), readyRoute(db), meRoute(db), ...companyRoutes(db), ...auditRoutes(db), ...approvalRoutes(db), ...financeRoutes(db), ...financeSetupRoutes(db), ...p2pRoutes(db), ...o2cRoutes(db), ...crmRoutes(db), ...treasuryRoutes(db), ...bankStatementRoutes(db)] as AnyRoute[];
+  return [healthRoute(db), readyRoute(db), meRoute(db), ...companyRoutes(db), ...auditRoutes(db), ...approvalRoutes(db), ...financeRoutes(db), ...financeSetupRoutes(db), ...p2pRoutes(db), ...o2cRoutes(db), ...crmRoutes(db), ...treasuryRoutes(db), ...bankStatementRoutes(db), ...paymentRunRoutes(db)] as AnyRoute[];
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {

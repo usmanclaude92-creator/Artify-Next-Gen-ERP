@@ -246,6 +246,134 @@ export interface ApiSupplierPayment {
   approvedByLabel: string | null;
   postedByLabel: string | null;
   lines: { id: string; openItemId: string; documentType: 'INVOICE' | 'CREDIT_NOTE'; documentNumber: string; dueDate: string; amount: string; releasedAt: string | null }[];
+  /** T-19c (D-149 to D-152): the run it belongs to, how it is paid, the supplier's bank account (masked) or its cheque. */
+  runId?: string | null;
+  method?: ApiPaymentMethod;
+  supplierBankAccount?: ApiRunSupplierBank | null;
+  chequeNumber?: string | null;
+  chequeStatus?: 'ISSUED' | 'VOID' | null;
+}
+
+export type ApiPaymentMethod = 'TRANSFER' | 'CHEQUE';
+export interface ApiRunSupplierBank {
+  bankName: string;
+  beneficiaryName: string;
+  accountMasked: string;
+  verified: boolean;
+}
+
+/** A payment run (T-19c, D-148 to D-150): one payment per supplier, approved and released as a whole. */
+export interface ApiPaymentRun {
+  id: string;
+  number: string;
+  bankAccountId: string;
+  bankAccountCode: string;
+  bankAccountName: string;
+  paymentDate: string;
+  payBy: string;
+  method: ApiPaymentMethod;
+  currency: string;
+  status: 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'RELEASED' | 'CANCELLED';
+  total: string;
+  paymentCount: number;
+  createdByLabel: string;
+  approvedByLabel: string | null;
+  approvedTotal: string | null;
+  releasedByLabel: string | null;
+  releasedAt: string | null;
+  cancelReason: string | null;
+  payments: {
+    id: string;
+    number: string | null;
+    supplierId: string;
+    supplierName: string;
+    supplierCode: string;
+    amount: string;
+    status: ApiSupplierPaymentStatus;
+    method: ApiPaymentMethod;
+    supplierBankAccount: ApiRunSupplierBank | null;
+    chequeNumber: string | null;
+    lineCount: number;
+  }[];
+  files: { sequence: number; format: 'PAIN001' | 'CSV'; fileHash: string; paymentCount: number; total: string; isDuplicate: boolean; reason: string | null; generatedByLabel: string; createdAt: string }[];
+}
+
+export interface ApiRunPreview {
+  currency: string;
+  payBy: string;
+  method: ApiPaymentMethod;
+  included: { supplierId: string; supplierName: string; amount: string; lines: { openItemId: string; amount: string }[]; supplierBankAccountId: string | null }[];
+  excluded: { supplierId: string; supplierName: string; reason: string; message: string }[];
+  total: string;
+  held: { supplierName: string; documentNumber: string; amount: string }[];
+}
+
+export interface PaymentRunDraft {
+  bankAccountId: string;
+  paymentDate: string;
+  payBy: string;
+  method: ApiPaymentMethod;
+  supplierIds?: string[];
+}
+
+/** Supplier bank details (T-19c, D-153): masked; verified by someone other than the last person who changed them. */
+export interface ApiSupplierBankAccount {
+  id: string;
+  supplierId: string;
+  bankName: string;
+  swiftCode: string;
+  accountNumberMasked: string;
+  ibanMasked: string;
+  currency: string;
+  beneficiaryName: string;
+  isActive: boolean;
+  verified: boolean;
+  updatedByLabel: string;
+  verifiedByLabel: string | null;
+  verifiedAt: string | null;
+}
+
+export interface SupplierBankDraft {
+  bankName: string;
+  swiftCode: string;
+  accountNumber: string;
+  iban: string;
+  currency: string;
+  beneficiaryName: string;
+}
+
+/** A cheque book of a bank account and the cheques issued from it (T-19c, D-152). */
+export interface ApiChequeBook {
+  id: string;
+  bankAccountId: string;
+  firstNumber: string;
+  lastNumber: string;
+  nextNumber: string | null;
+  leavesLeft: number;
+  status: 'ACTIVE' | 'EXHAUSTED';
+  createdByLabel: string;
+}
+
+export interface ApiCheque {
+  id: string;
+  bankAccountId: string;
+  number: string;
+  paymentNumber: string | null;
+  payee: string;
+  amount: string;
+  date: string;
+  status: 'ISSUED' | 'VOID';
+  presented: boolean;
+  voidReason: string | null;
+}
+
+/** A payment file built for download (T-19c, D-154); the server keeps only its hash. */
+export interface ApiPaymentFile {
+  fileName: string;
+  mediaType: string;
+  content: string;
+  fileHash: string;
+  duplicate: boolean;
 }
 
 export interface SupplierPaymentDraft {
@@ -253,6 +381,7 @@ export interface SupplierPaymentDraft {
   bankAccountId: string;
   paymentDate: string;
   reference?: string;
+  method?: ApiPaymentMethod;
   /** Omitted: every payable item of the supplier is paid in full. */
   lines?: { openItemId: string; amount: string }[];
 }

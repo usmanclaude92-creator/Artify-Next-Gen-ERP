@@ -1,6 +1,6 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Database } from './connect.ts';
-import { bankAccountSignatories, bankAccounts, banks, glAccounts, users } from './schema.ts';
+import { bankAccountSignatories, bankAccounts, banks, glAccounts, numberSeries, supplierBankAccounts, suppliers, users } from './schema.ts';
 
 /**
  * Banking and treasury demo data (plan T-19a, defaults D-129 and D-131) in the finance demo company (HOLD-01): a fictional bank, the
@@ -26,6 +26,8 @@ export async function seedTreasuryDemo(db: Database, tenantId: string, companyId
       .onConflictDoNothing();
     await tx.update(glAccounts).set({ controlKind: 'BANK' }).where(eq(glAccounts.id, gl.id));
     const [account] = await tx.select().from(bankAccounts).where(eq(bankAccounts.glAccountId, gl.id));
+    await tx.insert(numberSeries).values({ companyId, documentType: 'PRUN', prefix: 'PRUN', padding: 4 }).onConflictDoNothing();
+    await seedSupplierBankDetails(tx, tenantId, companyId);
     const existing = await tx.select().from(bankAccountSignatories).where(eq(bankAccountSignatories.bankAccountId, account!.id));
     if (existing.length) return;
     const people = await tx.select().from(users).where(and(eq(users.tenantId, tenantId), inArray(users.subject, DEMO_SIGNATORIES.map(s => s.subject))));
@@ -33,4 +35,45 @@ export async function seedTreasuryDemo(db: Database, tenantId: string, companyId
       DEMO_SIGNATORIES.map(s => ({ tenantId, companyId, bankAccountId: account!.id, userId: people.find(p => p.subject === s.subject)!.id, userLabel: people.find(p => p.subject === s.subject)!.fullName, signingLimit: s.signingLimit, validFrom: '2026-01-01', createdByLabel: SEED_LABEL }))
     );
   });
+}
+
+/**
+ * Verified bank details for the base-currency demo suppliers (T-19c, default D-153): entered by the demo AP clerk and verified by the
+ * demo finance manager, so transfers can be paid in the demo. The bank, the IBANs (valid check digits, invented bank code 999) and
+ * the beneficiaries are fictional.
+ */
+export const DEMO_SUPPLIER_IBANS: Record<string, string> = {
+  'SUP-0001': 'OM979990000000000001001',
+  'SUP-0002': 'OM709990000000000001002',
+  'SUP-0003': 'OM439990000000000001003'
+};
+
+async function seedSupplierBankDetails(tx: Database, tenantId: string, companyId: string) {
+  const people = await tx.select().from(users).where(and(eq(users.tenantId, tenantId), inArray(users.subject, ['demo-ap', 'demo-finance'])));
+  const clerk = people.find(p => p.subject === 'demo-ap');
+  const verifier = people.find(p => p.subject === 'demo-finance');
+  if (!clerk || !verifier) return;
+  const rows = await tx.select().from(suppliers).where(and(eq(suppliers.companyId, companyId), inArray(suppliers.code, Object.keys(DEMO_SUPPLIER_IBANS))));
+  for (const supplier of rows) {
+    const [existing] = await tx.select({ id: supplierBankAccounts.id }).from(supplierBankAccounts).where(eq(supplierBankAccounts.supplierId, supplier.id));
+    if (existing) continue;
+    const [added] = await tx
+      .insert(supplierBankAccounts)
+      .values({
+        tenantId,
+        companyId,
+        supplierId: supplier.id,
+        bankName: 'Muscat Demo Bank SAOG (demo)',
+        swiftCode: 'DEMOOMRX',
+        iban: DEMO_SUPPLIER_IBANS[supplier.code]!,
+        currency: 'OMR',
+        beneficiaryName: supplier.name,
+        createdBy: clerk.id,
+        createdByLabel: SEED_LABEL,
+        updatedBy: clerk.id,
+        updatedByLabel: SEED_LABEL
+      })
+      .returning();
+    await tx.update(supplierBankAccounts).set({ verifiedBy: verifier.id, verifiedByLabel: SEED_LABEL, verifiedAt: new Date() }).where(eq(supplierBankAccounts.id, added!.id));
+  }
 }

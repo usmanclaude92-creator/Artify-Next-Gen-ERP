@@ -2,8 +2,8 @@
 
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
-T-19c is planned in section 21 (PROPOSED, awaiting approval); T-19c to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched;
-migrations 0036-0039 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+**T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22); T-19d to T-19j remain
+PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0041 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -386,7 +386,7 @@ Defaults D-139 to D-147 in the [owner decisions register](../governance/09-owner
 - **Tests:** `apps/api/src/bankStatements.test.ts` (acceptance criteria of section 19, database backstops, isolation, audit),
   `packages/domain/src/bankStatements.test.ts`, the web repository test.
 
-## 21. T-19c plan: payment runs, cheques and payment files (PROPOSED, awaiting approval)
+## 21. T-19c plan: payment runs, cheques and payment files (APPROVED 2026-12-16, built: section 22)
 
 Assessed on 2026-12-16, `main` at `5906c35` (T-19b merged, PR #35). Blocked by BT-10 and BT-18. The defaults below would be
 recorded as D-148 to D-157, each "Owner may change", only once the owner approves this plan. Nothing here is built.
@@ -451,3 +451,48 @@ cheque register, and supplier bank details with verification. Module 04 stays de
 
 **Out of scope:** sending files to a bank or any host-to-host link; cheque printing; WPS salary files (HR); foreign payments
 (T-19i); cash payments and transfers (T-19d); post-dated cheques issued (T-19f); approval chains or joint signing (B6).
+
+## 22. T-19c as built (2026-12-16)
+
+Defaults D-148 to D-157 in the [owner decisions register](../governance/09-owner-decisions-register.md), each "Owner may change".
+
+- **Domain** (`packages/domain/src/paymentRuns.ts`): `planPaymentRun` (who is paid from the proposal and why the others are left
+  out: not picked, foreign currency, nothing due, an open payment, no single verified bank account), `ibanIsValid` (mod 97),
+  `supplierBankDetailErrors`, `chequeBookErrors` (at most 1,000 leaves), `formatChequeNumber` (six digits), `pain001Xml`
+  (pain.001.001.03), `paymentCsv` (CRLF, cells that a spreadsheet would read as a formula are prefixed), `paymentFileErrors`;
+  treasury actions `supplier.bank`, `supplier.bank.verify`, `payment.file`.
+- **Database** (migrations 0040-0041, rollback scripts in `apps/api/rollback/`): RLS tables 67-71 `supplier_bank_accounts`,
+  `payment_runs`, `cheque_books`, `issued_cheques`, `payment_files` (no DELETE grant; `payment_files` insert-only);
+  `supplier_payments` gains `run_id`, `method`, `supplier_bank_account_id`, `bank_details_verified_at`. Guards: bank details
+  verified by someone other than their last editor, any change clears the verification; a TRANSFER payment names an active
+  verified account of the same supplier and currency at entry and submission, records its verification time at approval, and
+  release refuses it if the details changed since; a CHEQUE payment has no supplier account, and once POSTED exactly one ISSUED
+  cheque for its amount (deferred check); a run is approved only by someone other than its creator with `approved_total` equal to
+  its live total and every payment approved, released only by a third person who is an active signatory within limit on the total
+  with every payment posted; cheque books do not overlap, one ACTIVE book per account, the next number moves by one only once that
+  cheque exists, EXHAUSTED exactly when used up; a cheque takes the book's next number, is ISSUED for a posted cheque payment of the
+  same account and amount or entered VOID as a spoiled leaf, and becomes VOID only once its payment is reversed; a payment file
+  belongs to a released TRANSFER run, its sequence follows the previous one, a repeat is marked duplicate, and its count and total
+  equal the posted payments.
+- **API** (`apps/api/src/treasury/paymentRuns.ts`, `cheques.ts`, `supplierBanks.ts`, `routes/paymentRuns.ts`):
+  `/v1/payables/payment-runs` (GET, POST build), `/preview`, `/:id`, `/:id/submit`, `/withdraw`, `/approve`, `/reject`,
+  `/release`, `/cancel`, `/:id/payments/:paymentId/remove`, `/:id/file`; `/v1/supplier-bank-accounts` (GET), `/v1/suppliers/:id/
+  bank-accounts` (POST), `/v1/supplier-bank-accounts/:id` (PATCH), `/:id/verify`; `/v1/bank-accounts/:id/cheque-books` (GET,
+  POST), `/v1/cheque-books/:id/void-leaf`, `/v1/cheques`. Payments of a run are acted on only through the run (the single payment
+  routes refuse them). Automatic statement matching (R1) also matches a cheque number (`NCHK001003` on an MT940 line).
+- **As built, beyond the plan:** a run has no PARTLY status: taking a payment out of an APPROVED run sends the run back to
+  SUBMITTED with its approval cleared, and the last payment cannot be taken out (cancel the run instead). A submitted run can be
+  withdrawn to draft. `cfo` holds `supplier.bank.verify` and `payment.file` but not `supplier.bank` (D-156). The file route is not
+  idempotent on purpose, so the full account numbers in the file never reach the idempotency store; the audit log and DTOs keep
+  numbers masked. `checkNow` in `finance/ledger.ts` defers constraints again after its immediate check, so deferred checks inside a
+  release (the cheque check) run at commit. The PRUN number series is seeded. No cooling-off setting is stored yet: the default is 0
+  days (D-153), so none applies until the owner names a number.
+- **Web:** Finance 16.02 in http mode shows the payment runs (build from the server's preview with who is left out and why, submit,
+  approve, reject, withdraw, release, take a payment out, cancel, pain.001 or CSV download with a reason for a repeat and the hash
+  of every file built), supplier bank details (masked, add, change, verify, deactivate), cheque books and the cheque register with
+  presented cheques; the payments panel shows the method, the payee account (masked) or the cheque number. Module 04 stays demo
+  data until T-19j.
+- **Seed:** verified bank details (fictional IBANs, demo SWIFT `DEMOOMRX`) for SUP-0001 to SUP-0003, entered by demo-ap and verified
+  by demo-finance.
+- **Tests:** `apps/api/src/paymentRuns.test.ts` (acceptance criteria of section 21, database backstops, isolation, audit, no full
+  IBAN in the audit log or the idempotency store), `packages/domain/src/paymentRuns.test.ts`, the web repository test.
