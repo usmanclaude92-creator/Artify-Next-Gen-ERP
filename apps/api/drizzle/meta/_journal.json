@@ -155,6 +155,20 @@
       "when": 1797357960756,
       "tag": "0021_p2p_foreign_currency_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797372345915,
+      "tag": "0022_o2c_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797372384416,
+      "tag": "0023_o2c_guards_rls",
+      "breakpoints": true
     }
   ]
 }

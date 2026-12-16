@@ -1,6 +1,7 @@
 import type { Database } from './connect.ts';
 import { companies, fiscalPeriods, memberships, numberSeries, tenants, users } from './schema.ts';
 import { FINANCE_DEMO_COMPANY, seedFinanceDemo } from './seedFinance.ts';
+import { seedO2CDemo } from './seedO2C.ts';
 import { seedP2PDemo } from './seedP2P.ts';
 
 /**
@@ -31,7 +32,12 @@ export const DEMO_USERS = [
   // Procure-to-pay personas (plan T-17a, D-45, D-55): fictional, in the finance demo company only.
   { subject: 'demo-buyer', fullName: 'Aisha Al-Rawahi', email: 'aisha.alrawahi@demo.artify.test', admin: false, role: 'buyer', limit: null, in: ['HOLD-01'] as CompanyCode[] },
   { subject: 'demo-receiver', fullName: 'Khalid Al-Siyabi', email: 'khalid.alsiyabi@demo.artify.test', admin: false, role: 'receiver', limit: null, in: ['HOLD-01'] as CompanyCode[] },
-  { subject: 'demo-ap', fullName: 'Maryam Al-Kindi', email: 'maryam.alkindi@demo.artify.test', admin: false, role: 'ap_clerk', limit: null, in: ['HOLD-01'] as CompanyCode[] }
+  { subject: 'demo-ap', fullName: 'Maryam Al-Kindi', email: 'maryam.alkindi@demo.artify.test', admin: false, role: 'ap_clerk', limit: null, in: ['HOLD-01'] as CompanyCode[] },
+  // Order-to-cash personas (plan T-18a, D-94): fictional, in the finance demo company only.
+  { subject: 'demo-sales', fullName: 'Yousuf Al-Hinai', email: 'yousuf.alhinai@demo.artify.test', admin: false, role: 'sales_rep', limit: null, in: ['HOLD-01'] as CompanyCode[] },
+  { subject: 'demo-credit', fullName: 'Layla Al-Farsi', email: 'layla.alfarsi@demo.artify.test', admin: false, role: 'credit_controller', limit: '100000.000', in: ['HOLD-01'] as CompanyCode[] },
+  { subject: 'demo-dispatch', fullName: 'Saif Al-Mamari', email: 'saif.almamari@demo.artify.test', admin: false, role: 'dispatcher', limit: null, in: ['HOLD-01'] as CompanyCode[] },
+  { subject: 'demo-ar', fullName: 'Huda Al-Zadjali', email: 'huda.alzadjali@demo.artify.test', admin: false, role: 'ar_clerk', limit: null, in: ['HOLD-01'] as CompanyCode[] }
 ] as const;
 
 const SERIES = [
@@ -99,6 +105,7 @@ export async function seedDemo(db: Database) {
 
   await seedFinanceDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
   await seedP2PDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
+  await seedO2CDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
 
   return { tenantId: tenant.id };
 }

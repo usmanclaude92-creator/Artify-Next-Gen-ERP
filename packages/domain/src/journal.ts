@@ -11,14 +11,15 @@ export type JournalType = (typeof JOURNAL_TYPES)[number];
 
 /**
  * The voucher types a person can choose on the manual journal form; the others are created by system postings. AP_INVOICE is
- * not one of them since T-17a (default D-50): supplier invoices post from the AP sub-ledger only.
+ * not one of them since T-17a (default D-50): supplier invoices post from the AP sub-ledger only. AR_INVOICE is not one of them
+ * since T-18a (default D-95): customer invoices post from the AR sub-ledger only.
  */
-export const MANUAL_JOURNAL_TYPES = ['GENERAL', 'ACCRUAL', 'AR_INVOICE', 'FX_REVALUATION'] as const satisfies readonly JournalType[];
+export const MANUAL_JOURNAL_TYPES = ['GENERAL', 'ACCRUAL', 'FX_REVALUATION'] as const satisfies readonly JournalType[];
 
 /** Sub-ledger control accounts (plan T-17a, default D-50): posted only by the sub-ledger's own voucher types or by a reversal. */
-export const CONTROL_KINDS = ['AP', 'GRIR'] as const;
+export const CONTROL_KINDS = ['AP', 'GRIR', 'AR'] as const;
 export type ControlKind = (typeof CONTROL_KINDS)[number];
-export const CONTROL_VOUCHER_TYPES: Record<ControlKind, readonly JournalType[]> = { AP: ['AP_INVOICE'], GRIR: ['GOODS_RECEIPT', 'AP_INVOICE'] };
+export const CONTROL_VOUCHER_TYPES: Record<ControlKind, readonly JournalType[]> = { AP: ['AP_INVOICE'], GRIR: ['GOODS_RECEIPT', 'AP_INVOICE'], AR: ['AR_INVOICE'] };
 
 export const JOURNAL_STATUSES = ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED'] as const;
 export type JournalStatus = (typeof JOURNAL_STATUSES)[number];
@@ -140,7 +141,7 @@ export function prepareJournalLines(input: readonly JournalLineInput[], ctx: Jou
       const accountForeign = !!account.currency && account.currency.trim().toUpperCase() !== base;
       const systemRevaluation = kind === 'AP' && options.system === true && options.voucherType === 'FX_REVALUATION' && accountForeign && (line.currency ?? base).toUpperCase() === base;
       if (kind && !options.reversal && !systemRevaluation && !(options.voucherType && CONTROL_VOUCHER_TYPES[kind].includes(options.voucherType))) {
-        const by = kind === 'AP' ? 'supplier invoices' : 'goods receipts and supplier invoices';
+        const by = kind === 'AP' ? 'supplier invoices' : kind === 'AR' ? 'customer invoices' : 'goods receipts and supplier invoices';
         errors.push(`${where}: account ${account.code} ${account.name} is a sub-ledger control account; it is posted only from ${by}`);
         valid = false;
       }

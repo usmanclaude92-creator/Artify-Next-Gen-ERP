@@ -93,7 +93,7 @@ describe('tenant isolation', () => {
     const otherScope: RlsScope = { tenantId: otherTenantId, userId: otherAdmin, isTenantAdmin: true, companyIds: [ids['OTH-01']!] };
     expect(await count(demoAdmin, 'companies')).toBe(4);
     expect(await count(otherScope, 'companies')).toBe(1);
-    expect(await count(demoAdmin, 'users')).toBe(10);
+    expect(await count(demoAdmin, 'users')).toBe(14);
     expect(await count(otherScope, 'users')).toBe(1);
     expect(await count(demoAdmin, 'tenants')).toBe(1);
     expect(await count(demoAdmin, 'attachments')).toBe(0);
@@ -152,7 +152,7 @@ describe('company isolation', () => {
 
 describe('missing context', () => {
   it('returns no rows from any table when no request context was set', async () => {
-    for (const table of ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'attachments', 'approval_requests', 'suppliers', 'purchase_orders', 'supplier_invoices', 'ap_open_items', 'posting_events', 'purchase_requisitions', 'purchase_returns', 'supplier_credit_notes']) {
+    for (const table of ['tenants', 'users', 'companies', 'memberships', 'fiscal_periods', 'number_series', 'audit_log', 'attachments', 'approval_requests', 'suppliers', 'purchase_orders', 'supplier_invoices', 'ap_open_items', 'posting_events', 'purchase_requisitions', 'purchase_returns', 'supplier_credit_notes', 'customers', 'sales_orders', 'delivery_notes', 'customer_invoices', 'ar_open_items']) {
       const n = await h.conn.db.transaction(async tx => {
         await tx.execute(sql`set local role afe_app`);
         return Number(((await tx.execute(sql.raw(`select count(*)::int as n from ${table}`))) as unknown as { rows: { n: number }[] }).rows[0]!.n);
