@@ -7,6 +7,7 @@ import type { ApiOpenItem, ApiReconciliation } from '../../types/p2pApi';
 import { AgingReportPanel, PaymentProposalPanel } from './ServerAgingProposal';
 import { money, panel, ServerStatus, td, th, today } from './serverShared';
 import { PaymentRunsPanel } from './ServerPaymentRuns';
+import { CashPositionPanel, TransfersPanel } from './ServerTreasury';
 import { SupplierPaymentsPanel } from './ServerSupplierPayments';
 
 const ReconciliationCard: React.FC<{ title: string; account: string; ledger: string; ledgerLabel?: string; subLedger: string; subLabel: string; difference: string; reconciled: boolean; currency: string }> = ({
@@ -199,6 +200,8 @@ export const ServerPayablesPanel: React.FC<{ companyId?: string }> = ({ companyI
       {/* T-19a (D-129 to D-138): bank accounts and supplier payments; a change reloads the sub-ledger above. */}
       <SupplierPaymentsPanel companyId={companyId} openItems={state.openItems} onChanged={() => setVersion(v => v + 1)} />
       <PaymentRunsPanel companyId={companyId} onChanged={() => setVersion(v => v + 1)} />
+      <TransfersPanel companyId={companyId} onChanged={() => setVersion(v => v + 1)} />
+      <CashPositionPanel companyId={companyId} version={version} />
       {/* T-17g (D-85 to D-88): aging and the read-only payment proposal handed to Treasury. */}
       <AgingReportPanel companyId={companyId} />
       <PaymentProposalPanel companyId={companyId} />

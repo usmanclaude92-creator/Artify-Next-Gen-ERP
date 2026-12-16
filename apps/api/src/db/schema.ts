@@ -226,7 +226,7 @@ export const approvalRequests = pgTable(
 
 export const accountClass = pgEnum('account_class', ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE']);
 export const journalStatus = pgEnum('journal_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED']);
-export const journalType = pgEnum('journal_type', ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT']);
+export const journalType = pgEnum('journal_type', ['GENERAL', 'AP_INVOICE', 'AR_INVOICE', 'PAYMENT', 'RECEIPT', 'DEPRECIATION', 'ACCRUAL', 'FX_REVALUATION', 'YEAR_END', 'GOODS_RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY']);
 /** Sub-ledger control accounts (plan T-17a, default D-50; AR since T-18a, D-95): posted only by their sub-ledger's postings or by a reversal. */
 export const controlKind = pgEnum('control_kind', ['AP', 'GRIR', 'AR', 'BANK']);
 
@@ -1661,7 +1661,9 @@ export const crmActivities = pgTable(
 // ---------- Banking and treasury (plan T-19a, docs/adr/0008-t19-banking-treasury-plan.md, defaults D-129 to D-138) ----------
 
 export const bankAccountStatus = pgEnum('bank_account_status', ['ACTIVE', 'CLOSED']);
-export const paymentMethod = pgEnum('payment_method', ['TRANSFER', 'CHEQUE']);
+export const paymentMethod = pgEnum('payment_method', ['TRANSFER', 'CHEQUE', 'CASH']);
+/** T-19d (D-163): a bank account at a bank, or a cash account (no bank, number, statements or cheque books). */
+export const bankAccountKind = pgEnum('bank_account_kind', ['BANK', 'CASH']);
 export const supplierPaymentStatus = pgEnum('supplier_payment_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REVERSED', 'CANCELLED']);
 
 /** A bank the company holds accounts with. Kept per company; never deleted. */
@@ -1693,9 +1695,8 @@ export const bankAccounts = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
     companyId: uuid('company_id').notNull().references(() => companies.id),
-    bankId: uuid('bank_id')
-      .notNull()
-      .references(() => banks.id),
+    /** Null for a CASH account (T-19d, D-163). */
+    bankId: uuid('bank_id').references(() => banks.id),
     code: text('code').notNull(),
     name: text('name').notNull(),
     accountNumber: text('account_number').notNull(),
@@ -1705,6 +1706,7 @@ export const bankAccounts = pgTable(
       .notNull()
       .references(() => glAccounts.id),
     status: bankAccountStatus('status').notNull().default('ACTIVE'),
+    kind: bankAccountKind('kind').notNull().default('BANK'),
     createdBy: uuid('created_by').references(() => users.id),
     createdByLabel: text('created_by_label').notNull(),
     createdAt: createdAt()
@@ -1712,7 +1714,10 @@ export const bankAccounts = pgTable(
   t => [
     uniqueIndex('bank_accounts_gl_account_uq').on(t.glAccountId),
     uniqueIndex('bank_accounts_company_code_uq').on(t.companyId, t.code),
-    check('bank_accounts_number_ck', sql`length(trim(${t.accountNumber})) >= 4`)
+    check(
+      'bank_accounts_number_ck',
+      sql`(${t.kind} = 'BANK' AND ${t.bankId} IS NOT NULL AND length(trim(${t.accountNumber})) >= 4) OR (${t.kind} = 'CASH' AND ${t.bankId} IS NULL AND ${t.accountNumber} = '' AND ${t.iban} = '')`
+    )
   ]
 );
 
@@ -2086,7 +2091,11 @@ export const paymentRuns = pgTable(
     cancelReason: text('cancel_reason'),
     createdAt: createdAt()
   },
-  t => [uniqueIndex('payment_runs_company_number_uq').on(t.companyId, t.number), index('payment_runs_company_status_idx').on(t.companyId, t.status)]
+  t => [
+    uniqueIndex('payment_runs_company_number_uq').on(t.companyId, t.number),
+    index('payment_runs_company_status_idx').on(t.companyId, t.status),
+    check('payment_runs_method_ck', sql`${t.method}::text <> 'CASH'`)
+  ]
 );
 
 /** A cheque book of a bank account (D-152): numbers are given out in order, without gaps, from `next_number`. */
@@ -2177,4 +2186,140 @@ export const paymentFiles = pgTable(
     uniqueIndex('payment_files_run_sequence_uq').on(t.runId, t.sequence),
     check('payment_files_duplicate_ck', sql`NOT ${t.isDuplicate} OR length(trim(coalesce(${t.reason}, ''))) > 0`)
   ]
+);
+
+// ---------- Transfers, bank entries and cash accounts (plan T-19d, ADR 0008 section 23, defaults D-158 to D-167) ----------
+
+export const bankTransferStatus = pgEnum('bank_transfer_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REVERSED', 'CANCELLED']);
+export const bankEntryKind = pgEnum('bank_entry_kind', ['CHARGE', 'INTEREST', 'OTHER_RECEIPT']);
+export const bankEntryStatus = pgEnum('bank_entry_status', ['DRAFT', 'POSTED', 'REVERSED', 'CANCELLED']);
+
+/** The company's treasury accounts (D-158): chosen by a bank.manage holder; charges and interest are refused until set. */
+export const treasurySettings = pgTable('treasury_settings', {
+  companyId: uuid('company_id')
+    .primaryKey()
+    .references(() => companies.id),
+  tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+  chargesAccountId: uuid('charges_account_id').references(() => glAccounts.id),
+  interestAccountId: uuid('interest_account_id').references(() => glAccounts.id),
+  updatedBy: uuid('updated_by').references(() => users.id),
+  updatedByLabel: text('updated_by_label').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+});
+
+/**
+ * A transfer between two of the company's bank or cash accounts (D-159): entered, approved within limit by someone else and released
+ * by a third person who signs on the source account; release posts it once (TR-XFER-1, Dr destination, Cr source) with an XFER number.
+ */
+export const bankTransfers = pgTable(
+  'bank_transfers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number'),
+    fromAccountId: uuid('from_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    toAccountId: uuid('to_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    transferDate: date('transfer_date').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    amount: money('amount').notNull(),
+    reference: text('reference').notNull().default(''),
+    notes: text('notes').notNull().default(''),
+    status: bankTransferStatus('status').notNull().default('DRAFT'),
+    approvalRequestId: uuid('approval_request_id').references(() => approvalRequests.id),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    approvedBy: uuid('approved_by').references(() => users.id),
+    approvedByLabel: text('approved_by_label'),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    reason: text('reason'),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('bank_transfers_company_number_uq').on(t.companyId, t.number),
+    index('bank_transfers_company_status_idx').on(t.companyId, t.status),
+    check('bank_transfers_accounts_ck', sql`${t.fromAccountId} <> ${t.toAccountId}`),
+    check('bank_transfers_amount_ck', sql`${t.amount} > 0`),
+    check('bank_transfers_number_ck', sql`(${t.number} IS NULL) = (${t.status} NOT IN ('POSTED', 'REVERSED'))`)
+  ]
+);
+
+/**
+ * A bank charge, interest or other receipt on a bank or cash account (D-160 to D-162), entered by hand or from an unmatched statement
+ * line, and posted once by someone other than its creator (TR-CHG-1, TR-INT-1, TR-ORC-1) with a BNK or ORC number.
+ */
+export const bankEntries = pgTable(
+  'bank_entries',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number'),
+    kind: bankEntryKind('kind').notNull(),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    entryDate: date('entry_date').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    netAmount: money('net_amount').notNull(),
+    vatAmount: money('vat_amount').notNull(),
+    amount: money('amount').notNull(),
+    reference: text('reference').notNull().default(''),
+    statementLineId: uuid('statement_line_id').references(() => bankStatementLines.id),
+    status: bankEntryStatus('status').notNull().default('DRAFT'),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    reason: text('reason'),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('bank_entries_company_number_uq').on(t.companyId, t.number),
+    index('bank_entries_company_status_idx').on(t.companyId, t.status),
+    // A statement line is booked by at most one live entry (draft or posted).
+    uniqueIndex('bank_entries_statement_line_uq').on(t.statementLineId).where(sql`${t.statementLineId} IS NOT NULL AND ${t.status} IN ('DRAFT', 'POSTED')`),
+    check('bank_entries_amount_ck', sql`${t.amount} > 0 AND ${t.netAmount} > 0 AND ${t.vatAmount} >= 0 AND ${t.amount} = ${t.netAmount} + ${t.vatAmount}`),
+    check('bank_entries_interest_vat_ck', sql`${t.kind} <> 'INTEREST' OR ${t.vatAmount} = 0`),
+    check('bank_entries_number_ck', sql`(${t.number} IS NULL) = (${t.status} NOT IN ('POSTED', 'REVERSED'))`)
+  ]
+);
+
+/** A line of a bank entry: the account (other receipts; charges and interest use the settings), net, tax code and VAT. */
+export const bankEntryLines = pgTable(
+  'bank_entry_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    entryId: uuid('entry_id')
+      .notNull()
+      .references(() => bankEntries.id),
+    lineNo: integer('line_no').notNull(),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    description: text('description').notNull(),
+    netAmount: money('net_amount').notNull(),
+    taxCodeId: uuid('tax_code_id').references(() => taxCodes.id),
+    vatRate: numeric('vat_rate', { precision: 7, scale: 4 }).notNull().default('0'),
+    vatAmount: money('vat_amount').notNull(),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('bank_entry_lines_entry_line_uq').on(t.entryId, t.lineNo), check('bank_entry_lines_amount_ck', sql`${t.netAmount} > 0 AND ${t.vatAmount} >= 0`)]
 );

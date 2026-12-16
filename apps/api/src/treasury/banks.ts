@@ -47,13 +47,14 @@ export async function createBank(db: Database, session: Session, companyId: stri
 }
 
 export async function bankAccountDto(db: Database, a: BankAccount) {
-  const [bank] = await db.select().from(banks).where(eq(banks.id, a.bankId));
+  const [bank] = a.bankId ? await db.select().from(banks).where(eq(banks.id, a.bankId)) : [];
   const [gl] = await db.select().from(glAccounts).where(eq(glAccounts.id, a.glAccountId));
   const sigs = await db.select().from(bankAccountSignatories).where(eq(bankAccountSignatories.bankAccountId, a.id)).orderBy(asc(bankAccountSignatories.createdAt));
   return {
     id: a.id,
     code: a.code,
     name: a.name,
+    kind: a.kind,
     bankId: a.bankId,
     bankName: bank?.name ?? '',
     accountNumberMasked: maskAccountNumber(a.accountNumber),
@@ -84,10 +85,12 @@ export async function listBankAccounts(db: Database, companyId: string) {
 export const getBankAccountDto = async (db: Database, companyId: string, id: string) => bankAccountDto(db, await getBankAccount(db, companyId, id));
 
 export interface BankAccountInput {
-  bankId: string;
+  /** BANK (default) or CASH (T-19d, D-163): a cash account has no bank, number or IBAN. */
+  kind?: 'BANK' | 'CASH' | undefined;
+  bankId?: string | undefined;
   code: string;
   name: string;
-  accountNumber: string;
+  accountNumber?: string | undefined;
   iban?: string | undefined;
   glAccountCode: string;
 }
@@ -100,27 +103,30 @@ export interface BankAccountInput {
 export async function createBankAccount(db: Database, session: Session, companyId: string, input: BankAccountInput) {
   const base = await baseCurrencyOf(db, companyId);
   return db.transaction(async tx => {
-    const [bank] = await tx.select().from(banks).where(and(eq(banks.id, input.bankId), eq(banks.companyId, companyId)));
-    if (!bank) throw notFound('Bank');
+    const kind = input.kind ?? 'BANK';
+    if (kind === 'CASH' && (input.bankId || input.accountNumber?.trim() || input.iban?.trim())) throw treasuryRefused(['A cash account has no bank, account number or IBAN (default D-163)']);
+    if (kind === 'BANK' && !input.bankId) throw treasuryRefused(['Choose the bank of the account']);
+    const [bank] = kind === 'BANK' ? await tx.select().from(banks).where(and(eq(banks.id, input.bankId!), eq(banks.companyId, companyId))) : [null];
+    if (kind === 'BANK' && !bank) throw notFound('Bank');
     const accounts = await tx.select().from(glAccounts).where(eq(glAccounts.companyId, companyId));
     const gl = accounts.find(a => a.code === input.glAccountCode);
     const where = `Account ${input.glAccountCode}`;
     if (!gl) throw treasuryRefused([`${where} does not exist`]);
     const errors: string[] = [];
-    if (!bank.isActive) errors.push(`${bank.name} is inactive`);
+    if (bank && !bank.isActive) errors.push(`${bank.name} is inactive`);
     if (!gl.isActive) errors.push(`${where} is inactive`);
     if (accounts.some(c => c.parentId === gl.id)) errors.push(`${where} is a header account; choose a posting account`);
     if (gl.accountClass !== 'ASSET' || !gl.isReconcilable) errors.push(`${where} is not a bank or cash account (an active, reconcilable asset account)`);
     if (gl.controlKind === 'BANK') errors.push(`${where} already belongs to a bank account (default D-129: one GL account per bank account)`);
     else if (gl.controlKind) errors.push(`${where} is a control account`);
     if ((gl.currency?.trim() ?? base.code) !== base.code) errors.push(`${where} is kept in ${gl.currency!.trim()}; bank accounts are in ${base.code} only for now (default D-138)`);
-    if (input.accountNumber.replace(/\s+/g, '').length < 4) errors.push('The account number must have at least four characters');
+    if (kind === 'BANK' && (input.accountNumber ?? '').replace(/\s+/g, '').length < 4) errors.push('The account number must have at least four characters');
     if (errors.length) throw treasuryRefused(errors);
     let a: BankAccount;
     try {
       [a] = (await tx
         .insert(bankAccounts)
-        .values({ tenantId: session.tenantId, companyId, bankId: bank.id, code: input.code, name: input.name, accountNumber: input.accountNumber.trim(), iban: (input.iban ?? '').trim(), currency: base.code, glAccountId: gl.id, createdBy: session.user.id, createdByLabel: session.actorLabel })
+        .values({ tenantId: session.tenantId, companyId, kind, bankId: bank?.id ?? null, code: input.code, name: input.name, accountNumber: (input.accountNumber ?? '').trim(), iban: (input.iban ?? '').trim(), currency: base.code, glAccountId: gl.id, createdBy: session.user.id, createdByLabel: session.actorLabel })
         .returning()) as [BankAccount];
     } catch (error) {
       if (isUnique(error)) throw conflict('bank_account_exists', `Bank account ${input.code} or a bank account on ${where} already exists`);

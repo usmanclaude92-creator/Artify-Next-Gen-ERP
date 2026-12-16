@@ -295,6 +295,20 @@
       "when": 1797412034699,
       "tag": "0041_payment_run_guards_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797415207450,
+      "tag": "0042_bank_transfers_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797415212530,
+      "tag": "0043_bank_transfers_entries_guards_rls",
+      "breakpoints": true
     }
   ]
 }

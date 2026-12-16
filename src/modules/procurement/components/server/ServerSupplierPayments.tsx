@@ -136,6 +136,7 @@ export const SupplierPaymentsPanel: React.FC<{ companyId?: string; openItems: Ap
                 <td className={td}>{p.paymentDate}</td>
                 <td className={`${td} font-mono`}>
                   {p.bankAccountCode} ({p.bankGlAccountCode})
+                  {p.method === 'CASH' && <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">In cash</div>}
                   {p.method === 'CHEQUE' && <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">{p.chequeNumber ? `Cheque ${p.chequeNumber}${p.chequeStatus === 'VOID' ? ' (void)' : ''}` : 'By cheque'}</div>}
                   {p.method === 'TRANSFER' && p.supplierBankAccount && <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">To {p.supplierBankAccount.accountMasked}</div>}
                 </td>
@@ -208,7 +209,7 @@ const NewPaymentDialog: React.FC<{
   bankAccounts: ApiBankAccount[];
   openItems: ApiOpenItem[];
   onClose: () => void;
-  onSubmit: (draft: { supplierId: string; bankAccountId: string; paymentDate: string; reference?: string }) => Promise<boolean>;
+  onSubmit: (draft: { supplierId: string; bankAccountId: string; paymentDate: string; reference?: string; method?: 'CASH' }) => Promise<boolean>;
 }> = ({ bankAccounts, openItems, onClose, onSubmit }) => {
   const suppliers = useMemo(() => {
     const open = openItems.filter(o => o.status === 'OPEN' && !o.onHold && o.currency === (bankAccounts[0]?.currency ?? 'OMR'));
@@ -236,7 +237,9 @@ const NewPaymentDialog: React.FC<{
       onSubmit={async e => {
         e.preventDefault();
         setSending(true);
-        const ok = await onSubmit({ supplierId, bankAccountId, paymentDate, ...(reference.trim() ? { reference: reference.trim() } : {}) });
+        // T-19d (D-163): a cash account pays only in cash.
+        const cash = bankAccounts.find(a => a.id === bankAccountId)?.kind === 'CASH';
+        const ok = await onSubmit({ supplierId, bankAccountId, paymentDate, ...(cash ? { method: 'CASH' as const } : {}), ...(reference.trim() ? { reference: reference.trim() } : {}) });
         setSending(false);
         if (ok) onClose();
       }}
@@ -250,7 +253,7 @@ const NewPaymentDialog: React.FC<{
           placeholder={suppliers.length ? undefined : 'No supplier has open items to pay'}
           options={suppliers.map(([id, r]) => ({ value: id, label: `${r.name}: ${money(String(r.total), r.currency)} open` }))}
         />
-        <SelectField label="From bank account" required value={bankAccountId} onChange={e => setBankAccountId(e.target.value)} options={bankAccounts.map(a => ({ value: a.id, label: `${a.name} (${a.accountNumberMasked})` }))} />
+        <SelectField label="From bank account" required value={bankAccountId} onChange={e => setBankAccountId(e.target.value)} options={bankAccounts.map(a => ({ value: a.id, label: a.kind === 'CASH' ? `${a.name} (cash)` : `${a.name} (${a.accountNumberMasked})` }))} />
         <TextField label="Payment date" type="date" required value={paymentDate} onChange={e => setPaymentDate(e.target.value)} />
         <TextField label="Reference" value={reference} onChange={e => setReference(e.target.value)} hint="For example the bank transfer reference" />
         <p className="text-xs text-slate-500 dark:text-slate-400">Every open item of the supplier that is not on hold is paid in full, credit notes netted. Another person approves it and a signatory of the account releases it.</p>

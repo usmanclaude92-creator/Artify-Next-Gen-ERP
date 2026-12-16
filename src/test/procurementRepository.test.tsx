@@ -13,6 +13,7 @@ import { ServerPayablesPanel } from '@/src/modules/procurement/components/server
 import { ServerSupplierInvoicesView } from '@/src/modules/procurement/components/server/ServerSupplierInvoicesView';
 import { BankReconciliationPanel } from '@/src/modules/procurement/components/server/ServerBankReconciliation';
 import { PaymentRunsPanel } from '@/src/modules/procurement/components/server/ServerPaymentRuns';
+import { BankEntriesPanel, CashPositionPanel, TransfersPanel } from '@/src/modules/procurement/components/server/ServerTreasury';
 import { FeedbackHost } from '@/src/components/common/Feedback';
 import { EMPTY_P2P_SNAPSHOT, type ApiGoodsReceipt, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
 
@@ -895,3 +896,79 @@ describe('payment runs, supplier bank details and cheques on the server (T-19c)'
     await waitFor(() => expect(posts.map(p => p.path)).toContain('/v1/supplier-bank-accounts/sb-1/verify'));
   });
 });
+
+describe('transfers, bank entries and the cash position on the server (T-19d)', () => {
+  const oper = { id: 'b-1', code: 'BA-OPER', name: 'Operating current account (demo)', kind: 'BANK', bankName: 'Muscat Demo Bank SAOG (demo)', accountNumberMasked: '••••••••1011', ibanMasked: '', currency: 'OMR', glAccountCode: '1011', glAccountName: 'Operating', status: 'ACTIVE', signatories: [] };
+  const petty = { ...oper, id: 'b-2', code: 'CASH-HO', name: 'Head office petty cash (demo)', kind: 'CASH', bankName: null, accountNumberMasked: '', glAccountCode: '1015' };
+  const transfer = { id: 't-1', number: null, fromAccountId: 'b-1', fromAccountCode: 'BA-OPER', fromAccountName: 'Operating', toAccountId: 'b-2', toAccountCode: 'CASH-HO', toAccountName: 'Petty cash', transferDate: '2026-12-15', currency: 'OMR', amount: '500.000', reference: 'Float top-up', notes: '', status: 'APPROVED', createdBy: 'u-3', createdByLabel: 'Aisha Al-Balushi <a@demo>', approvedByLabel: 'Zaid Al-Habsi <z@demo>', postedByLabel: null, postedAt: null, journalId: null, reversalJournalId: null, reason: null, createdAt: '2026-12-15T08:00:00Z' };
+  const charge = { id: 'e-1', number: null, kind: 'CHARGE', bankAccountId: 'b-1', bankAccountCode: 'BA-OPER', bankAccountName: 'Operating', entryDate: '2026-12-15', currency: 'OMR', netAmount: '2.381', vatAmount: '0.119', amount: '2.500', reference: 'CHG', statementLineId: 'l-2', status: 'DRAFT', createdBy: 'u-2', createdByLabel: 'Zaid Al-Habsi <z@demo>', postedByLabel: null, postedAt: null, journalId: null, reversalJournalId: null, reason: null, createdAt: '2026-12-16T08:00:00Z', lines: [{ lineNo: 1, accountCode: '6040', accountName: 'Bank charges', description: 'Monthly fee', netAmount: '2.381', taxCode: 'VAT-STD', vatRate: '5', vatAmount: '0.119' }] };
+
+  const serve = (posts: { path: string; body: unknown }[]) =>
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      if (init?.method === 'POST' || init?.method === 'PATCH') {
+        posts.push({ path: url.pathname, body: JSON.parse(String(init.body ?? '{}')) });
+        expect(new Headers(init.headers).get('X-Company-Id')).toBe('c-1');
+        return json({});
+      }
+      if (url.pathname === '/v1/bank-accounts') return json({ data: [oper, petty] });
+      if (url.pathname === '/v1/bank-transfers') return json({ data: [transfer] });
+      if (url.pathname === '/v1/bank-entries') return json({ data: [charge] });
+      if (url.pathname === '/v1/treasury/settings') return json({ chargesAccountCode: '6040', chargesAccountName: 'Bank charges', interestAccountCode: '4030', interestAccountName: 'Other income', updatedByLabel: null, updatedAt: null });
+      if (url.pathname === '/v1/treasury/position') {
+        expect(url.searchParams.get('asOf')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        return json({ asOf: url.searchParams.get('asOf'), currency: 'OMR', accounts: [{ ...oper, bookBalance: '5129345.000', lastStatementDate: '2026-12-15', lastStatementBalance: '5129972.500', lastReconciledDate: null, lastReconciledBy: null, pendingOut: '500.000', pendingIn: '0.000' }, { ...petty, bookBalance: '250.000', lastStatementDate: null, lastStatementBalance: null, lastReconciledDate: null, lastReconciledBy: null, pendingOut: '0.000', pendingIn: '500.000' }], totals: { bank: '5129345.000', cash: '250.000', book: '5129595.000', pendingOut: '500.000', afterPending: '5129095.000' } });
+      }
+      return json({ data: [] });
+    });
+
+  it('releases an approved transfer and shows the cash position with what is pending', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    const posts: { path: string; body: unknown }[] = [];
+    vi.stubGlobal('fetch', serve(posts));
+    render(
+      <>
+        <FeedbackHost />
+        <TransfersPanel companyId="c-1" />
+        <CashPositionPanel companyId="c-1" />
+      </>
+    );
+    expect(await screen.findByText('Transfers between own accounts (server)')).toBeTruthy();
+    expect(screen.getByText('Approved: Zaid Al-Habsi')).toBeTruthy();
+    expect(await screen.findByText('Cash position (server)')).toBeTruthy();
+    expect(screen.getByText('No statements')).toBeTruthy();
+    expect(screen.getAllByText('OMR 5,129,095.000').length).toBeGreaterThan(0);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Release' }));
+    });
+    await waitFor(() => expect(posts.map(p => p.path)).toEqual(['/v1/bank-transfers/t-1/release']));
+  });
+
+  it('lists bank entries with their VAT, posts a draft and saves the treasury accounts', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    const posts: { path: string; body: unknown }[] = [];
+    vi.stubGlobal('fetch', serve(posts));
+    render(
+      <>
+        <FeedbackHost />
+        <BankEntriesPanel companyId="c-1" />
+      </>
+    );
+    expect(await screen.findByText('Bank charges, interest and other receipts (server)')).toBeTruthy();
+    expect(screen.getByText('From a statement line')).toBeTruthy();
+    expect(screen.getByText(/VAT OMR 0.119 \(VAT-STD\)/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Post' }));
+    });
+    await waitFor(() => expect(posts.map(p => p.path)).toEqual(['/v1/bank-entries/e-1/post']));
+    fireEvent.click(screen.getByRole('button', { name: 'Accounts' }));
+    fireEvent.change(screen.getByLabelText('Bank charges expense account (code)'), { target: { value: '6041' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    });
+    await waitFor(() => expect(posts[1]).toEqual({ path: '/v1/treasury/settings', body: { chargesAccountCode: '6041', interestAccountCode: '4030' } }));
+  });
+});
+

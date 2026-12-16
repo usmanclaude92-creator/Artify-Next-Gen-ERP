@@ -4,7 +4,7 @@ import { compareDecimal, normalizeDecimal, sumDecimal } from './decimal.ts';
 // 21, defaults D-148 to D-157). Pure functions: the API service and the database guards apply the same rules. Nothing here sends
 // anything to a bank: a payment file is built for download only (D-154).
 
-export const PAYMENT_METHODS = ['TRANSFER', 'CHEQUE'] as const;
+export const PAYMENT_METHODS = ['TRANSFER', 'CHEQUE', 'CASH'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const PAYMENT_FILE_FORMATS = ['PAIN001', 'CSV'] as const;

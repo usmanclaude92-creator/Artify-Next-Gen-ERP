@@ -214,6 +214,8 @@ export interface ApiBankAccount {
   id: string;
   code: string;
   name: string;
+  /** T-19d (D-163): a bank account, or a cash account (no bank, number, statements or cheque books). Older servers omit it. */
+  kind?: 'BANK' | 'CASH';
   bankName: string;
   accountNumberMasked: string;
   ibanMasked: string;
@@ -254,7 +256,8 @@ export interface ApiSupplierPayment {
   chequeStatus?: 'ISSUED' | 'VOID' | null;
 }
 
-export type ApiPaymentMethod = 'TRANSFER' | 'CHEQUE';
+/** T-19c: TRANSFER or CHEQUE; T-19d (D-163): CASH, only from a cash account (never in a run). */
+export type ApiPaymentMethod = 'TRANSFER' | 'CHEQUE' | 'CASH';
 export interface ApiRunSupplierBank {
   bankName: string;
   beneficiaryName: string;
@@ -312,7 +315,7 @@ export interface PaymentRunDraft {
   bankAccountId: string;
   paymentDate: string;
   payBy: string;
-  method: ApiPaymentMethod;
+  method: Exclude<ApiPaymentMethod, 'CASH'>;
   supplierIds?: string[];
 }
 
@@ -708,4 +711,115 @@ export interface StatementImportDraft {
   statementDate?: string;
   openingBalance?: string;
   closingBalance?: string;
+}
+
+// ---------- T-19d (ADR 0008 section 23, defaults D-158 to D-167): transfers, bank entries, cash accounts, cash position ----------
+
+export type ApiTransferStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'POSTED' | 'REVERSED' | 'CANCELLED';
+
+/** A transfer between two of the company's own accounts (D-159): entered, approved and released by three people. */
+export interface ApiBankTransfer {
+  id: string;
+  number: string | null;
+  fromAccountId: string;
+  fromAccountCode: string;
+  fromAccountName: string;
+  toAccountId: string;
+  toAccountCode: string;
+  toAccountName: string;
+  transferDate: string;
+  currency: string;
+  amount: string;
+  reference: string;
+  notes: string;
+  status: ApiTransferStatus;
+  createdBy: string;
+  createdByLabel: string;
+  approvedByLabel: string | null;
+  postedByLabel: string | null;
+  postedAt: string | null;
+  journalId: string | null;
+  reversalJournalId: string | null;
+  reason: string | null;
+  createdAt: string;
+}
+
+export interface BankTransferDraft {
+  fromAccountId: string;
+  toAccountId: string;
+  transferDate: string;
+  amount: string;
+  reference?: string;
+}
+
+export type ApiBankEntryKind = 'CHARGE' | 'INTEREST' | 'OTHER_RECEIPT';
+
+/** A bank charge, interest or other receipt (D-160 to D-162), posted once by someone other than its creator. */
+export interface ApiBankEntry {
+  id: string;
+  number: string | null;
+  kind: ApiBankEntryKind;
+  bankAccountId: string;
+  bankAccountCode: string;
+  bankAccountName: string;
+  entryDate: string;
+  currency: string;
+  netAmount: string;
+  vatAmount: string;
+  amount: string;
+  reference: string;
+  statementLineId: string | null;
+  status: 'DRAFT' | 'POSTED' | 'REVERSED' | 'CANCELLED';
+  createdBy: string;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  postedAt: string | null;
+  journalId: string | null;
+  reversalJournalId: string | null;
+  reason: string | null;
+  createdAt: string;
+  lines: { lineNo: number; accountCode: string; accountName: string; description: string; netAmount: string; taxCode: string | null; vatRate: string; vatAmount: string }[];
+}
+
+export interface BankEntryDraft {
+  kind: ApiBankEntryKind;
+  bankAccountId: string;
+  entryDate?: string;
+  reference?: string;
+  fromStatementLineId?: string;
+  lines: { accountCode?: string; description: string; net: string; taxCode?: string }[];
+}
+
+/** The bank charges and interest income accounts (D-158); null until a bank.manage holder chooses them. */
+export interface ApiTreasurySettings {
+  chargesAccountCode: string | null;
+  chargesAccountName: string | null;
+  interestAccountCode: string | null;
+  interestAccountName: string | null;
+  updatedByLabel: string | null;
+  updatedAt: string | null;
+}
+
+/** The cash position as at a date (D-165): read only, computed by the server. */
+export interface ApiCashPosition {
+  asOf: string;
+  currency: string;
+  accounts: {
+    id: string;
+    code: string;
+    name: string;
+    kind: 'BANK' | 'CASH';
+    status: 'ACTIVE' | 'CLOSED';
+    currency: string;
+    glAccountCode: string;
+    glAccountName: string;
+    bookBalance: string;
+    lastStatementDate: string | null;
+    lastStatementBalance: string | null;
+    lastReconciledDate: string | null;
+    lastReconciledBy: string | null;
+    pendingOut: string;
+    pendingIn: string;
+  }[];
+  totals: { bank: string; cash: string; book: string; pendingOut: string; afterPending: string };
 }

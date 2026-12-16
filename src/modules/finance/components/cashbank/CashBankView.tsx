@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { formatAmount, formatMoney } from '@/src/utils/money';
 import { BankReconciliationPanel } from '@/src/modules/procurement/components/server/ServerBankReconciliation';
+import { BankEntriesPanel } from '@/src/modules/procurement/components/server/ServerTreasury';
 
 export const CashBankView: React.FC<{ /** The tab the current URL selects (T-15). */ routeTab?: string }> = ({ routeTab }) => {
   const {
@@ -42,6 +43,9 @@ export const CashBankView: React.FC<{ /** The tab the current URL selects (T-15)
   const [activeTab, setActiveTab] = useRouteTab(routeTab, ['balances', 'transactions', 'reconciliation'] as const, 'balances');
   const [selectedAccountId, setSelectedAccountId] = useState<string>(bankAccounts[0]?.id || '');
   const [searchTerm, setSearchTerm] = useState('');
+  // T-19d: booking a statement line refreshes the entries; posting an entry refreshes the statement (its line is then matched).
+  const [entriesVersion, setEntriesVersion] = useState(0);
+  const [statementVersion, setStatementVersion] = useState(0);
 
   const selectedAccount = bankAccounts.find(b => b.id === selectedAccountId) || bankAccounts[0];
 
@@ -59,8 +63,9 @@ export const CashBankView: React.FC<{ /** The tab the current URL selects (T-15)
 
   return (
     <div className="space-y-6">
-      {/* With the API, bank statements, matching and reconciliation come from the server (plan T-19b); the views below are demo data. */}
-      {ledgerOnServer && <BankReconciliationPanel companyId={companyId} />}
+      {/* With the API, bank statements, matching, reconciliation and bank entries come from the server (plans T-19b, T-19d); the views below are demo data. */}
+      {ledgerOnServer && <BankReconciliationPanel companyId={companyId} version={statementVersion} onChanged={() => setEntriesVersion(v => v + 1)} />}
+      {ledgerOnServer && <BankEntriesPanel companyId={companyId} version={entriesVersion} onChanged={() => setStatementVersion(v => v + 1)} />}
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">

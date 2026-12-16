@@ -157,13 +157,18 @@ async function payableItems(db: Database, companyId: string, supplierId: string,
   return { items, rows: rows.map(r => r.item) };
 }
 
-/** The bank account a payment leaves from: active, of the company, in the base currency (D-138). */
-async function payingAccount(db: Database, companyId: string, id: string, baseCode: string) {
+/**
+ * The bank account a payment leaves from: active, of the company, in the base currency (D-138). A CASH account pays only by method
+ * CASH, and method CASH is paid only from a CASH account (T-19d, D-163).
+ */
+async function payingAccount(db: Database, companyId: string, id: string, baseCode: string, method: PaymentMethod) {
   const [account] = await db.select().from(bankAccounts).where(and(eq(bankAccounts.id, id), eq(bankAccounts.companyId, companyId)));
   if (!account) throw notFound('Bank account');
   const errors: string[] = [];
   if (account.status !== 'ACTIVE') errors.push(`Bank account ${account.code} is closed`);
   if (account.currency.trim() !== baseCode) errors.push(`Payments are made in ${baseCode} only for now (default D-138)`);
+  if (account.kind === 'CASH' && method !== 'CASH') errors.push(`${account.code} is a cash account; it pays only in cash (default D-163)`);
+  if (account.kind !== 'CASH' && method === 'CASH') errors.push(`A cash payment is made from a cash account, not from bank account ${account.code} (default D-163)`);
   if (errors.length) throw treasuryRefused(errors);
   const [gl] = await db.select().from(glAccounts).where(eq(glAccounts.id, account.glAccountId));
   return { account, gl: gl! };
@@ -219,7 +224,7 @@ export async function createPayment(db: Database, session: Session, companyId: s
     const [supplier] = await tx.select().from(suppliers).where(and(eq(suppliers.id, input.supplierId), eq(suppliers.companyId, companyId)));
     if (!supplier) throw notFound('Supplier');
     if (supplier.currency.trim() !== base.code) throw treasuryRefused([`${supplier.code} is kept in ${supplier.currency.trim()}; payments are made in ${base.code} only for now (default D-138)`]);
-    await payingAccount(tx, companyId, input.bankAccountId, base.code);
+    await payingAccount(tx, companyId, input.bankAccountId, base.code, input.method ?? 'TRANSFER');
     const { items } = await payableItems(tx, companyId, supplier.id, null, true);
     const plan = input.lines?.length ? input.lines.map(l => ({ itemId: l.openItemId, amount: normalizeDecimal(l.amount, s) })) : payInFull(items.filter(i => !i.onHold && !i.inOtherPayment), s);
     const errors = paymentAllocationErrors(plan, items, { supplierId: supplier.id, currency: base.code }, s);
@@ -333,7 +338,7 @@ export async function postPayment(db: Database, session: Session, companyId: str
     if (p.status !== 'APPROVED') throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; only an approved payment can be released`]);
     if (p.createdBy === session.user.id) throw sodRefused('You entered this payment; a signatory who neither entered nor approved it must release it (default D-132)');
     if (p.approvedBy === session.user.id) throw sodRefused('You approved this payment; a signatory who neither entered nor approved it must release it (default D-132)');
-    const { account, gl } = await payingAccount(tx, companyId, p.bankAccountId, base.code);
+    const { account, gl } = await payingAccount(tx, companyId, p.bankAccountId, base.code, p.method);
     const signatories = await tx.select().from(bankAccountSignatories).where(eq(bankAccountSignatories.bankAccountId, account.id));
     const signErrors = signatoryErrors(signatories.map(x => ({ userId: x.userId, isActive: x.isActive, validFrom: x.validFrom, validTo: x.validTo, limit: x.signingLimit })), session.user.id, p.amount, p.paymentDate, s);
     if (signErrors.length) throw forbidden('not_signatory', signErrors.join('; '));

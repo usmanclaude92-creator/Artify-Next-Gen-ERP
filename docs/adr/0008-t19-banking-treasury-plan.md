@@ -2,8 +2,8 @@
 
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
-**T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). T-19d is planned in
-section 23 (PROPOSED, awaiting approval); T-19d to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0041 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+**T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). **T-19d
+APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). T-19e to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0043 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -497,10 +497,11 @@ Defaults D-148 to D-157 in the [owner decisions register](../governance/09-owner
 - **Tests:** `apps/api/src/paymentRuns.test.ts` (acceptance criteria of section 21, database backstops, isolation, audit, no full
   IBAN in the audit log or the idempotency store), `packages/domain/src/paymentRuns.test.ts`, the web repository test.
 
-## 23. T-19d plan: transfers, bank charges and interest, other receipts, cash accounts and the cash position (PROPOSED, awaiting approval)
+## 23. T-19d plan: transfers, bank charges and interest, other receipts, cash accounts and the cash position (APPROVED 2026-12-16, built: section 24)
 
 Assessed on 2026-12-16, `main` at `42f7038` (T-19c merged, PR #36). Blocked by BT-8, BT-9 and BT-15. The defaults below would be
-recorded as D-158 to D-167, each "Owner may change", only once the owner approves this plan. Nothing here is built.
+recorded as D-158 to D-167, each "Owner may change", only once the owner approves this plan. Approved by the owner on 2026-12-16
+("Approve T-19d plan"); what was built, and where it differs, is in section 24.
 
 **What exists:** one bank account in the demo (`BA-OPER` on GL 1011, a BANK control account); supplier payments (T-19a, T-19c) and
 customer receipts (T-18c) are the only postings that may touch it; statements are imported and reconciled (T-19b), and a statement
@@ -569,3 +570,41 @@ balances, last reconciliation). Module 04 stays demo data until T-19j.
 **Out of scope:** transit accounts and value-dated transfers (until the owner names an account); foreign accounts and transfers
 (T-19i); petty cash floats and vouchers (T-19e); post-dated cheques (T-19f); standing orders and sweeps; other payments that are not
 to suppliers (expenses paid from the bank go through AP or a later slice); live bank connections.
+
+## 24. T-19d as built (2026-12-16)
+
+Built on branch `claude/eager-cerf-k8qrkr` with D-158 to D-167. Migrations 0042 (generated) and 0043 (custom: RLS, grants, guards)
+with rollback scripts; not applied to any hosted database.
+
+- **Domain** (`@artify/domain` `bankEntries.ts`): `transferErrors`, `transferPostingLines` (rule `TR-XFER-1`), `bankEntryErrors`,
+  `entryAmounts`, `bankEntryPostingLines` (`TR-CHG-1`, `TR-INT-1`, `TR-ORC-1`), `positionTotals`; treasury actions
+  `transfer.enter`, `bank.entry`, `bank.charge`; journal types `BANK_TRANSFER` and `BANK_ENTRY` (not manual voucher types), now the
+  only additions to `CONTROL_VOUCHER_TYPES.BANK`; payment method `CASH`.
+- **Database:** RLS tables 72-75 `treasury_settings`, `bank_transfers`, `bank_entries`, `bank_entry_lines` (insert-only lines, no
+  DELETE grant); `bank_accounts.kind` (BANK or CASH; a CASH account has no bank, number or IBAN). Guards: settings accounts are active
+  non-control posting accounts; a transfer is POSTED only with an approved `bank_transfer` request by someone other than its creator
+  and a releaser who is neither and an active signatory of the source account within limit on the transfer date; an entry is POSTED
+  only with a number, a journal and a poster other than the creator, its lines adding up, charges and interest on the accounts in the
+  settings, and (from a statement line) of that line's account, sign and amount with an active match to its journal; one draft or
+  posted entry per statement line (partial unique index); CASH accounts have no statements, cheque books or payment runs, and a
+  supplier payment from a CASH account is method CASH and the reverse (the T-19a three-person rule applies).
+- **API:** `/v1/treasury/settings` (GET; PATCH with `bank.manage`), `/v1/treasury/position?asOf=`, `/v1/bank-transfers` (create,
+  submit, approve, reject, release, reverse, cancel), `/v1/bank-entries` (create by hand or `fromStatementLineId`, post, reverse,
+  cancel); `POST /v1/bank-accounts` accepts `kind: CASH`; `/v1/approvals` refuses `bank_transfer`. Series XFER, BNK (charges and
+  interest) and ORC (other receipts), allocated at posting. Posting an entry from a statement line matches the line at once (MANUAL).
+- **Seed:** `BA-PAYR` on GL 1012 (fictional number) with the same signatories as `BA-OPER` (D-164). The treasury settings stay empty.
+- **Web:** Finance 16.02 in http mode shows `TransfersPanel` and `CashPositionPanel`; Finance 16.04 shows `BankEntriesPanel` (with
+  the treasury accounts editor) and a "Book" action on unmatched statement lines; supplier payments may be in cash from a CASH
+  account; CASH accounts are left out of payment runs.
+
+**Differences from the approved plan (recorded as built, Owner may change):**
+1. **`transfer.enter` is also given to the AP clerk** (D-166 said finance_manager, cfo, admin). In the demo only the CFO and the
+   finance manager sign on the bank accounts, and a transfer needs three different people (enter, approve, release by a signatory),
+   so without a third role no transfer could ever be released.
+2. **The CFO holds `bank.entry`**, so that someone other than the finance manager can post entries the finance manager created. The
+   AP clerk holds `bank.charge` only (charges, never interest or other receipts), as planned.
+3. **`payment_runs` refuses method CASH with `method::text <> 'CASH'`**: Drizzle applies pending migrations in one transaction and
+   PostgreSQL does not allow a newly added enum value in DDL in that transaction.
+4. **Reversals post in the earliest open period** (the existing ledger rule), which can be before the original's date; the cash
+   position at a date reflects that. An entry matched on a statement is not reversed until its match is undone (T-19b rule).
+

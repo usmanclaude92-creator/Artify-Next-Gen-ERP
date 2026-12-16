@@ -10,6 +10,7 @@ import { HttpError } from '@/src/services/dataSource';
 import { getProcurementRepository } from '../../services/procurementRepository';
 import type { ApiBankAccount, ApiBankStatement, ApiStatementDetail, ApiUnmatched, StatementFormatDraft, StatementImportDraft } from '../../types/p2pApi';
 import { actionButton, money, panel, primaryButton, ReasonDialog, ServerStatus, td, th, today } from './serverShared';
+import { BookLineButton } from './ServerTreasury';
 
 const reasons = (error: unknown) => (error instanceof HttpError ? error.reasons.join('; ') : 'The server could not be reached; nothing was saved');
 const RULE: Record<string, string> = { R1: 'R1 · document number', R2: 'R2 · amount and date', MANUAL: 'Manual' };
@@ -18,7 +19,7 @@ const sum = (values: string[]) => values.reduce((t, v) => t + Math.round(Number(
 
 type State = { status: 'loading' | 'ready' | 'error'; bankAccounts: ApiBankAccount[]; statements: ApiBankStatement[] };
 
-export const BankReconciliationPanel: React.FC<{ companyId?: string }> = ({ companyId }) => {
+export const BankReconciliationPanel: React.FC<{ companyId?: string; version?: number; onChanged?: () => void }> = ({ companyId, version, onChanged }) => {
   const api = useMemo(() => getProcurementRepository().p2p, []);
   const [state, setState] = useState<State>({ status: 'loading', bankAccounts: [], statements: [] });
   const [accountId, setAccountId] = useState('');
@@ -63,6 +64,12 @@ export const BankReconciliationPanel: React.FC<{ companyId?: string }> = ({ comp
     },
     [api, scope]
   );
+  // A bank entry posted in the panel below matches its statement line: show the statement again.
+  const selectedId = selected?.id;
+  useEffect(() => {
+    if (version && selectedId) void openStatement(selectedId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
 
   const act = async (work: () => Promise<string>) => {
     try {
@@ -216,7 +223,20 @@ export const BankReconciliationPanel: React.FC<{ companyId?: string }> = ({ comp
                           )}
                         </span>
                       ) : (
-                        <span className="text-amber-700 dark:text-amber-300 text-[11px] font-semibold">Not matched</span>
+                        <span className="inline-flex items-center gap-2">
+                          <span className="text-amber-700 dark:text-amber-300 text-[11px] font-semibold">Not matched</span>
+                          {rec?.status !== 'SIGNED' && (
+                            <BookLineButton
+                              companyId={companyId}
+                              line={l}
+                              bankAccountId={selected.bankAccountId}
+                              onBooked={() => {
+                                onChanged?.();
+                                void openStatement(selected.id);
+                              }}
+                            />
+                          )}
+                        </span>
                       )}
                     </td>
                   </tr>

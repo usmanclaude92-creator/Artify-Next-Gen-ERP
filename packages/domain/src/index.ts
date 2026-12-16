@@ -14,3 +14,4 @@ export * from './crm.ts';
 export * from './treasury.ts';
 export * from './bankStatements.ts';
 export * from './paymentRuns.ts';
+export * from './bankEntries.ts';
