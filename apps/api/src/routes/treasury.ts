@@ -34,7 +34,7 @@ const bankAccountSchema = z.object({
   createdByLabel: z.string(),
   signatories: z.array(signatorySchema)
 });
-const paymentSchema = z.object({
+export const paymentSchema = z.object({
   id: z.uuid(),
   number: z.string().nullable(),
   supplierId: z.uuid(),
@@ -56,6 +56,12 @@ const paymentSchema = z.object({
   reversalJournalId: z.uuid().nullable(),
   reversalJournalNumber: z.string().nullable(),
   reversalReason: z.string().nullable(),
+  runId: z.uuid().nullable(),
+  method: z.enum(['TRANSFER', 'CHEQUE']),
+  supplierBankAccountId: z.uuid().nullable(),
+  supplierBankAccount: z.object({ bankName: z.string(), beneficiaryName: z.string(), accountMasked: z.string(), verified: z.boolean() }).nullable(),
+  chequeNumber: z.string().nullable(),
+  chequeStatus: z.enum(['ISSUED', 'VOID']).nullable(),
   createdBy: z.uuid(),
   createdByLabel: z.string(),
   approvedByLabel: z.string().nullable(),
@@ -81,7 +87,10 @@ const paymentInput = z.object({
   paymentDate: isoDate,
   reference: text(120).optional(),
   notes: text(1000).optional(),
-  lines: z.array(z.object({ openItemId: z.uuid(), amount: money })).max(200).optional()
+  lines: z.array(z.object({ openItemId: z.uuid(), amount: money })).max(200).optional(),
+  method: z.enum(['TRANSFER', 'CHEQUE']).optional(),
+  supplierBankAccountId: z.uuid().optional(),
+  duplicateReason: text(500).optional()
 });
 const accountParams = z.object({ id: z.uuid(), signatoryId: z.uuid() });
 
@@ -181,7 +190,7 @@ export const treasuryRoutes = (_db: Database) => [
     tag: TAG,
     summary: 'Supplier payments of the active company, newest first',
     auth: 'user',
-    query: z.object({ status: z.enum(supplierPaymentStatus.enumValues).optional(), supplierId: z.uuid().optional() }),
+    query: z.object({ status: z.enum(supplierPaymentStatus.enumValues).optional(), supplierId: z.uuid().optional(), runId: z.uuid().optional() }),
     success: { status: 200, schema: z.object({ data: z.array(paymentSchema) }) },
     handler: async ({ session, db, query }) => ({ data: await listPayments(db, treasuryCompany(session, 'view'), query) })
   }),

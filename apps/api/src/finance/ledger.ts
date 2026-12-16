@@ -277,10 +277,15 @@ const summary = (j: JournalDto) => ({
   }))
 });
 
-/** Runs the database's deferred posting checks now, so a violation is reported to the caller instead of failing the commit. */
+/**
+ * Runs the database's deferred posting checks now, so a violation is reported to the caller instead of failing the commit, then
+ * defers them again: every deferrable constraint is declared INITIALLY DEFERRED, so the rest of the transaction (for example a
+ * cheque issued after its payment's journal, T-19c) is checked at commit as declared.
+ */
 async function checkNow(tx: Database) {
   try {
     await tx.execute(sql`set constraints all immediate`);
+    await tx.execute(sql`set constraints all deferred`);
   } catch (error) {
     const code = pgCode(error);
     if (code === '23514' || code === '23001') {

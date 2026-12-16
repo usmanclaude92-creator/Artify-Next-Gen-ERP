@@ -1,0 +1,17 @@
+-- ROLLBACK for migration 0040_payment_runs (plan T-19c). DESTRUCTIVE: it deletes payment runs, supplier bank details, cheque books,
+-- the cheque register and the record of payment files, and the run, method and bank details of supplier payments. Journals are not
+-- touched. Run only after the 0041 down script, only when the rows were exported, and only with the owner's written approval. Also
+-- delete the 0040 row from drizzle.__drizzle_migrations.
+--   ALTER TABLE supplier_payments DROP CONSTRAINT supplier_payments_method_account_ck;
+--   ALTER TABLE supplier_payments DROP COLUMN bank_details_verified_at, DROP COLUMN supplier_bank_account_id, DROP COLUMN method, DROP COLUMN run_id;
+--   DROP TABLE payment_files;
+--   DROP TABLE issued_cheques;
+--   DROP TABLE cheque_books;
+--   DROP TABLE payment_runs;
+--   DROP TABLE supplier_bank_accounts;
+--   DROP TYPE payment_file_format;
+--   DROP TYPE cheque_status;
+--   DROP TYPE cheque_book_status;
+--   DROP TYPE payment_run_status;
+--   DROP TYPE payment_method;
+SELECT 'destructive statements are commented out on purpose' AS note;

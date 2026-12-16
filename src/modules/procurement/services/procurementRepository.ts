@@ -33,6 +33,14 @@ import type {
   SupplierInvoiceDraft,
   SupplierNoteDraft,
   ApiSupplierPayment,
+  ApiPaymentRun,
+  ApiRunPreview,
+  PaymentRunDraft,
+  ApiSupplierBankAccount,
+  SupplierBankDraft,
+  ApiChequeBook,
+  ApiCheque,
+  ApiPaymentFile,
   SupplierPaymentDraft,
   ApiBankReconciliation,
   ApiBankStatement,
@@ -97,6 +105,21 @@ export interface P2PApi {
   loadTreasury(scope?: RepositoryScope): Promise<{ bankAccounts: ApiBankAccount[]; payments: ApiSupplierPayment[] }>;
   createPayment(draft: SupplierPaymentDraft, scope?: RepositoryScope): Promise<ApiSupplierPayment>;
   paymentAction(id: string, action: 'submit' | 'approve' | 'reject' | 'post' | 'reverse' | 'cancel', text: string | undefined, scope?: RepositoryScope): Promise<ApiSupplierPayment>;
+  /** T-19c: payment runs, supplier bank details, cheque books and the cheque register; payment files for download. */
+  loadRuns(scope?: RepositoryScope): Promise<ApiPaymentRun[]>;
+  previewRun(payBy: string, method: 'TRANSFER' | 'CHEQUE', scope?: RepositoryScope): Promise<ApiRunPreview>;
+  buildRun(draft: PaymentRunDraft, scope?: RepositoryScope): Promise<{ run: ApiPaymentRun; excluded: ApiRunPreview['excluded'] }>;
+  runAction(id: string, action: 'submit' | 'withdraw' | 'approve' | 'reject' | 'release' | 'cancel', text: string | undefined, scope?: RepositoryScope): Promise<ApiPaymentRun>;
+  removeRunPayment(runId: string, paymentId: string, reason: string, scope?: RepositoryScope): Promise<ApiPaymentRun>;
+  runFile(runId: string, format: 'PAIN001' | 'CSV', reason: string | undefined, scope?: RepositoryScope): Promise<ApiPaymentFile>;
+  loadSupplierBanks(scope?: RepositoryScope): Promise<{ accounts: ApiSupplierBankAccount[]; suppliers: { id: string; code: string; name: string; currency: string }[] }>;
+  addSupplierBank(supplierId: string, draft: SupplierBankDraft, scope?: RepositoryScope): Promise<ApiSupplierBankAccount>;
+  updateSupplierBank(id: string, change: Partial<SupplierBankDraft> & { isActive?: boolean }, scope?: RepositoryScope): Promise<ApiSupplierBankAccount>;
+  verifySupplierBank(id: string, scope?: RepositoryScope): Promise<ApiSupplierBankAccount>;
+  loadChequeBooks(bankAccountId: string, scope?: RepositoryScope): Promise<ApiChequeBook[]>;
+  addChequeBook(bankAccountId: string, firstNumber: number, lastNumber: number, scope?: RepositoryScope): Promise<ApiChequeBook>;
+  voidLeaf(chequeBookId: string, reason: string, scope?: RepositoryScope): Promise<unknown>;
+  loadCheques(bankAccountId: string, scope?: RepositoryScope): Promise<ApiCheque[]>;
   // T-19b: bank statements, matching and reconciliation (Finance 16.04).
   loadStatements(scope?: RepositoryScope): Promise<ApiBankStatement[]>;
   loadStatement(id: string, scope?: RepositoryScope): Promise<ApiStatementDetail>;
@@ -131,6 +154,12 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
       body: JSON.stringify(body ?? {})
     });
   const list = <T,>(path: string, scope?: RepositoryScope) => get<{ data: T[] }>(path, scope).then(r => r.data);
+  const patch = <T,>(path: string, scope: RepositoryScope | undefined, body: unknown) =>
+    fetchJson<T>(`${apiBaseUrl}${path}`, {
+      method: 'PATCH',
+      headers: { ...scopeHeaders(scope), 'Content-Type': 'application/json', 'Idempotency-Key': newIdempotencyKey() },
+      body: JSON.stringify(body ?? {})
+    });
   // The PO form offers the Finance VAT codes and posting accounts. A user without Finance access still sees the
   // procurement documents; the form then takes the codes as typed, and the server checks them.
   const optional = <T,>(path: string, scope?: RepositoryScope) => list<T>(path, scope).catch((): T[] => []);
@@ -211,6 +240,24 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     createPayment: (draft, scope) => post('/v1/payables/payments', scope, draft),
     paymentAction: (paymentId, action, text, scope) =>
       post(`/v1/payables/payments/${id(paymentId)}/${action}`, scope, action === 'reverse' || action === 'cancel' ? { reason: text ?? '' } : action === 'approve' || action === 'reject' ? note(text) : {}),
+    loadRuns: scope => list<ApiPaymentRun>('/v1/payables/payment-runs', scope),
+    previewRun: (payBy, method, scope) => get<ApiRunPreview>(`/v1/payables/payment-runs/preview?payBy=${day(payBy)}&method=${method}`, scope),
+    buildRun: (draft, scope) => post('/v1/payables/payment-runs', scope, draft),
+    runAction: (runId, action, text, scope) =>
+      post(`/v1/payables/payment-runs/${id(runId)}/${action}`, scope, action === 'cancel' ? { reason: text ?? '' } : action === 'approve' || action === 'reject' ? note(text) : {}),
+    removeRunPayment: (runId, paymentId, reason, scope) => post(`/v1/payables/payment-runs/${id(runId)}/payments/${id(paymentId)}/remove`, scope, { reason }),
+    runFile: (runId, format, reason, scope) => post(`/v1/payables/payment-runs/${id(runId)}/file`, scope, reason ? { format, reason } : { format }),
+    loadSupplierBanks: async scope => {
+      const [accounts, suppliers] = await Promise.all([list<ApiSupplierBankAccount>('/v1/supplier-bank-accounts', scope), optional<ApiSupplier>('/v1/suppliers', scope)]);
+      return { accounts, suppliers: suppliers.map(s => ({ id: s.id, code: s.code, name: s.name, currency: s.currency })) };
+    },
+    addSupplierBank: (supplierId, draft, scope) => post(`/v1/suppliers/${id(supplierId)}/bank-accounts`, scope, draft),
+    updateSupplierBank: (accountId, change, scope) => patch(`/v1/supplier-bank-accounts/${id(accountId)}`, scope, change),
+    verifySupplierBank: (accountId, scope) => post(`/v1/supplier-bank-accounts/${id(accountId)}/verify`, scope, {}),
+    loadChequeBooks: (accountId, scope) => list<ApiChequeBook>(`/v1/bank-accounts/${id(accountId)}/cheque-books`, scope),
+    addChequeBook: (accountId, firstNumber, lastNumber, scope) => post(`/v1/bank-accounts/${id(accountId)}/cheque-books`, scope, { firstNumber, lastNumber }),
+    voidLeaf: (bookId, reason, scope) => post(`/v1/cheque-books/${id(bookId)}/void-leaf`, scope, { reason }),
+    loadCheques: (accountId, scope) => list<ApiCheque>(`/v1/cheques?bankAccountId=${id(accountId)}`, scope),
     loadStatements: scope => list<ApiBankStatement>('/v1/bank-statements', scope),
     loadStatement: (statementId, scope) => get(`/v1/bank-statements/${id(statementId)}`, scope),
     loadUnmatched: (accountId, scope) => get(`/v1/bank-accounts/${id(accountId)}/unmatched`, scope),

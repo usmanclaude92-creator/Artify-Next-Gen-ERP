@@ -1661,6 +1661,7 @@ export const crmActivities = pgTable(
 // ---------- Banking and treasury (plan T-19a, docs/adr/0008-t19-banking-treasury-plan.md, defaults D-129 to D-138) ----------
 
 export const bankAccountStatus = pgEnum('bank_account_status', ['ACTIVE', 'CLOSED']);
+export const paymentMethod = pgEnum('payment_method', ['TRANSFER', 'CHEQUE']);
 export const supplierPaymentStatus = pgEnum('supplier_payment_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REVERSED', 'CANCELLED']);
 
 /** A bank the company holds accounts with. Kept per company; never deleted. */
@@ -1782,9 +1783,19 @@ export const supplierPayments = pgTable(
     postedByLabel: text('posted_by_label'),
     postedAt: timestamp('posted_at', { withTimezone: true }),
     reversalReason: text('reversal_reason'),
+    /** T-19c (D-148): the run that built the payment, if any. */
+    runId: uuid('run_id').references((): AnyPgColumn => paymentRuns.id),
+    /** T-19c (D-151): TRANSFER or CHEQUE, fixed after the draft. */
+    method: paymentMethod('method').notNull().default('TRANSFER'),
+    /** T-19c (D-153): the verified supplier bank account a transfer pays to. */
+    supplierBankAccountId: uuid('supplier_bank_account_id').references((): AnyPgColumn => supplierBankAccounts.id),
+    /** When the supplier bank account was verified, as seen at approval; release needs it unchanged (D-153). */
+    bankDetailsVerifiedAt: timestamp('bank_details_verified_at', { withTimezone: true }),
     createdAt: createdAt()
   },
   t => [
+    index('supplier_payments_run_idx').on(t.runId),
+    check('supplier_payments_method_account_ck', sql`${t.method} = 'TRANSFER' OR ${t.supplierBankAccountId} IS NULL`),
     uniqueIndex('supplier_payments_company_number_uq').on(t.companyId, t.number),
     index('supplier_payments_company_status_idx').on(t.companyId, t.status),
     check('supplier_payments_number_ck', sql`(${t.number} IS NULL) = (${t.status} NOT IN ('POSTED', 'REVERSED'))`),
@@ -1998,5 +2009,172 @@ export const bankReconciliations = pgTable(
     index('bank_reconciliations_account_idx').on(t.bankAccountId),
     check('bank_reconciliations_signed_ck', sql`${t.status} <> 'SIGNED' OR (${t.signedAt} IS NOT NULL AND ${t.signedByLabel} IS NOT NULL AND ${t.difference} = 0)`),
     check('bank_reconciliations_submitted_ck', sql`${t.status} = 'DRAFT' OR (${t.submittedAt} IS NOT NULL AND ${t.difference} = 0)`)
+  ]
+);
+
+// ---------- T-19c: payment runs, cheques, supplier bank details and payment files (ADR 0008 section 21, D-148 to D-157) ----------
+
+export const paymentRunStatus = pgEnum('payment_run_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'RELEASED', 'CANCELLED']);
+export const chequeBookStatus = pgEnum('cheque_book_status', ['ACTIVE', 'EXHAUSTED']);
+export const chequeStatus = pgEnum('cheque_status', ['ISSUED', 'VOID']);
+export const paymentFileFormat = pgEnum('payment_file_format', ['PAIN001', 'CSV']);
+
+/**
+ * A supplier's bank account (D-153): entered or changed by one person, verified by another before a transfer may name it; any
+ * change makes it unverified again. Numbers are kept whole for payment files and shown masked everywhere else. Never deleted.
+ */
+export const supplierBankAccounts = pgTable(
+  'supplier_bank_accounts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    supplierId: uuid('supplier_id')
+      .notNull()
+      .references(() => suppliers.id),
+    bankName: text('bank_name').notNull(),
+    swiftCode: text('swift_code').notNull(),
+    accountNumber: text('account_number').notNull().default(''),
+    iban: text('iban').notNull().default(''),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    beneficiaryName: text('beneficiary_name').notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    /** The last person to enter or change the details; the verifier must be someone else. */
+    updatedBy: uuid('updated_by').references(() => users.id),
+    updatedByLabel: text('updated_by_label').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    verifiedBy: uuid('verified_by').references(() => users.id),
+    verifiedByLabel: text('verified_by_label'),
+    verifiedAt: timestamp('verified_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    index('supplier_bank_accounts_supplier_idx').on(t.supplierId),
+    check('supplier_bank_accounts_number_ck', sql`${t.accountNumber} <> '' OR ${t.iban} <> ''`),
+    check('supplier_bank_accounts_verified_ck', sql`(${t.verifiedAt} IS NULL) = (${t.verifiedByLabel} IS NULL)`)
+  ]
+);
+
+/** A batch of supplier payments built from the payment proposal (D-148 to D-150): one bank account, date and method. */
+export const paymentRuns = pgTable(
+  'payment_runs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    paymentDate: date('payment_date').notNull(),
+    payBy: date('pay_by').notNull(),
+    method: paymentMethod('method').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    status: paymentRunStatus('status').notNull().default('DRAFT'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    approvedBy: uuid('approved_by').references(() => users.id),
+    approvedByLabel: text('approved_by_label'),
+    approvedTotal: money('approved_total'),
+    releasedBy: uuid('released_by').references(() => users.id),
+    releasedByLabel: text('released_by_label'),
+    releasedAt: timestamp('released_at', { withTimezone: true }),
+    cancelReason: text('cancel_reason'),
+    createdAt: createdAt()
+  },
+  t => [uniqueIndex('payment_runs_company_number_uq').on(t.companyId, t.number), index('payment_runs_company_status_idx').on(t.companyId, t.status)]
+);
+
+/** A cheque book of a bank account (D-152): numbers are given out in order, without gaps, from `next_number`. */
+export const chequeBooks = pgTable(
+  'cheque_books',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    firstNumber: integer('first_number').notNull(),
+    lastNumber: integer('last_number').notNull(),
+    nextNumber: integer('next_number').notNull(),
+    status: chequeBookStatus('status').notNull().default('ACTIVE'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    index('cheque_books_account_idx').on(t.bankAccountId),
+    uniqueIndex('cheque_books_one_active_uq').on(t.bankAccountId).where(sql`${t.status} = 'ACTIVE'`),
+    check('cheque_books_range_ck', sql`${t.firstNumber} >= 1 AND ${t.lastNumber} >= ${t.firstNumber} AND ${t.lastNumber} - ${t.firstNumber} < 1000`),
+    check('cheque_books_next_ck', sql`${t.nextNumber} BETWEEN ${t.firstNumber} AND ${t.lastNumber} + 1`)
+  ]
+);
+
+/** The register of cheques written (D-152): an issued cheque pays one released payment; a spoiled leaf is VOID with a reason. */
+export const issuedCheques = pgTable(
+  'issued_cheques',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    bankAccountId: uuid('bank_account_id')
+      .notNull()
+      .references(() => bankAccounts.id),
+    chequeBookId: uuid('cheque_book_id')
+      .notNull()
+      .references(() => chequeBooks.id),
+    chequeNumber: integer('cheque_number').notNull(),
+    paymentId: uuid('payment_id').references(() => supplierPayments.id),
+    payee: text('payee').notNull().default(''),
+    amount: money('amount'),
+    chequeDate: date('cheque_date').notNull(),
+    status: chequeStatus('status').notNull(),
+    voidReason: text('void_reason'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    voidedBy: uuid('voided_by').references(() => users.id),
+    voidedByLabel: text('voided_by_label'),
+    voidedAt: timestamp('voided_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('issued_cheques_account_number_uq').on(t.bankAccountId, t.chequeNumber),
+    uniqueIndex('issued_cheques_payment_uq').on(t.paymentId),
+    check('issued_cheques_void_ck', sql`${t.status} <> 'VOID' OR length(trim(coalesce(${t.voidReason}, ''))) > 0`),
+    check('issued_cheques_issued_ck', sql`${t.paymentId} IS NOT NULL OR ${t.status} = 'VOID'`)
+  ]
+);
+
+/** A payment file built for download (D-154): its hash and who made it; the file itself is not kept. Insert-only. */
+export const paymentFiles = pgTable(
+  'payment_files',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    runId: uuid('run_id')
+      .notNull()
+      .references(() => paymentRuns.id),
+    sequence: integer('sequence').notNull(),
+    format: paymentFileFormat('format').notNull(),
+    fileHash: text('file_hash').notNull(),
+    paymentCount: integer('payment_count').notNull(),
+    total: money('total').notNull(),
+    isDuplicate: boolean('is_duplicate').notNull(),
+    reason: text('reason'),
+    generatedBy: uuid('generated_by')
+      .notNull()
+      .references(() => users.id),
+    generatedByLabel: text('generated_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('payment_files_run_sequence_uq').on(t.runId, t.sequence),
+    check('payment_files_duplicate_ck', sql`NOT ${t.isDuplicate} OR length(trim(coalesce(${t.reason}, ''))) > 0`)
   ]
 );

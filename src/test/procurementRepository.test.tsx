@@ -12,6 +12,7 @@ import { ServerReturnsView } from '@/src/modules/procurement/components/server/S
 import { ServerPayablesPanel } from '@/src/modules/procurement/components/server/ServerPayablesPanel';
 import { ServerSupplierInvoicesView } from '@/src/modules/procurement/components/server/ServerSupplierInvoicesView';
 import { BankReconciliationPanel } from '@/src/modules/procurement/components/server/ServerBankReconciliation';
+import { PaymentRunsPanel } from '@/src/modules/procurement/components/server/ServerPaymentRuns';
 import { FeedbackHost } from '@/src/components/common/Feedback';
 import { EMPTY_P2P_SNAPSHOT, type ApiGoodsReceipt, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
 
@@ -806,5 +807,91 @@ describe('bank statements and reconciliation on the server (T-19b)', () => {
     });
     await waitFor(() => expect(posts).toEqual(['/v1/bank-reconciliations/r-1/sign-off']));
     expect(await screen.findByText('Reconciliation signed off')).toBeTruthy();
+  });
+});
+
+describe('payment runs, supplier bank details and cheques on the server (T-19c)', () => {
+  const account = { id: 'b-1', code: 'BA-OPER', name: 'Operating current account (demo)', bankName: 'Muscat Demo Bank SAOG (demo)', accountNumberMasked: '••••••••1011', ibanMasked: '', currency: 'OMR', glAccountCode: '1011', glAccountName: 'Operating', status: 'ACTIVE', signatories: [] };
+  const run = (over: Record<string, unknown>) => ({
+    id: 'r-1',
+    number: 'PRUN-2026-0001',
+    bankAccountId: 'b-1',
+    bankAccountCode: 'BA-OPER',
+    bankAccountName: 'Operating',
+    paymentDate: '2026-12-16',
+    payBy: '2026-12-31',
+    method: 'TRANSFER',
+    currency: 'OMR',
+    status: 'RELEASED',
+    total: '1680.000',
+    paymentCount: 2,
+    createdBy: 'u-1',
+    createdByLabel: 'Maryam Al-Kindi <m@demo>',
+    approvedByLabel: 'Zaid Al-Habsi <z@demo>',
+    approvedTotal: '1680.000',
+    releasedByLabel: 'Nasser Al-Harthy <n@demo>',
+    releasedAt: '2026-12-16T10:00:00.000Z',
+    cancelReason: null,
+    createdAt: '2026-12-16T09:00:00.000Z',
+    payments: [{ id: 'p-1', number: 'PAY-2026-0001', supplierId: 's-1', supplierName: 'Sahil Office Supplies LLC (demo)', supplierCode: 'SUP-0001', amount: '1050.000', status: 'POSTED', method: 'TRANSFER', supplierBankAccount: { bankName: 'Demo Bank', beneficiaryName: 'Sahil', accountMasked: '•••••••••••••••••••1001', verified: true }, chequeNumber: null, lineCount: 1 }],
+    files: [],
+    ...over
+  });
+  const bank = { id: 'sb-1', supplierId: 's-2', bankName: 'Demo Bank', swiftCode: 'DEMOOMRX', accountNumberMasked: '', ibanMasked: '•••••••••••••••••••1002', currency: 'OMR', beneficiaryName: 'Gulf Steel (demo)', isActive: true, verified: false, createdByLabel: 'Maryam', updatedBy: 'u-1', updatedByLabel: 'Maryam Al-Kindi <m@demo>', updatedAt: '2026-12-16T09:00:00.000Z', verifiedByLabel: null, verifiedAt: null };
+
+  it('lists runs with masked payees, builds a pain.001 file for download, verifies bank details and shows the cheque register', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    const posts: { path: string; body: unknown; key: string | null }[] = [];
+    const created = vi.fn(() => 'blob:x');
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: created, revokeObjectURL: vi.fn() }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        expect(new Headers(init?.headers).get('X-Company-Id')).toBe('c-1');
+        if (init?.method === 'POST') {
+          posts.push({ path: url.pathname, body: JSON.parse(String(init.body)), key: new Headers(init.headers).get('Idempotency-Key') });
+          if (url.pathname.endsWith('/file')) return json({ fileName: 'PRUN-2026-0001-1.xml', mediaType: 'application/xml', content: '<Document/>', fileHash: 'ab'.repeat(32), duplicate: false });
+          return json({ ...bank, verified: true, verifiedByLabel: 'Zaid Al-Habsi <z@demo>' });
+        }
+        if (url.pathname === '/v1/payables/payment-runs') return json({ data: [run({}), run({ id: 'r-2', number: 'PRUN-2026-0002', status: 'SUBMITTED', approvedByLabel: null, releasedByLabel: null, method: 'CHEQUE' })] });
+        if (url.pathname === '/v1/bank-accounts') return json({ data: [account] });
+        if (url.pathname === '/v1/supplier-bank-accounts') return json({ data: [bank] });
+        if (url.pathname === '/v1/suppliers') return json({ data: [{ id: 's-2', code: 'SUP-0002', name: 'Gulf Steel Trading (demo)', currency: 'OMR' }] });
+        if (url.pathname === '/v1/bank-accounts/b-1/cheque-books') return json({ data: [{ id: 'cb-1', bankAccountId: 'b-1', firstNumber: '001001', lastNumber: '001003', nextNumber: '001003', leavesLeft: 1, status: 'ACTIVE', createdByLabel: 'x' }] });
+        if (url.pathname === '/v1/cheques') {
+          expect(url.searchParams.get('bankAccountId')).toBe('b-1');
+          return json({ data: [{ id: 'q-1', bankAccountId: 'b-1', number: '001002', paymentNumber: 'PAY-2026-0002', payee: 'Gulf Steel Trading (demo)', amount: '630.000', date: '2026-12-16', status: 'ISSUED', presented: true, voidReason: null }] });
+        }
+        return json({ data: [] });
+      })
+    );
+    render(
+      <>
+        <FeedbackHost />
+        <PaymentRunsPanel companyId="c-1" onChanged={() => undefined} />
+      </>
+    );
+    expect(await screen.findByText('PRUN-2026-0001')).toBeTruthy();
+    expect(screen.getByText('Released: Nasser Al-Harthy')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeTruthy();
+    expect(await screen.findByText('Presented (matched on a statement)')).toBeTruthy();
+    expect(screen.getByText(/1 left/)).toBeTruthy();
+    expect(screen.getByText(/Not yet \(changed by Maryam Al-Kindi\)/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'PRUN-2026-0001' }));
+    expect(screen.getByText('•••••••••••••••••••1001')).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'pain.001 file' }));
+    });
+    await waitFor(() => expect(created).toHaveBeenCalledTimes(1));
+    expect(posts[0]).toEqual({ path: '/v1/payables/payment-runs/r-1/file', body: { format: 'PAIN001' }, key: expect.any(String) });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+    });
+    await waitFor(() => expect(posts.map(p => p.path)).toContain('/v1/supplier-bank-accounts/sb-1/verify'));
   });
 });

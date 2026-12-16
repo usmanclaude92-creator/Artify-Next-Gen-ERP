@@ -6,22 +6,24 @@ import type { JournalLineInput } from './journal.ts';
 
 // ---------- who may do what (default D-130) ----------
 
-export const TREASURY_ACTIONS = ['view', 'bank.manage', 'payment.enter', 'payment.approve', 'payment.release', 'reverse', 'statement.import', 'bank.reconcile', 'bank.signoff'] as const;
+export const TREASURY_ACTIONS = ['view', 'bank.manage', 'payment.enter', 'payment.approve', 'payment.release', 'reverse', 'statement.import', 'bank.reconcile', 'bank.signoff', 'supplier.bank', 'supplier.bank.verify', 'payment.file'] as const;
 export type TreasuryAction = (typeof TREASURY_ACTIONS)[number];
 
 /**
  * Treasury actions per role. Approving a payment also needs APPROVE and a limit (`decideApproval`); releasing one also needs the
  * releaser to be an active signatory of the paying bank account within their signing limit. Nobody may enter, approve and release
  * the same payment: three different people (default D-132). Statements are imported and reconciled by finance managers, the CFO
- * and admins, and a reconciliation is signed off by one of them who did not prepare it (T-19b, defaults D-146, D-147).
+ * and admins, and a reconciliation is signed off by one of them who did not prepare it (T-19b, defaults D-146, D-147). Supplier
+ * bank details are entered by AP clerks and finance managers and verified by someone else; payment files are downloaded by finance
+ * managers, the CFO and admins (T-19c, default D-156).
  */
 export const TREASURY_ROLE_ACTIONS: Record<string, readonly TreasuryAction[]> = {
   admin: TREASURY_ACTIONS,
-  cfo: TREASURY_ACTIONS,
+  cfo: TREASURY_ACTIONS.filter(a => a !== 'supplier.bank'),
   ceo: ['view'],
   coo: ['view'],
-  finance_manager: ['view', 'bank.manage', 'payment.enter', 'payment.approve', 'payment.release', 'reverse', 'statement.import', 'bank.reconcile', 'bank.signoff'],
-  ap_clerk: ['view', 'payment.enter'],
+  finance_manager: ['view', 'bank.manage', 'payment.enter', 'payment.approve', 'payment.release', 'reverse', 'statement.import', 'bank.reconcile', 'bank.signoff', 'supplier.bank', 'supplier.bank.verify', 'payment.file'],
+  ap_clerk: ['view', 'payment.enter', 'supplier.bank'],
   auditor: ['view']
 };
 

@@ -136,6 +136,8 @@ export const SupplierPaymentsPanel: React.FC<{ companyId?: string; openItems: Ap
                 <td className={td}>{p.paymentDate}</td>
                 <td className={`${td} font-mono`}>
                   {p.bankAccountCode} ({p.bankGlAccountCode})
+                  {p.method === 'CHEQUE' && <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">{p.chequeNumber ? `Cheque ${p.chequeNumber}${p.chequeStatus === 'VOID' ? ' (void)' : ''}` : 'By cheque'}</div>}
+                  {p.method === 'TRANSFER' && p.supplierBankAccount && <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">To {p.supplierBankAccount.accountMasked}</div>}
                 </td>
                 <td className={td}>
                   {p.lines.map(l => (
@@ -155,7 +157,8 @@ export const SupplierPaymentsPanel: React.FC<{ companyId?: string; openItems: Ap
                 <td className={`${td} text-end font-mono`}>{money(p.amount, p.currency)}</td>
                 <td className={td}>
                   <div className="flex flex-wrap gap-1">
-                    {(NEXT[p.status] ?? []).map(action => (
+                    {p.runId && p.status !== 'POSTED' && <span className="text-[11px] text-slate-500 dark:text-slate-400">In a payment run</span>}
+                    {(p.runId && p.status !== 'POSTED' ? [] : NEXT[p.status] ?? []).map(action => (
                       <button key={action} type="button" className={actionButton} onClick={() => (NEEDS_TEXT[action] ? setAsking({ payment: p, action }) : void run(p, action))}>
                         {LABEL[action]}
                       </button>
