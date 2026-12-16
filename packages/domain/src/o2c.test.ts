@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTROL_VOUCHER_TYPES, MANUAL_JOURNAL_TYPES } from './journal.ts';
-import { canO2C, creditCheck, customerInvoicePostingLines, salesLineAmounts, ageReceivables, allocateOldestFirst, allocationErrors, customerReceiptPostingLines, customerCreditNotePostingLines } from './o2c.ts';
+import { canO2C, creditCheck, customerInvoicePostingLines, salesLineAmounts, ageReceivables, allocateOldestFirst, allocationErrors, customerReceiptPostingLines, customerCreditNotePostingLines, quotationValidityErrors, quotationExpired, maxDiscountPercent } from './o2c.ts';
 import { decideApproval } from './policy.ts';
 
 // Plan T-18a (docs/adr/0007-t18-order-to-cash-plan.md, defaults D-89 to D-99).
@@ -116,5 +116,25 @@ describe('customer credit note posting (O2C-CRN-1, T-18d)', () => {
       ['2020', '10.000', '0']
     ]);
     expect(() => customerCreditNotePostingLines({ lines: [], vat: [], arAccountCode: '1020', gross: '0', reference: 'x', customer: 'x' }, 3)).toThrow();
+  });
+});
+
+describe('quotations (T-18e, D-111, D-112, D-115)', () => {
+  it('limits validity to the quotation date up to 90 days later and knows when it expired', () => {
+    expect(quotationValidityErrors('2026-12-10', '2026-12-10')).toEqual([]);
+    expect(quotationValidityErrors('2026-12-10', '2027-03-10')).toEqual([]);
+    expect(quotationValidityErrors('2026-12-10', '2027-03-11')[0]).toMatch(/at most 90 days/);
+    expect(quotationValidityErrors('2026-12-10', '2026-12-09')[0]).toMatch(/before its own date/);
+    expect(quotationExpired('2026-12-31', '2026-12-31')).toBe(false);
+    expect(quotationExpired('2026-12-31', '2027-01-01')).toBe(true);
+  });
+  it('reports the largest discount and gives quote rights only to sales and approval roles', () => {
+    expect(maxDiscountPercent([{ discountPercent: '5' }, { discountPercent: '12.5' }, { discountPercent: '0' }])).toBe('12.5000');
+    expect(maxDiscountPercent([])).toBe('0.0000');
+    expect(canO2C(['sales_rep'], 'quote.create')).toBe(true);
+    expect(canO2C(['sales_rep'], 'quote.approve')).toBe(false);
+    expect(canO2C(['credit_controller'], 'quote.approve')).toBe(false);
+    expect(canO2C(['finance_manager'], 'quote.approve')).toBe(true);
+    expect(canO2C(['ar_clerk'], 'quote.create')).toBe(false);
   });
 });

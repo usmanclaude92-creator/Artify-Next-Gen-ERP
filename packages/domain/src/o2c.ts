@@ -8,7 +8,7 @@ import { multiplyAndRound, percentOf } from './p2p.ts';
 
 // ---------- who may do what (default D-94) ----------
 
-export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'reverse'] as const;
+export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'quote.create', 'quote.approve', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'reverse'] as const;
 export type O2CAction = (typeof O2C_ACTIONS)[number];
 
 /**
@@ -20,9 +20,9 @@ export const O2C_ROLE_ACTIONS: Record<string, readonly O2CAction[]> = {
   cfo: O2C_ACTIONS,
   ceo: ['view'],
   coo: ['view'],
-  finance_manager: ['view', 'customer.manage', 'credit.manage', 'credit.release', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'reverse'],
-  sales_manager: ['view', 'customer.manage', 'so.create', 'so.release'],
-  sales_rep: ['view', 'so.create', 'so.release'],
+  finance_manager: ['view', 'customer.manage', 'quote.approve', 'credit.manage', 'credit.release', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'reverse'],
+  sales_manager: ['view', 'customer.manage', 'quote.create', 'quote.approve', 'so.create', 'so.release'],
+  sales_rep: ['view', 'quote.create', 'so.create', 'so.release'],
   credit_controller: ['view', 'credit.manage', 'credit.release'],
   dispatcher: ['view', 'delivery.post'],
   ar_clerk: ['view', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post'],
@@ -52,6 +52,32 @@ export function salesLineAmounts(line: SalesLineInput, scale: number): { list: s
   const net = subtractDecimal(list, discount, scale);
   const vat = percentOf(net, line.vatRate, scale);
   return { list, discount, net, vat, gross: addDecimal(net, vat, scale) };
+}
+
+// ---------- quotations (plan T-18e, defaults D-111 to D-115) ----------
+
+/** Longest validity a quotation may carry, in days after its date (default D-111). */
+export const QUOTATION_MAX_VALIDITY_DAYS = 90;
+/** Validity used when none is given (default D-111). */
+export const QUOTATION_DEFAULT_VALIDITY_DAYS = 30;
+
+const dayNumber = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+
+/** Problems with a quotation's validity: it ends on or after the quotation date and at most QUOTATION_MAX_VALIDITY_DAYS later. */
+export function quotationValidityErrors(quoteDate: string, validUntil: string): string[] {
+  const days = dayNumber(validUntil) - dayNumber(quoteDate);
+  if (Number.isNaN(days)) return ['The quotation date and validity must be dates'];
+  if (days < 0) return ['A quotation cannot expire before its own date'];
+  if (days > QUOTATION_MAX_VALIDITY_DAYS) return [`A quotation is valid for at most ${QUOTATION_MAX_VALIDITY_DAYS} days (default D-111)`];
+  return [];
+}
+
+/** A quotation has expired once `asOf` is after its last valid day. */
+export const quotationExpired = (validUntil: string, asOf: string): boolean => dayNumber(asOf) > dayNumber(validUntil);
+
+/** The largest line discount of a quotation, shown on its approval request (default D-112). */
+export function maxDiscountPercent(lines: readonly { discountPercent: string }[]): string {
+  return lines.reduce((max, l) => (compareDecimal(l.discountPercent, max, 4) > 0 ? normalizeDecimal(l.discountPercent, 4) : max), '0.0000');
 }
 
 // ---------- credit control (default D-91) ----------

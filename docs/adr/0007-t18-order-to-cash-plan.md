@@ -319,3 +319,17 @@ S-13 → D-97, S-8 → D-98, S-10 and S-11 → D-99. Everything else in section 
 - **Web**: credit notes (new against a posted invoice with quantities and "returned", post, apply oldest first, reverse, cancel) on
   Sales 06.07 and Finance 16.03. Tests: `apps/api/src/o2cCreditNotes.test.ts`, `src/test/salesRepository.test.tsx`.
 
+## 19. T-18e: what was built (2026-12-15, defaults D-111 to D-115)
+
+- **Domain**: actions `quote.create` and `quote.approve` (D-115); `quotationValidityErrors`, `quotationExpired`, `maxDiscountPercent`
+  (D-111, D-112).
+- **Database** (migrations 0028-0029, rollbacks; RLS tables 49-50): `sales_quotations` and `sales_quotation_lines`. CHECK
+  constraints keep the validity within 90 days and tie CONVERTED to the order it became. Triggers refuse moves outside DRAFT ->
+  SUBMITTED -> APPROVED -> CONVERTED (or back to DRAFT, or CANCELLED), changes to amounts, dates or lines after the draft,
+  APPROVED without an approved `sales_quotation` request for the gross decided by someone else, and conversion into an order of
+  another company or customer, or dated after the last valid day.
+- **API** (`apps/api/src/o2c/quotations.ts`): `GET/POST /v1/sales/quotations`, `GET/PATCH /:id`, `POST /:id/submit|approve|reject|
+  convert|cancel`. Conversion uses the order service, so the order is priced and checked like any other.
+- **Web**: Sales 06.05 renders `ServerQuotationsView` in http mode (new quotation with validity, submit, approve, reject, convert,
+  cancel; expired quotations are marked and cannot be converted). Tests: `apps/api/src/o2cQuotations.test.ts`,
+  `src/test/salesRepository.test.tsx`.

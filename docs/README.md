@@ -31,7 +31,7 @@ Artify Financial Ecosystem (AFE). Start here. Evidence levels (VERIFIED, OWNER, 
 | [adr/0004-t15-url-screens-plan.md](adr/0004-t15-url-screens-plan.md) | T-15: which process and transaction URLs render their own screen, and options |
 | [adr/0005-t16-finance-on-the-database-plan.md](adr/0005-t16-finance-on-the-database-plan.md) | T-16: Finance on the database, assessment, slices and owner questions; T-16a built |
 | [adr/0006-t17-procure-to-pay-plan.md](adr/0006-t17-procure-to-pay-plan.md) | T-17: Procure-to-Pay assessment, data model, matching and posting rules, owner questions (proposed) |
-| [adr/0007-t18-order-to-cash-plan.md](adr/0007-t18-order-to-cash-plan.md) | T-18: Order-to-Cash assessment and plan, owner questions S-1 to S-18; T-18a built (section 15, defaults D-89 to D-99), T-18b web (section 16, D-100), T-18c receipts and aging (section 17, D-101 to D-105), T-18d credit notes (section 18, D-106 to D-110) |
+| [adr/0007-t18-order-to-cash-plan.md](adr/0007-t18-order-to-cash-plan.md) | T-18: Order-to-Cash assessment and plan, owner questions S-1 to S-18; T-18a built (section 15, defaults D-89 to D-99), T-18b web (section 16, D-100), T-18c receipts and aging (section 17, D-101 to D-105), T-18d credit notes (section 18, D-106 to D-110), T-18e quotations (section 19, D-111 to D-115) |
 | [security/security-headers.md](security/security-headers.md) | Production security headers (T-04) |
 | [security/tenant-isolation-rls.md](security/tenant-isolation-rls.md) | Tenant and company isolation with row-level security, review and proposed migration (T-09) |
 | [security/tenant-isolation-rls-rehearsal.md](security/tenant-isolation-rls-rehearsal.md) | Readiness package for the scratch Supabase rehearsal of migration 0003 (T-09, not yet run) |

@@ -13,7 +13,9 @@ import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 const DECIMAL = /^\d+(\.\d+)?$/;
 const blankLine = (taxCode: string): SalesOrderLineDraft => ({ lineType: 'GOODS', description: '', quantity: '1', uom: 'EA', unitPrice: '', discountPercent: '0', taxCode, accountCode: '' });
 
-const CreateSalesOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+/** The order form; with `kind="quotation"` it saves a quotation with a validity date instead (T-18e, D-111). */
+export const CreateSalesOrderDialog: React.FC<{ onClose: () => void; kind?: 'order' | 'quotation' }> = ({ onClose, kind = 'order' }) => {
+  const isQuote = kind === 'quotation';
   const { data } = useServer();
   const { act, busy } = useServerAction();
   const customers = data.customers.filter(c => c.status === 'ACTIVE');
@@ -22,6 +24,7 @@ const CreateSalesOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose }) 
   const defaultTax = taxCodes.find(t => t.code === 'VAT-STD')?.code ?? taxCodes[0]?.code ?? 'VAT-STD';
   const [customerId, setCustomerId] = useState(customers[0]?.id ?? '');
   const [orderDate, setOrderDate] = useState(today());
+  const [validUntil, setValidUntil] = useState('');
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
   const [lines, setLines] = useState<SalesOrderLineDraft[]>([blankLine(defaultTax)]);
@@ -47,18 +50,29 @@ const CreateSalesOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose }) 
     });
     setErrors(found);
     if (found.length > 0) return;
-    const draft = {
+    const common = {
       customerId,
-      orderDate,
       customerReference: reference.trim() || undefined,
       notes: notes.trim() || undefined,
       lines: lines.map(l => ({ ...l, description: l.description.trim(), uom: l.uom.trim() || 'EA', discountPercent: l.discountPercent || undefined }))
     };
-    if (await act((api, s) => api.createOrder(draft, s), 'Sales order saved as a draft')) onClose();
+    const saved = isQuote
+      ? await act((api, s) => api.createQuotation({ ...common, quoteDate: orderDate, validUntil: validUntil || undefined }, s), 'Quotation saved as a draft')
+      : await act((api, s) => api.createOrder({ ...common, orderDate }, s), 'Sales order saved as a draft');
+    if (saved) onClose();
   };
 
   return (
-    <FormModal isOpen onClose={onClose} title="New sales order" subtitle="Saved on the server as a draft. OMR only." onSubmit={submit} submitLabel="Save draft" isSubmitting={busy} maxWidth="4xl">
+    <FormModal
+      isOpen
+      onClose={onClose}
+      title={isQuote ? 'New quotation' : 'New sales order'}
+      subtitle={isQuote ? 'Saved on the server as a draft. Valid for up to 90 days (30 if left empty). OMR only.' : 'Saved on the server as a draft. OMR only.'}
+      onSubmit={submit}
+      submitLabel="Save draft"
+      isSubmitting={busy}
+      maxWidth="4xl"
+    >
       {errors.length > 0 && (
         <ul role="alert" className="px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 list-disc ps-6">
           {errors.map(m => (
@@ -66,7 +80,7 @@ const CreateSalesOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose }) 
           ))}
         </ul>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className={`grid grid-cols-1 gap-3 ${isQuote ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
         <SelectField
           label="Customer"
           required
@@ -75,8 +89,9 @@ const CreateSalesOrderDialog: React.FC<{ onClose: () => void }> = ({ onClose }) 
           placeholder={customers.length ? undefined : 'No active customer'}
           options={customers.map(c => ({ value: c.id, label: `${c.code} · ${c.name}${c.creditHold ? ' (on hold)' : ''}` }))}
         />
-        <TextField label="Order date" type="date" required value={orderDate} onChange={e => setOrderDate(e.target.value)} />
-        <TextField label="Customer reference" value={reference} onChange={e => setReference(e.target.value)} hint="Their PO or LPO number" />
+        <TextField label={isQuote ? 'Quotation date' : 'Order date'} type="date" required value={orderDate} onChange={e => setOrderDate(e.target.value)} />
+        {isQuote && <TextField label="Valid until" type="date" value={validUntil} onChange={e => setValidUntil(e.target.value)} hint="Empty: 30 days" />}
+        <TextField label="Customer reference" value={reference} onChange={e => setReference(e.target.value)} hint={isQuote ? 'Their RFQ number' : 'Their PO or LPO number'} />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px]">

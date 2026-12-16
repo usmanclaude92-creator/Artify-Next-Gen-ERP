@@ -983,6 +983,7 @@ export const customerStatus = pgEnum('customer_status', ['ACTIVE', 'BLOCKED', 'I
 export const salesOrderStatus = pgEnum('sales_order_status', ['DRAFT', 'APPROVED', 'ON_CREDIT_HOLD', 'RELEASED', 'CLOSED', 'CANCELLED']);
 /** D-89: goods lines are invoiced from posted deliveries, service lines directly. */
 export const salesLineType = pgEnum('sales_line_type', ['GOODS', 'SERVICE']);
+export const salesQuotationStatus = pgEnum('sales_quotation_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'CONVERTED', 'CANCELLED']);
 
 /** Customer master of a company (D-90): VAT number unique per company when given; credit limit and manual hold in base currency. */
 export const customers = pgTable(
@@ -1113,6 +1114,86 @@ export const salesOrderLines = pgTable(
       'sales_order_lines_progress_ck',
       sql`${t.deliveredQty} >= 0 AND ${t.deliveredQty} <= ${t.quantity} AND ${t.invoicedQty} >= 0 AND ${t.invoicedQty} <= ${t.quantity} AND (${t.lineType} = 'SERVICE' OR ${t.invoicedQty} <= ${t.deliveredQty}) AND (${t.lineType} = 'GOODS' OR ${t.deliveredQty} = 0)`
     )
+  ]
+);
+
+// ---------- quotations (plan T-18e, defaults D-111 to D-115) ----------
+
+/** A priced offer to a customer, valid until a date; approved once, then converted whole into a draft sales order (D-111 to D-113). */
+export const salesQuotations = pgTable(
+  'sales_quotations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    quoteDate: date('quote_date').notNull(),
+    validUntil: date('valid_until').notNull(),
+    customerReference: text('customer_reference').notNull().default(''),
+    status: salesQuotationStatus('status').notNull().default('DRAFT'),
+    netTotal: money('net_total').notNull(),
+    vatTotal: money('vat_total').notNull(),
+    grossTotal: money('gross_total').notNull(),
+    /** The largest line discount, in percent, shown on the approval (D-112). */
+    maxDiscountPercent: numeric('max_discount_percent', { precision: 7, scale: 4 }).notNull().default('0'),
+    notes: text('notes').notNull().default(''),
+    approvalRequestId: uuid('approval_request_id').references(() => approvalRequests.id),
+    approvedBy: uuid('approved_by').references(() => users.id),
+    approvedByLabel: text('approved_by_label'),
+    /** The sales order it was converted into (D-113). */
+    orderId: uuid('order_id').references(() => salesOrders.id),
+    cancelReason: text('cancel_reason'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('sales_quotations_company_number_uq').on(t.companyId, t.number),
+    index('sales_quotations_company_status_idx').on(t.companyId, t.status),
+    index('sales_quotations_customer_idx').on(t.customerId),
+    uniqueIndex('sales_quotations_order_uq').on(t.orderId),
+    check('sales_quotations_amounts_ck', sql`${t.netTotal} >= 0 AND ${t.vatTotal} >= 0 AND ${t.grossTotal} = ${t.netTotal} + ${t.vatTotal}`),
+    check('sales_quotations_validity_ck', sql`${t.validUntil} >= ${t.quoteDate} AND ${t.validUntil} <= ${t.quoteDate} + 90`),
+    check('sales_quotations_converted_ck', sql`(${t.status} = 'CONVERTED') = (${t.orderId} IS NOT NULL)`)
+  ]
+);
+
+export const salesQuotationLines = pgTable(
+  'sales_quotation_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    quotationId: uuid('quotation_id')
+      .notNull()
+      .references(() => salesQuotations.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    lineType: salesLineType('line_type').notNull().default('GOODS'),
+    description: text('description').notNull(),
+    quantity: qty('quantity').notNull(),
+    uom: text('uom').notNull(),
+    unitPrice: numeric('unit_price', { precision: 18, scale: 6 }).notNull(),
+    discountPercent: numeric('discount_percent', { precision: 7, scale: 4 }).notNull().default('0'),
+    taxCodeId: uuid('tax_code_id')
+      .notNull()
+      .references(() => taxCodes.id),
+    vatRate: numeric('vat_rate', { precision: 7, scale: 4 }).notNull(),
+    netAmount: money('net_amount').notNull(),
+    vatAmount: money('vat_amount').notNull(),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => glAccounts.id),
+    costCenterId: uuid('cost_center_id').references(() => financeDimensions.id),
+    profitCenterId: uuid('profit_center_id').references(() => financeDimensions.id)
+  },
+  t => [
+    uniqueIndex('sales_quotation_lines_line_uq').on(t.quotationId, t.lineNo),
+    check('sales_quotation_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.unitPrice} >= 0 AND ${t.discountPercent} >= 0 AND ${t.discountPercent} <= 100`)
   ]
 );
 

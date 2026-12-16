@@ -26,6 +26,7 @@ export async function seedO2CDemo(db: Database, tenantId: string, companyId: str
     await tx.insert(numberSeries).values({ companyId, documentType: 'DN', prefix: 'DN', padding: 4 }).onConflictDoNothing();
     await tx.insert(numberSeries).values({ companyId, documentType: 'RCPT', prefix: 'RCPT', padding: 4 }).onConflictDoNothing();
     await tx.insert(numberSeries).values({ companyId, documentType: 'SCN', prefix: 'SCN', padding: 4 }).onConflictDoNothing();
+    await tx.insert(numberSeries).values({ companyId, documentType: 'QUO', prefix: 'QUO', padding: 4 }).onConflictDoNothing();
     await tx
       .insert(customers)
       .values(DEMO_CUSTOMERS.map(c => ({ tenantId, companyId, ...c, country: 'Oman', currency: 'OMR', createdByLabel: SEED_LABEL })))
