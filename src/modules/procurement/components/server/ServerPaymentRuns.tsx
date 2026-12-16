@@ -470,7 +470,7 @@ export const PaymentRunsPanel: React.FC<{ companyId?: string; onChanged: () => v
       )}
       {building && (
         <BuildRunDialog
-          bankAccounts={activeAccounts}
+          bankAccounts={activeAccounts.filter(a => a.kind !== 'CASH')}
           preview={(payBy, method) => api.previewRun(payBy, method, scope)}
           onClose={() => setBuilding(false)}
           onSubmit={draft => send(() => api.buildRun(draft, scope), 'Payment run built; submit it for approval')}
@@ -499,17 +499,20 @@ export const PaymentRunsPanel: React.FC<{ companyId?: string; onChanged: () => v
   );
 };
 
+/** Runs pay by transfer or cheque; cash payments are single payments from a cash account (T-19d, D-163). */
+type RunMethod = Exclude<ApiPaymentMethod, 'CASH'>;
+
 /** Previews the run on the server (who is paid, who is left out and why) before it is built. */
 const BuildRunDialog: React.FC<{
   bankAccounts: ApiBankAccount[];
-  preview: (payBy: string, method: ApiPaymentMethod) => Promise<ApiRunPreview>;
+  preview: (payBy: string, method: RunMethod) => Promise<ApiRunPreview>;
   onClose: () => void;
-  onSubmit: (draft: { bankAccountId: string; paymentDate: string; payBy: string; method: ApiPaymentMethod; supplierIds: string[] }) => Promise<boolean>;
+  onSubmit: (draft: { bankAccountId: string; paymentDate: string; payBy: string; method: RunMethod; supplierIds: string[] }) => Promise<boolean>;
 }> = ({ bankAccounts, preview, onClose, onSubmit }) => {
   const [bankAccountId, setBankAccountId] = useState(bankAccounts[0]?.id ?? '');
   const [paymentDate, setPaymentDate] = useState(today());
   const [payBy, setPayBy] = useState(today());
-  const [method, setMethod] = useState<ApiPaymentMethod>('TRANSFER');
+  const [method, setMethod] = useState<RunMethod>('TRANSFER');
   const [plan, setPlan] = useState<ApiRunPreview | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
@@ -556,7 +559,7 @@ const BuildRunDialog: React.FC<{
             label="Method"
             required
             value={method}
-            onChange={e => setMethod(e.target.value as ApiPaymentMethod)}
+            onChange={e => setMethod(e.target.value as RunMethod)}
             options={[
               { value: 'TRANSFER', label: 'Bank transfer (verified details)' },
               { value: 'CHEQUE', label: 'Cheque' }

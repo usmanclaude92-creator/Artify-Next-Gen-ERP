@@ -23,7 +23,8 @@ const bankAccountSchema = z.object({
   id: z.uuid(),
   code: z.string(),
   name: z.string(),
-  bankId: z.uuid(),
+  kind: z.enum(['BANK', 'CASH']),
+  bankId: z.uuid().nullable(),
   bankName: z.string(),
   accountNumberMasked: z.string(),
   ibanMasked: z.string(),
@@ -57,7 +58,7 @@ export const paymentSchema = z.object({
   reversalJournalNumber: z.string().nullable(),
   reversalReason: z.string().nullable(),
   runId: z.uuid().nullable(),
-  method: z.enum(['TRANSFER', 'CHEQUE']),
+  method: z.enum(['TRANSFER', 'CHEQUE', 'CASH']),
   supplierBankAccountId: z.uuid().nullable(),
   supplierBankAccount: z.object({ bankName: z.string(), beneficiaryName: z.string(), accountMasked: z.string(), verified: z.boolean() }).nullable(),
   chequeNumber: z.string().nullable(),
@@ -88,7 +89,7 @@ const paymentInput = z.object({
   reference: text(120).optional(),
   notes: text(1000).optional(),
   lines: z.array(z.object({ openItemId: z.uuid(), amount: money })).max(200).optional(),
-  method: z.enum(['TRANSFER', 'CHEQUE']).optional(),
+  method: z.enum(['TRANSFER', 'CHEQUE', 'CASH']).optional(),
   supplierBankAccountId: z.uuid().optional(),
   duplicateReason: text(500).optional()
 });
@@ -139,10 +140,18 @@ export const treasuryRoutes = (_db: Database) => [
     method: 'post',
     url: '/v1/bank-accounts',
     tag: TAG,
-    summary: 'Open a bank account on one GL posting account, which becomes a BANK control account (D-129)',
+    summary: 'Open a bank or cash account on one GL posting account, which becomes a BANK control account (D-129, D-163)',
     auth: 'user',
     idempotent: true,
-    body: z.object({ bankId: z.uuid(), code: text(20).min(1), name: text(200).min(1), accountNumber: text(40).min(4), iban: text(40).optional(), glAccountCode: text(20).min(1) }),
+    body: z.object({
+      kind: z.enum(['BANK', 'CASH']).optional(),
+      bankId: z.uuid().optional(),
+      code: text(20).min(1),
+      name: text(200).min(1),
+      accountNumber: text(40).optional(),
+      iban: text(40).optional(),
+      glAccountCode: text(20).min(1)
+    }),
     success: { status: 201, schema: bankAccountSchema },
     handler: async ({ session, db, body }) => createBankAccount(db, session, treasuryCompany(session, 'bank.manage'), body)
   }),

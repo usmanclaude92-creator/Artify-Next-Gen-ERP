@@ -1,0 +1,19 @@
+-- ROLLBACK for migration 0042_bank_transfers_entries (plan T-19d). DESTRUCTIVE: it deletes treasury settings, bank transfers and
+-- bank entries with their lines, and cash accounts. Journals are not touched. Enum values added to journal_type and payment_method
+-- (BANK_TRANSFER, BANK_ENTRY, CASH) cannot be dropped by PostgreSQL and stay. Run only after the 0043 down script, only when the rows
+-- were exported, and only with the owner's written approval. Also delete the 0042 row from drizzle.__drizzle_migrations.
+--   ALTER TABLE payment_runs DROP CONSTRAINT payment_runs_method_ck;
+--   DROP TABLE bank_entry_lines;
+--   DROP TABLE bank_entries;
+--   DROP TABLE bank_transfers;
+--   DROP TABLE treasury_settings;
+--   DELETE FROM bank_accounts WHERE kind = 'CASH';  -- only after the guard is gone and nothing refers to them
+--   ALTER TABLE bank_accounts DROP CONSTRAINT bank_accounts_number_ck;
+--   ALTER TABLE bank_accounts DROP COLUMN kind;
+--   ALTER TABLE bank_accounts ALTER COLUMN bank_id SET NOT NULL;
+--   ALTER TABLE bank_accounts ADD CONSTRAINT bank_accounts_number_ck CHECK (length(trim(account_number)) >= 4);
+--   DROP TYPE bank_entry_status;
+--   DROP TYPE bank_entry_kind;
+--   DROP TYPE bank_transfer_status;
+--   DROP TYPE bank_account_kind;
+SELECT 'destructive statements are commented out on purpose' AS note;

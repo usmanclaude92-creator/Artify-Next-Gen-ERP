@@ -68,6 +68,7 @@ export async function addChequeBook(db: Database, session: Session, companyId: s
     if (!account) throw notFound('Bank account');
     const errors = chequeBookErrors(input.firstNumber, input.lastNumber);
     if (account.status !== 'ACTIVE') errors.push(`Bank account ${account.code} is closed`);
+    if (account.kind === 'CASH') errors.push(`${account.code} is a cash account; it has no cheque book (default D-163)`);
     if (await activeBook(tx, companyId, bankAccountId, true)) errors.push('The account already has a cheque book with leaves left; use it up first');
     const books = await tx.select().from(chequeBooks).where(eq(chequeBooks.bankAccountId, bankAccountId));
     if (books.some(b => b.firstNumber <= input.lastNumber && b.lastNumber >= input.firstNumber)) errors.push('These cheque numbers overlap another cheque book of the account');

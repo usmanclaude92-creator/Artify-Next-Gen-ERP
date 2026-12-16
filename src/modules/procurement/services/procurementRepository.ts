@@ -34,6 +34,12 @@ import type {
   SupplierNoteDraft,
   ApiSupplierPayment,
   ApiPaymentRun,
+  ApiBankEntry,
+  ApiBankTransfer,
+  ApiCashPosition,
+  ApiTreasurySettings,
+  BankEntryDraft,
+  BankTransferDraft,
   ApiRunPreview,
   PaymentRunDraft,
   ApiSupplierBankAccount,
@@ -132,6 +138,16 @@ export interface P2PApi {
   undoMatch(matchId: string, reason: string, scope?: RepositoryScope): Promise<unknown>;
   prepareReconciliation(statementId: string, scope?: RepositoryScope): Promise<ApiBankReconciliation>;
   reconciliationAction(id: string, action: 'submit' | 'sign-off' | 'reject', reason: string | undefined, scope?: RepositoryScope): Promise<ApiBankReconciliation>;
+  // T-19d: transfers between own accounts, bank entries, treasury settings and the cash position (Finance 16.02, 16.04).
+  loadTransfers(scope?: RepositoryScope): Promise<ApiBankTransfer[]>;
+  createTransfer(draft: BankTransferDraft, scope?: RepositoryScope): Promise<ApiBankTransfer>;
+  transferAction(id: string, action: 'submit' | 'approve' | 'reject' | 'release' | 'reverse' | 'cancel', text: string | undefined, scope?: RepositoryScope): Promise<ApiBankTransfer>;
+  loadEntries(scope?: RepositoryScope): Promise<ApiBankEntry[]>;
+  createEntry(draft: BankEntryDraft, scope?: RepositoryScope): Promise<ApiBankEntry>;
+  entryAction(id: string, action: 'post' | 'reverse' | 'cancel', reason: string | undefined, scope?: RepositoryScope): Promise<ApiBankEntry>;
+  loadTreasurySettings(scope?: RepositoryScope): Promise<ApiTreasurySettings>;
+  saveTreasurySettings(change: { chargesAccountCode?: string; interestAccountCode?: string }, scope?: RepositoryScope): Promise<ApiTreasurySettings>;
+  loadPosition(asOf: string, scope?: RepositoryScope): Promise<ApiCashPosition>;
 }
 
 export interface ProcurementRepository {
@@ -268,7 +284,17 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     matchLines: (bankAccountId, statementLineIds, journalLineIds, scope) => post('/v1/bank-matches', scope, { bankAccountId, statementLineIds, journalLineIds }),
     undoMatch: (matchId, reason, scope) => post(`/v1/bank-matches/${id(matchId)}/undo`, scope, { reason }),
     prepareReconciliation: (statementId, scope) => post('/v1/bank-reconciliations', scope, { statementId }),
-    reconciliationAction: (recId, action, reason, scope) => post(`/v1/bank-reconciliations/${id(recId)}/${action}`, scope, action === 'reject' ? { reason: reason ?? '' } : {})
+    reconciliationAction: (recId, action, reason, scope) => post(`/v1/bank-reconciliations/${id(recId)}/${action}`, scope, action === 'reject' ? { reason: reason ?? '' } : {}),
+    loadTransfers: scope => list<ApiBankTransfer>('/v1/bank-transfers', scope),
+    createTransfer: (draft, scope) => post('/v1/bank-transfers', scope, draft),
+    transferAction: (transferId, action, text, scope) =>
+      post(`/v1/bank-transfers/${id(transferId)}/${action}`, scope, action === 'reverse' || action === 'cancel' ? { reason: text ?? '' } : action === 'approve' || action === 'reject' ? note(text) : {}),
+    loadEntries: scope => list<ApiBankEntry>('/v1/bank-entries', scope),
+    createEntry: (draft, scope) => post('/v1/bank-entries', scope, draft),
+    entryAction: (entryId, action, reason, scope) => post(`/v1/bank-entries/${id(entryId)}/${action}`, scope, action === 'post' ? {} : { reason: reason ?? '' }),
+    loadTreasurySettings: scope => get<ApiTreasurySettings>('/v1/treasury/settings', scope),
+    saveTreasurySettings: (change, scope) => patch('/v1/treasury/settings', scope, change),
+    loadPosition: (asOf, scope) => get<ApiCashPosition>(`/v1/treasury/position?asOf=${day(asOf)}`, scope)
   };
 
   return { kind: 'http', p2p };

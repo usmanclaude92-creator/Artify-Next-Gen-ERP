@@ -176,6 +176,7 @@ export async function importStatement(db: Database, session: Session, companyId:
   return db.transaction(async tx => {
     const a = await getBankAccount(tx, companyId, input.bankAccountId, true);
     if (a.status !== 'ACTIVE') throw treasuryRefused([`${a.code} is closed`]);
+    if (a.kind === 'CASH') throw treasuryRefused([`${a.code} is a cash account; it has no bank statements (default D-163)`]);
     let header: StatementHeader;
     let lines: ParsedStatementLine[];
     let statementNo = input.statementNo?.trim() ?? '';
@@ -322,7 +323,7 @@ const matchDto = (m: typeof bankMatches.$inferSelect, items: (typeof bankMatchIt
   amount: sumDecimal(items.filter(i => i.journalLineId).map(i => i.amount), 3)
 });
 
-async function insertMatch(tx: Database, session: Session, companyId: string, accountId: string, rule: 'R1' | 'R2' | 'MANUAL', statementItems: { id: string; amount: string }[], journalItems: { id: string; amount: string }[]) {
+export async function insertMatch(tx: Database, session: Session, companyId: string, accountId: string, rule: 'R1' | 'R2' | 'MANUAL', statementItems: { id: string; amount: string }[], journalItems: { id: string; amount: string }[]) {
   const [m] = await tx.insert(bankMatches).values({ tenantId: session.tenantId, companyId, bankAccountId: accountId, rule, createdBy: session.user.id, createdByLabel: session.actorLabel }).returning();
   const items = await tx
     .insert(bankMatchItems)

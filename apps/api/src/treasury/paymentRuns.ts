@@ -60,7 +60,8 @@ export async function runDto(db: Database, r: Run, scale?: number) {
     bankAccountName: account?.name ?? '',
     paymentDate: r.paymentDate,
     payBy: r.payBy,
-    method: r.method,
+    // The database refuses CASH runs (payment_runs_method_ck).
+    method: r.method as Exclude<PaymentMethod, 'CASH'>,
     currency: r.currency.trim(),
     status: r.status,
     total: sumDecimal(live.map(p => p.amount), s),
@@ -81,7 +82,7 @@ export async function runDto(db: Database, r: Run, scale?: number) {
       supplierCode: p.supplierCode,
       amount: p.amount,
       status: p.status,
-      method: p.method,
+      method: p.method as Exclude<PaymentMethod, 'CASH'>,
       supplierBankAccount: p.supplierBankAccount,
       chequeNumber: p.chequeNumber,
       lineCount: p.lines.length
@@ -107,7 +108,8 @@ export interface RunInput {
   bankAccountId: string;
   paymentDate: string;
   payBy: string;
-  method: PaymentMethod;
+  /** Runs pay by transfer or cheque; cash payments are single payments from a cash account (T-19d, D-163). */
+  method: Exclude<PaymentMethod, 'CASH'>;
   /** The suppliers to pay; omitted or empty, every supplier the proposal proposes. */
   supplierIds?: string[] | undefined;
   notes?: string | undefined;
