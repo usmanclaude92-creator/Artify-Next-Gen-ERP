@@ -17,9 +17,15 @@ export type JournalType = (typeof JOURNAL_TYPES)[number];
 export const MANUAL_JOURNAL_TYPES = ['GENERAL', 'ACCRUAL', 'FX_REVALUATION'] as const satisfies readonly JournalType[];
 
 /** Sub-ledger control accounts (plan T-17a, default D-50): posted only by the sub-ledger's own voucher types or by a reversal. */
-export const CONTROL_KINDS = ['AP', 'GRIR', 'AR'] as const;
+export const CONTROL_KINDS = ['AP', 'GRIR', 'AR', 'BANK'] as const;
 export type ControlKind = (typeof CONTROL_KINDS)[number];
-export const CONTROL_VOUCHER_TYPES: Record<ControlKind, readonly JournalType[]> = { AP: ['AP_INVOICE'], GRIR: ['GOODS_RECEIPT', 'AP_INVOICE'], AR: ['AR_INVOICE', 'RECEIPT'] };
+export const CONTROL_VOUCHER_TYPES: Record<ControlKind, readonly JournalType[]> = {
+  AP: ['AP_INVOICE', 'PAYMENT'],
+  GRIR: ['GOODS_RECEIPT', 'AP_INVOICE'],
+  AR: ['AR_INVOICE', 'RECEIPT'],
+  // T-19a (D-129): a bank account's GL account takes only supplier payments and customer receipts.
+  BANK: ['PAYMENT', 'RECEIPT']
+};
 
 export const JOURNAL_STATUSES = ['DRAFT', 'SUBMITTED', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED'] as const;
 export type JournalStatus = (typeof JOURNAL_STATUSES)[number];
@@ -142,7 +148,7 @@ export function prepareJournalLines(input: readonly JournalLineInput[], ctx: Jou
       const accountForeign = !!account.currency && account.currency.trim().toUpperCase() !== base;
       const systemRevaluation = (kind === 'AP' || kind === 'AR') && options.system === true && options.voucherType === 'FX_REVALUATION' && accountForeign && (line.currency ?? base).toUpperCase() === base;
       if (kind && !options.reversal && !systemRevaluation && !(options.voucherType && CONTROL_VOUCHER_TYPES[kind].includes(options.voucherType))) {
-        const by = kind === 'AP' ? 'supplier invoices' : kind === 'AR' ? 'customer invoices and receipts' : 'goods receipts and supplier invoices';
+        const by = kind === 'AP' ? 'supplier invoices and payments' : kind === 'AR' ? 'customer invoices and receipts' : kind === 'BANK' ? 'supplier payments and customer receipts' : 'goods receipts and supplier invoices';
         errors.push(`${where}: account ${account.code} ${account.name} is a sub-ledger control account; it is posted only from ${by}`);
         valid = false;
       }

@@ -224,7 +224,7 @@ export const PaymentProposalPanel: React.FC<{ companyId?: string }> = ({
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Posted invoices due by the date and not on hold, less every open
             credit or debit note of the same supplier and currency. Nothing is
-            reserved, approved or paid: payments come to the server in Wave 4.
+            reserved, approved or paid here: enter a supplier payment to pay it.
           </p>
         </div>
         <DateInput

@@ -1,7 +1,8 @@
 # ADR 0008: T-19 Wave 4, Banking & Treasury on the database (assessment and plan)
 
-Status: **PROPOSED, awaiting the owner's approval (2026-12-16).** Nothing is built. No migration, hosted database, production
-setting or deployment was touched. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
+D-129 to D-138 (section 18). T-19b to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched;
+migrations 0036-0037 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -257,7 +258,7 @@ release by different people (service and database tests); amounts are decimal an
 | Approval chains and joint signatures not yet defined | One approval plus a different releaser until B6 |
 | Migrations not applied to any hosted database | Unchanged rule: nothing applied without owner approval |
 
-## 16. Governance corrections (proposed, applied with the approval of T-19a)
+## 16. Governance corrections (applied with the approval of T-19a)
 
 The task register [04](../governance/04-phases-and-task-tracking.md) says "Status is as of `main` at `6e24006`" and lists T-18a to
 T-18h as built on branches; PRs #26 to #33 merged them (`main` at `a6ac69b`). Proposed text:
@@ -266,9 +267,36 @@ T-18h as built on branches; PRs #26 to #33 merged them (`main` at `a6ac69b`). Pr
 | --- | --- | --- | --- |
 | Header | `6e24006` | `a6ac69b` | update the commit |
 | C module waves | "T-18a … T-18h built on branches" | merged, PRs #26 to #33 | "Wave 3 merged (T-18a to T-18h, PRs #26 to #33)" |
-| T-18 to T-25 | "**T-18a built** on branch …" | merged | "T-18a to T-18h merged (PRs #26 to #33); T-19 assessed (ADR 0008, awaiting approval); T-20 to T-25 not started" |
+| T-18 to T-25 | "**T-18a built** on branch …" | merged | "T-18a to T-18h merged (PRs #26 to #33); T-19 assessed (ADR 0008), T-19a approved and built; T-20 to T-25 not started" |
+
+Applied on 2026-12-16 with the T-19a change.
 
 ## 17. Unrelated issues found (reported, not fixed)
 
 - `ap_open_items` has no settled amount while `ar_open_items` has one; the asymmetry is closed by T-19a, not before.
 - The banking web module computes approval tiers and GL entries in the browser; it stays demo data until T-19j.
+
+## 18. T-19a as built (2026-12-16)
+
+Defaults D-129 to D-138 in the [owner decisions register](../governance/09-owner-decisions-register.md), each "Owner may change".
+
+- **Domain** (`packages/domain/src/treasury.ts`): `TREASURY_ROLE_ACTIONS` / `canTreasury`, `paymentAllocationErrors`, `payInFull`,
+  `signatoryErrors`, `supplierPaymentPostingLines` (rule TR-PAY-1), `settle`, `maskAccountNumber`; `CONTROL_VOUCHER_TYPES` gains
+  PAYMENT on AP and the new `BANK` kind (PAYMENT and RECEIPT).
+- **Database** (migrations 0036-0037, rollback scripts in `apps/api/rollback/`): RLS tables 56-60 `banks`, `bank_accounts`,
+  `bank_account_signatories`, `supplier_payments`, `payment_allocations` (no DELETE grant); `ap_open_items.settled_amount`; the
+  `BANK` control kind. Guards: a bank account on one active reconcilable asset posting account of its company in its currency
+  (unique); the request handler may mark that account BANK once, never unmark it; signatories are members of the company
+  (`treasury_member_name`, the one narrow SECURITY DEFINER helper, scoped to the caller's company), never deleted; the payment
+  status flow, its approved request decided by someone other than the creator, and release by neither creator nor approver who is
+  an active signatory within limit on the payment date; lines added only to drafts, with the item's sign, only released afterwards;
+  AP items settled exactly by the released lines in force, closed exactly when fully settled, reversed only while unpaid; the
+  control-line guard (PAYMENT on AP and BANK, RECEIPT on BANK) and the receipt guard (BANK accounts of an active bank account).
+- **API** (`apps/api/src/treasury/`, `routes/treasury.ts`): `/v1/banks`, `/v1/bank-accounts` (+ `/:id/close`, `/:id/signatories`,
+  `/:id/signatories/:signatoryId/deactivate`), `/v1/payables/payments` (create, patch, submit, approve, reject, post, reverse,
+  cancel). AP invoices and notes with payments are not reversed; aging, proposal and reconciliation use what is still open.
+- **Seed:** "Muscat Demo Bank SAOG (demo)", account BA-OPER on 1011 (marked BANK), signatories demo-cfo and demo-finance.
+- **Web:** Finance 16.02 in http mode shows the bank accounts (masked) and supplier payments with their actions, and what each
+  open item still owes. Module 04 stays demo data until T-19j.
+- **Tests:** `apps/api/src/treasury.test.ts` (acceptance criteria of section 14, the database backstops, isolation and audit),
+  `packages/domain/src/treasury.test.ts`, the web repository test.

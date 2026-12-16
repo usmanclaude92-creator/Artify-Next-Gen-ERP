@@ -1,7 +1,7 @@
 // T-17g (ADR 0006 section 18, defaults D-85 to D-88): AP aging and the payment proposal for Treasury, computed from the open
-// items on every request. Read only: nothing is stored, approved, reserved or paid until Wave 4 (payments).
+// items on every request. Read only. Since T-19a, partly paid items count with what is still open.
 
-import { agePayables, paymentProposal, type PayableItem } from '@artify/domain';
+import { agePayables, paymentProposal, subtractDecimal, type PayableItem } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { baseCurrencyOf, currencyScaleOf } from './common.ts';
 import { listOpenItems } from './documents.ts';
@@ -20,8 +20,9 @@ async function openPayables(db: Database, companyId: string) {
     supplierName: r.supplierName,
     dueDate: r.dueDate,
     currency: r.currency,
-    amount: r.amount,
-    baseAmount: r.baseAmount,
+    // T-19a (D-133): only what is still open is aged and proposed; settlements are in the base currency.
+    amount: subtractDecimal(r.amount, r.settledAmount, scales.get(r.currency) ?? base.scale),
+    baseAmount: subtractDecimal(r.baseAmount, r.settledAmount, base.scale),
     onHold: r.onHold
   }));
   return { base, items, scaleOf: (c: string) => scales.get(c) ?? base.scale };

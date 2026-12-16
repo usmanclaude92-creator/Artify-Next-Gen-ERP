@@ -3,6 +3,7 @@ import { companies, fiscalPeriods, memberships, numberSeries, tenants, users } f
 import { FINANCE_DEMO_COMPANY, seedFinanceDemo } from './seedFinance.ts';
 import { seedO2CDemo } from './seedO2C.ts';
 import { seedP2PDemo } from './seedP2P.ts';
+import { seedTreasuryDemo } from './seedTreasury.ts';
 
 /**
  * The "Demo Holding" tenant (plan B8): the same fictional companies and people the web demo shows,
@@ -106,6 +107,7 @@ export async function seedDemo(db: Database) {
   await seedFinanceDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
   await seedP2PDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
   await seedO2CDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
+  await seedTreasuryDemo(db, tenant.id, companyId(FINANCE_DEMO_COMPANY));
 
   return { tenantId: tenant.id };
 }

@@ -1,0 +1,15 @@
+-- ROLLBACK for migration 0036_treasury_payments (plan T-19a). DESTRUCTIVE: it deletes banks, bank accounts, signatories, supplier
+-- payments and their lines, and the settled amounts of AP open items. Journals posted from payments stay in the ledger (posted
+-- journals cannot be deleted, 0008). Run only after the 0037 down script, only when the rows were exported, and only with the owner's
+-- written approval. PostgreSQL cannot drop the 'BANK' value of the control_kind type; it stays unused. Also delete the 0036 row from
+-- drizzle.__drizzle_migrations.
+--   DROP TABLE payment_allocations;
+--   DROP TABLE supplier_payments;
+--   DROP TABLE bank_account_signatories;
+--   DROP TABLE bank_accounts;
+--   DROP TABLE banks;
+--   DROP TYPE supplier_payment_status;
+--   DROP TYPE bank_account_status;
+--   ALTER TABLE ap_open_items DROP CONSTRAINT ap_open_items_settled_ck;
+--   ALTER TABLE ap_open_items DROP COLUMN settled_amount;
+SELECT 'destructive statements are commented out on purpose' AS note;

@@ -6,6 +6,7 @@ import { getProcurementRepository } from '../../services/procurementRepository';
 import type { ApiOpenItem, ApiReconciliation } from '../../types/p2pApi';
 import { AgingReportPanel, PaymentProposalPanel } from './ServerAgingProposal';
 import { money, panel, ServerStatus, td, th, today } from './serverShared';
+import { SupplierPaymentsPanel } from './ServerSupplierPayments';
 
 const ReconciliationCard: React.FC<{ title: string; account: string; ledger: string; ledgerLabel?: string; subLedger: string; subLabel: string; difference: string; reconciled: boolean; currency: string }> = ({
   title,
@@ -55,7 +56,7 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
     <div className={panel}>
       <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">AP sub-ledger (server)</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">Open items from posted supplier invoices and credit or debit notes. Payments are not on the server yet (Wave 4).</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Open items from posted supplier invoices and credit or debit notes. Released supplier payments settle them (T-19a); an item closes when fully paid.</p>
       </div>
       {reconciliation && (
         <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -108,12 +109,13 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
               <th className={th}>Due date</th>
               <th className={th}>Status</th>
               <th className={`${th} text-end`}>Amount</th>
+              <th className={`${th} text-end`}>Still open</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {openItems.length === 0 && (
               <tr>
-                <td className={td} colSpan={7}>
+                <td className={td} colSpan={8}>
                   No open items.
                 </td>
               </tr>
@@ -140,18 +142,22 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
                     <span className="block text-[11px] text-slate-500 dark:text-slate-400">≈ {money(o.baseAmount, reconciliation.currency)}</span>
                   )}
                 </td>
+                <td className={`${td} text-end font-mono`}>
+                  {o.status === 'REVERSED' ? '—' : money(o.outstanding ?? (o.status === 'OPEN' ? o.amount : '0'), o.currency)}
+                  {o.settledAmount && Number(o.settledAmount) !== 0 && <span className="block text-[11px] text-slate-500 dark:text-slate-400">paid {money(o.settledAmount, o.currency)}</span>}
+                </td>
               </tr>
             ))}
           </tbody>
           {open.length > 0 && (
             <tfoot>
               <tr className="border-t border-slate-200 dark:border-slate-700">
-                <td className={`${td} font-bold`} colSpan={6}>
+                <td className={`${td} font-bold`} colSpan={7}>
                   Open total ({open.length})
                 </td>
                 <td className={`${td} text-end font-mono font-bold`}>
-                  {/* Items in several currencies add up in the base currency, at their invoice rates (T-17f). */}
-                  {money(String(open.reduce((sum, o) => sum + Number(o.baseAmount ?? o.amount), 0)), reconciliation?.currency ?? open[0].currency)}
+                  {/* Items in several currencies add up in the base currency, at their invoice rates (T-17f), less what payments settled (T-19a). */}
+                  {money(String(open.reduce((sum, o) => sum + Number(o.baseAmount ?? o.amount) - Number(o.settledAmount ?? 0), 0)), reconciliation?.currency ?? open[0].currency)}
                 </td>
               </tr>
             </tfoot>
@@ -164,20 +170,22 @@ export const PayablesSubLedger: React.FC<{ openItems: ApiOpenItem[]; reconciliat
 
 /** For the Finance payables screen: loads the AP sub-ledger of one company from the server. */
 export const ServerPayablesPanel: React.FC<{ companyId?: string }> = ({ companyId }) => {
-  const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; openItems: ApiOpenItem[]; reconciliation: ApiReconciliation | null }>({ status: 'loading', openItems: [], reconciliation: null });
+  const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; openItems: ApiOpenItem[]; reconciliation: ApiReconciliation | null; companyId?: string }>({ status: 'loading', openItems: [], reconciliation: null });
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     const api = getProcurementRepository().p2p;
     if (!api) return;
     let cancelled = false;
-    setState({ status: 'loading', openItems: [], reconciliation: null });
+    // A reload after a payment keeps what is shown; a new company starts empty.
+    setState(s => (s.status === 'ready' && s.companyId === companyId ? s : { status: 'loading', openItems: [], reconciliation: null, companyId }));
     api.loadPayables({ companyId }).then(
-      r => !cancelled && setState({ status: 'ready', ...r }),
-      () => !cancelled && setState({ status: 'error', openItems: [], reconciliation: null })
+      r => !cancelled && setState({ status: 'ready', ...r, companyId }),
+      () => !cancelled && setState({ status: 'error', openItems: [], reconciliation: null, companyId })
     );
     return () => {
       cancelled = true;
     };
-  }, [companyId]);
+  }, [companyId, version]);
   if (state.status !== 'ready')
     return (
       <div role="status" className="px-4 py-3 rounded-2xl border text-sm bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200">
@@ -187,6 +195,8 @@ export const ServerPayablesPanel: React.FC<{ companyId?: string }> = ({ companyI
   return (
     <div className="space-y-4">
       <PayablesSubLedger openItems={state.openItems} reconciliation={state.reconciliation} />
+      {/* T-19a (D-129 to D-138): bank accounts and supplier payments; a change reloads the sub-ledger above. */}
+      <SupplierPaymentsPanel companyId={companyId} openItems={state.openItems} onChanged={() => setVersion(v => v + 1)} />
       {/* T-17g (D-85 to D-88): aging and the read-only payment proposal handed to Treasury. */}
       <AgingReportPanel companyId={companyId} />
       <PaymentProposalPanel companyId={companyId} />

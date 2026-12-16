@@ -287,6 +287,7 @@ Each wave delivers working modules end-to-end: database schema, API, posting rul
 - Credit facilities, guarantees and letters of credit.
 - 13-week cash-flow forecast built from AP, AR, payroll and project schedules.
 - **Acceptance:** a bank statement imports and auto-matches; unmatched items are listed; reconciled balances match the ledger.
+- **Status (2026-12-16):** assessed in ADR 0008. T-19a is built (defaults D-129 to D-138): bank accounts linked to one GL account each, which becomes a BANK control account that only payments and receipts post to; signatories with limits; supplier payments entered, approved within limit and released by a signatory (three different people), posted once Dr AP control Cr bank with gap-free PAY numbers; partial payments, credit notes netted, duplicates and held invoices refused, reversal reopens the items; OMR only. Statements and reconciliation (T-19b) and the rest of Wave 4 are not started.
 
 **Milestone M3 (MVP):** after Wave 4 the core finance suite (GL, P2P, O2C, Treasury) runs on real data and is ready for a pilot customer.
 

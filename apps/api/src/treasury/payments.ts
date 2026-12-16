@@ -1,0 +1,352 @@
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import {
+  PAYMENT_APPROVAL_TYPE,
+  SUPPLIER_PAYMENT_RULE,
+  compareDecimal,
+  decideApproval,
+  normalizeDecimal,
+  payInFull,
+  paymentAllocationErrors,
+  settle,
+  signatoryErrors,
+  subtractDecimal,
+  sumDecimal,
+  supplierPaymentPostingLines,
+  type PaymentItem
+} from '@artify/domain';
+import type { Database } from '../db/connect.ts';
+import { allocateNumber } from '../db/numbering.ts';
+import { apOpenItems, approvalRequests, bankAccountSignatories, bankAccounts, glAccounts, journalEntries, paymentAllocations, supplierCreditNotes, supplierInvoices, supplierPayments, suppliers } from '../db/schema.ts';
+import { AppError, conflict, forbidden, notFound } from '../errors.ts';
+import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
+import type { Session } from '../session.ts';
+import { baseCurrencyOf, findPostingEvent, openPeriodFor, recordPostingEvent, reversalPeriod, settingsOf, sodRefused, treasuryAudit, treasuryRefused, yearOf } from './common.ts';
+
+// Supplier payments (plan T-19a, defaults D-132 to D-135). A payment pays one supplier from one bank account; its lines name the AP
+// open items it settles (credit and debit notes are netted as negative lines). It is entered by one person, approved by a second
+// within their limit and released by a third who signs on the bank account; release posts it once (rule TR-PAY-1: Dr AP control,
+// Cr bank) with its PAY number and settles the items. Reversal posts the opposite journal and reopens the items.
+
+type Payment = typeof supplierPayments.$inferSelect;
+type OpenItem = typeof apOpenItems.$inferSelect;
+
+export const PAYMENT_SOURCE = 'supplier_payment';
+const OPEN_STATUSES = ['DRAFT', 'SUBMITTED', 'APPROVED'] as const;
+
+export interface PaymentInput {
+  supplierId: string;
+  bankAccountId: string;
+  paymentDate: string;
+  reference?: string | undefined;
+  notes?: string | undefined;
+  /** The items to settle and by how much; omitted, every open item of the supplier that may be paid is paid in full. */
+  lines?: { openItemId: string; amount: string }[] | undefined;
+}
+
+export async function getPayment(db: Database, companyId: string, id: string, lock = false) {
+  const query = db.select().from(supplierPayments).where(and(eq(supplierPayments.id, id), eq(supplierPayments.companyId, companyId)));
+  const [row] = lock ? await query.for('update') : await query;
+  if (!row) throw notFound('Supplier payment');
+  return row;
+}
+
+async function journalNumber(db: Database, id: string | null) {
+  if (!id) return null;
+  const [row] = await db.select({ number: journalEntries.number }).from(journalEntries).where(eq(journalEntries.id, id));
+  return row?.number ?? null;
+}
+
+export async function paymentDto(db: Database, p: Payment) {
+  const [supplier] = await db.select({ name: suppliers.name, code: suppliers.code }).from(suppliers).where(eq(suppliers.id, p.supplierId));
+  const [bank] = await db.select({ code: bankAccounts.code, name: bankAccounts.name, glAccountId: bankAccounts.glAccountId }).from(bankAccounts).where(eq(bankAccounts.id, p.bankAccountId));
+  const [gl] = bank ? await db.select({ code: glAccounts.code }).from(glAccounts).where(eq(glAccounts.id, bank.glAccountId)) : [];
+  const lines = await db
+    .select({ a: paymentAllocations, item: apOpenItems, invoiceNumber: supplierInvoices.number, supplierInvoiceNo: supplierInvoices.supplierInvoiceNo, noteNumber: supplierCreditNotes.number })
+    .from(paymentAllocations)
+    .innerJoin(apOpenItems, eq(apOpenItems.id, paymentAllocations.openItemId))
+    .leftJoin(supplierCreditNotes, eq(supplierCreditNotes.id, apOpenItems.creditNoteId))
+    .innerJoin(supplierInvoices, eq(supplierInvoices.id, sql`coalesce(${apOpenItems.invoiceId}, ${supplierCreditNotes.invoiceId})`))
+    .where(eq(paymentAllocations.paymentId, p.id))
+    .orderBy(asc(apOpenItems.dueDate), asc(paymentAllocations.createdAt));
+  return {
+    id: p.id,
+    number: p.number,
+    supplierId: p.supplierId,
+    supplierName: supplier?.name ?? '',
+    supplierCode: supplier?.code ?? '',
+    bankAccountId: p.bankAccountId,
+    bankAccountCode: bank?.code ?? '',
+    bankAccountName: bank?.name ?? '',
+    bankGlAccountCode: gl?.code ?? '',
+    paymentDate: p.paymentDate,
+    currency: p.currency.trim(),
+    amount: p.amount,
+    reference: p.reference,
+    notes: p.notes,
+    status: p.status,
+    approvalRequestId: p.approvalRequestId,
+    journalId: p.journalId,
+    journalNumber: await journalNumber(db, p.journalId),
+    reversalJournalId: p.reversalJournalId,
+    reversalJournalNumber: await journalNumber(db, p.reversalJournalId),
+    reversalReason: p.reversalReason,
+    createdBy: p.createdBy,
+    createdByLabel: p.createdByLabel,
+    approvedByLabel: p.approvedByLabel,
+    postedByLabel: p.postedByLabel,
+    postedAt: p.postedAt?.toISOString() ?? null,
+    lines: lines.map(l => ({
+      id: l.a.id,
+      openItemId: l.a.openItemId,
+      documentType: (l.item.creditNoteId ? 'CREDIT_NOTE' : 'INVOICE') as 'INVOICE' | 'CREDIT_NOTE',
+      documentNumber: l.noteNumber ?? l.invoiceNumber ?? '',
+      supplierInvoiceNo: l.supplierInvoiceNo,
+      dueDate: l.item.dueDate,
+      itemAmount: l.item.amount,
+      amount: l.a.amount,
+      releasedAt: l.a.releasedAt?.toISOString() ?? null
+    }))
+  };
+}
+
+/** The supplier's open items in the base currency, as payment checks see them (D-133, D-134); locked when asked. */
+async function payableItems(db: Database, companyId: string, supplierId: string, excludePaymentId: string | null, lock: boolean) {
+  const query = db
+    .select({ item: apOpenItems, onHold: supplierInvoices.onHold, invoiceStatus: supplierInvoices.status })
+    .from(apOpenItems)
+    .leftJoin(supplierCreditNotes, eq(supplierCreditNotes.id, apOpenItems.creditNoteId))
+    .innerJoin(supplierInvoices, eq(supplierInvoices.id, sql`coalesce(${apOpenItems.invoiceId}, ${supplierCreditNotes.invoiceId})`))
+    .where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.supplierId, supplierId), eq(apOpenItems.status, 'OPEN')))
+    .orderBy(asc(apOpenItems.dueDate), asc(apOpenItems.createdAt));
+  const rows = lock ? await query.for('update', { of: apOpenItems }) : await query;
+  const ids = rows.map(r => r.item.id);
+  const busy = ids.length
+    ? await db
+        .select({ openItemId: paymentAllocations.openItemId })
+        .from(paymentAllocations)
+        .innerJoin(supplierPayments, eq(supplierPayments.id, paymentAllocations.paymentId))
+        .where(and(inArray(paymentAllocations.openItemId, ids), isNull(paymentAllocations.releasedAt), inArray(supplierPayments.status, [...OPEN_STATUSES]), excludePaymentId ? ne(supplierPayments.id, excludePaymentId) : undefined))
+    : [];
+  const items: PaymentItem[] = rows.map(r => ({
+    id: r.item.id,
+    supplierId: r.item.supplierId,
+    currency: r.item.currency,
+    amount: r.item.amount,
+    settled: r.item.settledAmount,
+    onHold: r.onHold || r.invoiceStatus !== 'POSTED',
+    inOtherPayment: busy.some(b => b.openItemId === r.item.id)
+  }));
+  return { items, rows: rows.map(r => r.item) };
+}
+
+/** The bank account a payment leaves from: active, of the company, in the base currency (D-138). */
+async function payingAccount(db: Database, companyId: string, id: string, baseCode: string) {
+  const [account] = await db.select().from(bankAccounts).where(and(eq(bankAccounts.id, id), eq(bankAccounts.companyId, companyId)));
+  if (!account) throw notFound('Bank account');
+  const errors: string[] = [];
+  if (account.status !== 'ACTIVE') errors.push(`Bank account ${account.code} is closed`);
+  if (account.currency.trim() !== baseCode) errors.push(`Payments are made in ${baseCode} only for now (default D-138)`);
+  if (errors.length) throw treasuryRefused(errors);
+  const [gl] = await db.select().from(glAccounts).where(eq(glAccounts.id, account.glAccountId));
+  return { account, gl: gl! };
+}
+
+/** Enters a draft payment (D-132): the supplier, the paying bank account and the items it settles. Nothing is posted yet. */
+export async function createPayment(db: Database, session: Session, companyId: string, input: PaymentInput) {
+  const base = await baseCurrencyOf(db, companyId);
+  const s = base.scale;
+  return db.transaction(async tx => {
+    const [supplier] = await tx.select().from(suppliers).where(and(eq(suppliers.id, input.supplierId), eq(suppliers.companyId, companyId)));
+    if (!supplier) throw notFound('Supplier');
+    if (supplier.currency.trim() !== base.code) throw treasuryRefused([`${supplier.code} is kept in ${supplier.currency.trim()}; payments are made in ${base.code} only for now (default D-138)`]);
+    await payingAccount(tx, companyId, input.bankAccountId, base.code);
+    const { items } = await payableItems(tx, companyId, supplier.id, null, true);
+    const plan = input.lines?.length ? input.lines.map(l => ({ itemId: l.openItemId, amount: normalizeDecimal(l.amount, s) })) : payInFull(items.filter(i => !i.onHold && !i.inOtherPayment), s);
+    const errors = paymentAllocationErrors(plan, items, { supplierId: supplier.id, currency: base.code }, s);
+    if (errors.length) throw treasuryRefused(errors);
+    const amount = sumDecimal(plan.map(p => p.amount), s);
+    const [p] = await tx
+      .insert(supplierPayments)
+      .values({
+        tenantId: session.tenantId,
+        companyId,
+        supplierId: supplier.id,
+        bankAccountId: input.bankAccountId,
+        paymentDate: input.paymentDate,
+        currency: base.code,
+        amount,
+        reference: input.reference ?? '',
+        notes: input.notes ?? '',
+        createdBy: session.user.id,
+        createdByLabel: session.actorLabel
+      })
+      .returning();
+    await tx.insert(paymentAllocations).values(plan.map(l => ({ tenantId: session.tenantId, companyId, paymentId: p!.id, openItemId: l.itemId, amount: l.amount })));
+    const dto = await paymentDto(tx, p!);
+    await treasuryAudit(tx, session, companyId, 'supplier_payment', p!.id, 'CREATE', null, { ...dto, lines: plan });
+    return dto;
+  });
+}
+
+/** Changes the date, reference or notes of a draft (the lines are fixed: cancel and enter again to change them). */
+export async function updatePayment(db: Database, session: Session, companyId: string, id: string, input: { paymentDate?: string | undefined; reference?: string | undefined; notes?: string | undefined }) {
+  return db.transaction(async tx => {
+    const p = await getPayment(tx, companyId, id, true);
+    if (p.status !== 'DRAFT') throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; only a draft can be changed`]);
+    if (p.createdBy !== session.user.id) throw forbidden('not_creator', `Only ${p.createdByLabel}, who entered this payment, can change it`);
+    const [after] = await tx
+      .update(supplierPayments)
+      .set({ paymentDate: input.paymentDate ?? p.paymentDate, reference: input.reference ?? p.reference, notes: input.notes ?? p.notes })
+      .where(eq(supplierPayments.id, id))
+      .returning();
+    await treasuryAudit(tx, session, companyId, 'supplier_payment', id, 'UPDATE', { paymentDate: p.paymentDate, reference: p.reference, notes: p.notes }, input);
+    return paymentDto(tx, after!);
+  });
+}
+
+/** Sends a draft for approval (D-132): one request on its amount in the base currency. */
+export async function submitPayment(db: Database, session: Session, companyId: string, id: string) {
+  const base = await baseCurrencyOf(db, companyId);
+  return db.transaction(async tx => {
+    const p = await getPayment(tx, companyId, id, true);
+    if (p.status !== 'DRAFT') throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; only a draft can be submitted`]);
+    if (p.createdBy !== session.user.id) throw forbidden('not_creator', `Only ${p.createdByLabel}, who entered this payment, can submit it`);
+    const [supplier] = await tx.select({ name: suppliers.name }).from(suppliers).where(eq(suppliers.id, p.supplierId));
+    const [request] = await tx
+      .insert(approvalRequests)
+      .values({ tenantId: session.tenantId, companyId, documentType: PAYMENT_APPROVAL_TYPE, documentId: p.id, description: `Supplier payment to ${supplier?.name ?? ''}`, amount: p.amount, currency: base.code, requestedBy: session.user.id })
+      .returning();
+    const [after] = await tx.update(supplierPayments).set({ status: 'SUBMITTED', approvalRequestId: request!.id }).where(eq(supplierPayments.id, id)).returning();
+    await treasuryAudit(tx, session, companyId, 'supplier_payment', id, 'SUBMIT', { status: p.status }, { status: 'SUBMITTED', approvalRequestId: request!.id, amount: p.amount });
+    return paymentDto(tx, after!);
+  });
+}
+
+/** One approval by a payment.approve holder other than the creator, with APPROVE and within their limit (D-132). Rejection returns it to draft. */
+export async function decidePayment(db: Database, session: Session, companyId: string, id: string, approve: boolean, note: string | undefined) {
+  return db.transaction(async tx => {
+    const p = await getPayment(tx, companyId, id, true);
+    if (p.status !== 'SUBMITTED' || !p.approvalRequestId) throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; it is not waiting for approval`]);
+    const [request] = await tx.select().from(approvalRequests).where(eq(approvalRequests.id, p.approvalRequestId)).for('update');
+    if (!request || request.status !== 'PENDING') throw conflict('approval_not_pending', 'This request has already been decided or cancelled');
+    const base = await baseCurrencyOf(tx, companyId);
+    if (request.currency.trim() !== base.code) throw new AppError(422, 'approval_currency_unsupported', `Approval limits are in ${base.code}; this payment is in ${request.currency}`);
+    if (compareDecimal(request.amount, p.amount) !== 0) throw treasuryRefused([`The approval request is for ${request.amount}, but the payment is for ${p.amount}`]);
+    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: PAYMENT_APPROVAL_TYPE, amount: p.amount, createdBy: p.createdBy });
+    if (decision.allowed === false) throw forbidden(decision.code.toLowerCase(), decision.message);
+    await tx.update(approvalRequests).set({ status: approve ? 'APPROVED' : 'REJECTED', decidedBy: session.user.id, decidedAt: new Date(), decisionNote: note ?? null }).where(eq(approvalRequests.id, request.id));
+    const [after] = await tx
+      .update(supplierPayments)
+      .set(approve ? { status: 'APPROVED', approvedBy: session.user.id, approvedByLabel: session.actorLabel } : { status: 'DRAFT', approvalRequestId: null })
+      .where(eq(supplierPayments.id, id))
+      .returning();
+    await treasuryAudit(tx, session, companyId, 'approval_request', request.id, approve ? 'APPROVE' : 'REJECT', { status: 'PENDING' }, { status: approve ? 'APPROVED' : 'REJECTED', decisionNote: note ?? null });
+    await treasuryAudit(tx, session, companyId, 'supplier_payment', id, approve ? 'APPROVE' : 'REJECT', { status: p.status }, { status: after!.status, note: note ?? null });
+    return paymentDto(tx, after!);
+  });
+}
+
+/**
+ * Releases an approved payment (D-132, D-135): by someone who neither entered nor approved it and is an active signatory of the
+ * bank account on the payment date within their signing limit. The items are checked again (still open, not on hold, not
+ * overpaid); the PAY number is allocated and the journal posted (Dr AP control, Cr bank) once, in the open period of the payment
+ * date, and each item's settled amount rises by its line, closing it when fully paid.
+ */
+export async function postPayment(db: Database, session: Session, companyId: string, id: string) {
+  const base = await baseCurrencyOf(db, companyId);
+  const s = base.scale;
+  const settings = await settingsOf(db, companyId);
+  return db.transaction(async tx => {
+    const p = await getPayment(tx, companyId, id, true);
+    if (await findPostingEvent(tx, companyId, PAYMENT_SOURCE, id, 'SUPPLIER_PAYMENT_POSTED')) return paymentDto(tx, p);
+    if (p.status !== 'APPROVED') throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; only an approved payment can be released`]);
+    if (p.createdBy === session.user.id) throw sodRefused('You entered this payment; a signatory who neither entered nor approved it must release it (default D-132)');
+    if (p.approvedBy === session.user.id) throw sodRefused('You approved this payment; a signatory who neither entered nor approved it must release it (default D-132)');
+    const { account, gl } = await payingAccount(tx, companyId, p.bankAccountId, base.code);
+    const signatories = await tx.select().from(bankAccountSignatories).where(eq(bankAccountSignatories.bankAccountId, account.id));
+    const signErrors = signatoryErrors(signatories.map(x => ({ userId: x.userId, isActive: x.isActive, validFrom: x.validFrom, validTo: x.validTo, limit: x.signingLimit })), session.user.id, p.amount, p.paymentDate, s);
+    if (signErrors.length) throw forbidden('not_signatory', signErrors.join('; '));
+    const period = await openPeriodFor(tx, companyId, p.paymentDate);
+    const lines = await tx.select().from(paymentAllocations).where(and(eq(paymentAllocations.paymentId, id), isNull(paymentAllocations.releasedAt)));
+    const { items, rows } = await payableItems(tx, companyId, p.supplierId, id, true);
+    const errors = paymentAllocationErrors(lines.map(l => ({ itemId: l.openItemId, amount: l.amount })), items, { supplierId: p.supplierId, currency: p.currency }, s);
+    if (errors.length) throw treasuryRefused(errors);
+    const [supplier] = await tx.select({ name: suppliers.name }).from(suppliers).where(eq(suppliers.id, p.supplierId));
+    const number = await allocateNumber(tx, companyId, 'PAY', yearOf(p.paymentDate));
+    const journal = await postSystemJournal(
+      tx,
+      session,
+      companyId,
+      { voucherType: 'PAYMENT', date: p.paymentDate, period, reference: number, narration: `Supplier payment ${number} to ${supplier!.name}${p.reference ? `, ${p.reference}` : ''}` },
+      supplierPaymentPostingLines({ bankAccountCode: gl.code, apAccountCode: settings.apAccountCode, amount: p.amount, reference: number, supplier: supplier!.name }, s),
+      'POST',
+      { source: PAYMENT_SOURCE, number, rule: SUPPLIER_PAYMENT_RULE }
+    );
+    const [after] = await tx
+      .update(supplierPayments)
+      .set({ status: 'POSTED', number, journalId: journal.id, postedBy: session.user.id, postedByLabel: session.actorLabel, postedAt: new Date() })
+      .where(eq(supplierPayments.id, id))
+      .returning();
+    await applyLines(tx, lines, rows, s, 1);
+    await recordPostingEvent(tx, session, companyId, { sourceType: PAYMENT_SOURCE, sourceId: id, eventType: 'SUPPLIER_PAYMENT_POSTED', ruleId: SUPPLIER_PAYMENT_RULE, journalId: journal.id });
+    await treasuryAudit(tx, session, companyId, 'supplier_payment', id, 'POST', { status: p.status }, { status: 'POSTED', number, journal: journal.number, amount: p.amount, bankAccount: account.code });
+    return paymentDto(tx, after!);
+  });
+}
+
+/** Adds (sign 1) or takes back (sign -1) each line on its item; an item is CLOSED exactly when fully settled. */
+async function applyLines(tx: Database, lines: (typeof paymentAllocations.$inferSelect)[], items: OpenItem[], scale: number, sign: 1 | -1) {
+  for (const l of lines) {
+    const item = items.find(i => i.id === l.openItemId)!;
+    const change = sign === 1 ? l.amount : subtractDecimal('0', l.amount, scale);
+    const next = settle({ amount: item.amount, settled: item.settledAmount }, change, scale);
+    await tx.update(apOpenItems).set({ settledAmount: next.settled, status: next.closed ? 'CLOSED' : 'OPEN' }).where(eq(apOpenItems.id, item.id));
+  }
+}
+
+/** Reverses a posted payment (D-135): its lines are released and its items reopened, then the opposite journal is posted. */
+export async function reversePayment(db: Database, session: Session, companyId: string, id: string, reason: string) {
+  const base = await baseCurrencyOf(db, companyId);
+  return db.transaction(async tx => {
+    const p = await getPayment(tx, companyId, id, true);
+    if (p.status !== 'POSTED' || !p.journalId) throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; only a released payment can be reversed`]);
+    const lines = await tx.select().from(paymentAllocations).where(and(eq(paymentAllocations.paymentId, id), isNull(paymentAllocations.releasedAt))).for('update');
+    const items = lines.length ? await tx.select().from(apOpenItems).where(inArray(apOpenItems.id, lines.map(l => l.openItemId))).for('update') : [];
+    if (lines.length) await tx.update(paymentAllocations).set({ releasedAt: new Date() }).where(inArray(paymentAllocations.id, lines.map(l => l.id)));
+    await applyLines(tx, lines, items, base.scale, -1);
+    const { period, date } = await reversalPeriod(tx, companyId);
+    const reversal = await postReversal(tx, session, companyId, await getJournal(tx, companyId, p.journalId), period, date, reason);
+    const [after] = await tx.update(supplierPayments).set({ status: 'REVERSED', reversalJournalId: reversal.id, reversalReason: reason }).where(eq(supplierPayments.id, id)).returning();
+    await recordPostingEvent(tx, session, companyId, { sourceType: PAYMENT_SOURCE, sourceId: id, eventType: 'SUPPLIER_PAYMENT_REVERSED', ruleId: SUPPLIER_PAYMENT_RULE, journalId: reversal.id });
+    await treasuryAudit(tx, session, companyId, 'supplier_payment', id, 'REVERSE', { status: 'POSTED' }, { status: 'REVERSED', journal: reversal.number, reason });
+    return paymentDto(tx, after!);
+  });
+}
+
+/** Cancels a payment not yet released: its creator, or a payment.approve holder. Its lines are released and an open request goes with it. */
+export async function cancelPayment(db: Database, session: Session, companyId: string, id: string, reason: string, mayCancelOthers: boolean) {
+  return db.transaction(async tx => {
+    const p = await getPayment(tx, companyId, id, true);
+    if (!(OPEN_STATUSES as readonly string[]).includes(p.status)) throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; only a payment not yet released can be cancelled (reverse a released one)`]);
+    if (p.createdBy !== session.user.id && !mayCancelOthers) throw forbidden('not_creator', `Only ${p.createdByLabel}, who entered this payment, or a payment approver can cancel it`);
+    if (p.approvalRequestId) {
+      await tx.update(approvalRequests).set({ status: 'CANCELLED', decidedBy: session.user.id, decidedAt: new Date(), decisionNote: reason }).where(and(eq(approvalRequests.id, p.approvalRequestId), eq(approvalRequests.status, 'PENDING')));
+    }
+    await tx.update(paymentAllocations).set({ releasedAt: new Date() }).where(and(eq(paymentAllocations.paymentId, id), isNull(paymentAllocations.releasedAt)));
+    const [after] = await tx.update(supplierPayments).set({ status: 'CANCELLED' }).where(eq(supplierPayments.id, id)).returning();
+    await treasuryAudit(tx, session, companyId, 'supplier_payment', id, 'CANCEL', { status: p.status }, { status: 'CANCELLED', reason });
+    return paymentDto(tx, after!);
+  });
+}
+
+export async function listPayments(db: Database, companyId: string, filter: { status?: Payment['status'] | undefined; supplierId?: string | undefined }) {
+  const rows = await db
+    .select()
+    .from(supplierPayments)
+    .where(and(eq(supplierPayments.companyId, companyId), filter.status ? eq(supplierPayments.status, filter.status) : undefined, filter.supplierId ? eq(supplierPayments.supplierId, filter.supplierId) : undefined))
+    .orderBy(desc(supplierPayments.createdAt))
+    .limit(200);
+  return Promise.all(rows.map(r => paymentDto(db, r)));
+}
+
+export const getPaymentDto = async (db: Database, companyId: string, id: string) => paymentDto(db, await getPayment(db, companyId, id));

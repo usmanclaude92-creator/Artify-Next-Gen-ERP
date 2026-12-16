@@ -11,3 +11,4 @@ export * from './p2p.ts';
 export * from './payables.ts';
 export * from './o2c.ts';
 export * from './crm.ts';
+export * from './treasury.ts';

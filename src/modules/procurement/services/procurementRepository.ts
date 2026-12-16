@@ -12,6 +12,7 @@ import type {
   ApiAgingReport,
   ApiGoodsReceipt,
   ApiMatchResult,
+  ApiBankAccount,
   ApiOpenItem,
   ApiPaymentProposal,
   ApiPurchaseOrder,
@@ -30,7 +31,9 @@ import type {
   RequisitionConversion,
   RequisitionDraft,
   SupplierInvoiceDraft,
-  SupplierNoteDraft
+  SupplierNoteDraft,
+  ApiSupplierPayment,
+  SupplierPaymentDraft
 } from '../types/p2pApi';
 
 /** The procure-to-pay documents on the server. Each action returns the document as the server stored it. */
@@ -83,6 +86,11 @@ export interface P2PApi {
   postNote(id: string, scope?: RepositoryScope): Promise<ApiSupplierNote>;
   reverseNote(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierNote>;
   cancelNote(id: string, reason: string, scope?: RepositoryScope): Promise<ApiSupplierNote>;
+
+  /** T-19a: bank accounts and supplier payments (entered, approved, released by three people). */
+  loadTreasury(scope?: RepositoryScope): Promise<{ bankAccounts: ApiBankAccount[]; payments: ApiSupplierPayment[] }>;
+  createPayment(draft: SupplierPaymentDraft, scope?: RepositoryScope): Promise<ApiSupplierPayment>;
+  paymentAction(id: string, action: 'submit' | 'approve' | 'reject' | 'post' | 'reverse' | 'cancel', text: string | undefined, scope?: RepositoryScope): Promise<ApiSupplierPayment>;
 }
 
 export interface ProcurementRepository {
@@ -177,7 +185,14 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     createNote: (draft, scope) => post('/v1/payables/credit-notes', scope, draft),
     postNote: (noteId, scope) => post(`/v1/payables/credit-notes/${id(noteId)}/post`, scope, {}),
     reverseNote: (noteId, reason, scope) => post(`/v1/payables/credit-notes/${id(noteId)}/reverse`, scope, { reason }),
-    cancelNote: (noteId, reason, scope) => post(`/v1/payables/credit-notes/${id(noteId)}/cancel`, scope, { reason })
+    cancelNote: (noteId, reason, scope) => post(`/v1/payables/credit-notes/${id(noteId)}/cancel`, scope, { reason }),
+    loadTreasury: async scope => {
+      const [bankAccounts, payments] = await Promise.all([list<ApiBankAccount>('/v1/bank-accounts', scope), list<ApiSupplierPayment>('/v1/payables/payments', scope)]);
+      return { bankAccounts, payments };
+    },
+    createPayment: (draft, scope) => post('/v1/payables/payments', scope, draft),
+    paymentAction: (paymentId, action, text, scope) =>
+      post(`/v1/payables/payments/${id(paymentId)}/${action}`, scope, action === 'reverse' || action === 'cancel' ? { reason: text ?? '' } : action === 'approve' || action === 'reject' ? note(text) : {})
   };
 
   return { kind: 'http', p2p };

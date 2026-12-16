@@ -576,7 +576,7 @@ export async function reverseNote(db: Database, session: Session, companyId: str
     if (note.status !== 'POSTED' || !note.journalId) throw p2pRefused([`${note.number} is ${note.status.toLowerCase()}; only a posted note can be reversed`]);
     await assertOrderOpen(tx, companyId, note.poId);
     const [item] = await tx.select().from(apOpenItems).where(eq(apOpenItems.creditNoteId, id)).for('update');
-    if (!item || item.status !== 'OPEN') throw p2pRefused([`${note.number} has been settled and cannot be reversed`]);
+    if (!item || item.status !== 'OPEN' || compareDecimal(item.settledAmount, '0') !== 0) throw p2pRefused([`${note.number} has been settled and cannot be reversed; reverse the payments that used it first (T-19a)`]);
     const pl = await poLines(tx, note.poId, true);
     const lines = await tx.select().from(supplierCreditNoteLines).where(eq(supplierCreditNoteLines.noteId, id));
     const { period, date } = await reversalPeriod(tx, companyId);
