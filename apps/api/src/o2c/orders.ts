@@ -6,7 +6,7 @@ import { approvalRequests, arOpenItems, customerInvoices, customers, deliveryNot
 import { conflict, forbidden, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
 import { oldestOverdueDays } from './dunning.ts';
-import { baseCurrencyOf, lineReferences, o2cAudit, o2cRefused, taxCodeOn, yearOf } from './common.ts';
+import { baseCurrencyOf, currencyScale, documentCurrency, lineReferences, o2cAudit, o2cRefused, taxCodeOn, toBase, yearOf } from './common.ts';
 
 // Sales orders (plan T-18a, defaults D-89, D-91, D-92, D-97): free-text lines with a revenue account and a tax code, priced per
 // line; the credit check runs on the server when the order is submitted and again when it is released. Over the limit (or for a
@@ -68,7 +68,7 @@ export async function orderDto(db: Database, so: Order, lines?: OrderLine[]) {
   const ls = lines ?? (await orderLines(db, so.id));
   const [customer] = await db.select().from(customers).where(eq(customers.id, so.customerId));
   const refs = await lineReferences(db, so.companyId);
-  const base = await baseCurrencyOf(db, so.companyId);
+  const scale = await currencyScale(db, so.currency);
   return {
     id: so.id,
     number: so.number,
@@ -81,7 +81,9 @@ export async function orderDto(db: Database, so: Order, lines?: OrderLine[]) {
     netTotal: so.netTotal,
     vatTotal: so.vatTotal,
     grossTotal: so.grossTotal,
-    uninvoicedGross: uninvoicedGross(ls, base.scale),
+    exchangeRate: so.exchangeRate,
+    baseGrossTotal: so.baseGrossTotal ?? so.grossTotal,
+    uninvoicedGross: uninvoicedGross(ls, scale),
     notes: so.notes,
     creditExposure: so.creditExposure,
     creditLimitChecked: so.creditLimitChecked,
@@ -161,8 +163,10 @@ export async function activeCustomer(db: Database, companyId: string, customerId
 
 export async function createOrder(db: Database, session: Session, companyId: string, input: OrderInput) {
   const customer = await activeCustomer(db, companyId, input.customerId);
-  const base = await baseCurrencyOf(db, companyId);
-  const priced = await priceLines(db, companyId, input.orderDate, input.lines, base.scale);
+  // D-125: in the customer's currency, priced at its decimals, with the rate on the order date and the gross in the base currency.
+  const dc = await documentCurrency(db, companyId, customer.currency, input.orderDate, 'pricing this order');
+  const priced = await priceLines(db, companyId, input.orderDate, input.lines, dc.scale);
+  const fx = { exchangeRate: dc.rate, baseGrossTotal: dc.foreign ? toBase(priced.gross, dc.rate, dc.base.scale) : priced.gross };
   return db.transaction(async tx => {
     const number = await allocateNumber(tx, companyId, 'SO', yearOf(input.orderDate));
     const [so] = await tx
@@ -172,7 +176,8 @@ export async function createOrder(db: Database, session: Session, companyId: str
         companyId,
         number,
         customerId: customer.id,
-        currency: base.code,
+        currency: dc.code,
+        ...fx,
         orderDate: input.orderDate,
         customerReference: input.customerReference ?? '',
         netTotal: priced.net,
@@ -192,16 +197,19 @@ export async function createOrder(db: Database, session: Session, companyId: str
 
 export async function updateOrder(db: Database, session: Session, companyId: string, id: string, input: OrderInput) {
   const customer = await activeCustomer(db, companyId, input.customerId);
-  const base = await baseCurrencyOf(db, companyId);
-  const priced = await priceLines(db, companyId, input.orderDate, input.lines, base.scale);
+  // D-125: in the customer's currency, priced at its decimals, with the rate on the order date and the gross in the base currency.
+  const dc = await documentCurrency(db, companyId, customer.currency, input.orderDate, 'pricing this order');
+  const priced = await priceLines(db, companyId, input.orderDate, input.lines, dc.scale);
+  const fx = { exchangeRate: dc.rate, baseGrossTotal: dc.foreign ? toBase(priced.gross, dc.rate, dc.base.scale) : priced.gross };
   return db.transaction(async tx => {
     const before = await getOrder(tx, companyId, id, true);
     if (before.status !== 'DRAFT') throw o2cRefused([`${before.number} is ${before.status.toLowerCase()}; only a draft can be edited`]);
+    if (before.currency.trim() !== dc.code) throw o2cRefused([`${before.number} is in ${before.currency.trim()}; a customer kept in ${dc.code} needs a new order`]);
     const beforeDto = await orderDto(tx, before);
     await tx.delete(salesOrderLines).where(eq(salesOrderLines.orderId, id));
     const [so] = await tx
       .update(salesOrders)
-      .set({ customerId: customer.id, orderDate: input.orderDate, customerReference: input.customerReference ?? '', notes: input.notes ?? '', netTotal: priced.net, vatTotal: priced.vat, grossTotal: priced.gross })
+      .set({ customerId: customer.id, orderDate: input.orderDate, customerReference: input.customerReference ?? '', notes: input.notes ?? '', netTotal: priced.net, vatTotal: priced.vat, grossTotal: priced.gross, ...fx })
       .where(eq(salesOrders.id, id))
       .returning();
     await tx.insert(salesOrderLines).values(priced.lines.map(l => ({ ...l, orderId: id, companyId })));
@@ -218,11 +226,17 @@ export async function exposureParts(db: Database, companyId: string, customerId:
     .from(arOpenItems)
     .where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.customerId, customerId), eq(arOpenItems.status, 'OPEN')));
   const orders = await db
-    .select({ id: salesOrders.id })
+    .select({ id: salesOrders.id, currency: salesOrders.currency, rate: salesOrders.exchangeRate })
     .from(salesOrders)
     .where(and(eq(salesOrders.companyId, companyId), eq(salesOrders.customerId, customerId), inArray(salesOrders.status, ['APPROVED', 'RELEASED']), excludeOrderId ? ne(salesOrders.id, excludeOrderId) : undefined));
   const lines = orders.length ? await db.select().from(salesOrderLines).where(inArray(salesOrderLines.orderId, orders.map(o => o.id))) : [];
-  return { openItems: sumDecimal([open!.total], scale), otherOrders: uninvoicedGross(lines, scale) };
+  // D-125: each order's uninvoiced gross in the base currency at its own rate.
+  const perOrder: string[] = [];
+  for (const o of orders) {
+    const docScale = await currencyScale(db, o.currency);
+    perOrder.push(toBase(uninvoicedGross(lines.filter(l => l.orderId === o.id), docScale), o.rate, scale));
+  }
+  return { openItems: sumDecimal([open!.total], scale), otherOrders: sumDecimal(perOrder, scale) };
 }
 
 export async function customerCredit(db: Database, companyId: string, customer: Customer) {
@@ -241,7 +255,7 @@ async function checkCredit(tx: Database, session: Session, companyId: string, so
   const parts = await exposureParts(tx, companyId, customer.id, so.id, base.scale);
   // D-118: an invoice more than DUNNING_HOLD_DAYS overdue puts every new order on credit hold until it is paid or released.
   const overdue = await oldestOverdueDays(tx, companyId, customer.id);
-  const check = creditCheck({ creditLimit: customer.creditLimit, openItems: parts.openItems, otherOrders: parts.otherOrders, orderAmount: uninvoicedGross(lines, base.scale), onHold: customer.creditHold, oldestOverdueDays: overdue }, base.scale);
+  const check = creditCheck({ creditLimit: customer.creditLimit, openItems: parts.openItems, otherOrders: parts.otherOrders, orderAmount: toBase(uninvoicedGross(lines, await currencyScale(tx, so.currency)), so.exchangeRate, base.scale), onHold: customer.creditHold, oldestOverdueDays: overdue }, base.scale);
   const recorded = { creditExposure: check.exposure, creditLimitChecked: customer.creditLimit, creditCheckedAt: new Date() };
   if (check.withinLimit) {
     const released = within === 'RELEASED' ? { releasedBy: session.user.id, releasedByLabel: session.actorLabel, releasedAt: new Date() } : {};
@@ -250,7 +264,7 @@ async function checkCredit(tx: Database, session: Session, companyId: string, so
   }
   const [request] = await tx
     .insert(approvalRequests)
-    .values({ tenantId: session.tenantId, companyId, documentType: CREDIT_RELEASE_TYPE, documentId: so.id, description: `Credit release of sales order ${so.number}: ${check.reasons.join('; ')}`.slice(0, 500), amount: so.grossTotal, currency: base.code, requestedBy: session.user.id })
+    .values({ tenantId: session.tenantId, companyId, documentType: CREDIT_RELEASE_TYPE, documentId: so.id, description: `Credit release of sales order ${so.number}: ${check.reasons.join('; ')}`.slice(0, 500), amount: so.baseGrossTotal ?? so.grossTotal, currency: base.code, requestedBy: session.user.id })
     .returning();
   const [order] = await tx.update(salesOrders).set({ status: 'ON_CREDIT_HOLD', creditRequestId: request!.id, ...recorded }).where(eq(salesOrders.id, so.id)).returning();
   return { order: order!, check };
@@ -291,8 +305,10 @@ export async function decideCreditRelease(db: Database, session: Session, compan
     if (so.status !== 'ON_CREDIT_HOLD' || !so.creditRequestId) throw o2cRefused([`${so.number} is ${so.status.toLowerCase()}; it is not on credit hold`]);
     const [request] = await tx.select().from(approvalRequests).where(eq(approvalRequests.id, so.creditRequestId)).for('update');
     if (!request || request.status !== 'PENDING') throw conflict('approval_not_pending', 'This request has already been decided or cancelled');
-    if (compareDecimal(request.amount, so.grossTotal) !== 0) throw o2cRefused([`The release request of ${so.number} is for ${request.amount}, but the order is for ${so.grossTotal}`]);
-    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: CREDIT_RELEASE_TYPE, amount: so.grossTotal, createdBy: so.createdBy });
+    // D-125: credit approvals are decided in the base currency.
+    const baseGross = so.baseGrossTotal ?? so.grossTotal;
+    if (compareDecimal(request.amount, baseGross) !== 0) throw o2cRefused([`The release request of ${so.number} is for ${request.amount}, but the order is for ${baseGross} in the base currency`]);
+    const decision = decideApproval(session.principal!, { id: request.id, companyId, type: CREDIT_RELEASE_TYPE, amount: baseGross, createdBy: so.createdBy });
     if (decision.allowed === false) throw forbidden(decision.code.toLowerCase(), decision.message);
     await tx
       .update(approvalRequests)

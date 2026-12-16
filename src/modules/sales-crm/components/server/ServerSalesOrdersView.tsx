@@ -6,7 +6,7 @@ import React, { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { FormModal } from '@/src/components/common/FormModal';
 import { SelectField, TextAreaField, TextField } from '@/src/components/common/FormField';
-import { actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from '@/src/modules/procurement/components/server/serverShared';
+import { FxNote, actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from '@/src/modules/procurement/components/server/serverShared';
 import type { ApiSalesOrder, SalesOrderLineDraft } from '../../types/o2cApi';
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 
@@ -303,7 +303,9 @@ export const ServerSalesOrdersView: React.FC = () => {
                   </td>
                   <td className={`${td} text-end font-mono`}>{money(o.netTotal, o.currency)}</td>
                   <td className={`${td} text-end font-mono`}>{money(o.vatTotal, o.currency)}</td>
-                  <td className={`${td} text-end font-mono font-semibold`}>{money(o.grossTotal, o.currency)}</td>
+                  <td className={`${td} text-end font-mono font-semibold`}>{money(o.grossTotal, o.currency)}
+                    <FxNote rate={o.exchangeRate} base={o.baseGrossTotal} />
+                  </td>
                   <td className={`${td} text-end font-mono`}>{money(o.uninvoicedGross, o.currency)}</td>
                   <td className={td}>{actions(o)}</td>
                 </tr>

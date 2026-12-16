@@ -7,7 +7,7 @@ import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { FormModal } from '@/src/components/common/FormModal';
 import { SelectField, TextField } from '@/src/components/common/FormField';
-import { actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from '@/src/modules/procurement/components/server/serverShared';
+import { FxNote, actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialog, ServerStatus, td, th, today } from '@/src/modules/procurement/components/server/serverShared';
 import type { ApiCustomerInvoice, ApiDeliveryNote, ApiSalesOrder, ApiSalesOrderLine } from '../../types/o2cApi';
 import { ReceivablesSubLedger } from './ServerReceivablesPanel';
 import { CreditNotesSection } from './ServerCreditNotesSection';
@@ -255,7 +255,9 @@ export const ServerDeliveryBillingView: React.FC = () => {
                   <td className={td}>
                     <ServerStatus value={i.status} />
                   </td>
-                  <td className={`${td} text-end font-mono font-semibold`}>{money(i.grossTotal, i.currency)}</td>
+                  <td className={`${td} text-end font-mono font-semibold`}>{money(i.grossTotal, i.currency)}
+                    <FxNote rate={i.exchangeRate} base={i.baseGross} />
+                  </td>
                   <td className={`${td} font-mono`}>
                     {i.journalNumber ?? '—'}
                     {i.reversalJournalNumber ? ` / ${i.reversalJournalNumber}` : ''}

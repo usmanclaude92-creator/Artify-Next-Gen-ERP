@@ -1,12 +1,12 @@
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
-import { CUSTOMER_INVOICE_RULE, QUANTITY_SCALE, addDecimal, compareDecimal, customerInvoicePostingLines, dueDate, salesLineAmounts, subtractDecimal, sumDecimal } from '@artify/domain';
+import { CUSTOMER_INVOICE_RULE, QUANTITY_SCALE, addDecimal, compareDecimal, customerInvoicePostingLines, dueDate, foreignCustomerInvoicePostingLines, salesLineAmounts, subtractDecimal, sumDecimal } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { arOpenItems, customerInvoiceLines, customerInvoices, customers, journalEntries, journalLines, postingEvents, salesOrderLines, taxCodes } from '../db/schema.ts';
+import { arOpenItems, customerInvoiceLines, customerInvoices, customers, journalEntries, journalLines, financeSettings, postingEvents, salesOrderLines, taxCodes } from '../db/schema.ts';
 import { notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
-import { baseCurrencyOf, findPostingEvent, lineReferences, o2cAudit, o2cRefused, openPeriodFor, recordPostingEvent, reversalPeriod, salesSettingsOf, taxCodeOn, yearOf } from './common.ts';
+import { arAccountFor, arControlAccounts, baseCurrencyOf, currencyScale, documentCurrency, findPostingEvent, lineReferences, o2cAudit, o2cRefused, openPeriodFor, recordPostingEvent, reversalPeriod, salesSettingsOf, taxCodeOn, toBase, yearOf } from './common.ts';
 import { assertReleased, getOrder, orderLines } from './orders.ts';
 import { CREDIT_NOTE_SOURCE, hasPostedCreditNotes } from './creditNotes.ts';
 import { RECEIPT_SOURCE, unappliedCash } from './receipts.ts';
@@ -59,6 +59,8 @@ export async function invoiceDto(db: Database, inv: Invoice) {
     netTotal: inv.netTotal,
     vatTotal: inv.vatTotal,
     grossTotal: inv.grossTotal,
+    exchangeRate: inv.exchangeRate,
+    baseGross: inv.baseGross ?? inv.grossTotal,
     notes: inv.notes,
     status: inv.status,
     journalId: inv.journalId,
@@ -106,9 +108,10 @@ function invoiceErrors(input: InvoiceInput['lines'], ol: OrderLine[]): string[] 
 
 /** Registers a draft invoice against a released order, priced as the order with the tax codes in force on the invoice date (D-96). */
 export async function createInvoice(db: Database, session: Session, companyId: string, input: InvoiceInput) {
-  const base = await baseCurrencyOf(db, companyId);
   return db.transaction(async tx => {
     const so = await assertReleased(tx, companyId, input.orderId);
+    // D-126: in the order's currency, converted at the rate in force on the invoice (posting) date.
+    const base = await documentCurrency(tx, companyId, so.currency, input.invoiceDate, 'invoicing in this currency');
     const ol = await orderLines(tx, so.id);
     const errors = invoiceErrors(input.lines, ol);
     const refs = await lineReferences(tx, companyId);
@@ -138,6 +141,8 @@ export async function createInvoice(db: Database, session: Session, companyId: s
         invoiceDate: input.invoiceDate,
         dueDate: dueDate(input.invoiceDate, customer!.paymentTermsDays),
         currency: base.code,
+        exchangeRate: base.rate,
+        baseGross: base.foreign ? toBase(gross, base.rate, base.base.scale) : gross,
         netTotal: net,
         vatTotal: vat,
         grossTotal: gross,
@@ -159,10 +164,13 @@ export async function createInvoice(db: Database, session: Session, companyId: s
  * Cr output VAT per output account; the order's invoiced counters, the AR open item and the posting event are written with it.
  */
 export async function postInvoice(db: Database, session: Session, companyId: string, id: string) {
-  const settings = await salesSettingsOf(db, companyId);
-  const base = await baseCurrencyOf(db, companyId);
+  const baseCurrency = await baseCurrencyOf(db, companyId);
   return db.transaction(async tx => {
     const inv = await getInvoice(tx, companyId, id, true);
+    const currency = inv.currency.trim();
+    const foreign = currency !== baseCurrency.code;
+    const base = { code: currency, scale: await currencyScale(tx, currency) };
+    const ar = await arAccountFor(tx, companyId, currency);
     if (await findPostingEvent(tx, companyId, INVOICE_SOURCE, id, 'CUSTOMER_INVOICE_POSTED')) return invoiceDto(tx, inv);
     if (inv.status !== 'DRAFT') throw o2cRefused([`The invoice is ${inv.status.toLowerCase()}`]);
     const so = await assertReleased(tx, companyId, inv.orderId, true);
@@ -184,22 +192,29 @@ export async function postInvoice(db: Database, session: Session, companyId: str
     }
     const [customer] = await tx.select().from(customers).where(eq(customers.id, inv.customerId));
     const number = await allocateNumber(tx, companyId, 'INV', yearOf(inv.invoiceDate));
-    const postingLines = customerInvoicePostingLines(
-      {
-        lines: lines.map(l => {
-          const o = ol.find(x => x.id === l.orderLineId)!;
-          const cc = code(o.costCenterId);
-          const pc = code(o.profitCenterId);
-          return { accountCode: code(o.accountId)!, net: l.netAmount, description: `${number} ${l.description}`, ...(cc ? { costCenter: cc } : {}), ...(pc ? { profitCenter: pc } : {}) };
-        }),
-        vat: [...vatGroups.entries()].map(([accountCode, amount]) => ({ accountCode, amount })),
-        arAccountCode: settings.arAccountCode,
-        gross: inv.grossTotal,
-        reference: number,
-        customer: customer!.name
-      },
-      base.scale
-    );
+    const common = {
+      lines: lines.map(l => {
+        const o = ol.find(x => x.id === l.orderLineId)!;
+        const cc = code(o.costCenterId);
+        const pc = code(o.profitCenterId);
+        return { accountCode: code(o.accountId)!, net: l.netAmount, description: `${number} ${l.description}`, ...(cc ? { costCenter: cc } : {}), ...(pc ? { profitCenter: pc } : {}) };
+      }),
+      vat: [...vatGroups.entries()].map(([accountCode, amount]) => ({ accountCode, amount })),
+      arAccountCode: ar.code,
+      gross: inv.grossTotal,
+      reference: number,
+      customer: customer!.name
+    };
+    let postingLines;
+    if (foreign) {
+      // D-126: Dr the AR account kept in the currency at the invoice's rate; revenue and VAT converted; rounding to FX gain/loss.
+      const [fin] = await tx.select({ fx: financeSettings.fxGainLossAccountId }).from(financeSettings).where(eq(financeSettings.companyId, companyId));
+      const fxCode = fin?.fx ? code(fin.fx) : undefined;
+      if (!fxCode) throw o2cRefused(['Finance has no exchange gain/loss account; set one before posting invoices in a foreign currency']);
+      postingLines = foreignCustomerInvoicePostingLines({ ...common, fxAccountCode: fxCode, currency, rate: inv.exchangeRate }, base.scale, baseCurrency.scale);
+    } else {
+      postingLines = customerInvoicePostingLines(common, base.scale);
+    }
     const journal = await postSystemJournal(
       tx,
       session,
@@ -219,9 +234,9 @@ export async function postInvoice(db: Database, session: Session, companyId: str
       .set({ status: 'POSTED', number, journalId: journal.id, postedBy: session.user.id, postedByLabel: session.actorLabel, postedAt: new Date() })
       .where(eq(customerInvoices.id, id))
       .returning();
-    await tx.insert(arOpenItems).values({ tenantId: session.tenantId, companyId, customerId: inv.customerId, invoiceId: id, documentDate: inv.invoiceDate, dueDate: inv.dueDate, currency: base.code, amount: inv.grossTotal, baseAmount: inv.grossTotal });
+    await tx.insert(arOpenItems).values({ tenantId: session.tenantId, companyId, customerId: inv.customerId, invoiceId: id, documentDate: inv.invoiceDate, dueDate: inv.dueDate, currency, amount: inv.grossTotal, baseAmount: inv.baseGross ?? inv.grossTotal });
     await recordPostingEvent(tx, session, companyId, { sourceType: INVOICE_SOURCE, sourceId: id, eventType: 'CUSTOMER_INVOICE_POSTED', ruleId: CUSTOMER_INVOICE_RULE, journalId: journal.id });
-    await o2cAudit(tx, session, companyId, 'customer_invoice', id, 'POST', { status: inv.status }, { status: 'POSTED', number, journal: journal.number, gross: inv.grossTotal, dueDate: inv.dueDate });
+    await o2cAudit(tx, session, companyId, 'customer_invoice', id, 'POST', { status: inv.status }, { status: 'POSTED', number, journal: journal.number, currency, gross: inv.grossTotal, rate: inv.exchangeRate, baseGross: inv.baseGross ?? inv.grossTotal, dueDate: inv.dueDate });
     return invoiceDto(tx, after!);
   });
 }
@@ -308,32 +323,60 @@ export async function receivablesReconciliation(db: Database, companyId: string)
   const settings = await salesSettingsOf(db, companyId);
   const base = await baseCurrencyOf(db, companyId);
   const s = base.scale;
+  // D-128: every AR control account (the configured one and those kept in a foreign currency) is reconciled in the base currency.
+  const accounts = await arControlAccounts(db, companyId);
+  const accountIds = accounts.map(a => a.id);
   const fromSubLedger = sql`exists (select 1 from ${postingEvents} pe where pe.journal_id = ${journalEntries.id} and pe.source_type in (${INVOICE_SOURCE}, ${RECEIPT_SOURCE}, ${CREDIT_NOTE_SOURCE}))`;
-  const balance = async (subLedgerOnly: boolean) => {
+  const balance = async (subLedgerOnly: boolean, ids: string[], foreignAmounts = false) => {
+    if (!ids.length) return addDecimal('0', '0', s);
+    const amount = foreignAmounts ? sql`${journalLines.debit} - ${journalLines.credit}` : sql`${journalLines.baseDebit} - ${journalLines.baseCredit}`;
     const [row] = await db
-      .select({ total: sql<string>`coalesce(sum(${journalLines.baseDebit} - ${journalLines.baseCredit}), 0)::text` })
+      .select({ total: sql<string>`coalesce(sum(${amount}), 0)::text` })
       .from(journalLines)
       .innerJoin(journalEntries, eq(journalEntries.id, journalLines.entryId))
-      .where(and(eq(journalLines.accountId, settings.arAccountId), eq(journalEntries.status, 'POSTED'), subLedgerOnly ? fromSubLedger : undefined));
+      .where(and(inArray(journalLines.accountId, ids), eq(journalEntries.status, 'POSTED'), subLedgerOnly ? fromSubLedger : undefined));
     return addDecimal(row!.total, '0', s);
   };
   // What customers still owe on open items, less the cash received and not yet allocated (a credit they hold, D-102).
   const [open] = await db.select({ total: sql<string>`coalesce(sum(${arOpenItems.baseAmount} - ${arOpenItems.settledAmount}), 0)::text` }).from(arOpenItems).where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.status, 'OPEN')));
   // Receipts not yet allocated and credit notes not yet applied (T-18d) are a credit the customers hold.
   const unapplied = { total: sumDecimal((await unappliedCash(db, companyId, s)).map(u => u.amount), s) };
-  const ledger = await balance(false);
-  const posted = await balance(true);
+  const ledger = await balance(false, accountIds);
+  const posted = await balance(true, accountIds);
   const unappliedCredit = unapplied.total;
   const items = subtractDecimal(addDecimal(open!.total, '0', s), unappliedCredit, s);
+  // Per foreign currency (D-128): what the sub-ledger posted to the account kept in it, in that currency, equals its open items.
+  const byCurrency = [];
+  for (const a of accounts.filter(x => x.currency && x.currency.trim() !== base.code)) {
+    const currency = a.currency!.trim();
+    const scale = await currencyScale(db, currency);
+    const [o] = await db
+      .select({ total: sql<string>`coalesce(sum(${arOpenItems.amount} - ${arOpenItems.settledAmount}), 0)::text`, baseTotal: sql<string>`coalesce(sum(${arOpenItems.baseAmount}), 0)::text` })
+      .from(arOpenItems)
+      .where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.status, 'OPEN'), eq(arOpenItems.currency, currency)));
+    const postedForeign = subtractDecimal(await balance(true, [a.id], true), '0', scale);
+    const openForeign = addDecimal(o!.total, '0', scale);
+    byCurrency.push({
+      currency,
+      accountCode: a.code,
+      postedBySubLedger: postedForeign,
+      openItems: openForeign,
+      ledgerBalanceBase: await balance(false, [a.id]),
+      openItemsBase: addDecimal(o!.baseTotal, '0', s),
+      reconciled: compareDecimal(postedForeign, openForeign, scale) === 0
+    });
+  }
   return {
     currency: base.code,
     accountCode: settings.arAccountCode,
+    accountCodes: accounts.map(a => a.code),
     ledgerBalance: ledger,
     postedBySubLedger: posted,
     balanceBeforeSubLedger: subtractDecimal(ledger, posted, s),
     openItems: items,
     unappliedCash: unappliedCredit,
     difference: subtractDecimal(posted, items, s),
-    reconciled: compareDecimal(posted, items, s) === 0
+    reconciled: compareDecimal(posted, items, s) === 0 && byCurrency.every(c => c.reconciled),
+    byCurrency
   };
 }

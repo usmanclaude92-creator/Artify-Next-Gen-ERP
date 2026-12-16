@@ -1,11 +1,11 @@
 import { and, eq } from 'drizzle-orm';
-import { canO2C, checkPostingPeriod, compareDecimal, currentPostingPeriod, postingDateFor, type O2CAction } from '@artify/domain';
+import { canO2C, checkPostingPeriod, compareDecimal, convertToBase, currentPostingPeriod, postingDateFor, rateOn, type O2CAction } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
-import { financeDimensions, glAccounts, salesSettings, taxCodes } from '../db/schema.ts';
+import { currencies, exchangeRates, financeDimensions, glAccounts, salesSettings, taxCodes } from '../db/schema.ts';
 import { AppError, forbidden } from '../errors.ts';
 import { loadPeriods } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
-import { today } from '../p2p/common.ts';
+import { baseCurrencyOf, today } from '../p2p/common.ts';
 
 // Shared helpers of the order-to-cash slice (plan T-18a, docs/adr/0007-t18-order-to-cash-plan.md, defaults D-89 to D-99). The
 // audit, posting-event, currency and numbering helpers of the procure-to-pay slice are reused as they are.
@@ -89,4 +89,63 @@ export async function lineReferences(db: Database, companyId: string) {
 export async function accountByCode(db: Database, companyId: string, code: string) {
   const [row] = await db.select().from(glAccounts).where(and(eq(glAccounts.companyId, companyId), eq(glAccounts.code, code)));
   return row;
+}
+
+/**
+ * The AR control account a customer's invoices post to (T-18h, D-124): the configured one for the base currency, otherwise the one
+ * active AR control account kept in the customer's currency. Refused when there is none or more than one.
+ */
+export async function arAccountFor(db: Database, companyId: string, currency: string): Promise<{ id: string; code: string }> {
+  const base = await baseCurrencyOf(db, companyId);
+  if (currency === base.code) {
+    const settings = await salesSettingsOf(db, companyId);
+    return { id: settings.arAccountId, code: settings.arAccountCode };
+  }
+  const all = await db.select().from(glAccounts).where(eq(glAccounts.companyId, companyId));
+  const found = all.filter(a => a.controlKind === 'AR' && a.isActive && a.currency?.trim() === currency && !all.some(c => c.parentId === a.id));
+  if (found.length === 0) throw o2cRefused([`There is no active receivables control account kept in ${currency}; Finance must set one up before sales in ${currency} (default D-124)`]);
+  if (found.length > 1) throw o2cRefused([`More than one receivables control account is kept in ${currency} (${found.map(a => a.code).join(', ')}); Finance must keep exactly one (default D-124)`]);
+  return { id: found[0]!.id, code: found[0]!.code };
+}
+
+/** Every AR control account of the company (the configured one and those kept in a foreign currency, D-128). */
+export async function arControlAccounts(db: Database, companyId: string) {
+  const all = await db.select().from(glAccounts).where(eq(glAccounts.companyId, companyId));
+  return all.filter(a => a.controlKind === 'AR');
+}
+
+export interface DocumentCurrency {
+  code: string;
+  scale: number;
+  rate: string;
+  foreign: boolean;
+  base: { code: string; scale: number };
+}
+
+/** The currency of a sales document (the customer's, D-124/D-125) with its decimals and the rate in force on `date` (1 in the base currency). */
+export async function documentCurrency(db: Database, companyId: string, currency: string, date: string, what: string): Promise<DocumentCurrency> {
+  const base = await baseCurrencyOf(db, companyId);
+  const code = currency.trim();
+  if (code === base.code) return { code, scale: base.scale, rate: '1', foreign: false, base };
+  const scale = await currencyScale(db, code);
+  const rates = await db.select({ rateDate: exchangeRates.rateDate, rate: exchangeRates.rate }).from(exchangeRates).where(and(eq(exchangeRates.companyId, companyId), eq(exchangeRates.currency, code)));
+  const found = rateOn(rates, date);
+  if (!found) throw o2cRefused([`No ${code} exchange rate is set on or before ${date}; enter one in Finance before ${what} (default D-125)`]);
+  return { code, scale, rate: found.rate, foreign: true, base };
+}
+
+/** A document amount in the base currency at its rate (D-125); the amount itself in the base currency. */
+export const toBase = (amount: string, rate: string, baseScale: number) => convertToBase(amount, rate, baseScale);
+
+/** Refuses a document for a customer kept in a foreign currency where only base-currency customers are served (D-127). */
+export async function requireBaseCurrencyCustomer(db: Database, companyId: string, customer: { code: string; currency: string }, what: string) {
+  const base = await baseCurrencyOf(db, companyId);
+  if (customer.currency.trim() !== base.code) throw o2cRefused([`${what} are kept for customers in ${base.code} only; ${customer.code} is kept in ${customer.currency.trim()} (default D-127: the owner has not yet set the rules for realised exchange differences)`]);
+}
+
+/** The decimals of a currency (refused when it is not supported). */
+export async function currencyScale(db: Database, code: string): Promise<number> {
+  const [cur] = await db.select({ scale: currencies.minorUnits }).from(currencies).where(eq(currencies.code, code.trim()));
+  if (!cur) throw o2cRefused([`Currency ${code.trim()} is not supported`]);
+  return cur.scale;
 }

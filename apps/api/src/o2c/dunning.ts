@@ -5,7 +5,7 @@ import { allocateNumber } from '../db/numbering.ts';
 import { arOpenItems, customerCreditNotes, customerInvoices, customerReceipts, customers, dunningLetters, dunningRuns, journalEntries } from '../db/schema.ts';
 import { notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
-import { baseCurrencyOf, o2cAudit, o2cRefused, today, yearOf } from './common.ts';
+import { baseCurrencyOf, o2cAudit, o2cRefused, today, yearOf, requireBaseCurrencyCustomer } from './common.ts';
 import { unappliedCash } from './receipts.ts';
 
 // Dunning and customer statements (plan T-18f, defaults D-116 to D-119). A dunning run computes, on a date, one letter per customer
@@ -67,7 +67,8 @@ export async function createDunningRun(db: Database, session: Session, companyId
   const asOf = input.asOf ?? today();
   if (asOf > today()) throw o2cRefused(['A dunning run cannot be dated in the future']);
   const base = await baseCurrencyOf(db, companyId);
-  const rows = await outstandingItems(db, companyId);
+  // D-127: dunning covers customers kept in the base currency only.
+  const rows = (await outstandingItems(db, companyId)).filter(r => r.item.currency.trim() === base.code);
   const items = rows.map(r => ({ openItemId: r.item.id, customerId: r.item.customerId, customerName: r.customerName, invoiceNumber: r.invoiceNumber ?? '', dueDate: r.item.dueDate, outstanding: subtractDecimal(r.item.amount, r.item.settledAmount, base.scale) }));
   const letters = draftLetters(items, await unappliedCash(db, companyId, base.scale), asOf, base.scale);
   if (letters.length === 0) throw o2cRefused([`No customer has an invoice past due on ${asOf}; nothing to dun`]);
@@ -116,6 +117,7 @@ export async function statementOf(db: Database, companyId: string, customerId: s
   const to = range.to ?? today();
   const from = range.from ?? `${to.slice(0, 7)}-01`;
   if (from > to) throw o2cRefused(['The statement must start on or before its end']);
+  await requireBaseCurrencyCustomer(db, companyId, customer, 'Customer statements');
   const base = await baseCurrencyOf(db, companyId);
   const zero = '0';
   const posted = ['POSTED', 'REVERSED'] as const;

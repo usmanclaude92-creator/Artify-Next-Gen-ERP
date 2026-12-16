@@ -44,9 +44,10 @@ describe('the demo ledger', () => {
     const res = await call('demo-cfo', 'GET', '/v1/finance/accounts?fiscalYear=2026');
     expect(res.status).toBe(200);
     const byCode = new Map(res.body.data!.map(a => [a.code as string, a]));
-    // Plus the GR/IR clearing account 2015 (plan T-17a, D-40) and the USD payables account 2012 (T-17f, D-81), which have no
-    // balance until goods are received or invoiced.
-    expect(byCode.size).toBe(initialChartOfAccounts.length + 2);
+    // Plus the GR/IR clearing account 2015 (plan T-17a, D-40), the USD payables account 2012 (T-17f, D-81) and the USD
+    // receivables account 1021 (T-18h, D-124), which have no balance until goods are received or invoiced.
+    expect(byCode.size).toBe(initialChartOfAccounts.length + 3);
+    expect(byCode.get('1021')).toMatchObject({ balance: '0.000', isPostable: true });
     expect(byCode.get('2015')).toMatchObject({ balance: '0.000', isPostable: true });
     expect(byCode.get('2012')).toMatchObject({ balance: '0.000', isPostable: true });
     for (const a of initialChartOfAccounts) {
@@ -281,7 +282,7 @@ describe('row-level security on the ledger', () => {
 
   it('shows the ledger only inside its company', async () => {
     expect(await count(await scope('demo-finance', 'HOLD-01'), 'journal_entries')).toBeGreaterThan(0);
-    expect(await count(await scope('demo-finance', 'HOLD-01'), 'gl_accounts')).toBe(initialChartOfAccounts.length + 2); // + the GR/IR account 2015 (T-17a) and the USD payables account 2012 (T-17f)
+    expect(await count(await scope('demo-finance', 'HOLD-01'), 'gl_accounts')).toBe(initialChartOfAccounts.length + 3); // + the GR/IR account 2015 (T-17a), the USD payables account 2012 (T-17f) and the USD receivables account 1021 (T-18h)
     expect(await count(await scope('demo-finance', 'IND-02'), 'journal_entries')).toBe(0);
     expect(await count(await scope('demo-finance', 'IND-02'), 'journal_lines')).toBe(0);
     expect(await count(await scope('demo-finance', 'IND-02'), 'gl_accounts')).toBe(0);

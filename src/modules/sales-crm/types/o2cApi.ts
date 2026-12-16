@@ -83,6 +83,9 @@ export interface ApiSalesOrder {
   netTotal: string;
   vatTotal: string;
   grossTotal: string;
+  /** T-18h (D-125): the rate on the document date (1 in OMR) and the gross in the base currency. */
+  exchangeRate: string;
+  baseGrossTotal: string;
   uninvoicedGross: string;
   notes: string;
   creditExposure: string | null;
@@ -114,6 +117,9 @@ export interface ApiSalesQuotation {
   netTotal: string;
   vatTotal: string;
   grossTotal: string;
+  /** T-18h (D-125): the rate on the document date (1 in OMR) and the gross in the base currency. */
+  exchangeRate: string;
+  baseGrossTotal: string;
   maxDiscountPercent: string;
   notes: string;
   approvalRequestId: string | null;
@@ -153,6 +159,9 @@ export interface ApiCustomerInvoice {
   netTotal: string;
   vatTotal: string;
   grossTotal: string;
+  /** T-18h (D-126): the rate on the invoice date (1 in OMR) and the gross in the base currency. */
+  exchangeRate: string;
+  baseGross: string;
   notes: string;
   status: ApiO2CDocumentStatus;
   journalId: string | null;
@@ -205,6 +214,9 @@ export interface ApiArReconciliation {
   unappliedCash: string;
   difference: string;
   reconciled: boolean;
+  /** T-18h (D-128): every AR control account, and per foreign currency what the sub-ledger posted against its open items. */
+  accountCodes: string[];
+  byCurrency: { currency: string; accountCode: string; postedBySubLedger: string; openItems: string; ledgerBalanceBase: string; openItemsBase: string; reconciled: boolean }[];
 }
 
 export interface ApiReceiptAllocation {
@@ -338,6 +350,8 @@ export interface CustomerDraft {
   vatNumber?: string;
   crNumber?: string;
   country: string;
+  /** T-18h (D-124): the base currency when left out; a foreign one needs its own AR control account. */
+  currency?: string;
   paymentTermsDays: number;
   creditLimit?: string;
 }

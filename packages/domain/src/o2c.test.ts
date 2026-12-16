@@ -202,3 +202,23 @@ describe('CRM (T-18g)', () => {
     expect(p.find(s => s.stage === 'LOST')!.count).toBe(0);
   });
 });
+
+describe('foreign-currency invoices (T-18h)', () => {
+  it('debits AR in the currency at the rate and balances in base, with conversion rounding to FX', async () => {
+    const { foreignCustomerInvoicePostingLines } = await import('./o2c.ts');
+    const lines = foreignCustomerInvoicePostingLines(
+      { lines: [{ accountCode: '4020', net: '333.33', description: 'A' }, { accountCode: '4030', net: '666.67', description: 'B' }], vat: [{ accountCode: '2020', amount: '50.00' }], arAccountCode: '1021', fxAccountCode: '6050', gross: '1050.00', currency: 'USD', rate: '0.385', reference: 'INV-1', customer: 'X' },
+      2,
+      3
+    );
+    expect(lines[0]).toMatchObject({ accountCode: '1021', debit: '1050.00', currency: 'USD', rate: '0.385' });
+    // 1050 × 0.385 = 404.250; 333.33 → 128.332, 666.67 → 256.668, 50 → 19.250: sums exactly, so no rounding line.
+    expect(lines.map(l => l.credit)).toEqual(['0', '128.332', '256.668', '19.250']);
+    const odd = foreignCustomerInvoicePostingLines(
+      { lines: [{ accountCode: '4020', net: '0.01', description: 'A' }, { accountCode: '4030', net: '0.01', description: 'B' }], vat: [], arAccountCode: '1021', fxAccountCode: '6050', gross: '0.02', currency: 'USD', rate: '0.25', reference: 'INV-2', customer: 'X' },
+      2,
+      3
+    );
+    expect(odd.at(-1)).toMatchObject({ accountCode: '6050', debit: '0.001' });
+  });
+});

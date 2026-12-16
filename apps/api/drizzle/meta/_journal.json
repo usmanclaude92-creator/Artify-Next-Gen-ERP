@@ -239,6 +239,20 @@
       "when": 1797391501328,
       "tag": "0033_crm_guards_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797392399069,
+      "tag": "0034_o2c_foreign_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797392400694,
+      "tag": "0035_o2c_foreign_currency_guards",
+      "breakpoints": true
     }
   ]
 }

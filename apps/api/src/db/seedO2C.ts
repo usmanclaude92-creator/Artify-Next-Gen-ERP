@@ -8,6 +8,8 @@ import { customers, glAccounts, numberSeries, salesSettings } from './schema.ts'
  * few fictional customers. Loaded on the owner connection after the ledger and P2P seeds. Safe to run repeatedly.
  */
 export const AR_ACCOUNT_CODE = '1020';
+/** T-18h (D-124): a fictional AR control account kept in US dollars, so sales to customers in USD and their revaluation can be shown. */
+export const AR_USD_ACCOUNT_CODE = '1021';
 const SEED_LABEL = 'Demo data (seed)';
 
 /** Fictional customers: names, VAT and CR numbers and limits are invented for the demo. */
@@ -22,6 +24,22 @@ export async function seedO2CDemo(db: Database, tenantId: string, companyId: str
     const [ar] = await tx.select().from(glAccounts).where(and(eq(glAccounts.companyId, companyId), eq(glAccounts.code, AR_ACCOUNT_CODE)));
     if (!ar) return;
     await tx.update(glAccounts).set({ controlKind: 'AR' }).where(eq(glAccounts.id, ar.id));
+    await tx
+      .insert(glAccounts)
+      .values({
+        companyId,
+        code: AR_USD_ACCOUNT_CODE,
+        name: 'Trade Accounts Receivable - USD (demo)',
+        accountClass: ar.accountClass,
+        subClass: ar.subClass,
+        parentId: ar.parentId,
+        currency: 'USD',
+        isReconcilable: true,
+        isActive: true,
+        description: 'Receivables control account kept in US dollars for customers invoiced in USD (demo, default D-124). Revalued at period end.',
+        controlKind: 'AR'
+      })
+      .onConflictDoNothing();
     await tx.insert(salesSettings).values({ companyId, arAccountId: ar.id }).onConflictDoNothing();
     await tx.insert(numberSeries).values({ companyId, documentType: 'DN', prefix: 'DN', padding: 4 }).onConflictDoNothing();
     await tx.insert(numberSeries).values({ companyId, documentType: 'RCPT', prefix: 'RCPT', padding: 4 }).onConflictDoNothing();

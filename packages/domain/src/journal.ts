@@ -137,9 +137,10 @@ export function prepareJournalLines(input: readonly JournalLineInput[], ctx: Jou
         valid = false;
       }
       const kind = account.controlKind;
-      // T-17f (D-83): the system revaluation adjusts an AP control account kept in a foreign currency, in the base currency only.
+      // T-17f (D-83), T-18h (D-128): the system revaluation adjusts an AP or AR control account kept in a foreign currency, in the
+      // base currency only.
       const accountForeign = !!account.currency && account.currency.trim().toUpperCase() !== base;
-      const systemRevaluation = kind === 'AP' && options.system === true && options.voucherType === 'FX_REVALUATION' && accountForeign && (line.currency ?? base).toUpperCase() === base;
+      const systemRevaluation = (kind === 'AP' || kind === 'AR') && options.system === true && options.voucherType === 'FX_REVALUATION' && accountForeign && (line.currency ?? base).toUpperCase() === base;
       if (kind && !options.reversal && !systemRevaluation && !(options.voucherType && CONTROL_VOUCHER_TYPES[kind].includes(options.voucherType))) {
         const by = kind === 'AP' ? 'supplier invoices' : kind === 'AR' ? 'customer invoices and receipts' : 'goods receipts and supplier invoices';
         errors.push(`${where}: account ${account.code} ${account.name} is a sub-ledger control account; it is posted only from ${by}`);
