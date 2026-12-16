@@ -23,10 +23,12 @@ const settingsSchema = z.object({
   chargesAccountName: z.string().nullable(),
   interestAccountCode: z.string().nullable(),
   interestAccountName: z.string().nullable(),
+  pettyCashDifferenceAccountCode: z.string().nullable(),
+  pettyCashDifferenceAccountName: z.string().nullable(),
   updatedByLabel: z.string().nullable(),
   updatedAt: z.string().nullable()
 });
-const transferSchema = z.object({
+export const transferSchema = z.object({
   id: z.uuid(),
   number: z.string().nullable(),
   fromAccountId: z.uuid(),
@@ -40,6 +42,7 @@ const transferSchema = z.object({
   amount: z.string(),
   reference: z.string(),
   notes: z.string(),
+  pettyCashFundId: z.uuid().nullable(),
   status: z.enum(bankTransferStatus.enumValues),
   createdBy: z.uuid(),
   createdByLabel: z.string(),
@@ -109,7 +112,7 @@ export function bankTransferRoutes(_db: Database) {
       method: 'get',
       url: '/v1/treasury/settings',
       tag: TAG,
-      summary: 'The bank charges and interest income accounts (D-158); unset until a bank.manage holder chooses them',
+      summary: 'The bank charges, interest income and petty cash difference accounts (D-158, D-173); unset until a bank.manage holder chooses them',
       auth: 'user',
       success: { status: 200, schema: settingsSchema },
       handler: async ({ session, db }) => getTreasurySettings(db, treasuryCompany(session, 'view'))
@@ -118,9 +121,9 @@ export function bankTransferRoutes(_db: Database) {
       method: 'patch',
       url: '/v1/treasury/settings',
       tag: TAG,
-      summary: 'Choose the bank charges and interest income accounts: active posting accounts that are no control account (D-158)',
+      summary: 'Choose the bank charges, interest income and petty cash difference accounts: active posting accounts that are no control account (D-158, D-173)',
       auth: 'user',
-      body: z.object({ chargesAccountCode: code.optional(), interestAccountCode: code.optional() }),
+      body: z.object({ chargesAccountCode: code.optional(), interestAccountCode: code.optional(), pettyCashDifferenceAccountCode: code.optional() }),
       success: { status: 200, schema: settingsSchema },
       handler: async ({ session, db, body }) => putTreasurySettings(db, session, treasuryCompany(session, 'bank.manage'), body)
     }),

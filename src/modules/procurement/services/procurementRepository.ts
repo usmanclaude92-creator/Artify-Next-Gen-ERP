@@ -38,6 +38,11 @@ import type {
   ApiBankTransfer,
   ApiCashPosition,
   ApiTreasurySettings,
+  ApiPettyCashCount,
+  ApiPettyCashFund,
+  ApiPettyCashVoucher,
+  PettyCashFundDraft,
+  PettyCashVoucherDraft,
   BankEntryDraft,
   BankTransferDraft,
   ApiRunPreview,
@@ -146,8 +151,18 @@ export interface P2PApi {
   createEntry(draft: BankEntryDraft, scope?: RepositoryScope): Promise<ApiBankEntry>;
   entryAction(id: string, action: 'post' | 'reverse' | 'cancel', reason: string | undefined, scope?: RepositoryScope): Promise<ApiBankEntry>;
   loadTreasurySettings(scope?: RepositoryScope): Promise<ApiTreasurySettings>;
-  saveTreasurySettings(change: { chargesAccountCode?: string; interestAccountCode?: string }, scope?: RepositoryScope): Promise<ApiTreasurySettings>;
+  saveTreasurySettings(change: { chargesAccountCode?: string; interestAccountCode?: string; pettyCashDifferenceAccountCode?: string }, scope?: RepositoryScope): Promise<ApiTreasurySettings>;
   loadPosition(asOf: string, scope?: RepositoryScope): Promise<ApiCashPosition>;
+  // T-19e: petty cash funds, vouchers, replenishment and counts (Finance 16.04).
+  loadPettyCash(scope?: RepositoryScope): Promise<{ funds: ApiPettyCashFund[]; vouchers: ApiPettyCashVoucher[]; counts: ApiPettyCashCount[] }>;
+  createFund(draft: PettyCashFundDraft, scope?: RepositoryScope): Promise<ApiPettyCashFund>;
+  updateFund(fundId: string, change: { name?: string; custodianId?: string; imprestAmount?: string; voucherLimit?: string }, scope?: RepositoryScope): Promise<ApiPettyCashFund>;
+  closeFund(fundId: string, reason: string, scope?: RepositoryScope): Promise<ApiPettyCashFund>;
+  replenishFund(fundId: string, change: { fromAccountId: string; transferDate: string; reference?: string }, scope?: RepositoryScope): Promise<{ fund: ApiPettyCashFund; transfer: ApiBankTransfer }>;
+  createVoucher(draft: PettyCashVoucherDraft, scope?: RepositoryScope): Promise<ApiPettyCashVoucher>;
+  voucherAction(voucherId: string, action: 'submit' | 'post' | 'return' | 'reverse' | 'cancel', reason: string | undefined, scope?: RepositoryScope): Promise<ApiPettyCashVoucher>;
+  recordCount(draft: { fundId: string; countDate: string; countedAmount: string; note?: string }, scope?: RepositoryScope): Promise<ApiPettyCashCount>;
+  countAction(countId: string, action: 'sign' | 'cancel', reason: string | undefined, scope?: RepositoryScope): Promise<ApiPettyCashCount>;
 }
 
 export interface ProcurementRepository {
@@ -294,7 +309,19 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     entryAction: (entryId, action, reason, scope) => post(`/v1/bank-entries/${id(entryId)}/${action}`, scope, action === 'post' ? {} : { reason: reason ?? '' }),
     loadTreasurySettings: scope => get<ApiTreasurySettings>('/v1/treasury/settings', scope),
     saveTreasurySettings: (change, scope) => patch('/v1/treasury/settings', scope, change),
-    loadPosition: (asOf, scope) => get<ApiCashPosition>(`/v1/treasury/position?asOf=${day(asOf)}`, scope)
+    loadPosition: (asOf, scope) => get<ApiCashPosition>(`/v1/treasury/position?asOf=${day(asOf)}`, scope),
+    loadPettyCash: async scope => {
+      const [funds, vouchers, counts] = await Promise.all([list<ApiPettyCashFund>('/v1/petty-cash/funds', scope), list<ApiPettyCashVoucher>('/v1/petty-cash/vouchers', scope), list<ApiPettyCashCount>('/v1/petty-cash/counts', scope)]);
+      return { funds, vouchers, counts };
+    },
+    createFund: (draft, scope) => post('/v1/petty-cash/funds', scope, draft),
+    updateFund: (fundId, change, scope) => patch(`/v1/petty-cash/funds/${id(fundId)}`, scope, change),
+    closeFund: (fundId, reason, scope) => post(`/v1/petty-cash/funds/${id(fundId)}/close`, scope, { reason }),
+    replenishFund: (fundId, change, scope) => post(`/v1/petty-cash/funds/${id(fundId)}/replenish`, scope, change),
+    createVoucher: (draft, scope) => post('/v1/petty-cash/vouchers', scope, draft),
+    voucherAction: (voucherId, action, reason, scope) => post(`/v1/petty-cash/vouchers/${id(voucherId)}/${action}`, scope, action === 'submit' || action === 'post' ? {} : { reason: reason ?? '' }),
+    recordCount: (draft, scope) => post('/v1/petty-cash/counts', scope, draft),
+    countAction: (countId, action, reason, scope) => post(`/v1/petty-cash/counts/${id(countId)}/${action}`, scope, action === 'sign' ? {} : { reason: reason ?? '' })
   };
 
   return { kind: 'http', p2p };

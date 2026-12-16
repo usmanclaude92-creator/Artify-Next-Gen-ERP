@@ -309,6 +309,20 @@
       "when": 1797415212530,
       "tag": "0043_bank_transfers_entries_guards_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797463335738,
+      "tag": "0044_petty_cash",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797463337067,
+      "tag": "0045_petty_cash_guards_rls",
+      "breakpoints": true
     }
   ]
 }

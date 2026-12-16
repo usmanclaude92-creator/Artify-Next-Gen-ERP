@@ -19,7 +19,7 @@ import {
 } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { apOpenItems, approvalRequests, bankAccountSignatories, bankAccounts, glAccounts, issuedCheques, journalEntries, paymentAllocations, supplierBankAccounts, supplierCreditNotes, supplierInvoices, supplierPayments, suppliers } from '../db/schema.ts';
+import { apOpenItems, approvalRequests, bankAccountSignatories, bankAccounts, glAccounts, issuedCheques, journalEntries, paymentAllocations, pettyCashFunds, supplierBankAccounts, supplierCreditNotes, supplierInvoices, supplierPayments, suppliers } from '../db/schema.ts';
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
@@ -169,6 +169,8 @@ async function payingAccount(db: Database, companyId: string, id: string, baseCo
   if (account.currency.trim() !== baseCode) errors.push(`Payments are made in ${baseCode} only for now (default D-138)`);
   if (account.kind === 'CASH' && method !== 'CASH') errors.push(`${account.code} is a cash account; it pays only in cash (default D-163)`);
   if (account.kind !== 'CASH' && method === 'CASH') errors.push(`A cash payment is made from a cash account, not from bank account ${account.code} (default D-163)`);
+  const [fund] = await db.select({ code: pettyCashFunds.code }).from(pettyCashFunds).where(and(eq(pettyCashFunds.bankAccountId, account.id), eq(pettyCashFunds.status, 'ACTIVE')));
+  if (fund) errors.push(`${account.code} carries petty cash fund ${fund.code} and is used only for petty cash (default D-175)`);
   if (errors.length) throw treasuryRefused(errors);
   const [gl] = await db.select().from(glAccounts).where(eq(glAccounts.id, account.glAccountId));
   return { account, gl: gl! };

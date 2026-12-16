@@ -11,7 +11,7 @@ import {
 } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { bankAccounts, bankEntries, bankEntryLines, glAccounts, journalLines, taxCodes, treasurySettings } from '../db/schema.ts';
+import { bankAccounts, bankEntries, bankEntryLines, glAccounts, journalLines, pettyCashFunds, taxCodes, treasurySettings } from '../db/schema.ts';
 import { conflict, notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
@@ -37,7 +37,7 @@ const isUnique = (error: unknown) => (error as { cause?: { code?: string }; code
 
 export async function getTreasurySettings(db: Database, companyId: string) {
   const [row] = await db.select().from(treasurySettings).where(eq(treasurySettings.companyId, companyId));
-  const ids = [row?.chargesAccountId, row?.interestAccountId].filter((x): x is string => !!x);
+  const ids = [row?.chargesAccountId, row?.interestAccountId, row?.pettyCashDifferenceAccountId].filter((x): x is string => !!x);
   const gls = ids.length ? await db.select({ id: glAccounts.id, code: glAccounts.code, name: glAccounts.name }).from(glAccounts).where(inArray(glAccounts.id, ids)) : [];
   const of = (id: string | null | undefined) => gls.find(g => g.id === id) ?? null;
   return {
@@ -45,6 +45,8 @@ export async function getTreasurySettings(db: Database, companyId: string) {
     chargesAccountName: of(row?.chargesAccountId)?.name ?? null,
     interestAccountCode: of(row?.interestAccountId)?.code ?? null,
     interestAccountName: of(row?.interestAccountId)?.name ?? null,
+    pettyCashDifferenceAccountCode: of(row?.pettyCashDifferenceAccountId)?.code ?? null,
+    pettyCashDifferenceAccountName: of(row?.pettyCashDifferenceAccountId)?.name ?? null,
     updatedByLabel: row?.updatedByLabel ?? null,
     updatedAt: row?.updatedAt.toISOString() ?? null
   };
@@ -68,14 +70,25 @@ async function postableAccount(db: Database, companyId: string, code: string, wh
   return gl!;
 }
 
-/** Sets the bank charges and interest income accounts (bank.manage). Either may be left as it is; neither is ever invented. */
-export async function putTreasurySettings(db: Database, session: Session, companyId: string, input: { chargesAccountCode?: string | undefined; interestAccountCode?: string | undefined }) {
+/**
+ * Sets the bank charges, interest income and petty cash difference accounts (bank.manage; D-158, D-173). Each may be left as it is;
+ * none is ever invented.
+ */
+export async function putTreasurySettings(
+  db: Database,
+  session: Session,
+  companyId: string,
+  input: { chargesAccountCode?: string | undefined; interestAccountCode?: string | undefined; pettyCashDifferenceAccountCode?: string | undefined }
+) {
   return db.transaction(async tx => {
     const before = await getTreasurySettings(tx, companyId);
     const [current] = await tx.select().from(treasurySettings).where(eq(treasurySettings.companyId, companyId)).for('update');
     const charges = input.chargesAccountCode ? (await postableAccount(tx, companyId, input.chargesAccountCode, 'Bank charges account')).id : (current?.chargesAccountId ?? null);
     const interest = input.interestAccountCode ? (await postableAccount(tx, companyId, input.interestAccountCode, 'Interest income account')).id : (current?.interestAccountId ?? null);
-    const values = { chargesAccountId: charges, interestAccountId: interest, updatedBy: session.user.id, updatedByLabel: session.actorLabel, updatedAt: new Date() };
+    const difference = input.pettyCashDifferenceAccountCode
+      ? (await postableAccount(tx, companyId, input.pettyCashDifferenceAccountCode, 'Petty cash difference account')).id
+      : (current?.pettyCashDifferenceAccountId ?? null);
+    const values = { chargesAccountId: charges, interestAccountId: interest, pettyCashDifferenceAccountId: difference, updatedBy: session.user.id, updatedByLabel: session.actorLabel, updatedAt: new Date() };
     if (current) await tx.update(treasurySettings).set(values).where(eq(treasurySettings.companyId, companyId));
     else await tx.insert(treasurySettings).values({ companyId, tenantId: session.tenantId, ...values });
     const after = await getTreasurySettings(tx, companyId);
@@ -170,6 +183,8 @@ export async function createEntry(db: Database, session: Session, companyId: str
     const errors: string[] = [];
     if (account.status !== 'ACTIVE') errors.push(`${account.code} is closed`);
     if (account.currency.trim() !== base.code) errors.push(`Bank entries are in ${base.code} only for now (default D-167)`);
+    const [fund] = await tx.select({ code: pettyCashFunds.code }).from(pettyCashFunds).where(and(eq(pettyCashFunds.bankAccountId, account.id), eq(pettyCashFunds.status, 'ACTIVE')));
+    if (fund) errors.push(`${account.code} carries petty cash fund ${fund.code} and is used only for petty cash (default D-175)`);
     let date = input.entryDate;
     let reference = input.reference ?? '';
     let lineAmount: string | undefined;

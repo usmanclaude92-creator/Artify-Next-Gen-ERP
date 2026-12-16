@@ -3,7 +3,7 @@
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
 **T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). **T-19d
-APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). T-19e is planned in section 25 (PROPOSED, awaiting approval); T-19e to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0043 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). T-19f to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0045 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -608,10 +608,10 @@ with rollback scripts; not applied to any hosted database.
 4. **Reversals post in the earliest open period** (the existing ledger rule), which can be before the original's date; the cash
    position at a date reflects that. An entry matched on a statement is not reversed until its match is undone (T-19b rule).
 
-## 25. T-19e plan: petty cash funds, vouchers, replenishment and counts (PROPOSED, awaiting approval)
+## 25. T-19e plan: petty cash funds, vouchers, replenishment and counts (APPROVED 2026-12-16, built: section 26)
 
 Assessed on 2026-12-16, `main` at `3d72919` (T-19d merged, PR #37). Blocked by BT-8, BT-15 and BT-16. The defaults below would be
-recorded as D-168 to D-177, each "Owner may change", only once the owner approves this plan. Nothing here is built.
+recorded as D-168 to D-177, each "Owner may change", only once the owner approves this plan. (Approved and built: see section 26.)
 
 **What exists:** T-19d cash accounts (`bank_accounts.kind` CASH, a BANK control GL account, no bank, statements or cheques) that
 receive transfers from bank accounts and may pay suppliers in cash under the three-person rule. The chart has 1015 "HQ Petty Cash
@@ -678,3 +678,49 @@ amount and the difference. Module 04 stays demo data until T-19j.
 **Out of scope:** receipt images and file storage; employee cash advances and their settlement (an HR or expenses slice); several
 currencies (T-19i); automatic replenishment thresholds or alerts; denominations in counts; module 04 screens (T-19j).
 
+## 26. T-19e as built (2026-12-16)
+
+Built on branch `claude/eager-cerf-k8qrkr` with D-168 to D-177. Migrations 0044 (generated) and 0045 (custom: RLS, grants, guards)
+with rollback scripts; not applied to any hosted database.
+
+- **Domain** (`@artify/domain` `pettyCash.ts`): `voucherErrors`, `voucherPostingLines` (rule `TR-PC-1`), `countResult`,
+  `countDifferencePostingLines` (rule `TR-PC-3`), `fundCloseBlockers`; treasury actions `pettycash.custodian` (ap_clerk,
+  finance_manager) and `pettycash.post` (finance_manager, cfo, admin); journal type `PETTY_CASH` (not a manual voucher type), added to
+  `CONTROL_VOUCHER_TYPES.BANK`.
+- **Database:** RLS tables 76-79 `petty_cash_funds`, `petty_cash_vouchers`, `petty_cash_voucher_lines` (insert-only),
+  `petty_cash_counts`; columns `treasury_settings.petty_cash_difference_account_id` and `bank_transfers.petty_cash_fund_id`; no DELETE
+  grant. Guards: a fund is on an active CASH account of its company (one fund per account) with a custodian who is a member; its
+  account, code and company never change; the custodian changes only with no voucher open; it closes only with nothing open and a zero
+  GL balance and stays closed. A voucher is entered by the fund's custodian, dated no later than today and within the voucher limit;
+  submitted only within the cash not already spoken for; POSTED only with a number, a journal, lines that add up and a poster who is
+  neither the creator nor the custodian; only DRAFT/SUBMITTED/POSTED moves listed in section 25 are allowed; it is reversed only
+  while no live replenishment covers it. Lines are on active non-control posting accounts with a tax code that is not a reverse
+  charge. A count is recorded by the custodian and SIGNED by someone else, with a difference only once the difference account is set
+  and its journal exists. Money goes into a fund's account only by a replenishment of that fund (one open at a time), whose amount
+  must equal the posted vouchers it covers when it is submitted or released. Supplier payments and bank entries are refused on a
+  fund's account, and its GL account takes only `PETTY_CASH` and `BANK_TRANSFER` journals and reversals (journal-line guard).
+- **API:** `/v1/petty-cash/funds` (GET, POST; `/:id` GET, PATCH; `/close`; `/replenish`), `/v1/petty-cash/vouchers` (GET, POST;
+  `/:id/submit`, `/post`, `/return`, `/reverse`, `/cancel`), `/v1/petty-cash/counts` (GET, POST; `/:id/sign`, `/cancel`);
+  `PATCH /v1/treasury/settings` takes `pettyCashDifferenceAccountCode`. Transfers show `pettyCashFundId`. Series PCV and PCD (seeded,
+  padding 4), allocated at posting. No fund is seeded.
+- **Web:** Finance 16.04 in http mode shows `PettyCashPanel` (`components/server/ServerPettyCash.tsx`): funds with imprest, limit,
+  cash on the GL, cash spoken for and what is waiting for replenishment; vouchers (enter, submit, post, return, cancel, reverse);
+  "Replenish" (the transfer then appears in the 16.02 transfers panel); counts with the expected amount and the difference; the
+  difference account setting. Module 04 stays demo data until T-19j.
+
+**Differences from the approved plan (recorded as built, Owner may change):**
+1. **The custodian's role is checked when they act**, not when the fund is set up. Setting up or changing a fund checks only that the
+   custodian is a member of the company (API and database). Request handlers cannot read other members' roles, and no second
+   SECURITY DEFINER helper was added (`treasury_member_name` stays the only one; the new `petty_cash_is_member` is a plain function
+   that uses it). Entering, submitting and counting require the session to be the fund's custodian and to hold `pettycash.custodian`.
+2. **"Return" sends a submitted voucher back to DRAFT with a reason**; there is no RETURNED status. Lines are fixed at entry, so the
+   custodian corrects a voucher by cancelling it and entering a new one.
+3. **Counts can also be CANCELLED** (by the counter or a `pettycash.post` holder). A sign-off is refused when the expected amount has
+   changed since the count (a voucher submitted or posted in between); the count is then cancelled and the cash counted again.
+4. **A fund's GL account takes only `PETTY_CASH` and `BANK_TRANSFER` journals and reversals**, and money goes in only by a
+   replenishment. A fund therefore starts from the cash account's balance before it is set up (D-176), and raising the float later
+   (a larger imprest) has no route yet: the owner should decide how a top-up is approved.
+5. **Rejecting a replenishment returns its transfer to DRAFT, still covering its vouchers** (D-172 said they become unreplenished);
+   cancelling or reversing the transfer frees them, and the next replenishment picks them up again.
+6. **Replenishment is entered by any `transfer.enter` holder** (the AP clerk, who may also be the custodian, the finance manager or
+   the CFO); approval and release still need two other people under the transfer rule.

@@ -2,7 +2,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import { BANK_TRANSFER_RULE, compareDecimal, decideApproval, normalizeDecimal, signatoryErrors, TRANSFER_APPROVAL_TYPE, transferErrors, transferPostingLines } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { approvalRequests, bankAccountSignatories, bankAccounts, bankTransfers, glAccounts } from '../db/schema.ts';
+import { approvalRequests, bankAccountSignatories, bankAccounts, bankTransfers, glAccounts, pettyCashFunds } from '../db/schema.ts';
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
@@ -51,6 +51,7 @@ export async function transferDto(db: Database, t: Transfer) {
     amount: t.amount,
     reference: t.reference,
     notes: t.notes,
+    pettyCashFundId: t.pettyCashFundId,
     status: t.status,
     createdBy: t.createdBy,
     createdByLabel: t.createdByLabel,
@@ -85,33 +86,44 @@ export async function listTransfers(db: Database, companyId: string, filter: { s
 
 /** Enters a draft transfer (D-159): two different active accounts of the company in the base currency, a positive amount. */
 export async function createTransfer(db: Database, session: Session, companyId: string, input: TransferInput) {
-  const base = await baseCurrencyOf(db, companyId);
-  return db.transaction(async tx => {
-    const [from, to] = await accountsOf(tx, companyId, [input.fromAccountId, input.toAccountId]);
-    if (!from || !to) throw notFound('Bank account');
-    const amount = normalizeDecimal(input.amount, base.scale);
-    const errors = transferErrors(asTransferAccount(from), asTransferAccount(to), amount, base.code, base.scale);
-    if (errors.length) throw treasuryRefused(errors);
-    const [t] = await tx
-      .insert(bankTransfers)
-      .values({
-        tenantId: session.tenantId,
-        companyId,
-        fromAccountId: from.id,
-        toAccountId: to.id,
-        transferDate: input.transferDate,
-        currency: base.code,
-        amount,
-        reference: input.reference ?? '',
-        notes: input.notes ?? '',
-        createdBy: session.user.id,
-        createdByLabel: session.actorLabel
-      })
-      .returning();
-    const dto = await transferDto(tx, t!);
-    await treasuryAudit(tx, session, companyId, 'bank_transfer', t!.id, 'CREATE', null, dto);
-    return dto;
-  });
+  return db.transaction(async tx => insertTransfer(tx, session, companyId, input));
+}
+
+/**
+ * Inserts a draft transfer inside the caller's transaction. `pettyCashFundId` marks a replenishment of that fund (T-19e, D-172); it is
+ * set only by the petty cash service, never from the transfer route.
+ */
+export async function insertTransfer(tx: Database, session: Session, companyId: string, input: TransferInput, pettyCashFundId: string | null = null) {
+  const base = await baseCurrencyOf(tx, companyId);
+  const [from, to] = await accountsOf(tx, companyId, [input.fromAccountId, input.toAccountId]);
+  if (!from || !to) throw notFound('Bank account');
+  const amount = normalizeDecimal(input.amount, base.scale);
+  const errors = transferErrors(asTransferAccount(from), asTransferAccount(to), amount, base.code, base.scale);
+  if (!pettyCashFundId) {
+    const [fund] = await tx.select({ code: pettyCashFunds.code }).from(pettyCashFunds).where(and(eq(pettyCashFunds.bankAccountId, to.id), eq(pettyCashFunds.status, 'ACTIVE')));
+    if (fund) errors.push(`${to.code} carries petty cash fund ${fund.code}; money goes into it only by a replenishment of the fund (default D-175)`);
+  }
+  if (errors.length) throw treasuryRefused(errors);
+  const [t] = await tx
+    .insert(bankTransfers)
+    .values({
+      tenantId: session.tenantId,
+      companyId,
+      fromAccountId: from.id,
+      toAccountId: to.id,
+      transferDate: input.transferDate,
+      currency: base.code,
+      amount,
+      reference: input.reference ?? '',
+      notes: input.notes ?? '',
+      pettyCashFundId,
+      createdBy: session.user.id,
+      createdByLabel: session.actorLabel
+    })
+    .returning();
+  const dto = await transferDto(tx, t!);
+  await treasuryAudit(tx, session, companyId, 'bank_transfer', t!.id, 'CREATE', null, dto);
+  return dto;
 }
 
 /** Sends a draft for approval: one request on its amount in the base currency. Only its creator submits it. */

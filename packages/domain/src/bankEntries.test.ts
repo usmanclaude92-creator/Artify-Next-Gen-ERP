@@ -93,10 +93,11 @@ describe('cash position (D-165)', () => {
 });
 
 describe('vouchers and roles (D-159, D-166 as built)', () => {
-  it('lets only transfers, bank entries, payments and receipts post to a bank account; none of them is manual', () => {
-    expect(CONTROL_VOUCHER_TYPES.BANK).toEqual(['PAYMENT', 'RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY']);
+  it('lets only transfers, bank entries, petty cash, payments and receipts post to a bank account; none of them is manual', () => {
+    expect(CONTROL_VOUCHER_TYPES.BANK).toEqual(['PAYMENT', 'RECEIPT', 'BANK_TRANSFER', 'BANK_ENTRY', 'PETTY_CASH']);
     expect(MANUAL_JOURNAL_TYPES).not.toContain('BANK_TRANSFER');
     expect(MANUAL_JOURNAL_TYPES).not.toContain('BANK_ENTRY');
+    expect(MANUAL_JOURNAL_TYPES).not.toContain('PETTY_CASH');
   });
 
   it('gives transfers to the AP clerk and finance, entries to finance and the CFO, charges also to the AP clerk', () => {
