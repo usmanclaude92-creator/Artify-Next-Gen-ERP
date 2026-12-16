@@ -300,3 +300,57 @@ Defaults D-129 to D-138 in the [owner decisions register](../governance/09-owner
   open item still owes. Module 04 stays demo data until T-19j.
 - **Tests:** `apps/api/src/treasury.test.ts` (acceptance criteria of section 14, the database backstops, isolation and audit),
   `packages/domain/src/treasury.test.ts`, the web repository test.
+
+## 19. T-19b plan: bank statements and reconciliation (PROPOSED, awaiting approval)
+
+Assessed on 2026-12-16, `main` at `8d42e65` (T-19a merged, PR #34). Blocked by BT-10, BT-12 and BT-14; the recommended defaults
+below would be recorded as D-139 to D-147, each "Owner may change", only once the owner approves this plan. Nothing here is built.
+
+**What exists:** bank accounts on one `BANK` GL account each (T-19a); PAY and RCPT journals post to those accounts; nothing else
+does (manual journals are refused). The demo seed has no opening balance on 1011, so the book side starts at zero. The web's
+04.05 reconciliation screen is browser demo data with a simulated "match score"; it stays so until T-19j.
+
+**Proposed defaults (DECISION NEEDED, recommendation shown):**
+
+| Id | Subject | Recommended default |
+| --- | --- | --- |
+| D-139 | Formats (BT-10) | CSV with a column mapping saved per bank account (date, value date, amount or debit/credit columns, reference, counterparty, description; decimal point "."), and MT940 (`:20:`, `:25:`, `:28C:`, `:60F/M:`, `:61:`, `:86:`, `:62F/M:`). camt.053 later. Parsed on the server by pure functions in `@artify/domain`, never executed; at most 1 MB and 5,000 lines per file |
+| D-140 | Statement checks (BT-10) | Refused, not flagged: a currency other than the account's; lines that do not sum to closing − opening; an opening balance that differs from the previous statement's closing balance (the first statement of an account may open at any balance); a statement date not after the last one; a repeated file (same account, statement date and hash of the lines). Statements and lines are insert-only |
+| D-141 | Sign convention | A statement line is signed from the bank's view of the account: money in (credit on the statement) is positive and matches a debit to the bank GL account; money out is negative and matches a credit |
+| D-142 | Automatic matching (BT-12) | Run on request by a person, never on a schedule. Rule R1: same amount and the PAY or RCPT number in the line's reference or description; rule R2: same amount and value date within ±3 days of the journal date, with exactly one candidate on each side. Each match records its rule and who ran it. Nothing else is automatic |
+| D-143 | Manual matching (BT-12) | One-to-one, one-to-many and many-to-one by a person, only when the amounts sum exactly (no tolerance, no partial matches). A line is in at most one match. A match can be undone until a signed reconciliation covers it |
+| D-144 | Book side | The bank GL account's posted journal lines (debit positive, credit negative), whatever the voucher: payments, receipts and their reversals. A journal line that is matched cannot be reversed: unmatch first (checked in `postReversal` and by the database) |
+| D-145 | Reconciliation (BT-14) | Per bank account and statement: book balance at the statement date + bank-only lines (not yet in the books, e.g. charges until T-19d) − book-only lines dated up to the statement date (outstanding payments and receipts) must equal the statement closing balance; the unexplained difference must be zero to submit. Reconciling items are listed, not posted |
+| D-146 | Sign-off (BT-14) | Prepared by a `bank.reconcile` holder, signed off by a `bank.signoff` holder who is not the preparer; final once signed (never reopened); statements reconciled in date order; frequency is not enforced (monthly is the intent, recorded only, no scheduler) |
+| D-147 | Roles | `statement.import` and `bank.reconcile`: finance_manager, cfo, admin; `bank.signoff`: cfo, finance_manager, admin (never your own); ap_clerk, ceo, coo and auditor view only |
+
+**Data model (PROPOSED):** RLS tables 61-65: `bank_statement_formats` (CSV mapping per bank account), `bank_statements` (account,
+number, statement date, period, opening and closing balance, currency, format, file hash, imported by), `bank_statement_lines`
+(line no, booking and value date, signed amount, reference, counterparty, description; insert-only), `bank_matches` and
+`bank_match_items` (a match with its rule and who made it; items pointing at statement lines or journal lines of the bank GL
+account), `bank_reconciliations` (account, statement, book balance, bank balance, outstanding and bank-only totals, difference,
+prepared by, signed by, status DRAFT, SUBMITTED, SIGNED). Database guards: items of one match belong to the same bank account and
+company and sum to zero across the two sides; a line is matched once; a journal line is of the account's GL account and posted;
+nothing covered by a SIGNED reconciliation changes; a reversal of a journal with a matched line on a bank account is refused;
+statement balances and line sums as in D-140.
+
+**API (PROPOSED):** `/v1/bank-accounts/:id/statement-format` (GET, PUT), `/v1/bank-statements` (GET, POST import with the file as
+text), `/v1/bank-statements/:id` (GET, with lines and match state), `/:id/auto-match`, `/v1/bank-matches` (POST manual),
+`/v1/bank-matches/:id/undo`, `/v1/bank-accounts/:id/unmatched` (both sides), `/v1/bank-reconciliations` (POST prepare for a
+statement, GET), `/:id/submit`, `/:id/sign-off`, `/:id/reject`.
+
+**Web (PROPOSED):** Finance 16.04 Cash & Bank in http mode shows a server panel: bank accounts, statement import (paste or choose a
+file, CSV or MT940), statement lines with match state and rule, unmatched book lines, manual match, and the reconciliation with
+prepare, submit and sign-off. Module 04 stays demo data until T-19j.
+
+**Acceptance (PROPOSED):** in HOLD-01, OMR:
+
+1. An MT940 and a CSV statement for BA-OPER are imported; a wrong opening balance, a currency mismatch, unbalanced lines or a
+   repeated file are refused.
+2. Auto-match pairs a released PAY and a posted RCPT with their statement lines by R1, and a line without a reference by R2 only
+   when it has a single candidate; a bank charge line stays unmatched.
+3. A person matches one statement line to two receipts by sum; an unequal sum is refused.
+4. The reconciliation shows the bank-only charge and an outstanding payment, difference zero; it is submitted by the preparer and
+   signed off by someone else; the preparer cannot sign it; afterwards its matches cannot be undone.
+5. Reversing a payment whose journal line is matched is refused until it is unmatched (service and database).
+6. Company isolation, audit of every step, and decimal amounts to the baisa; demo mode unchanged.
