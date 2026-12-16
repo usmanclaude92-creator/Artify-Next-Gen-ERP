@@ -26,6 +26,13 @@ import type {
   O2CSnapshot,
   QuotationDraft,
   ApiDunningRun,
+  ApiLead,
+  ApiOpportunity,
+  ApiActivity,
+  ApiPipeline,
+  LeadDraft,
+  OpportunityDraft,
+  ActivityDraft,
   ApiCustomerStatement,
   ApiSalesQuotation,
   ReceiptAllocationDraft,
@@ -82,6 +89,19 @@ export interface O2CApi {
 
   runDunning(asOf: string | undefined, scope?: RepositoryScope): Promise<ApiDunningRun>;
   loadStatement(customerId: string, from: string, to: string, scope?: RepositoryScope): Promise<ApiCustomerStatement>;
+
+  // CRM (T-18g, D-120 to D-123)
+  loadCrm(scope?: RepositoryScope): Promise<Pick<O2CSnapshot, 'leads' | 'opportunities' | 'activities' | 'pipeline'>>;
+  createLead(draft: LeadDraft, scope?: RepositoryScope): Promise<ApiLead>;
+  qualifyLead(leadId: string, scope?: RepositoryScope): Promise<ApiLead>;
+  disqualifyLead(leadId: string, reason: string, scope?: RepositoryScope): Promise<ApiLead>;
+  convertLead(leadId: string, draft: Partial<OpportunityDraft>, scope?: RepositoryScope): Promise<{ lead: ApiLead; opportunity: ApiOpportunity }>;
+  createOpportunity(draft: OpportunityDraft, scope?: RepositoryScope): Promise<ApiOpportunity>;
+  updateOpportunity(opportunityId: string, change: Partial<OpportunityDraft>, scope?: RepositoryScope): Promise<ApiOpportunity>;
+  winOpportunity(opportunityId: string, change: { customerId?: string; quotationId?: string }, scope?: RepositoryScope): Promise<ApiOpportunity>;
+  loseOpportunity(opportunityId: string, reason: string, scope?: RepositoryScope): Promise<ApiOpportunity>;
+  createActivity(draft: ActivityDraft, scope?: RepositoryScope): Promise<ApiActivity>;
+  completeActivity(activityId: string, outcome: string, scope?: RepositoryScope): Promise<ApiActivity>;
 }
 
 export interface SalesRepository {
@@ -103,6 +123,8 @@ export const createHttpSalesRepository = (apiBaseUrl: string): SalesRepository =
       headers: { ...scopeHeaders(scope), 'Content-Type': 'application/json', 'Idempotency-Key': newIdempotencyKey() },
       body: JSON.stringify(body ?? {})
     });
+  const patch = <T,>(path: string, scope: RepositoryScope | undefined, body: unknown) =>
+    fetchJson<T>(`${apiBaseUrl}${path}`, { method: 'PATCH', headers: { ...scopeHeaders(scope), 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
   const list = <T,>(path: string, scope?: RepositoryScope) => get<{ data: T[] }>(path, scope).then(r => r.data);
   // The order form offers the Finance VAT codes and revenue accounts. A user without Finance access still sees the sales
   // documents; the form then takes the codes as typed, and the server checks them.
@@ -121,20 +143,31 @@ export const createHttpSalesRepository = (apiBaseUrl: string): SalesRepository =
     return { openItems, reconciliation, receipts, creditNotes, dunningRuns, aging };
   };
 
+  const loadCrm = async (scope?: RepositoryScope) => {
+    const [leads, opportunities, activities, pipeline] = await Promise.all([
+      list<ApiLead>('/v1/crm/leads', scope),
+      list<ApiOpportunity>('/v1/crm/opportunities', scope),
+      list<ApiActivity>('/v1/crm/activities', scope),
+      get<ApiPipeline>('/v1/crm/pipeline', scope)
+    ]);
+    return { leads, opportunities, activities, pipeline };
+  };
+
   const o2c: O2CApi = {
     load: async scope => {
       const today = new Date().toISOString().slice(0, 10);
-      const [customers, orders, quotations, deliveries, invoices, receivables, taxCodes, accounts] = await Promise.all([
+      const [customers, orders, quotations, deliveries, invoices, receivables, crm, taxCodes, accounts] = await Promise.all([
         list<ApiCustomer>('/v1/customers', scope),
         list<ApiSalesOrder>('/v1/sales/orders', scope),
         list<ApiSalesQuotation>('/v1/sales/quotations', scope),
         list<ApiDeliveryNote>('/v1/sales/deliveries', scope),
         list<ApiCustomerInvoice>('/v1/receivables/invoices', scope),
         loadReceivables(scope),
+        loadCrm(scope),
         optional<ApiTaxCodeOption>(`/v1/finance/tax-codes?on=${today}`, scope),
         optional<ApiAccountOption>('/v1/finance/accounts', scope)
       ]);
-      return { customers, orders, quotations, deliveries, invoices, ...receivables, taxCodes, accounts };
+      return { customers, orders, quotations, deliveries, invoices, ...receivables, ...crm, taxCodes, accounts };
     },
     loadReceivables,
     loadCredit: (customerId, scope) => get(`/v1/customers/${id(customerId)}/credit`, scope),
@@ -180,7 +213,19 @@ export const createHttpSalesRepository = (apiBaseUrl: string): SalesRepository =
     cancelCreditNote: (noteId, reason, scope) => post(`/v1/receivables/credit-notes/${id(noteId)}/cancel`, scope, { reason }),
 
     runDunning: (asOf, scope) => post('/v1/receivables/dunning-runs', scope, asOf ? { asOf } : {}),
-    loadStatement: (customerId, from, to, scope) => get(`/v1/customers/${id(customerId)}/statement?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, scope)
+    loadStatement: (customerId, from, to, scope) => get(`/v1/customers/${id(customerId)}/statement?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, scope),
+
+    loadCrm,
+    createLead: (draft, scope) => post('/v1/crm/leads', scope, draft),
+    qualifyLead: (leadId, scope) => post(`/v1/crm/leads/${id(leadId)}/qualify`, scope, {}),
+    disqualifyLead: (leadId, reason, scope) => post(`/v1/crm/leads/${id(leadId)}/disqualify`, scope, { reason }),
+    convertLead: (leadId, draft, scope) => post(`/v1/crm/leads/${id(leadId)}/convert`, scope, draft),
+    createOpportunity: (draft, scope) => post('/v1/crm/opportunities', scope, draft),
+    updateOpportunity: (opportunityId, change, scope) => patch(`/v1/crm/opportunities/${id(opportunityId)}`, scope, change),
+    winOpportunity: (opportunityId, change, scope) => post(`/v1/crm/opportunities/${id(opportunityId)}/win`, scope, change),
+    loseOpportunity: (opportunityId, reason, scope) => post(`/v1/crm/opportunities/${id(opportunityId)}/lose`, scope, { reason }),
+    createActivity: (draft, scope) => post('/v1/crm/activities', scope, draft),
+    completeActivity: (activityId, outcome, scope) => post(`/v1/crm/activities/${id(activityId)}/complete`, scope, { outcome })
   };
 
   return { kind: 'http', o2c };

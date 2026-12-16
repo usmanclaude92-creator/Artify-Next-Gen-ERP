@@ -397,6 +397,104 @@ export interface O2CDocumentDraft {
   lines: { orderLineId: string; quantity: string }[];
 }
 
+
+// ---------- CRM (plan T-18g, defaults D-120 to D-123): no ledger effect ----------
+
+export type ApiLeadStatus = 'NEW' | 'QUALIFIED' | 'CONVERTED' | 'DISQUALIFIED';
+export type ApiOpportunityStage = 'PROSPECTING' | 'PROPOSAL' | 'NEGOTIATION' | 'WON' | 'LOST';
+export type ApiActivityType = 'CALL' | 'MEETING' | 'EMAIL' | 'TASK';
+
+/** A lead with the minimal fields of D-120; its contact details stay out of the audit log (D-122). */
+export interface ApiLead {
+  id: string;
+  number: string;
+  organisation: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  source: string;
+  estimatedValue: string;
+  status: ApiLeadStatus;
+  notes: string;
+  opportunityId: string | null;
+  disqualifyReason: string | null;
+  createdByLabel: string;
+  createdAt: string;
+}
+
+export interface ApiOpportunity {
+  id: string;
+  number: string;
+  title: string;
+  customerId: string | null;
+  customerName: string | null;
+  prospectName: string;
+  leadId: string | null;
+  leadNumber: string | null;
+  currency: string;
+  amount: string;
+  probability: number;
+  stage: ApiOpportunityStage;
+  expectedCloseDate: string | null;
+  quotationId: string | null;
+  quotationNumber: string | null;
+  lostReason: string | null;
+  closedOn: string | null;
+  createdByLabel: string;
+}
+
+export interface ApiActivity {
+  id: string;
+  activityType: ApiActivityType;
+  subject: string;
+  dueDate: string;
+  leadId: string | null;
+  leadNumber: string | null;
+  opportunityId: string | null;
+  opportunityNumber: string | null;
+  customerId: string | null;
+  customerName: string | null;
+  completedOn: string | null;
+  outcome: string;
+  overdue: boolean;
+  createdByLabel: string;
+}
+
+export interface ApiPipeline {
+  currency: string;
+  stages: { stage: ApiOpportunityStage; count: number; amount: string; weighted: string }[];
+}
+
+export interface LeadDraft {
+  organisation: string;
+  contactName: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  source?: string;
+  estimatedValue?: string;
+  notes?: string;
+}
+
+export interface OpportunityDraft {
+  title: string;
+  customerId?: string | null;
+  prospectName?: string;
+  amount?: string;
+  probability?: number;
+  stage?: ApiOpportunityStage;
+  expectedCloseDate?: string | null;
+  quotationId?: string | null;
+}
+
+export interface ActivityDraft {
+  activityType: ApiActivityType;
+  subject: string;
+  dueDate: string;
+  leadId?: string;
+  opportunityId?: string;
+  customerId?: string;
+}
+
 export interface O2CSnapshot {
   customers: ApiCustomer[];
   orders: ApiSalesOrder[];
@@ -409,6 +507,10 @@ export interface O2CSnapshot {
   creditNotes: ApiCustomerCreditNote[];
   dunningRuns: ApiDunningRun[];
   aging: ApiReceivablesAging | null;
+  leads: ApiLead[];
+  opportunities: ApiOpportunity[];
+  activities: ApiActivity[];
+  pipeline: ApiPipeline | null;
   taxCodes: ApiTaxCodeOption[];
   accounts: ApiAccountOption[];
 }
@@ -425,6 +527,10 @@ export const EMPTY_O2C_SNAPSHOT: O2CSnapshot = {
   creditNotes: [],
   dunningRuns: [],
   aging: null,
+  leads: [],
+  opportunities: [],
+  activities: [],
+  pipeline: null,
   taxCodes: [],
   accounts: []
 };

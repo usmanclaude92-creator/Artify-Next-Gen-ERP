@@ -10,6 +10,7 @@ import { ServerSalesOrdersView } from '@/src/modules/sales-crm/components/server
 import { ServerDeliveryBillingView } from '@/src/modules/sales-crm/components/server/ServerDeliveryBillingView';
 import { ServerCustomersView } from '@/src/modules/sales-crm/components/server/ServerCustomersView';
 import { ServerQuotationsView } from '@/src/modules/sales-crm/components/server/ServerQuotationsView';
+import { ServerActivitiesView, ServerLeadsView, ServerOpportunitiesView } from '@/src/modules/sales-crm/components/server/ServerCrmViews';
 import { FeedbackHost } from '@/src/components/common/Feedback';
 import { EMPTY_O2C_SNAPSHOT, type ApiCustomerInvoice, type ApiCustomerReceipt, type ApiSalesOrder, type O2CSnapshot } from '@/src/modules/sales-crm/types/o2cApi';
 
@@ -156,7 +157,7 @@ describe('sales repository', () => {
     expect(data.reconciliation?.reconciled).toBe(true);
     expect(seen.every(s => s.company === 'c-1')).toBe(true);
     expect(seen.map(s => new URL(s.url).pathname).sort()).toEqual(
-      ['/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/receivables/receipts', '/v1/receivables/credit-notes', '/v1/receivables/dunning-runs', '/v1/receivables/aging', '/v1/sales/deliveries', '/v1/sales/orders', '/v1/sales/quotations'].sort()
+      ['/v1/crm/activities', '/v1/crm/leads', '/v1/crm/opportunities', '/v1/crm/pipeline', '/v1/customers', '/v1/finance/accounts', '/v1/finance/tax-codes', '/v1/receivables/invoices', '/v1/receivables/open-items', '/v1/receivables/reconciliation', '/v1/receivables/receipts', '/v1/receivables/credit-notes', '/v1/receivables/dunning-runs', '/v1/receivables/aging', '/v1/sales/deliveries', '/v1/sales/orders', '/v1/sales/quotations'].sort()
     );
   });
 
@@ -425,5 +426,52 @@ describe('sales server screens', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show statement' }));
     await waitFor(() => expect(calls).toContain('loadStatement:c-1'));
     expect(await screen.findByText('Closing balance')).toBeTruthy();
+  });
+
+  it('qualifies, converts and disqualifies leads, moves and closes opportunities, and completes activities (T-18g)', async () => {
+    const lead = (id: string, number: string, status: 'NEW' | 'QUALIFIED' | 'CONVERTED') => ({
+      id, number, organisation: `Org ${number}`, contactName: 'Sample Contact', contactEmail: 'contact@example.com', contactPhone: '', source: 'Referral', estimatedValue: '12000.000', status, notes: '',
+      opportunityId: status === 'CONVERTED' ? 'o-1' : null, disqualifyReason: null, createdByLabel: 'Yousuf', createdAt: '2026-12-15T09:00:00Z'
+    });
+    const opp = (id: string, number: string, stage: 'PROSPECTING' | 'WON') => ({
+      id, number, title: `Deal ${number}`, customerId: null, customerName: null, prospectName: 'Prospect Co', leadId: null, leadNumber: null, currency: 'OMR', amount: '5000.000', probability: 20, stage,
+      expectedCloseDate: null, quotationId: null, quotationNumber: null, lostReason: null, closedOn: stage === 'WON' ? '2026-12-15' : null, createdByLabel: 'Yousuf'
+    });
+    const pipeline = { currency: 'OMR', stages: (['PROSPECTING', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'] as const).map(stage => ({ stage, count: stage === 'PROSPECTING' ? 1 : 0, amount: stage === 'PROSPECTING' ? '5000.000' : '0.000', weighted: stage === 'PROSPECTING' ? '1000.000' : '0.000' })) };
+    const activity = { id: 'a-1', activityType: 'CALL' as const, subject: 'Follow-up call', dueDate: '2026-12-01', leadId: 'l-1', leadNumber: 'LEAD-2026-0001', opportunityId: null, opportunityNumber: null, customerId: null, customerName: null, completedOn: null, outcome: '', overdue: true, createdByLabel: 'Yousuf' };
+    const data = () => snapshot({ leads: [lead('l-1', 'LEAD-2026-0001', 'NEW'), lead('l-2', 'LEAD-2026-0002', 'QUALIFIED'), lead('l-3', 'LEAD-2026-0003', 'CONVERTED')], opportunities: [opp('o-1', 'OPP-2026-0001', 'PROSPECTING'), opp('o-2', 'OPP-2026-0002', 'WON')], activities: [activity], pipeline });
+    const { repository, calls } = fakeApi(data);
+    const view = renderWith(repository, <ServerLeadsView />);
+    const row = async (text: string) => (await screen.findByText(text)).closest('tr')!;
+    fireEvent.click(within(await row('LEAD-2026-0001')).getByText('Qualify'));
+    await waitFor(() => expect(calls).toContain('qualifyLead:l-1'));
+    expect(within(await row('LEAD-2026-0003')).queryByText('Disqualify')).toBeNull();
+    fireEvent.click(within(await row('LEAD-2026-0002')).getByText('Convert'));
+    fireEvent.change(await screen.findByLabelText(/^Customer/), { target: { value: 'c-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create opportunity' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('convertLead:l-2'))).toBe(true));
+    fireEvent.click(within(await row('LEAD-2026-0001')).getByText('Disqualify'));
+    fireEvent.change(await screen.findByLabelText(/disqualified/), { target: { value: 'No budget' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Disqualify lead' }));
+    await waitFor(() => expect(calls.some(c => c.startsWith('disqualifyLead:l-1'))).toBe(true));
+    view.unmount();
+
+    const opps = renderWith(repository, <ServerOpportunitiesView />);
+    const pipe = await screen.findByRole('region', { name: 'Pipeline by stage' });
+    expect(within(pipe).getByText(/Weighted OMR 1,000.000/)).toBeTruthy();
+    expect(within(await row('OPP-2026-0002')).queryByRole('button', { name: 'Won' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Stage of OPP-2026-0001'), { target: { value: 'NEGOTIATION' } });
+    await waitFor(() => expect(calls).toContain('updateOpportunity:o-1'));
+    fireEvent.click(within(await row('OPP-2026-0001')).getByText('Won'));
+    fireEvent.change(await screen.findByLabelText(/^Customer/), { target: { value: 'c-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as won' }));
+    await waitFor(() => expect(calls).toContain('winOpportunity:o-1'));
+    opps.unmount();
+
+    renderWith(repository, <ServerActivitiesView />);
+    expect(within(await row('Follow-up call')).getByText('Overdue')).toBeTruthy();
+    fireEvent.click(within(await row('Follow-up call')).getByText('Complete'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark complete' }));
+    await waitFor(() => expect(calls).toContain('completeActivity:a-1'));
   });
 });
