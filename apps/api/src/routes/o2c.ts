@@ -6,6 +6,7 @@ import { changeCredit, createCustomer, getCustomer, listCustomers, updateCustome
 import { cancelDelivery, createDelivery, deliveryDto, getDelivery, listDeliveries, postDelivery, reverseDelivery } from '../o2c/deliveries.ts';
 import { cancelInvoice, createInvoice, getInvoice, invoiceDto, listArOpenItems, listInvoices, postInvoice, receivablesReconciliation, reverseInvoice } from '../o2c/invoices.ts';
 import { cancelOrder, closeOrder, createOrder, customerCredit, decideCreditRelease, getOrder, listOrders, orderDto, releaseOrder, submitOrder, updateOrder } from '../o2c/orders.ts';
+import { applyCreditNote, cancelCreditNote, createCreditNote, creditNoteDto, getCreditNote, listCreditNotes, postCreditNote, reverseCreditNote } from '../o2c/creditNotes.ts';
 import { allocateReceipt, cancelReceipt, createReceipt, getReceipt, listReceipts, postReceipt, receiptDto, receivablesAging, reverseReceipt } from '../o2c/receipts.ts';
 import { defineRoute } from '../route.ts';
 import { idParams, isoDate } from './finance.ts';
@@ -272,6 +273,42 @@ const agingDto = z.object({
   buckets,
   unapplied: z.string(),
   net: z.string()
+});
+
+const creditNoteInput = z.object({
+  invoiceId: z.uuid(),
+  creditDate: isoDate,
+  reason: z.string().trim().min(3).max(500),
+  lines: z.array(z.object({ invoiceLineId: z.uuid(), quantity, goodsReturned: z.boolean().optional() })).min(1).max(200)
+});
+const allocationDto = z.object({ id: z.uuid(), openItemId: z.uuid(), invoiceNumber: z.string(), amount: z.string(), allocatedByLabel: z.string(), allocatedAt: z.string(), releasedAt: z.string().nullable() });
+const creditNoteDtoSchema = z.object({
+  id: z.uuid(),
+  number: z.string().nullable(),
+  invoiceId: z.uuid(),
+  invoiceNumber: z.string(),
+  customerId: z.uuid(),
+  customerName: z.string(),
+  creditDate: z.string(),
+  currency: z.string(),
+  reason: z.string(),
+  netTotal: z.string(),
+  vatTotal: z.string(),
+  grossTotal: z.string(),
+  allocatedAmount: z.string(),
+  unallocatedAmount: z.string(),
+  status: z.enum(p2pDocumentStatus.enumValues),
+  journalId: z.uuid().nullable(),
+  journalNumber: z.string().nullable(),
+  reversalJournalId: z.uuid().nullable(),
+  reversalJournalNumber: z.string().nullable(),
+  createdByLabel: z.string(),
+  postedByLabel: z.string().nullable(),
+  postedAt: z.string().nullable(),
+  lines: z.array(
+    z.object({ id: z.uuid(), lineNo: z.number(), invoiceLineId: z.uuid(), invoiceLineNo: z.number(), description: z.string(), quantity: z.string(), unitPrice: z.string(), discountPercent: z.string(), taxCode: z.string(), vatRate: z.string(), netAmount: z.string(), vatAmount: z.string(), goodsReturned: z.boolean() })
+  ),
+  allocations: z.array(allocationDto)
 });
 
 export const o2cRoutes = (_db: Database) => [
@@ -689,5 +726,84 @@ export const o2cRoutes = (_db: Database) => [
     query: z.object({ asOf: isoDate.optional() }),
     success: { status: 200, schema: agingDto },
     handler: async ({ session, db, query }) => receivablesAging(db, o2cCompany(session, 'view'), query.asOf)
+  }),
+  // ---------- customer credit notes (T-18d, D-106 to D-110) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/credit-notes',
+    tag: TAG,
+    summary: 'Customer credit notes, newest first',
+    auth: 'user',
+    query: z.object({ status: z.enum(p2pDocumentStatus.enumValues).optional(), invoiceId: z.uuid().optional() }),
+    success: { status: 200, schema: z.object({ data: z.array(creditNoteDtoSchema) }) },
+    handler: async ({ session, db, query }) => ({ data: await listCreditNotes(db, o2cCompany(session, 'view'), query) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/credit-notes/:id',
+    tag: TAG,
+    summary: 'A customer credit note with its lines, applications and journals',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: creditNoteDtoSchema },
+    handler: async ({ session, db, params }) => creditNoteDto(db, await getCreditNote(db, o2cCompany(session, 'view'), params.id))
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/credit-notes',
+    tag: TAG,
+    summary: "Register a draft credit note against a posted invoice, by quantity at the invoice lines' prices and VAT (default D-106)",
+    auth: 'user',
+    idempotent: true,
+    body: creditNoteInput,
+    success: { status: 201, schema: creditNoteDtoSchema },
+    handler: async ({ session, db, body }) => createCreditNote(db, session, o2cCompany(session, 'credit_note.enter'), body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/credit-notes/:id/post',
+    tag: TAG,
+    summary: 'Post a credit note once (rule O2C-CRN-1: Dr revenue, Dr output VAT, Cr AR control) by someone other than its creator; applied to its invoice',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    success: { status: 200, schema: creditNoteDtoSchema },
+    handler: async ({ session, db, params }) => postCreditNote(db, session, o2cCompany(session, 'credit_note.post'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/credit-notes/:id/allocate',
+    tag: TAG,
+    summary: "Apply what is left on a posted credit note to the customer's other open invoices (default D-107); posts nothing",
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: allocationInput,
+    success: { status: 200, schema: creditNoteDtoSchema },
+    handler: async ({ session, db, params, body }) => applyCreditNote(db, session, o2cCompany(session, 'credit_note.enter'), params.id, body)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/credit-notes/:id/reverse',
+    tag: TAG,
+    summary: 'Reverse a posted credit note: applications released, returned goods back on the order, reversal journal (default D-110)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: creditNoteDtoSchema },
+    handler: async ({ session, db, params, body }) => reverseCreditNote(db, session, o2cCompany(session, 'reverse'), params.id, body.reason)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/credit-notes/:id/cancel',
+    tag: TAG,
+    summary: 'Cancel a draft credit note (it never had a number)',
+    auth: 'user',
+    idempotent: true,
+    params: idParams,
+    body: reasonBody,
+    success: { status: 200, schema: creditNoteDtoSchema },
+    handler: async ({ session, db, params, body }) => cancelCreditNote(db, session, o2cCompany(session, 'credit_note.enter'), params.id, body.reason)
   })
 ];

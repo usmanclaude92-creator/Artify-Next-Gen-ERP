@@ -1,5 +1,5 @@
 // ==========================================
-// MODULE 06: SALES & CRM. The order-to-cash documents as the AFE API returns them (plans T-18a to T-18c, defaults D-89 to D-105).
+// MODULE 06: SALES & CRM. The order-to-cash documents as the AFE API returns them (plans T-18a to T-18d, defaults D-89 to D-110).
 // Money, quantities and prices are exact decimal strings; the screens convert them to numbers only to display them.
 // ==========================================
 
@@ -214,6 +214,34 @@ export interface ApiCustomerReceipt {
   allocations: ApiReceiptAllocation[];
 }
 
+/** A customer credit note (plan T-18d, D-106 to D-110): against one posted invoice, numbered when it posts. */
+export interface ApiCustomerCreditNote {
+  id: string;
+  number: string | null;
+  invoiceId: string;
+  invoiceNumber: string;
+  customerId: string;
+  customerName: string;
+  creditDate: string;
+  currency: string;
+  reason: string;
+  netTotal: string;
+  vatTotal: string;
+  grossTotal: string;
+  allocatedAmount: string;
+  unallocatedAmount: string;
+  status: ApiO2CDocumentStatus;
+  journalId: string | null;
+  journalNumber: string | null;
+  reversalJournalId: string | null;
+  reversalJournalNumber: string | null;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  postedAt: string | null;
+  lines: { id: string; lineNo: number; invoiceLineId: string; invoiceLineNo: number; description: string; quantity: string; unitPrice: string; discountPercent: string; taxCode: string; vatRate: string; netAmount: string; vatAmount: string; goodsReturned: boolean }[];
+  allocations: ApiReceiptAllocation[];
+}
+
 export type ApiAgingBuckets = Record<'CURRENT' | 'DAYS_1_30' | 'DAYS_31_60' | 'DAYS_61_90' | 'OVER_90', string>;
 
 /** AR aging (D-104): computed by the server on a date, with unallocated cash apart. */
@@ -273,6 +301,13 @@ export interface ReceiptDraft {
   notes?: string;
 }
 
+export interface CreditNoteDraft {
+  invoiceId: string;
+  creditDate: string;
+  reason: string;
+  lines: { invoiceLineId: string; quantity: string; goodsReturned?: boolean }[];
+}
+
 export type ReceiptAllocationDraft = { mode: 'OLDEST_FIRST' } | { mode: 'MANUAL'; allocations: { openItemId: string; amount: string }[] };
 
 export interface O2CDocumentDraft {
@@ -290,6 +325,7 @@ export interface O2CSnapshot {
   openItems: ApiArOpenItem[];
   reconciliation: ApiArReconciliation | null;
   receipts: ApiCustomerReceipt[];
+  creditNotes: ApiCustomerCreditNote[];
   aging: ApiReceivablesAging | null;
   taxCodes: ApiTaxCodeOption[];
   accounts: ApiAccountOption[];
@@ -303,6 +339,7 @@ export const EMPTY_O2C_SNAPSHOT: O2CSnapshot = {
   openItems: [],
   reconciliation: null,
   receipts: [],
+  creditNotes: [],
   aging: null,
   taxCodes: [],
   accounts: []

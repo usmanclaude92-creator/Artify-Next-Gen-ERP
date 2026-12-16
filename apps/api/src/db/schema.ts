@@ -1302,16 +1302,18 @@ export const customerReceipts = pgTable(
   ]
 );
 
-/** Part of a posted receipt settling an open invoice (T-18c). Released, never deleted, when the receipt is reversed. */
+/**
+ * Part of a posted receipt (T-18c) or customer credit note (T-18d) settling an open invoice: exactly one of the two is set.
+ * Released, never deleted, when the receipt or credit note is reversed.
+ */
 export const receiptAllocations = pgTable(
   'receipt_allocations',
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
     companyId: uuid('company_id').notNull().references(() => companies.id),
-    receiptId: uuid('receipt_id')
-      .notNull()
-      .references(() => customerReceipts.id),
+    receiptId: uuid('receipt_id').references(() => customerReceipts.id),
+    creditNoteId: uuid('credit_note_id').references((): AnyPgColumn => customerCreditNotes.id),
     openItemId: uuid('open_item_id')
       .notNull()
       .references(() => arOpenItems.id),
@@ -1324,5 +1326,84 @@ export const receiptAllocations = pgTable(
     releasedAt: timestamp('released_at', { withTimezone: true }),
     createdAt: createdAt()
   },
-  t => [index('receipt_allocations_receipt_idx').on(t.receiptId), index('receipt_allocations_item_idx').on(t.openItemId), check('receipt_allocations_amount_ck', sql`${t.amount} > 0`)]
+  t => [
+    index('receipt_allocations_receipt_idx').on(t.receiptId), index('receipt_allocations_item_idx').on(t.openItemId),
+    index('receipt_allocations_credit_note_idx').on(t.creditNoteId),
+    check('receipt_allocations_amount_ck', sql`${t.amount} > 0`),
+    check('receipt_allocations_source_ck', sql`(${t.receiptId} IS NULL) <> (${t.creditNoteId} IS NULL)`)
+  ]
+);
+
+/**
+ * A customer credit note (T-18d, defaults D-106 to D-110): against one posted invoice, by quantity at the invoice line's price,
+ * discount and VAT rate; numbered (SCN) when it posts, by someone other than its creator; applied first to its invoice.
+ */
+export const customerCreditNotes = pgTable(
+  'customer_credit_notes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number'),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => customerInvoices.id),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    creditDate: date('credit_date').notNull(),
+    currency: char('currency', { length: 3 })
+      .notNull()
+      .references(() => currencies.code),
+    reason: text('reason').notNull(),
+    netTotal: money('net_total').notNull(),
+    vatTotal: money('vat_total').notNull(),
+    grossTotal: money('gross_total').notNull(),
+    allocatedAmount: money('allocated_amount').notNull().default('0'),
+    status: p2pDocumentStatus('status').notNull().default('DRAFT'),
+    journalId: uuid('journal_id').references(() => journalEntries.id),
+    reversalJournalId: uuid('reversal_journal_id').references(() => journalEntries.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    postedBy: uuid('posted_by').references(() => users.id),
+    postedByLabel: text('posted_by_label'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('customer_credit_notes_company_number_uq').on(t.companyId, t.number),
+    index('customer_credit_notes_invoice_idx').on(t.invoiceId),
+    check('customer_credit_notes_number_ck', sql`(${t.number} IS NULL) = (${t.status} IN ('DRAFT', 'CANCELLED'))`),
+    check('customer_credit_notes_amounts_ck', sql`${t.netTotal} >= 0 AND ${t.vatTotal} >= 0 AND ${t.grossTotal} = ${t.netTotal} + ${t.vatTotal} AND ${t.grossTotal} > 0 AND ${t.allocatedAmount} >= 0 AND ${t.allocatedAmount} <= ${t.grossTotal}`)
+  ]
+);
+
+export const customerCreditNoteLines = pgTable(
+  'customer_credit_note_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    creditNoteId: uuid('credit_note_id')
+      .notNull()
+      .references(() => customerCreditNotes.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    lineNo: smallint('line_no').notNull(),
+    invoiceLineId: uuid('invoice_line_id')
+      .notNull()
+      .references(() => customerInvoiceLines.id),
+    description: text('description').notNull(),
+    quantity: qty('quantity').notNull(),
+    unitPrice: numeric('unit_price', { precision: 18, scale: 6 }).notNull(),
+    discountPercent: numeric('discount_percent', { precision: 7, scale: 4 }).notNull(),
+    taxCodeId: uuid('tax_code_id')
+      .notNull()
+      .references(() => taxCodes.id),
+    vatRate: numeric('vat_rate', { precision: 7, scale: 4 }).notNull(),
+    netAmount: money('net_amount').notNull(),
+    vatAmount: money('vat_amount').notNull(),
+    /** Goods the customer sent back: posting takes the quantity off the order line's delivered and invoiced counters (D-108). */
+    goodsReturned: boolean('goods_returned').notNull().default(false)
+  },
+  t => [uniqueIndex('customer_credit_note_lines_note_line_uq').on(t.creditNoteId, t.lineNo), check('customer_credit_note_lines_qty_ck', sql`${t.quantity} > 0 AND ${t.netAmount} >= 0 AND ${t.vatAmount} >= 0`)]
 );

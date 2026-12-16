@@ -8,7 +8,7 @@ import { multiplyAndRound, percentOf } from './p2p.ts';
 
 // ---------- who may do what (default D-94) ----------
 
-export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'reverse'] as const;
+export const O2C_ACTIONS = ['view', 'customer.manage', 'credit.manage', 'so.create', 'so.release', 'credit.release', 'delivery.post', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'reverse'] as const;
 export type O2CAction = (typeof O2C_ACTIONS)[number];
 
 /**
@@ -20,12 +20,12 @@ export const O2C_ROLE_ACTIONS: Record<string, readonly O2CAction[]> = {
   cfo: O2C_ACTIONS,
   ceo: ['view'],
   coo: ['view'],
-  finance_manager: ['view', 'customer.manage', 'credit.manage', 'credit.release', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'reverse'],
+  finance_manager: ['view', 'customer.manage', 'credit.manage', 'credit.release', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post', 'reverse'],
   sales_manager: ['view', 'customer.manage', 'so.create', 'so.release'],
   sales_rep: ['view', 'so.create', 'so.release'],
   credit_controller: ['view', 'credit.manage', 'credit.release'],
   dispatcher: ['view', 'delivery.post'],
-  ar_clerk: ['view', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post'],
+  ar_clerk: ['view', 'invoice.enter', 'invoice.post', 'receipt.enter', 'receipt.post', 'credit_note.enter', 'credit_note.post'],
   auditor: ['view']
 };
 
@@ -124,6 +124,19 @@ export function customerInvoicePostingLines(
     if (compareDecimal(v.amount, '0', scale) !== 0) out.push({ accountCode: v.accountCode, debit: '0', credit: v.amount, description: `Output VAT, ${input.reference}` });
   }
   return out;
+}
+
+export const CUSTOMER_CREDIT_NOTE_RULE = 'O2C-CRN-1';
+
+/**
+ * Customer credit note (rule O2C-CRN-1, T-18d): the mirror of the invoice it credits. Dr revenue per line, Dr output VAT per
+ * output account, Cr AR control for the gross. Zero lines are left out.
+ */
+export function customerCreditNotePostingLines(
+  input: { lines: readonly CustomerInvoicePostingLine[]; vat: readonly { accountCode: string; amount: string }[]; arAccountCode: string; gross: string; reference: string; customer: string },
+  scale: number
+): JournalLineInput[] {
+  return customerInvoicePostingLines(input, scale).map(l => ({ ...l, debit: l.credit, credit: l.debit, description: l.accountCode === input.arAccountCode ? `Credit to ${input.customer}, ${input.reference}` : l.description }));
 }
 
 // ---------- customer receipts, allocation and AR aging (T-18c, defaults D-101 to D-105) ----------
