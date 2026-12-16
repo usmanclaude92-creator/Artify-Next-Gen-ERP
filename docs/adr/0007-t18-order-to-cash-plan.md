@@ -1,6 +1,6 @@
 # ADR 0007: T-18 Wave 3, Order-to-Cash on the database (assessment and plan)
 
-Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; T-18b to T-18h remain PROPOSED. The owner approved the T-18a plan
+Status: **T-18a APPROVED and BUILT on a branch (2026-12-15)**; the owner then authorised T-18b to T-18h to be built one after another on 2026-12-15 (one pull request each, merged together at the end), with the conservative defaults recorded as **Owner may change**. **T-18b BUILT on a branch.** The owner approved the T-18a plan
 with the recommended answers as changeable defaults (D-89 to D-99, section 15). No hosted database, production setting or
 deployment was touched; migrations 0022-0023 are not applied anywhere hosted. Sections 1 to 14 are the original assessment. Every proposal below is marked PROPOSED; every
 question the owner must answer is in section 11 (S-1 to S-18) and marked DECISION NEEDED. Where a recommendation leaves a value
@@ -270,3 +270,18 @@ S-13 → D-97, S-8 → D-98, S-10 and S-11 → D-99. Everything else in section 
   gap-free numbering, reversal, immutability) and `packages/domain/src/o2c.test.ts`.
 - **Not built**: the web (T-18b; demo and mock mode unchanged), receipts and allocation, credit notes, quotations, dunning, CRM,
   foreign currency (T-18c to T-18h).
+
+## 16. T-18b: what was built (2026-12-15, default D-100)
+
+- **Repository** (`src/modules/sales-crm/services/salesRepository.ts`): `mock` (no server) and `http` (`O2CApi`: load, customers and
+  credit, orders with submit, release, credit release or rejection, cancel and close, deliveries and invoices with post, reverse and
+  cancel, the AR sub-ledger); every call sends the T-08 scope headers, and every POST an idempotency key. Types in `types/o2cApi.ts`.
+- **Store** (`salesCrmStore.tsx`): takes `companyId` and a repository; with the API it reads and writes no `localStorage`, loads the
+  server documents for the active company (empty while loading, reloaded on a company switch), runs each action on the server and
+  reloads, and every demo action refuses with `DEMO_READ_ONLY_MESSAGE` (an action that returns a document returns none).
+- **Screens** (`components/server/`): 06.02 customers (create, exposure from the server, credit limit and hold with a reason),
+  06.06 sales orders (draft with lines, VAT codes and revenue accounts from Finance, submit with the server's credit check, release,
+  release or reject a credit hold, cancel, close), 06.07 delivery notes and customer invoices (from a released order, quantities
+  capped at what is open; post, reverse, cancel; drafts have no number) and the AR sub-ledger with its reconciliation, which Finance
+  16.03 also shows. The runner shows which screens are on the server; the other Sales screens are demo data, read-only.
+- **Tests**: `src/test/salesRepository.test.tsx`. Demo mode and the public site are unchanged.

@@ -277,7 +277,7 @@ Each wave delivers working modules end-to-end: database schema, API, posting rul
 - Customer invoices with 5% output VAT, credit notes, credit limits and holds.
 - Receipts allocation, AR aging, dunning.
 - **Acceptance:** AR subledger reconciles to the AR control account; credit-limit holds are enforced on the server.
-- **Status (2026-12-15):** T-18a, the server slice, is built (ADR 0007, defaults D-89 to D-99): customers with credit limits and manual holds, sales orders with the server's credit check and credit-hold release by approval (database backstop), delivery notes with quantities only, customer invoices from deliveries or for services posted to AR 1020 with output VAT from tax codes and gap-free numbers allocated at posting, AR open items, AR reconciliation and the AR control lock. The web screens (T-18b), receipts, credit notes, quotations, dunning, CRM and foreign currency are not built; demo mode is unchanged.
+- **Status (2026-12-15):** T-18a, the server slice, is built (ADR 0007, defaults D-89 to D-99): customers with credit limits and manual holds, sales orders with the server's credit check and credit-hold release by approval (database backstop), delivery notes with quantities only, customer invoices from deliveries or for services posted to AR 1020 with output VAT from tax codes and gap-free numbers allocated at posting, AR open items, AR reconciliation and the AR control lock. T-18b puts Sales 06.02, 06.06, 06.07 and Finance 16.03 on the API in http mode (D-100). Receipts, credit notes, quotations, dunning, CRM and foreign currency follow (T-18c to T-18h); demo mode is unchanged.
 
 ### Wave 4: Banking & Treasury (module 04)
 **Estimate:** about 5 weeks. **Depends on:** Waves 2 and 3.

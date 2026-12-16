@@ -123,6 +123,8 @@ export const LeadManagementView: React.FC<LeadManagementViewProps> = ({
 
   const handleConvertLeadClick = (lead: Lead) => {
     const result = convertLead(lead.id);
+    // With the API the demo action converts nothing (it has said why).
+    if (!result) return;
     setConversionSuccessMsg(
       `Successfully converted ${lead.fullName} (${lead.companyName}) into Customer "${result.customer.legalName}" (${result.customer.customerCode}) and Opportunity "${result.opportunity.title}" (${result.opportunity.opportunityCode})!`
     );

@@ -29,10 +29,13 @@ import {
 } from 'lucide-react';
 import { mockRandom } from '@/src/utils/mockRandom';
 import { formatAmount, formatMoney } from '@/src/utils/money';
+import { ServerReceivablesPanel } from '@/src/modules/sales-crm/components/server/ServerReceivablesPanel';
 
 export const AccountsReceivableView: React.FC<{ /** The tab the current URL selects (T-15). */ routeTab?: string }> = ({ routeTab }) => {
   const {
     currency,
+    ledgerOnServer,
+    companyId,
     customerInvoices,
     customerReceipts,
     addCustomerInvoice,
@@ -137,6 +140,8 @@ export const AccountsReceivableView: React.FC<{ /** The tab the current URL sele
 
   return (
     <div className="space-y-6">
+      {/* With the API, the AR sub-ledger of posted customer invoices comes from the server (plan T-18b); the list below is demo data. */}
+      {ledgerOnServer && <ServerReceivablesPanel companyId={companyId} />}
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-slate-900 dark:text-white shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div className="space-y-2 max-w-2xl">

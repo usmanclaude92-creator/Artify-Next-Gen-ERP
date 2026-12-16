@@ -1,0 +1,241 @@
+// ==========================================
+// MODULE 06: SALES & CRM. The order-to-cash documents as the AFE API returns them (plans T-18a/T-18b, defaults D-89 to D-100).
+// Money, quantities and prices are exact decimal strings; the screens convert them to numbers only to display them.
+// ==========================================
+
+import type { ApiAccountOption, ApiTaxCodeOption } from '@/src/modules/procurement/types/p2pApi';
+
+export type ApiCustomerStatus = 'ACTIVE' | 'BLOCKED' | 'INACTIVE';
+export type ApiSalesOrderStatus = 'DRAFT' | 'APPROVED' | 'ON_CREDIT_HOLD' | 'RELEASED' | 'CLOSED' | 'CANCELLED';
+export type ApiSalesLineType = 'GOODS' | 'SERVICE';
+export type ApiO2CDocumentStatus = 'DRAFT' | 'POSTED' | 'REVERSED' | 'CANCELLED';
+
+export interface ApiCustomer {
+  id: string;
+  code: string;
+  name: string;
+  nameAr: string | null;
+  vatNumber: string | null;
+  crNumber: string | null;
+  country: string;
+  currency: string;
+  paymentTermsDays: number;
+  creditLimit: string;
+  creditHold: boolean;
+  creditHoldReason: string | null;
+  creditChangedAt: string | null;
+  status: ApiCustomerStatus;
+}
+
+/** The server's view of a customer's credit: limit, exposure (open AR and uninvoiced orders) and what is still available. */
+export interface ApiCustomerCredit {
+  customerId: string;
+  currency: string;
+  creditLimit: string;
+  openItems: string;
+  openOrders: string;
+  exposure: string;
+  available: string;
+  creditHold: boolean;
+  creditHoldReason: string | null;
+}
+
+export interface ApiCreditCheck {
+  exposure: string;
+  available: string;
+  withinLimit: boolean;
+  reasons: string[];
+}
+
+export interface ApiSalesOrderLine {
+  id: string;
+  lineNo: number;
+  lineType: ApiSalesLineType;
+  description: string;
+  quantity: string;
+  uom: string;
+  unitPrice: string;
+  discountPercent: string;
+  taxCode: string;
+  vatRate: string;
+  netAmount: string;
+  vatAmount: string;
+  accountCode: string;
+  costCenter: string | null;
+  profitCenter: string | null;
+  deliveredQty: string;
+  invoicedQty: string;
+}
+
+export interface ApiSalesOrder {
+  id: string;
+  number: string;
+  customerId: string;
+  customerName: string;
+  currency: string;
+  orderDate: string;
+  customerReference: string;
+  status: ApiSalesOrderStatus;
+  netTotal: string;
+  vatTotal: string;
+  grossTotal: string;
+  uninvoicedGross: string;
+  notes: string;
+  creditExposure: string | null;
+  creditLimitChecked: string | null;
+  creditCheckedAt: string | null;
+  creditRequestId: string | null;
+  releasedByLabel: string | null;
+  releasedAt: string | null;
+  closedByLabel: string | null;
+  closedAt: string | null;
+  closeReason: string | null;
+  createdByLabel: string;
+  creditCheck?: ApiCreditCheck;
+  lines: ApiSalesOrderLine[];
+}
+
+export interface ApiDeliveryNote {
+  id: string;
+  number: string;
+  orderId: string;
+  orderNumber: string;
+  deliveryDate: string;
+  shipTo: string;
+  status: ApiO2CDocumentStatus;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  postedAt: string | null;
+  reversedAt: string | null;
+  lines: { id: string; lineNo: number; orderLineId: string; description: string; uom: string; quantity: string }[];
+}
+
+export interface ApiCustomerInvoice {
+  id: string;
+  /** Allocated only when the invoice posts (D-98); null while it is a draft. */
+  number: string | null;
+  customerId: string;
+  customerName: string;
+  orderId: string;
+  orderNumber: string;
+  invoiceDate: string;
+  dueDate: string;
+  currency: string;
+  netTotal: string;
+  vatTotal: string;
+  grossTotal: string;
+  notes: string;
+  status: ApiO2CDocumentStatus;
+  journalId: string | null;
+  journalNumber: string | null;
+  reversalJournalId: string | null;
+  reversalJournalNumber: string | null;
+  createdByLabel: string;
+  postedByLabel: string | null;
+  postedAt: string | null;
+  lines: {
+    id: string;
+    lineNo: number;
+    orderLineId: string;
+    description: string;
+    quantity: string;
+    unitPrice: string;
+    discountPercent: string;
+    taxCode: string;
+    vatRate: string;
+    netAmount: string;
+    vatAmount: string;
+  }[];
+}
+
+export interface ApiArOpenItem {
+  id: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  customerId: string;
+  customerName: string;
+  documentDate: string;
+  dueDate: string;
+  currency: string;
+  amount: string;
+  baseAmount: string;
+  status: 'OPEN' | 'CLOSED' | 'REVERSED';
+}
+
+export interface ApiArReconciliation {
+  currency: string;
+  accountCode: string;
+  ledgerBalance: string;
+  postedBySubLedger: string;
+  balanceBeforeSubLedger: string;
+  openItems: string;
+  difference: string;
+  reconciled: boolean;
+}
+
+// ---------- what the screens send ----------
+
+export interface CustomerDraft {
+  code: string;
+  name: string;
+  nameAr?: string;
+  vatNumber?: string;
+  crNumber?: string;
+  country: string;
+  paymentTermsDays: number;
+  creditLimit?: string;
+}
+
+export interface CreditChange {
+  creditLimit?: string;
+  creditHold?: boolean;
+  reason: string;
+}
+
+export interface SalesOrderLineDraft {
+  lineType: ApiSalesLineType;
+  description: string;
+  quantity: string;
+  uom: string;
+  unitPrice: string;
+  discountPercent?: string;
+  taxCode: string;
+  accountCode: string;
+}
+
+export interface SalesOrderDraft {
+  customerId: string;
+  orderDate: string;
+  customerReference?: string;
+  notes?: string;
+  lines: SalesOrderLineDraft[];
+}
+
+export interface O2CDocumentDraft {
+  orderId: string;
+  /** The delivery or invoice date. */
+  date: string;
+  lines: { orderLineId: string; quantity: string }[];
+}
+
+export interface O2CSnapshot {
+  customers: ApiCustomer[];
+  orders: ApiSalesOrder[];
+  deliveries: ApiDeliveryNote[];
+  invoices: ApiCustomerInvoice[];
+  openItems: ApiArOpenItem[];
+  reconciliation: ApiArReconciliation | null;
+  taxCodes: ApiTaxCodeOption[];
+  accounts: ApiAccountOption[];
+}
+
+export const EMPTY_O2C_SNAPSHOT: O2CSnapshot = {
+  customers: [],
+  orders: [],
+  deliveries: [],
+  invoices: [],
+  openItems: [],
+  reconciliation: null,
+  taxCodes: [],
+  accounts: []
+};
