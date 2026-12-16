@@ -2,8 +2,8 @@
 
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
-**T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22); T-19d to T-19j remain
-PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0041 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+**T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). T-19d is planned in
+section 23 (PROPOSED, awaiting approval); T-19d to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0041 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -496,3 +496,76 @@ Defaults D-148 to D-157 in the [owner decisions register](../governance/09-owner
   by demo-finance.
 - **Tests:** `apps/api/src/paymentRuns.test.ts` (acceptance criteria of section 21, database backstops, isolation, audit, no full
   IBAN in the audit log or the idempotency store), `packages/domain/src/paymentRuns.test.ts`, the web repository test.
+
+## 23. T-19d plan: transfers, bank charges and interest, other receipts, cash accounts and the cash position (PROPOSED, awaiting approval)
+
+Assessed on 2026-12-16, `main` at `42f7038` (T-19c merged, PR #36). Blocked by BT-8, BT-9 and BT-15. The defaults below would be
+recorded as D-158 to D-167, each "Owner may change", only once the owner approves this plan. Nothing here is built.
+
+**What exists:** one bank account in the demo (`BA-OPER` on GL 1011, a BANK control account); supplier payments (T-19a, T-19c) and
+customer receipts (T-18c) are the only postings that may touch it; statements are imported and reconciled (T-19b), and a statement
+line with no book entry (a bank charge, interest, a refund) can only stay a reconciling item, because nothing may post it. GL 1012
+(NBO payroll account) exists in the chart with no bank account record; 1015 is the HQ petty cash imprest (T-19e). The demo chart has
+**no bank charges expense account, no interest income account and no transit account**.
+
+**Gap:** moving money between the company's own accounts, booking what the bank took or paid (charges, interest) and money received
+from someone who is not a customer, ideally straight from the statement line; a cash account that is not a bank; one view of the
+cash the company holds.
+
+**Proposed defaults (DECISION NEEDED, recommendation shown):**
+
+| Id | Subject | Recommended default |
+| --- | --- | --- |
+| D-158 | Accounts (BT-8) | Nothing is invented. A new per-company `treasury_settings` row holds the bank charges expense account and the interest income account, chosen from active posting accounts that are not control accounts by a `bank.manage` holder (audited). Until both are set, charges and interest are refused with a message saying which setting is missing. The demo seed sets neither; the tests set them. The owner names the real accounts (and may add them to the chart through Finance) |
+| D-159 | Transfers between own accounts (BT-9) | One step: Dr destination, Cr source, both active bank or cash accounts of the same company and currency (OMR), on one date, posted once with an XFER number (rule `TR-XFER-1`). No transit account until the owner names one (then a two-step transfer with value dates can be added). Money leaves the source account, so a transfer follows the payment rule: entered (`transfer.enter`), approved within limit by someone else, released by a third person who is an active signatory of the **source** account within limit. Reversal by a reversing journal through the transfer |
+| D-160 | Bank charges and interest (BT-15) | Entered by a `bank.entry` holder, by hand or from an unmatched statement line (then amount, date and reference come from the line and the posted entry is matched to it at once). A charge posts Dr charges expense (net) and Dr input VAT per tax code, Cr bank (`TR-CHG-1`); interest posts Dr bank, Cr interest income, with no VAT (`TR-INT-1`). Posted by someone other than its creator (two people, no signatory: the bank has already moved the money). BNK number at posting |
+| D-161 | VAT on charges (BT-15) | Each charge line takes a tax code from the Finance tax codes, as P2P lines; default none selected, so the person must choose. Confirm the treatment with the tax advisor (the plan does not decide it) |
+| D-162 | Other receipts | Money received that is not from a customer of the master (refunds, deposits returned, insurance, sundry income). Entered by a `bank.entry` holder with one or more lines: credit account (active posting account, never a control account: not AR, AP, GR/IR or BANK) and tax code (output VAT for taxable income). Posted by someone other than its creator: Dr bank or cash, Cr lines, Cr output VAT (`TR-ORC-1`), ORC number at posting. Can also be created from an unmatched statement credit line. Customer money always goes through receipts (T-18c), never here |
+| D-163 | Cash accounts | A bank account record gets a kind, BANK (default) or CASH. A CASH account has no bank, number or IBAN, no statements and no cheque book; its GL account becomes a BANK control account like any other. Transfers may go between bank and cash accounts (a cash withdrawal or a deposit). Supplier payments with method CASH from a CASH account follow the T-19a three-person rule (D-151 left cash payments to T-19d); no file, no cheque. Petty cash floats and vouchers stay in T-19e |
+| D-164 | Second demo account | The seed adds `BA-PAYR` on the existing GL 1012 (NBO payroll account, fictional number), so transfers can be shown. No new GL account is created |
+| D-165 | Cash position | `GET /v1/treasury/position?asOf=` (read only): per bank and cash account the book balance at the date, the last statement's closing balance and date, the last signed reconciliation date, approved payments and transfers not yet released; totals in OMR. Nothing stored |
+| D-166 | Roles | `transfer.enter`: finance_manager, cfo, admin (not ap_clerk); `bank.entry` (charges, interest, other receipts): finance_manager, admin, and the AP clerk only for charges; approving and posting by `payment.approve` holders (transfers) or `bank.entry` holders other than the creator (entries); `bank.manage` for the settings; CEO, COO and auditor view only |
+| D-167 | Currency and numbering | OMR only, as D-138; new series XFER, BNK and ORC (BT-17), allocated at posting, yearly |
+
+**Data model (PROPOSED):** RLS tables 72-75: `treasury_settings` (company, charges account, interest account, updated by),
+`bank_transfers` (number, from and to account, date, amount, reference, status DRAFT, SUBMITTED, APPROVED, POSTED, REVERSED,
+CANCELLED, created, approved and released by, journal), `bank_entries` (number, kind CHARGE, INTEREST or OTHER_RECEIPT, bank or cash
+account, date, reference, statement line, status DRAFT, POSTED, REVERSED, CANCELLED, created and posted by, journal),
+`bank_entry_lines` (account, description, net, tax code, VAT). New column `bank_accounts.kind`; new journal types `BANK_TRANSFER`
+and `BANK_ENTRY` (not manual voucher types), the only additions allowed to post to BANK accounts. Migrations 0042 (generated) and
+0043 (custom: RLS, grants, guards), with rollback scripts.
+
+**Database guards:** a transfer's two accounts differ and belong to the same company and currency; it is POSTED only with an
+approved request by someone other than its creator and a releaser who is neither and an active signatory of the source account
+within limit; an entry is POSTED only by someone other than its creator; charge and interest entries post only to the accounts in
+`treasury_settings` and the bank account's GL account; other-receipt lines never credit a control account; an entry made from a
+statement line is of the line's account and amount and sign (charges and interest: debit line for a charge, credit line for
+interest and other receipts), and that line is matched to the entry's bank journal line when it posts; a CASH account has no
+statements or cheque books; posted documents are reversed, never changed; no DELETE grant.
+
+**API (PROPOSED):** `/v1/treasury/settings` (GET, PATCH); `/v1/bank-transfers` (GET, POST), `/:id`, `/:id/submit`, `/approve`,
+`/reject`, `/release`, `/reverse`, `/cancel`; `/v1/bank-entries` (GET, POST, also `fromStatementLineId`), `/:id`, `/:id/post`,
+`/reverse`, `/cancel`; `/v1/treasury/position`; `POST /v1/bank-accounts` accepts `kind: CASH`.
+
+**Web:** Finance 16.04 in http mode gains "Book this line" on unmatched statement lines (charge, interest or other receipt) and a
+bank entries list; Finance 16.02 gains transfers next to payments, and a cash position panel (bank and cash accounts, book and bank
+balances, last reconciliation). Module 04 stays demo data until T-19j.
+
+**Acceptance criteria:**
+1. A transfer from BA-OPER to BA-PAYR is entered, approved within limit by someone else and released by a signatory of BA-OPER who
+   is neither; it posts once Dr 1012 Cr 1011 with its XFER number; the same person at two steps, an over-limit approval or release,
+   or a release by a signatory of only the destination account is refused, also by the database.
+2. A charge from an unmatched statement debit line posts Dr charges expense and input VAT, Cr bank, by someone other than its
+   creator, and the line is matched at once; with the charges account not set it is refused and says so.
+3. Interest from a statement credit line posts Dr bank, Cr interest income; an other receipt posts to the chosen non-control
+   accounts with output VAT; a line crediting AR, AP, GR/IR or a bank account is refused, also by the database.
+4. A reconciliation after booking the charge and interest from the statement has no bank-only items left for them.
+5. A CASH account can be created, receives a transfer from a bank account, pays a supplier in cash under the three-person rule, and
+   refuses a statement import and a cheque book.
+6. The cash position as at a date equals the GL balance of each bank and cash account and shows the last statement and reconciliation.
+7. Reversal of a posted transfer or entry reverses its journal once; an entry matched on a statement is not reversed (T-19b rule).
+8. Isolation (other company, other tenant), permissions and the rollback tests pass as for every table since T-09.
+
+**Out of scope:** transit accounts and value-dated transfers (until the owner names an account); foreign accounts and transfers
+(T-19i); petty cash floats and vouchers (T-19e); post-dated cheques (T-19f); standing orders and sweeps; other payments that are not
+to suppliers (expenses paid from the bank go through AP or a later slice); live bank connections.
