@@ -2,7 +2,7 @@
 
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
-T-19c to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched;
+T-19c is planned in section 21 (PROPOSED, awaiting approval); T-19c to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched;
 migrations 0036-0039 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
@@ -385,3 +385,69 @@ Defaults D-139 to D-147 in the [owner decisions register](../governance/09-owner
   with prepare, submit, sign-off and reject. Module 04 stays demo data until T-19j.
 - **Tests:** `apps/api/src/bankStatements.test.ts` (acceptance criteria of section 19, database backstops, isolation, audit),
   `packages/domain/src/bankStatements.test.ts`, the web repository test.
+
+## 21. T-19c plan: payment runs, cheques and payment files (PROPOSED, awaiting approval)
+
+Assessed on 2026-12-16, `main` at `5906c35` (T-19b merged, PR #35). Blocked by BT-10 and BT-18. The defaults below would be
+recorded as D-148 to D-157, each "Owner may change", only once the owner approves this plan. Nothing here is built.
+
+**What exists:** single supplier payments (T-19a), entered, approved and released one by one, OMR only; the read-only payment
+proposal (`paymentProposal`, T-17g) groups due open items by supplier; statements and reconciliation (T-19b). Suppliers have no
+bank details on the server, the payment has no method (it is an unspecified bank transfer) and nothing produces a file. The web's
+04.03 payment run and cheque screens are browser demo data until T-19j.
+
+**Gap:** paying many suppliers at once from the proposal, cheques as a payment method with a gap-free register, and a file the
+bank can take, which needs supplier bank details that someone has checked.
+
+**Proposed defaults (DECISION NEEDED, recommendation shown):**
+
+| Id | Subject | Recommended default |
+| --- | --- | --- |
+| D-148 | Payment runs | A run is built by a `payment.enter` holder from the proposal as at a pay-by date, for one bank account and payment date; the person picks which proposed suppliers to include (all by default). It creates one draft supplier payment per supplier with the proposal's items, each going through the T-19a rules (held items refused, an item in one open payment only, lines fixed). The run has a number (PRUN, allocated at creation) and a status (DRAFT, SUBMITTED, APPROVED, RELEASED, CANCELLED, or PARTLY when some payments were taken out) |
+| D-149 | Approval and release of a run | Unchanged per payment: every payment still has its own approved request and its own release. A run only acts on all its payments at once: approval by one `payment.approve` holder who is not the run's creator, **within their limit on the run's total** as well as on each payment (splitting does not get round a limit); release by an active signatory of the account who is neither creator nor approver, within their signing limit on the run's total. A payment refused inside a run stops the whole action (all or nothing) |
+| D-150 | Taking a payment out of a run | Before release, a payment can be cancelled (its items return to the proposal) with a reason; the run's total is recomputed and a new approval is needed if it was approved. After release, a payment is corrected only by reversal (T-19a, D-135) |
+| D-151 | Payment method | Each payment has a method: TRANSFER (default) or CHEQUE, set at entry and fixed after approval. A run has one method. Cash payments are T-19d |
+| D-152 | Cheque books and the cheque register | A cheque book is recorded per bank account with its number range by a `bank.manage` holder. At release a CHEQUE payment takes the next unused number of the account's active book (gap-free, in order); the cheque is ISSUED with payee, amount and date. A spoiled leaf is recorded VOID with a reason and never reused. Voiding an issued cheque is done only by reversing its payment. A cheque counts as presented when its payment's journal line is matched to a statement line (R1 also looks for the cheque number). No printing |
+| D-153 | Supplier bank details (BT-4, BT-18) | A supplier may have bank accounts (bank name, SWIFT/BIC, account number or IBAN, currency, beneficiary name), entered or changed by a `supplier.bank` holder and **verified by a different person** before they can be used; any change makes them unverified again. Numbers are stored whole and shown masked to the last four characters everywhere but the entry form; every change is audited masked. A TRANSFER payment names one verified supplier bank account at entry; it is checked again at approval and release. Cooling-off days after a change: setting kept per company, default 0 until the owner names a number |
+| D-154 | Payment files (BT-10) | Generated on the server for a released run of TRANSFER payments, for download only; nothing is sent to a bank. Formats: ISO 20022 `pain.001.001.03` (XML) and a plain CSV (one row per payment). The file holds the full account numbers, so its download needs `payment.file`, is audited, and the file's hash, format and who made it are kept (the file itself is not stored). A second download of the same run needs a reason and is recorded as a duplicate |
+| D-155 | Duplicate payments (BT-18) | Besides D-134: a run refuses a supplier who already has a payment not yet released or cancelled; a payment to the same supplier for the same amount on the same date as a released one needs a reason |
+| D-156 | Roles | `payment.enter` (runs): ap_clerk, finance_manager, cfo, admin; `supplier.bank` (enter details): ap_clerk, finance_manager, admin; `supplier.bank.verify`: finance_manager, cfo, admin (never your own entry); `payment.file`: finance_manager, cfo, admin; `bank.manage` adds cheque books. CEO, COO and auditor view only |
+| D-157 | Currency | OMR only, as D-138; foreign payments wait for T-19i |
+
+**Data model (PROPOSED):** RLS tables 67-71: `payment_runs` (number, bank account, payment date, pay-by date, method, totals,
+status, created, approved and released by), `supplier_bank_accounts` (supplier, bank name, SWIFT, number, IBAN, currency,
+beneficiary, verified by and at, active), `cheque_books` (bank account, first and last number, next number, status),
+`issued_cheques` (book, number, payment, payee, amount, date, status ISSUED or VOID, void reason), `payment_files` (run, format,
+hash, duplicate flag, reason, generated by and at). New columns on `supplier_payments`: `run_id`, `method`,
+`supplier_bank_account_id`. Migrations 0040 (generated) and 0041 (custom: RLS, grants, guards), with rollback scripts.
+
+**Database guards:** a cheque number is unique per account and within its book's range, issued in order without gaps; an issued
+cheque belongs to a released CHEQUE payment of the same account and amount; a VOID cheque never returns; a TRANSFER payment is
+released only to a verified supplier bank account of its supplier, unchanged since approval; supplier bank details record who
+verified them and that it is not who entered them; a run's payments share its bank account, date and method; `payment_files`
+is insert-only.
+
+**API (PROPOSED):** `/v1/payables/payment-runs` (GET, POST build), `/:id`, `/:id/submit`, `/:id/approve`, `/:id/release`,
+`/:id/cancel`, `/:id/file?format=pain001|csv` (POST, returns the file); `/v1/suppliers/:id/bank-accounts` (GET, POST),
+`/v1/supplier-bank-accounts/:id` (PATCH), `/:id/verify`; `/v1/bank-accounts/:id/cheque-books` (GET, POST),
+`/v1/cheque-books/:id/void-leaf`; `/v1/cheques` (register, filter by account and status).
+
+**Web:** Finance 16.02 in http mode gains a payment-run panel (build from the proposal, act on the run, download the file), the
+cheque register, and supplier bank details with verification. Module 04 stays demo data until T-19j.
+
+**Acceptance criteria:**
+1. A run built from the proposal creates one draft payment per picked supplier with the proposal's items; held items and suppliers
+   with an open payment are left out with the reason.
+2. The run is approved only by someone other than its creator within their limit on the run's total, and released by a signatory
+   who is neither, within their signing limit on the total; every payment then posts once with its PAY number (TR-PAY-1).
+3. A CHEQUE run issues gap-free cheque numbers from the account's book at release; a spoiled leaf is voided with a reason; the
+   database refuses a reused, skipped or out-of-range number.
+4. A TRANSFER payment is refused at entry, approval and release unless its supplier bank account is verified by someone other than
+   who entered it; a change to the details makes them unverified.
+5. The pain.001 and CSV files of a released run contain exactly its payments and totals; downloads are audited, a repeat needs a
+   reason and is marked duplicate; account numbers stay masked in the API and audit log.
+6. A cheque's payment matched on a statement shows the cheque as presented; reversing the payment voids the cheque.
+7. Isolation (other company, other tenant), permissions and the rollback tests pass as for every table since T-09.
+
+**Out of scope:** sending files to a bank or any host-to-host link; cheque printing; WPS salary files (HR); foreign payments
+(T-19i); cash payments and transfers (T-19d); post-dated cheques issued (T-19f); approval chains or joint signing (B6).
