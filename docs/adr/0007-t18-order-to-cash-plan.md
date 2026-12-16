@@ -333,3 +333,15 @@ S-13 → D-97, S-8 → D-98, S-10 and S-11 → D-99. Everything else in section 
 - **Web**: Sales 06.05 renders `ServerQuotationsView` in http mode (new quotation with validity, submit, approve, reject, convert,
   cancel; expired quotations are marked and cannot be converted). Tests: `apps/api/src/o2cQuotations.test.ts`,
   `src/test/salesRepository.test.tsx`.
+
+## 20. T-18f: what was built (2026-12-15, defaults D-116 to D-119)
+
+- **Domain**: action `dunning.run` (D-117); `dunningLevel`, `dunningLetters`, `DUNNING_HOLD_DAYS`, `customerStatement`; the credit check
+  takes `oldestOverdueDays` and fails past 60 days (D-118).
+- **Database** (migrations 0030-0031, rollbacks; RLS tables 51-52): `dunning_runs` and `dunning_letters`, insert-only for the
+  application role, with triggers refusing every UPDATE and DELETE and a letter for another company's run or customer.
+- **API** (`apps/api/src/o2c/dunning.ts`): `GET/POST /v1/receivables/dunning-runs`, `GET /:id`, `GET /v1/customers/:id/statement?from=
+  &to=`; `/v1/customers/:id/credit` adds `oldestOverdueDays` and `overdueHold`; order submission and release use the overdue rule.
+- **Web**: Sales 06.07 and Finance 16.03 show the dunning runs and letters by level, a "Run dunning" action and a customer statement;
+  the customer credit panel (06.02) shows the oldest overdue days. Tests: `apps/api/src/o2cDunning.test.ts`,
+  `src/test/salesRepository.test.tsx`.

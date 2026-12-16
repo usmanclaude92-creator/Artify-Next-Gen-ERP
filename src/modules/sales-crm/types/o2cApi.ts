@@ -39,6 +39,9 @@ export interface ApiCustomerCredit {
   available: string;
   creditHold: boolean;
   creditHoldReason: string | null;
+  /** T-18f (D-118): days the oldest outstanding invoice is overdue; over 60 new orders go on credit hold. */
+  oldestOverdueDays: number;
+  overdueHold: boolean;
 }
 
 export interface ApiCreditCheck {
@@ -282,6 +285,52 @@ export interface ApiReceivablesAging {
 
 // ---------- what the screens send ----------
 
+export interface ApiDunningItem {
+  invoiceNumber: string;
+  dueDate: string;
+  daysOverdue: number;
+  outstanding: string;
+}
+
+/** A dunning run (T-18f, D-116, D-117): letters at level 1 to 3 by the oldest overdue invoice, kept as issued; nothing is sent. */
+export interface ApiDunningRun {
+  id: string;
+  number: string;
+  asOf: string;
+  currency: string;
+  letterCount: number;
+  overdueTotal: string;
+  createdByLabel: string;
+  createdAt: string;
+  letters: {
+    id: string;
+    customerId: string;
+    customerCode: string;
+    customerName: string;
+    level: number;
+    oldestDaysOverdue: number;
+    overdueAmount: string;
+    unappliedCredit: string;
+    items: ApiDunningItem[];
+  }[];
+}
+
+/** A customer statement (T-18f, D-119), computed from the posted documents. */
+export interface ApiCustomerStatement {
+  customerId: string;
+  customerCode: string;
+  customerName: string;
+  currency: string;
+  from: string;
+  to: string;
+  openingBalance: string;
+  totalDebit: string;
+  totalCredit: string;
+  closingBalance: string;
+  lines: { date: string; kind: string; reference: string; debit: string; credit: string; balance: string }[];
+  openItems: ApiDunningItem[];
+}
+
 export interface CustomerDraft {
   code: string;
   name: string;
@@ -358,6 +407,7 @@ export interface O2CSnapshot {
   reconciliation: ApiArReconciliation | null;
   receipts: ApiCustomerReceipt[];
   creditNotes: ApiCustomerCreditNote[];
+  dunningRuns: ApiDunningRun[];
   aging: ApiReceivablesAging | null;
   taxCodes: ApiTaxCodeOption[];
   accounts: ApiAccountOption[];
@@ -373,6 +423,7 @@ export const EMPTY_O2C_SNAPSHOT: O2CSnapshot = {
   reconciliation: null,
   receipts: [],
   creditNotes: [],
+  dunningRuns: [],
   aging: null,
   taxCodes: [],
   accounts: []

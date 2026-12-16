@@ -11,6 +11,7 @@ import { actionButton, inputClass, money, panel, primaryButton, qty, ReasonDialo
 import type { ApiCustomerInvoice, ApiDeliveryNote, ApiSalesOrder, ApiSalesOrderLine } from '../../types/o2cApi';
 import { ReceivablesSubLedger } from './ServerReceivablesPanel';
 import { CreditNotesSection } from './ServerCreditNotesSection';
+import { CustomerStatementSection, DunningSection } from './ServerDunningSection';
 import { ReceiptsSection, ReceivablesAgingTable } from './ServerReceiptsSection';
 import { ServerLoadState, useServer, useServerAction } from './serverHooks';
 
@@ -322,6 +323,8 @@ export const ServerDeliveryBillingView: React.FC = () => {
       <CreditNotesSection data={data} act={act} busy={busy} />
       <ReceiptsSection data={data} act={act} busy={busy} />
       <ReceivablesAgingTable aging={data.aging} />
+      <DunningSection data={data} act={act} busy={busy} />
+      <CustomerStatementSection data={data} act={act} busy={busy} />
       <ReceivablesSubLedger openItems={data.openItems} reconciliation={data.reconciliation} />
 
       {creating && <CreateDocumentDialog kind={creating} onClose={() => setCreating(null)} />}

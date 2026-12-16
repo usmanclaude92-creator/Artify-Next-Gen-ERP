@@ -8,6 +8,7 @@ import { cancelInvoice, createInvoice, getInvoice, invoiceDto, listArOpenItems, 
 import { cancelOrder, closeOrder, createOrder, customerCredit, decideCreditRelease, getOrder, listOrders, orderDto, releaseOrder, submitOrder, updateOrder } from '../o2c/orders.ts';
 import { applyCreditNote, cancelCreditNote, createCreditNote, creditNoteDto, getCreditNote, listCreditNotes, postCreditNote, reverseCreditNote } from '../o2c/creditNotes.ts';
 import { cancelQuotation, convertQuotation, createQuotation, decideQuotation, getQuotation, listQuotations, quotationDto, submitQuotation, updateQuotation } from '../o2c/quotations.ts';
+import { createDunningRun, getDunningRun, listDunningRuns, statementOf } from '../o2c/dunning.ts';
 import { allocateReceipt, cancelReceipt, createReceipt, getReceipt, listReceipts, postReceipt, receiptDto, receivablesAging, reverseReceipt } from '../o2c/receipts.ts';
 import { defineRoute } from '../route.ts';
 import { idParams, isoDate } from './finance.ts';
@@ -72,7 +73,9 @@ const creditDto = z.object({
   exposure: z.string(),
   available: z.string(),
   creditHold: z.boolean(),
-  creditHoldReason: z.string().nullable()
+  creditHoldReason: z.string().nullable(),
+  oldestOverdueDays: z.number().int(),
+  overdueHold: z.boolean()
 });
 
 const orderInput = z.object({
@@ -188,6 +191,44 @@ const quotationDtoSchema = z.object({
       profitCenter: z.string().nullable()
     })
   )
+});
+
+const dunningRunSchema = z.object({
+  id: z.uuid(),
+  number: z.string(),
+  asOf: z.string(),
+  currency: z.string(),
+  letterCount: z.number().int(),
+  overdueTotal: z.string(),
+  createdByLabel: z.string(),
+  createdAt: z.string(),
+  letters: z.array(
+    z.object({
+      id: z.uuid(),
+      customerId: z.uuid(),
+      customerCode: z.string(),
+      customerName: z.string(),
+      level: z.number().int(),
+      oldestDaysOverdue: z.number().int(),
+      overdueAmount: z.string(),
+      unappliedCredit: z.string(),
+      items: z.array(z.object({ invoiceNumber: z.string(), dueDate: z.string(), daysOverdue: z.number().int(), outstanding: z.string() }))
+    })
+  )
+});
+const statementSchema = z.object({
+  customerId: z.uuid(),
+  customerCode: z.string(),
+  customerName: z.string(),
+  currency: z.string(),
+  from: z.string(),
+  to: z.string(),
+  openingBalance: z.string(),
+  totalDebit: z.string(),
+  totalCredit: z.string(),
+  closingBalance: z.string(),
+  lines: z.array(z.object({ date: z.string(), kind: z.string(), reference: z.string(), debit: z.string(), credit: z.string(), balance: z.string() })),
+  openItems: z.array(z.object({ invoiceNumber: z.string(), dueDate: z.string(), daysOverdue: z.number().int(), outstanding: z.string() }))
 });
 
 const docLines = z.array(z.object({ orderLineId: z.uuid(), quantity })).min(1).max(200);
@@ -632,6 +673,49 @@ export const o2cRoutes = (_db: Database) => [
       const approver = canDo(session, 'quote.approve');
       return cancelQuotation(db, session, o2cCompany(session, approver ? 'quote.approve' : 'quote.create'), params.id, body.reason, approver);
     }
+  }),
+
+  // ---------- dunning and customer statements (T-18f, D-116 to D-119) ----------
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/dunning-runs',
+    tag: TAG,
+    summary: 'Dunning runs of the active company with their letters, newest first',
+    auth: 'user',
+    success: { status: 200, schema: z.object({ data: z.array(dunningRunSchema) }) },
+    handler: async ({ session, db }) => ({ data: await listDunningRuns(db, o2cCompany(session, 'view')) })
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/receivables/dunning-runs/:id',
+    tag: TAG,
+    summary: 'A dunning run with its letters',
+    auth: 'user',
+    params: idParams,
+    success: { status: 200, schema: dunningRunSchema },
+    handler: async ({ session, db, params }) => getDunningRun(db, o2cCompany(session, 'view'), params.id)
+  }),
+  defineRoute({
+    method: 'post',
+    url: '/v1/receivables/dunning-runs',
+    tag: TAG,
+    summary: 'Run dunning on a date (today or earlier): one letter per customer with overdue invoices, level 1 to 3 by the oldest; kept as issued, nothing sent',
+    auth: 'user',
+    idempotent: true,
+    body: z.object({ asOf: isoDate.optional() }),
+    success: { status: 201, schema: dunningRunSchema },
+    handler: async ({ session, db, body }) => createDunningRun(db, session, o2cCompany(session, 'dunning.run'), body)
+  }),
+  defineRoute({
+    method: 'get',
+    url: '/v1/customers/:id/statement',
+    tag: TAG,
+    summary: 'Customer statement: opening balance, posted invoices, receipts, credit notes and reversals with a running balance, and open items',
+    auth: 'user',
+    params: idParams,
+    query: z.object({ from: isoDate.optional(), to: isoDate.optional() }),
+    success: { status: 200, schema: statementSchema },
+    handler: async ({ session, db, params, query }) => statementOf(db, o2cCompany(session, 'view'), params.id, query)
   }),
 
   // ---------- delivery notes (D-93) ----------
