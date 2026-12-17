@@ -239,7 +239,12 @@ export interface ApiSupplierPayment {
   bankGlAccountCode: string;
   paymentDate: string;
   currency: string;
+  /** The bank leg in the base currency. */
   amount: string;
+  /** T-19i (D-208): for a supplier kept in a foreign currency, its currency, the face amount paid and the rate of the payment date. */
+  foreignCurrency?: string | null;
+  foreignAmount?: string | null;
+  exchangeRate?: string;
   reference: string;
   status: ApiSupplierPaymentStatus;
   journalNumber: string | null;
@@ -247,7 +252,7 @@ export interface ApiSupplierPayment {
   createdByLabel: string;
   approvedByLabel: string | null;
   postedByLabel: string | null;
-  lines: { id: string; openItemId: string; documentType: 'INVOICE' | 'CREDIT_NOTE'; documentNumber: string; dueDate: string; amount: string; releasedAt: string | null }[];
+  lines: { id: string; openItemId: string; documentType: 'INVOICE' | 'CREDIT_NOTE'; documentNumber: string; dueDate: string; amount: string; baseAmount?: string | null; releasedAt: string | null }[];
   /** T-19c (D-149 to D-152): the run it belongs to, how it is paid, the supplier's bank account (masked) or its cheque. */
   runId?: string | null;
   method?: ApiPaymentMethod;

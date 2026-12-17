@@ -7,6 +7,7 @@ import { conflict, forbidden, notFound } from '../errors.ts';
 import type { Session } from '../session.ts';
 import { oldestOverdueDays } from './dunning.ts';
 import { baseCurrencyOf, currencyScale, documentCurrency, lineReferences, o2cAudit, o2cRefused, taxCodeOn, toBase, yearOf } from './common.ts';
+import { arSettledBase } from '../db/settledBase.ts';
 
 // Sales orders (plan T-18a, defaults D-89, D-91, D-92, D-97): free-text lines with a revenue account and a tax code, priced per
 // line; the credit check runs on the server when the order is submitted and again when it is released. Over the limit (or for a
@@ -222,7 +223,7 @@ export async function updateOrder(db: Database, session: Session, companyId: str
 /** The customer's exposure without `excludeOrderId` (D-91): what is still open on AR items (settled amounts excluded; unapplied receipts do not lower it, D-102) plus the uninvoiced gross of approved and released orders. */
 export async function exposureParts(db: Database, companyId: string, customerId: string, excludeOrderId: string | null, scale: number) {
   const [open] = await db
-    .select({ total: sql<string>`coalesce(sum(${arOpenItems.baseAmount} - ${arOpenItems.settledAmount}), 0)::text` })
+    .select({ total: sql<string>`coalesce(sum(${arOpenItems.baseAmount} - ${arSettledBase}), 0)::text` })
     .from(arOpenItems)
     .where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.customerId, customerId), eq(arOpenItems.status, 'OPEN')));
   const orders = await db

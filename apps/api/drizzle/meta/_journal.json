@@ -351,6 +351,20 @@
       "when": 1797467792589,
       "tag": "0049_bank_facilities_guards_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797495567558,
+      "tag": "0050_fx_settlement",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797495569253,
+      "tag": "0051_fx_settlement_guards_rls",
+      "breakpoints": true
     }
   ]
 }

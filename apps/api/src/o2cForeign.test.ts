@@ -138,7 +138,6 @@ describe('invoice, revaluation and reconciliation in USD (D-126, D-128)', () => 
   });
 
   it('keeps receipts, credit notes, dunning and statements with base-currency customers (D-127)', async () => {
-    refused(await call('demo-ar', 'POST', '/v1/receivables/receipts', { customerId: usdCustomer, receiptDate: '2026-12-15', bankAccountCode: '1010', amount: '100' }), /customers in OMR only.*D-127/);
     refused(await call('demo-ar', 'POST', '/v1/receivables/credit-notes', { invoiceId: invoice.id, creditDate: '2026-12-15', reason: 'Price correction', lines: [{ invoiceLineId: invoice.lines[0].id, quantity: '1' }] }), /customers in OMR only/);
     refused(await call('demo-credit', 'GET', `/v1/customers/${usdCustomer}/statement`), /Customer statements are kept for customers in OMR only/);
     // The invoice was due on 2026-12-10 and is overdue, but the dunning run leaves the USD customer out.

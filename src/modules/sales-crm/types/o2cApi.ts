@@ -239,7 +239,12 @@ export interface ApiCustomerReceipt {
   bankAccountCode: string;
   bankAccountName: string;
   currency: string;
+  /** The bank leg in the base currency. */
   amount: string;
+  /** T-19i (D-208): for a customer kept in a foreign currency, its currency, the face amount received (allocated in full when posted) and the rate of the receipt date. */
+  foreignCurrency?: string | null;
+  foreignAmount?: string | null;
+  exchangeRate?: string;
   allocatedAmount: string;
   unallocatedAmount: string;
   reference: string;

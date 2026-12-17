@@ -22,7 +22,7 @@ async function openPayables(db: Database, companyId: string) {
     currency: r.currency,
     // T-19a (D-133): only what is still open is aged and proposed; settlements are in the base currency.
     amount: subtractDecimal(r.amount, r.settledAmount, scales.get(r.currency) ?? base.scale),
-    baseAmount: subtractDecimal(r.baseAmount, r.settledAmount, base.scale),
+    baseAmount: r.outstandingBase,
     onHold: r.onHold
   }));
   return { base, items, scaleOf: (c: string) => scales.get(c) ?? base.scale };

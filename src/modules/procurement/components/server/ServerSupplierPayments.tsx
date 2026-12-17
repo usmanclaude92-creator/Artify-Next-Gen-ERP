@@ -158,7 +158,7 @@ export const SupplierPaymentsPanel: React.FC<{ companyId?: string; openItems: Ap
                 <td className={td}>
                   {p.lines.map(l => (
                     <div key={l.id} className={l.releasedAt ? 'line-through text-slate-500 dark:text-slate-400' : ''}>
-                      <span className="font-mono">{l.documentNumber}</span> {money(l.amount, p.currency)}
+                      <span className="font-mono">{l.documentNumber}</span> {money(l.amount, p.foreignCurrency ?? p.currency)}
                     </div>
                   ))}
                 </td>
@@ -170,7 +170,18 @@ export const SupplierPaymentsPanel: React.FC<{ companyId?: string; openItems: Ap
                 <td className={td}>
                   <ServerStatus value={p.status} />
                 </td>
-                <td className={`${td} text-end font-mono`}>{money(p.amount, p.currency)}</td>
+                <td className={`${td} text-end font-mono`}>
+                  {p.foreignCurrency && p.foreignAmount ? (
+                    <>
+                      <div>{money(p.foreignAmount, p.foreignCurrency)}</div>
+                      <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">
+                        Bank {money(p.amount, p.currency)} at {Number(p.exchangeRate)}
+                      </div>
+                    </>
+                  ) : (
+                    money(p.amount, p.currency)
+                  )}
+                </td>
                 <td className={td}>
                   <div className="flex flex-wrap gap-1">
                     {p.runId && p.status !== 'POSTED' && <span className="text-[11px] text-slate-500 dark:text-slate-400">In a payment run</span>}

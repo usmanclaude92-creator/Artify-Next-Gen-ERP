@@ -3,7 +3,7 @@
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
 **T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). **T-19d
-APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). **T-19h APPROVED (2026-12-17, "Approve T-19h plan") and BUILT** with D-198 to D-207 (sections 31 and 32), computed only, no migration. T-19i and T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0047 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). **T-19h APPROVED (2026-12-17, "Approve T-19h plan") and BUILT** with D-198 to D-207 (sections 31 and 32), computed only, no migration. **T-19i APPROVED (2026-12-17, "Yes" to the plan as written) and BUILT** with D-208 to D-217 (sections 33 and 34), migrations 0050-0051. T-19j remains PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0051 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -1025,3 +1025,110 @@ no migration and no RLS change.
   API `cashForecast.test.ts` (flat weeks equal the position, the AP item by due date, a draft payment totalled and the approved payment
   counted by date without its item, a held cheque replacing the customer's items, 403 without treasury `view`, another company sees
   nothing, nothing written); web test in `src/test/procurementRepository.test.tsx`.
+
+## 33. T-19i plan: realised exchange differences on foreign payments and receipts (APPROVED 2026-12-17, built: section 34)
+
+Assessed on 2026-12-17, `main` at `532b6b8` (T-19h merged, PR #41). Blocked by BT-13 (recommendation in section 12: posting-date rate,
+finance FX gain/loss account, lift D-82 and D-127 once approved). The defaults below would be recorded as D-208 to D-217, each "Owner
+may change", only once the owner approves this plan.
+
+**What exists:** foreign-currency suppliers and customers with one AP or AR control account per currency (demo 2012 USD and 1021 USD),
+invoices posted at the posting-date rate with the base amount stored on the open item (`ap_open_items.base_amount`,
+`ar_open_items.base_amount`), `exchange_rates` by company, currency and date, the FX gain/loss account in the finance settings, the
+period-end FXR revaluation of foreign AP and AR accounts, and the payment and receipt posting rules `TR-PAY-1` and `O2C-RCPT-1` in the
+base currency only. Today a supplier kept in a foreign currency cannot be paid (D-138) and a foreign-currency customer's receipt is
+refused, by the database too (D-127), so foreign open items can only be closed by reversing the invoice.
+
+**Gap:** a foreign supplier invoice or customer invoice cannot be settled by cash. The realised exchange difference between the
+booked base amount and the base amount actually paid or received has no rule yet.
+
+**Proposed defaults (DECISION NEEDED, recommendation shown):**
+
+| Id | Subject | Recommended default |
+| --- | --- | --- |
+| D-208 | Scope (BT-13) | Only two flows are lifted: a payment to a supplier kept in a foreign currency, and a receipt from a customer kept in a foreign currency, both through a **base-currency** bank or cash account. This lifts the supplier-currency refusal of D-138 and the receipt refusal of D-127. The rest of D-138 (bank accounts, transfers, petty cash, facilities and charges stay in the base currency) and D-82 (returns and credit notes on foreign orders) stay |
+| D-209 | Rate and date | The rate in force on the payment or receipt date (the latest rate on or before it, as T-17f and T-18h), looked up when the draft is entered, stored on it and used for approval, release and posting; looked up again only while the draft is edited. Refused when the company has no rate for the currency on or before the date. A foreign payment dated after today is refused (no post-dated foreign cheques), as is a foreign payment by method CASH unless the cash account is in the base currency (always, by D-208) |
+| D-210 | Bank leg and limits | The bank or cash leg is the foreign amount times the stored rate, in the base currency and the base currency's decimals. Approval limits, the signatory limit and the credit checks are decided on that base amount (BT-5). The payment and receipt screens show the foreign amount, the rate and the base leg |
+| D-211 | Carrying amount and realised difference (rule `TR-FX-1`) | Each settled portion of an open item releases a base carrying amount fixed at release: the item's booked base amount times the portion over the item amount, rounded in the base currency, the last portion taking what is left so that the carrying amounts of an item add up to its base amount exactly. It is stored per allocation. The payment posts Dr the foreign AP control account (foreign amount, carrying base), Cr the bank account for the base leg, and the difference to the finance FX gain/loss account (loss when the base leg is more than the carrying amount, gain when less); a receipt is the mirror. Voucher type PAYMENT or RECEIPT, numbers PAY and RCPT as today. Refused until the FX gain/loss account is set |
+| D-212 | Receipts are fully allocated | A foreign-currency receipt must be allocated in full to open items of that customer and currency when it is entered; no unapplied foreign credit is kept and an allocation above an item's outstanding is refused (a foreign customer credit would need its own carrying rule). Allocation by hand or oldest first, as D-101 |
+| D-213 | Reversal | Reversing a foreign payment or receipt mirrors its journal at the original rates and carrying amounts (no new rate and no new difference), reopens the items and removes its allocation base amounts with it; reversal rules (D-134, D-179, matched statement lines) are unchanged |
+| D-214 | Still refused or left out | Foreign credit notes, returns and debit notes (D-82), dunning and statements for foreign customers (D-127), post-dated cheques received or issued in a foreign currency, payment runs and payment files with foreign suppliers (a foreign payment is entered one at a time), foreign-currency bank, cash and petty cash accounts, transfers and facilities. The 13-week forecast keeps foreign items out and totalled per currency (D-205); the aging reports keep showing booked base amounts |
+| D-215 | Revaluation | The period-end FXR revaluation is unchanged (unrealised, reversed in the next period, D-128). A realised difference is always measured against the booked base amount, never a revalued one, and a settled item leaves nothing for FXR to revalue, so no difference is counted twice |
+| D-216 | Database guards | Allocation base amounts are non-negative and, for a fully settled item, add up to its booked base amount (trigger); the rate is positive; a payment or receipt in a foreign currency has the item's currency on every line; the control-account guards of migrations 0013 and 0025 keep their meaning (a foreign payment line carries its foreign amount, so it is not a base-only line in the sense of D-83); `settled_amount` triggers are unchanged |
+| D-217 | Roles, numbers and screens | No new role or number series: the actions of T-19a and T-18c apply, SoD unchanged (creator, approver and releaser of a payment are three people; a receipt's poster is not its creator). Web: Finance 16.02 and 16.03 in http mode show the currency, the rate and the realised difference on the payment and receipt dialogs and lists; module 04 stays demo data until T-19j |
+
+**Data model (PROPOSED, migrations 0050 and 0051, no new table):** `supplier_payments` and `customer_receipts` gain `exchange_rate`
+(default 1) and `base_amount`; `payment_allocations` and `receipt_allocations` gain `base_amount` (the carrying amount released);
+checks, the triggers of D-216 and the RLS and grants already on those tables (60, 45-46) are kept. The exact columns are fixed at
+build and listed in the as-built section.
+
+**Domain (PROPOSED):** `@artify/domain` `fxSettlement.ts`: `carryingBase` (the proportional split with the last-portion remainder),
+`realisedDifference`, `foreignPaymentPostingLines` and `foreignReceiptPostingLines` (rule `TR-FX-1`), pure functions over decimal
+strings, tested without a database.
+
+**API (PROPOSED):** the payment and receipt services in `treasury/payments.ts` and `o2c/receipts.ts` look up the rate and compute the
+bank leg at entry, check the limits on the base amount, store the carrying amounts at release and post through `postSystemJournal`;
+the refusals of D-138 and D-127 are narrowed to what D-214 keeps; OpenAPI and DTOs carry `currency`, `exchangeRate`, `baseAmount` and
+the realised difference.
+
+**Acceptance criteria:**
+1. A USD payment to a USD supplier from the OMR bank account posts Dr 2012 (USD amount, carrying base), Cr the bank (USD amount times
+   the payment-date rate in OMR), and the difference to the FX gain/loss account, each voucher balanced in the base currency.
+2. Paying an item in two parts releases carrying amounts that add up to the item's booked base amount exactly; the AP control account
+   in that currency is zero in both currencies once the item is settled.
+3. A foreign receipt mirrors this on 1021; a receipt that leaves part of the amount unallocated, or allocates more than an item's
+   outstanding, is refused.
+4. The approval, the signatory limit and the credit checks use the base amount at the stored rate; a draft re-reads the rate only when
+   its date changes.
+5. No rate on or before the date, a payment date after today, a missing FX gain/loss account, a foreign credit note, a foreign payment
+   inside a payment run and a foreign-currency bank account are each refused with the reason.
+6. Reversing a posted foreign payment or receipt restores the open items and balances in both currencies, with no new difference.
+7. A settled foreign item is not revalued by the next FXR; an open one still is, and its realised difference at settlement is measured
+   against the booked base amount.
+8. The database refuses allocation base amounts that do not add up for a settled item, a rate of zero or below, and a line in another
+   currency than its item, even if the API is bypassed.
+9. Another company or tenant sees none of it; users without the actions get 403; every posting writes its audit row in the same
+   transaction and replays with an idempotency key.
+
+**Out of scope:** foreign-currency bank and cash accounts, which need a carrying method for the account's own balance (average cost or
+first in, first out) and the owner's rule for realised differences on cash held; payments across currencies (a USD supplier paid from
+a EUR account); foreign credit notes, returns, dunning and statements; foreign payment runs and files; converting foreign items in the
+forecast; module 04 screens (T-19j).
+
+## 34. T-19i as built (2026-12-17)
+
+Approved by the owner on 2026-12-17 ("Yes" to the plan as written) with the defaults D-208 to D-217 of section 33. Migrations 0050
+(columns and checks) and 0051 (guards, grants) are written and tested on the embedded database; they are **not applied to any hosted
+database**. Where the build differs from the plan above, the build is what holds:
+
+- **`amount` stays the bank leg.** `supplier_payments.amount` and `customer_receipts.amount` are in the base currency, so approval,
+  signing limits, the cash position, the forecast, statements and cheques are unchanged. The foreign side is in new columns:
+  `foreign_currency`, `foreign_amount`, `exchange_rate` (default 1; no `base_amount` column on the document). The database checks
+  that the supplier or customer is kept in that currency, that the amount is the foreign amount at the rate within half a unit of
+  the last decimal, that the rate is positive, and that the foreign columns, amount and date never change after entry. A foreign
+  document dated after today is refused and its date cannot be edited (cancel and enter again).
+- **Allocation amounts stay in the item's currency**; the carrying amount released is the new nullable `base_amount` on
+  `payment_allocations` and `receipt_allocations` (null means equal to `amount`, so no backfill; read as `coalesce(base_amount,
+  amount)`). A payment line's `base_amount` is set once, at release, before the payment goes POSTED; a receipt allocation's is set when
+  it is inserted. A closed item's allocations in force must sum to its booked `base_amount` (triggers on `ap_open_items` and
+  `ar_open_items`). `settled_amount` stays in the item's currency; what is still carried in base is `base_amount` less the allocation
+  base amounts (`apSettledBase`, `arSettledBase`), now used by the credit exposure, the reconciliations and both aging reports; the
+  open-item DTOs carry `settledBase` and `outstandingBase`.
+- **Carrying and posting.** `carryingBase` (`@artify/domain` `fxSettlement.ts`): the booked base times portion over item amount,
+  rounded, the last portion taking the remainder. Rule `TR-FX-1`: payment Dr the AP control account in the currency (foreign amount,
+  carrying base), Cr the base bank leg, the difference to the finance FX gain/loss account; the receipt is the mirror. A new optional
+  `baseAmount` on `JournalLineInput` fixes the base value of a foreign line, so the control account clears exactly, and reversals
+  carry it back. The FX account must be set in the finance settings.
+- **Receipts.** A foreign receipt stores its allocation plan (`planned_allocations`, oldest first or chosen items), checks at entry
+  that the plan covers the whole face amount, resolves it again when posted and allocates in full in the same transaction (a deferred
+  trigger refuses a posted foreign receipt that is not allocated in full); `allocated_amount` is in the foreign currency, and
+  `receipt allocate` is refused for it. A foreign receipt is dated today or before.
+- **Narrowed refusals.** D-138 now refuses only a foreign supplier in a payment run, paid in cash or dated after today; D-127 now
+  refuses credit notes, dunning, statements and received cheques for foreign customers. D-82, foreign bank, cash and petty cash
+  accounts, transfers, facilities and the forecast conversion are unchanged. A foreign TRANSFER needs a verified supplier bank
+  account in the foreign currency (D-153); a CHEQUE is drawn on the base account for the bank leg.
+- **Web.** Finance 16.02 shows the foreign amount, the bank leg and the rate on a foreign payment; Finance 16.03 does the same on a
+  receipt, and the new-receipt dialog is in the customer's currency. No new inputs.
+- **Tests.** `packages/domain/src/fxSettlement.test.ts` (8), `apps/api/src/fxSettlement.test.ts` (11, including two-part payments
+  with a loss and a gain, reversal, the refusals and the database guards) and a web test; the older D-127 test no longer expects a
+  refused receipt.

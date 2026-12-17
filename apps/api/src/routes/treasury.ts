@@ -48,6 +48,9 @@ export const paymentSchema = z.object({
   paymentDate: isoDate,
   currency: z.string(),
   amount: z.string(),
+  foreignCurrency: z.string().nullable(),
+  foreignAmount: z.string().nullable(),
+  exchangeRate: z.string(),
   reference: z.string(),
   notes: z.string(),
   status: z.enum(supplierPaymentStatus.enumValues),
@@ -78,6 +81,7 @@ export const paymentSchema = z.object({
       dueDate: isoDate,
       itemAmount: z.string(),
       amount: z.string(),
+      baseAmount: z.string().nullable(),
       releasedAt: z.string().nullable()
     })
   )

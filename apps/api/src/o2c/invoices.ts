@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
-import { CUSTOMER_INVOICE_RULE, QUANTITY_SCALE, addDecimal, compareDecimal, customerInvoicePostingLines, dueDate, foreignCustomerInvoicePostingLines, salesLineAmounts, subtractDecimal, sumDecimal } from '@artify/domain';
+import { CUSTOMER_INVOICE_RULE, QUANTITY_SCALE, addDecimal, compareDecimal, customerInvoicePostingLines, dueDate, normalizeDecimal, foreignCustomerInvoicePostingLines, salesLineAmounts, subtractDecimal, sumDecimal } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
 import { arOpenItems, customerInvoiceLines, customerInvoices, customers, journalEntries, journalLines, financeSettings, postingEvents, salesOrderLines, taxCodes } from '../db/schema.ts';
@@ -10,6 +10,7 @@ import { arAccountFor, arControlAccounts, baseCurrencyOf, currencyScale, documen
 import { assertReleased, getOrder, orderLines } from './orders.ts';
 import { CREDIT_NOTE_SOURCE, hasPostedCreditNotes } from './creditNotes.ts';
 import { RECEIPT_SOURCE, unappliedCash } from './receipts.ts';
+import { arSettledBase } from '../db/settledBase.ts';
 
 // Customer invoices and the AR sub-ledger (plan T-18a, defaults D-89, D-95, D-96, D-98): an invoice is raised against a released
 // order, from posted deliveries for goods lines and directly for service lines; it takes the tax code's rate on the invoice date,
@@ -291,7 +292,7 @@ export async function listInvoices(db: Database, companyId: string, filter: { st
 
 export async function listArOpenItems(db: Database, companyId: string, filter: { status?: 'OPEN' | 'CLOSED' | 'REVERSED' | undefined; customerId?: string | undefined }) {
   const rows = await db
-    .select({ item: arOpenItems, invoice: customerInvoices, customer: customers })
+    .select({ item: arOpenItems, invoice: customerInvoices, customer: customers, settledBase: arSettledBase })
     .from(arOpenItems)
     .innerJoin(customerInvoices, eq(customerInvoices.id, arOpenItems.invoiceId))
     .innerJoin(customers, eq(customers.id, arOpenItems.customerId))
@@ -310,6 +311,8 @@ export async function listArOpenItems(db: Database, companyId: string, filter: {
     baseAmount: r.item.baseAmount,
     settledAmount: r.item.settledAmount,
     outstanding: subtractDecimal(r.item.amount, r.item.settledAmount, 3),
+    settledBase: normalizeDecimal(r.settledBase, 3),
+    outstandingBase: subtractDecimal(r.item.baseAmount, r.settledBase, 3),
     status: r.item.status
   }));
 }
@@ -338,7 +341,7 @@ export async function receivablesReconciliation(db: Database, companyId: string)
     return addDecimal(row!.total, '0', s);
   };
   // What customers still owe on open items, less the cash received and not yet allocated (a credit they hold, D-102).
-  const [open] = await db.select({ total: sql<string>`coalesce(sum(${arOpenItems.baseAmount} - ${arOpenItems.settledAmount}), 0)::text` }).from(arOpenItems).where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.status, 'OPEN')));
+  const [open] = await db.select({ total: sql<string>`coalesce(sum(${arOpenItems.baseAmount} - ${arSettledBase}), 0)::text` }).from(arOpenItems).where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.status, 'OPEN')));
   // Receipts not yet allocated and credit notes not yet applied (T-18d) are a credit the customers hold.
   const unapplied = { total: sumDecimal((await unappliedCash(db, companyId, s)).map(u => u.amount), s) };
   const ledger = await balance(false, accountIds);
@@ -351,7 +354,7 @@ export async function receivablesReconciliation(db: Database, companyId: string)
     const currency = a.currency!.trim();
     const scale = await currencyScale(db, currency);
     const [o] = await db
-      .select({ total: sql<string>`coalesce(sum(${arOpenItems.amount} - ${arOpenItems.settledAmount}), 0)::text`, baseTotal: sql<string>`coalesce(sum(${arOpenItems.baseAmount}), 0)::text` })
+      .select({ total: sql<string>`coalesce(sum(${arOpenItems.amount} - ${arOpenItems.settledAmount}), 0)::text`, baseTotal: sql<string>`coalesce(sum(${arOpenItems.baseAmount} - ${arSettledBase}), 0)::text` })
       .from(arOpenItems)
       .where(and(eq(arOpenItems.companyId, companyId), eq(arOpenItems.status, 'OPEN'), eq(arOpenItems.currency, currency)));
     const postedForeign = subtractDecimal(await balance(true, [a.id], true), '0', scale);

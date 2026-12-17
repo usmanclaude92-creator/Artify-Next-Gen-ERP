@@ -296,6 +296,8 @@ const openItemDto = z.object({
   amount: z.string(),
   baseAmount: z.string(),
   settledAmount: z.string(),
+  settledBase: z.string(),
+  outstandingBase: z.string(),
   outstanding: z.string(),
   status: z.enum(['OPEN', 'CLOSED', 'REVERSED']),
   onHold: z.boolean()

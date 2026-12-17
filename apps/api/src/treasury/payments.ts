@@ -2,8 +2,13 @@ import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import {
   PAYMENT_APPROVAL_TYPE,
   SUPPLIER_PAYMENT_RULE,
+  carryingForLines,
   compareDecimal,
+  convertToBase,
   decideApproval,
+  foreignPaymentPostingLines,
+  FX_SETTLEMENT_RULE,
+  totalCarrying,
   normalizeDecimal,
   payInFull,
   paymentAllocationErrors,
@@ -20,11 +25,12 @@ import {
 } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { apOpenItems, approvalRequests, bankAccountSignatories, bankAccounts, glAccounts, issuedCheques, journalEntries, paymentAllocations, pettyCashFunds, supplierBankAccounts, supplierCreditNotes, supplierInvoices, supplierPayments, suppliers } from '../db/schema.ts';
+import { apOpenItems, approvalRequests, bankAccountSignatories, bankAccounts, financeSettings, glAccounts, issuedCheques, journalEntries, paymentAllocations, pettyCashFunds, supplierBankAccounts, supplierCreditNotes, supplierInvoices, supplierPayments, suppliers } from '../db/schema.ts';
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
 import { issueCheque, issuePostDatedLeaf, postDatedLeafOf, voidChequeOfPayment, voidPostDatedLeaf } from './cheques.ts';
+import { apAccountFor, currencyScaleOf, rateInForce } from '../p2p/common.ts';
 import { baseCurrencyOf, findPostingEvent, openPeriodFor, recordPostingEvent, reversalPeriod, settingsOf, sodRefused, today, treasuryAudit, treasuryRefused, yearOf } from './common.ts';
 
 // Supplier payments (plan T-19a, defaults D-132 to D-135). A payment pays one supplier from one bank account; its lines name the AP
@@ -96,6 +102,10 @@ export async function paymentDto(db: Database, p: Payment) {
     paymentDate: p.paymentDate,
     currency: p.currency.trim(),
     amount: p.amount,
+    /** T-19i (D-208): for a supplier kept in a foreign currency, the currency, face amount and rate; `amount` stays the bank leg in base currency. */
+    foreignCurrency: p.foreignCurrency?.trim() ?? null,
+    foreignAmount: p.foreignAmount,
+    exchangeRate: p.exchangeRate,
     reference: p.reference,
     notes: p.notes,
     status: p.status,
@@ -125,6 +135,7 @@ export async function paymentDto(db: Database, p: Payment) {
       dueDate: l.item.dueDate,
       itemAmount: l.item.amount,
       amount: l.a.amount,
+      baseAmount: l.a.baseAmount ?? (p.foreignCurrency ? null : l.a.amount),
       releasedAt: l.a.releasedAt?.toISOString() ?? null
     }))
   };
@@ -221,6 +232,15 @@ async function verifiedAtOf(db: Database, p: Payment) {
 /** A payment built by a run is submitted, approved, released and cancelled through its run (D-149, D-150); it is reversed alone. */
 const inRun = (p: Payment) => treasuryRefused(['This payment belongs to a payment run; act on the run (default D-149)']);
 
+/** An amount at the decimals of its currency; refused, not a server error, when it has more (D-209). */
+const amountAt = (value: string, scale: number, currency: string) => {
+  try {
+    return normalizeDecimal(value, scale);
+  } catch {
+    throw treasuryRefused([`${currency} amounts have at most ${scale} decimal places`]);
+  }
+};
+
 /** Enters a draft payment (D-132): the supplier, the paying bank account and the items it settles. Nothing is posted yet. */
 export async function createPayment(db: Database, session: Session, companyId: string, input: PaymentInput, runId: string | null = null) {
   const base = await baseCurrencyOf(db, companyId);
@@ -228,15 +248,28 @@ export async function createPayment(db: Database, session: Session, companyId: s
   return db.transaction(async tx => {
     const [supplier] = await tx.select().from(suppliers).where(and(eq(suppliers.id, input.supplierId), eq(suppliers.companyId, companyId)));
     if (!supplier) throw notFound('Supplier');
-    if (supplier.currency.trim() !== base.code) throw treasuryRefused([`${supplier.code} is kept in ${supplier.currency.trim()}; payments are made in ${base.code} only for now (default D-138)`]);
-    await payingAccount(tx, companyId, input.bankAccountId, base.code, input.method ?? 'TRANSFER');
-    const { items } = await payableItems(tx, companyId, supplier.id, null, true);
-    const plan = input.lines?.length ? input.lines.map(l => ({ itemId: l.openItemId, amount: normalizeDecimal(l.amount, s) })) : payInFull(items.filter(i => !i.onHold && !i.inOtherPayment), s);
-    const errors = paymentAllocationErrors(plan, items, { supplierId: supplier.id, currency: base.code }, s);
-    if (errors.length) throw treasuryRefused(errors);
-    const amount = sumDecimal(plan.map(p => p.amount), s);
+    const currency = supplier.currency.trim();
+    const foreign = currency !== base.code;
     const method = input.method ?? 'TRANSFER';
-    const supplierBankAccountId = method === 'TRANSFER' ? await transferAccountOf(tx, companyId, supplier.id, base.code, input.supplierBankAccountId) : null;
+    if (foreign) {
+      // T-19i (D-208, D-209): a foreign supplier is paid one payment at a time, from a base-currency account, by transfer or cheque dated today or before.
+      const refusals: string[] = [];
+      if (runId) refusals.push(`${supplier.code} is kept in ${currency}; payment runs pay base-currency suppliers only (default D-208)`);
+      if (method === 'CASH') refusals.push(`${supplier.code} is kept in ${currency}; a foreign-currency supplier is not paid in cash (default D-208)`);
+      if (input.paymentDate > today()) refusals.push(`A payment in ${currency} cannot be dated after today; its exchange rate is that of the payment date (default D-209)`);
+      if (refusals.length) throw treasuryRefused(refusals);
+    }
+    await payingAccount(tx, companyId, input.bankAccountId, base.code, method);
+    const fs = foreign ? await currencyScaleOf(tx, currency) : s;
+    const rate = foreign ? await rateInForce(tx, companyId, currency, input.paymentDate, `paying ${supplier.code}`) : '1';
+    const { items } = await payableItems(tx, companyId, supplier.id, null, true);
+    const plan = input.lines?.length ? input.lines.map(l => ({ itemId: l.openItemId, amount: amountAt(l.amount, fs, currency) })) : payInFull(items.filter(i => !i.onHold && !i.inOtherPayment), fs);
+    const errors = paymentAllocationErrors(plan, items, { supplierId: supplier.id, currency }, fs);
+    if (errors.length) throw treasuryRefused(errors);
+    const faceAmount = sumDecimal(plan.map(p => p.amount), fs);
+    const amount = foreign ? convertToBase(faceAmount, rate, s) : faceAmount;
+    if (foreign && compareDecimal(amount, '0', s) <= 0) throw treasuryRefused([`${currency} ${faceAmount} at ${rate} is less than the smallest ${base.code} unit; nothing would leave the bank`]);
+    const supplierBankAccountId = method === 'TRANSFER' ? await transferAccountOf(tx, companyId, supplier.id, currency, input.supplierBankAccountId) : null;
     const duplicate = await sameReleasedPayment(tx, companyId, supplier.id, amount, input.paymentDate);
     if (duplicate && !input.duplicateReason?.trim()) throw treasuryRefused([`Payment ${duplicate} to ${supplier.code} for ${amount} on ${input.paymentDate} is already released; give a reason to pay the same again (default D-155)`]);
     const [p] = await tx
@@ -249,6 +282,7 @@ export async function createPayment(db: Database, session: Session, companyId: s
         paymentDate: input.paymentDate,
         currency: base.code,
         amount,
+        ...(foreign ? { foreignCurrency: currency, foreignAmount: faceAmount, exchangeRate: rate } : {}),
         reference: input.reference ?? '',
         notes: input.notes ?? '',
         runId,
@@ -271,6 +305,7 @@ export async function updatePayment(db: Database, session: Session, companyId: s
     const p = await getPayment(tx, companyId, id, true);
     if (p.status !== 'DRAFT') throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; only a draft can be changed`]);
     if (p.createdBy !== session.user.id) throw forbidden('not_creator', `Only ${p.createdByLabel}, who entered this payment, can change it`);
+    if (p.foreignCurrency && input.paymentDate && input.paymentDate !== p.paymentDate) throw treasuryRefused(['The date of a payment in a foreign currency fixes its exchange rate; cancel it and enter it again to change the date (default D-209)']);
     const [after] = await tx
       .update(supplierPayments)
       .set({ paymentDate: input.paymentDate ?? p.paymentDate, reference: input.reference ?? p.reference, notes: input.notes ?? p.notes })
@@ -355,28 +390,45 @@ export async function postPayment(db: Database, session: Session, companyId: str
     }
     const period = await openPeriodFor(tx, companyId, p.paymentDate);
     const lines = await tx.select().from(paymentAllocations).where(and(eq(paymentAllocations.paymentId, id), isNull(paymentAllocations.releasedAt)));
+    const foreignCode = p.foreignCurrency?.trim() ?? null;
+    const fs = foreignCode ? await currencyScaleOf(tx, foreignCode) : s;
     const { items, rows } = await payableItems(tx, companyId, p.supplierId, id, true);
-    const errors = paymentAllocationErrors(lines.map(l => ({ itemId: l.openItemId, amount: l.amount })), items, { supplierId: p.supplierId, currency: p.currency }, s);
+    const errors = paymentAllocationErrors(lines.map(l => ({ itemId: l.openItemId, amount: l.amount })), items, { supplierId: p.supplierId, currency: foreignCode ?? p.currency }, fs);
     if (errors.length) throw treasuryRefused(errors);
     const [supplier] = await tx.select({ name: suppliers.name }).from(suppliers).where(eq(suppliers.id, p.supplierId));
+    // T-19i (D-211): the carrying amount each line releases; a base payment carries its own amount.
+    const carrying = foreignCode ? await carryingOf(tx, lines, rows, fs, s) : lines.map(l => ({ itemId: l.openItemId, carrying: l.amount }));
+    for (const l of lines) await tx.update(paymentAllocations).set({ baseAmount: carrying.find(c => c.itemId === l.openItemId)!.carrying }).where(eq(paymentAllocations.id, l.id));
     const number = await allocateNumber(tx, companyId, 'PAY', yearOf(p.paymentDate));
+    let postingLines;
+    if (foreignCode) {
+      const control = await apAccountFor(tx, companyId, foreignCode, base.code, settings);
+      const [fin] = await tx.select({ fx: financeSettings.fxGainLossAccountId }).from(financeSettings).where(eq(financeSettings.companyId, companyId));
+      if (!fin) throw treasuryRefused(['Set the FX gain or loss account in the finance settings before paying in a foreign currency (default D-210)']);
+      const [fxAccount] = await tx.select({ code: glAccounts.code }).from(glAccounts).where(eq(glAccounts.id, fin.fx));
+      postingLines = foreignPaymentPostingLines(
+        { bankAccountCode: gl.code, controlAccountCode: control.code, fxAccountCode: fxAccount!.code, currency: foreignCode, foreignAmount: p.foreignAmount!, carrying: totalCarrying(carrying, s), bankBase: p.amount, reference: number, party: supplier!.name },
+        fs,
+        s
+      );
+    } else postingLines = supplierPaymentPostingLines({ bankAccountCode: gl.code, apAccountCode: settings.apAccountCode, amount: p.amount, reference: number, supplier: supplier!.name }, s);
     const journal = await postSystemJournal(
       tx,
       session,
       companyId,
       { voucherType: 'PAYMENT', date: p.paymentDate, period, reference: number, narration: `Supplier payment ${number} to ${supplier!.name}${p.reference ? `, ${p.reference}` : ''}` },
-      supplierPaymentPostingLines({ bankAccountCode: gl.code, apAccountCode: settings.apAccountCode, amount: p.amount, reference: number, supplier: supplier!.name }, s),
+      postingLines,
       'POST',
-      { source: PAYMENT_SOURCE, number, rule: SUPPLIER_PAYMENT_RULE }
+      { source: PAYMENT_SOURCE, number, rule: foreignCode ? FX_SETTLEMENT_RULE : SUPPLIER_PAYMENT_RULE }
     );
     const [after] = await tx
       .update(supplierPayments)
       .set({ status: 'POSTED', number, journalId: journal.id, postedBy: session.user.id, postedByLabel: session.actorLabel, postedAt: new Date() })
       .where(eq(supplierPayments.id, id))
       .returning();
-    await applyLines(tx, lines, rows, s, 1);
+    await applyLines(tx, lines, rows, fs, 1);
     const cheque = p.method === 'CHEQUE' ? await issueCheque(tx, session, companyId, after!, supplier!.name) : null;
-    await recordPostingEvent(tx, session, companyId, { sourceType: PAYMENT_SOURCE, sourceId: id, eventType: 'SUPPLIER_PAYMENT_POSTED', ruleId: SUPPLIER_PAYMENT_RULE, journalId: journal.id });
+    await recordPostingEvent(tx, session, companyId, { sourceType: PAYMENT_SOURCE, sourceId: id, eventType: 'SUPPLIER_PAYMENT_POSTED', ruleId: foreignCode ? FX_SETTLEMENT_RULE : SUPPLIER_PAYMENT_RULE, journalId: journal.id });
     await treasuryAudit(tx, session, companyId, 'supplier_payment', id, 'POST', { status: p.status }, { status: 'POSTED', number, journal: journal.number, amount: p.amount, bankAccount: account.code, method: p.method, ...(cheque ? { cheque: cheque.number } : {}) });
     return paymentDto(tx, after!);
   });
@@ -425,6 +477,27 @@ export async function voidPostDatedCheque(db: Database, session: Session, compan
   });
 }
 
+/** The base carrying amount each line of a foreign payment releases (T-19i, D-211), from what the item was booked at and what earlier payments in force already released. */
+async function carryingOf(tx: Database, lines: (typeof paymentAllocations.$inferSelect)[], items: OpenItem[], scale: number, baseScale: number) {
+  const ids = lines.map(l => l.openItemId);
+  const prior = ids.length
+    ? await tx
+        .select({ openItemId: paymentAllocations.openItemId, total: sql<string>`coalesce(sum(coalesce(${paymentAllocations.baseAmount}, ${paymentAllocations.amount})), 0)::text` })
+        .from(paymentAllocations)
+        .innerJoin(supplierPayments, eq(supplierPayments.id, paymentAllocations.paymentId))
+        .where(and(inArray(paymentAllocations.openItemId, ids), isNull(paymentAllocations.releasedAt), eq(supplierPayments.status, 'POSTED')))
+        .groupBy(paymentAllocations.openItemId)
+    : [];
+  return carryingForLines(
+    lines.map(l => {
+      const item = items.find(i => i.id === l.openItemId)!;
+      return { itemId: l.openItemId, itemAmount: item.amount, itemBase: item.baseAmount, settledAmount: item.settledAmount, settledBase: prior.find(x => x.openItemId === l.openItemId)?.total ?? '0', portion: l.amount };
+    }),
+    scale,
+    baseScale
+  );
+}
+
 /** Adds (sign 1) or takes back (sign -1) each line on its item; an item is CLOSED exactly when fully settled. */
 async function applyLines(tx: Database, lines: (typeof paymentAllocations.$inferSelect)[], items: OpenItem[], scale: number, sign: 1 | -1) {
   for (const l of lines) {
@@ -444,7 +517,7 @@ export async function reversePayment(db: Database, session: Session, companyId: 
     const lines = await tx.select().from(paymentAllocations).where(and(eq(paymentAllocations.paymentId, id), isNull(paymentAllocations.releasedAt))).for('update');
     const items = lines.length ? await tx.select().from(apOpenItems).where(inArray(apOpenItems.id, lines.map(l => l.openItemId))).for('update') : [];
     if (lines.length) await tx.update(paymentAllocations).set({ releasedAt: new Date() }).where(inArray(paymentAllocations.id, lines.map(l => l.id)));
-    await applyLines(tx, lines, items, base.scale, -1);
+    await applyLines(tx, lines, items, p.foreignCurrency ? await currencyScaleOf(tx, p.foreignCurrency.trim()) : base.scale, -1);
     const { period, date } = await reversalPeriod(tx, companyId);
     const reversal = await postReversal(tx, session, companyId, await getJournal(tx, companyId, p.journalId), period, date, reason);
     const [after] = await tx.update(supplierPayments).set({ status: 'REVERSED', reversalJournalId: reversal.id, reversalReason: reason }).where(eq(supplierPayments.id, id)).returning();
