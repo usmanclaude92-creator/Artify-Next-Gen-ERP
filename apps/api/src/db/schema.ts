@@ -2529,3 +2529,176 @@ export const receivedCheques = pgTable(
     check('received_cheques_text_ck', sql`length(trim(${t.drawerBank})) > 0 AND length(trim(${t.chequeNumber})) > 0`)
   ]
 );
+
+// ---------- T-19g: bank facilities, guarantees and letters of credit (records only, D-188 to D-197) ----------
+
+export const facilityType = pgEnum('facility_type', ['OVERDRAFT', 'GUARANTEE_LINE', 'LC_LINE', 'SHORT_TERM_LOAN', 'REVOLVING']);
+export const facilityStatus = pgEnum('facility_status', ['ACTIVE', 'CLOSED']);
+export const instrumentKind = pgEnum('instrument_kind', ['GUARANTEE', 'LC']);
+export const guaranteeType = pgEnum('guarantee_type', ['BID', 'PERFORMANCE', 'ADVANCE_PAYMENT', 'RETENTION', 'FINANCIAL', 'OTHER']);
+export const instrumentStatus = pgEnum('instrument_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'ISSUED', 'RELEASED', 'EXPIRED', 'CLAIMED', 'CLOSED', 'CANCELLED']);
+export const lcDrawingStatus = pgEnum('lc_drawing_status', ['ACCEPTED', 'SETTLED', 'CANCELLED']);
+
+/** A credit line the company holds with one of its banks (D-189). Off the ledger: utilisation is computed on request (D-190). */
+export const bankFacilities = pgTable(
+  'bank_facilities',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    bankId: uuid('bank_id')
+      .notNull()
+      .references(() => banks.id),
+    facilityType: facilityType('facility_type').notNull(),
+    bankReference: text('bank_reference').notNull().default(''),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    limitAmount: money('limit_amount').notNull(),
+    startDate: date('start_date').notNull(),
+    expiryDate: date('expiry_date').notNull(),
+    marginPercent: numeric('margin_percent', { precision: 7, scale: 4 }),
+    ratePercent: numeric('rate_percent', { precision: 7, scale: 4 }),
+    collateral: text('collateral').notNull().default(''),
+    bankAccountId: uuid('bank_account_id').references(() => bankAccounts.id),
+    status: facilityStatus('status').notNull().default('ACTIVE'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    updatedBy: uuid('updated_by').references(() => users.id),
+    updatedByLabel: text('updated_by_label'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    reason: text('reason'),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('bank_facilities_company_code_uq').on(t.companyId, t.code),
+    check('bank_facilities_limit_ck', sql`${t.limitAmount} > 0`),
+    check('bank_facilities_dates_ck', sql`${t.expiryDate} > ${t.startDate}`),
+    check('bank_facilities_percent_ck', sql`(${t.marginPercent} IS NULL OR ${t.marginPercent} BETWEEN 0 AND 100) AND (${t.ratePercent} IS NULL OR ${t.ratePercent} BETWEEN 0 AND 100)`),
+    check('bank_facilities_account_ck', sql`${t.bankAccountId} IS NULL OR ${t.facilityType} = 'OVERDRAFT'`)
+  ]
+);
+
+/** Utilisation of a loan or revolving line as advised by the bank (D-190): insert-only, the latest note counts. */
+export const facilityUtilisationNotes = pgTable(
+  'facility_utilisation_notes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    facilityId: uuid('facility_id')
+      .notNull()
+      .references(() => bankFacilities.id),
+    asOfDate: date('as_of_date').notNull(),
+    amount: money('amount').notNull(),
+    note: text('note').notNull().default(''),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    createdAt: createdAt()
+  },
+  t => [index('facility_utilisation_notes_facility_idx').on(t.facilityId, t.asOfDate), check('facility_utilisation_notes_amount_ck', sql`${t.amount} >= 0`)]
+);
+
+/**
+ * A bank guarantee given by the company or an import letter of credit (D-191, D-193): entered, approved once within limit and
+ * headroom by someone else, then issued (opened) with the bank's reference; ended by release, expiry, claim, closure or cancellation.
+ * An amendment (new amount or expiry) waits in the amend_* columns for its own approval (D-192).
+ */
+export const bankInstruments = pgTable(
+  'bank_instruments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    kind: instrumentKind('kind').notNull(),
+    number: text('number'),
+    facilityId: uuid('facility_id')
+      .notNull()
+      .references(() => bankFacilities.id),
+    guaranteeType: guaranteeType('guarantee_type'),
+    beneficiary: text('beneficiary').notNull(),
+    customerId: uuid('customer_id').references(() => customers.id),
+    supplierId: uuid('supplier_id').references(() => suppliers.id),
+    purchaseOrderId: uuid('purchase_order_id').references(() => purchaseOrders.id),
+    purpose: text('purpose').notNull().default(''),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    amount: money('amount').notNull(),
+    tolerancePercent: numeric('tolerance_percent', { precision: 5, scale: 2 }).notNull().default('0'),
+    issueDate: date('issue_date').notNull(),
+    expiryDate: date('expiry_date').notNull(),
+    claimExpiryDate: date('claim_expiry_date'),
+    latestShipmentDate: date('latest_shipment_date'),
+    incoterm: text('incoterm').notNull().default(''),
+    port: text('port').notNull().default(''),
+    bankReference: text('bank_reference'),
+    status: instrumentStatus('status').notNull().default('DRAFT'),
+    approvalRequestId: uuid('approval_request_id').references(() => approvalRequests.id),
+    amendAmount: money('amend_amount'),
+    amendExpiryDate: date('amend_expiry_date'),
+    amendReason: text('amend_reason'),
+    amendRequestId: uuid('amend_request_id').references(() => approvalRequests.id),
+    amendedAt: timestamp('amended_at', { withTimezone: true }),
+    claimAmount: money('claim_amount'),
+    endDate: date('end_date'),
+    reason: text('reason'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    approvedBy: uuid('approved_by').references(() => users.id),
+    approvedByLabel: text('approved_by_label'),
+    issuedBy: uuid('issued_by').references(() => users.id),
+    issuedByLabel: text('issued_by_label'),
+    issuedAt: timestamp('issued_at', { withTimezone: true }),
+    endedBy: uuid('ended_by').references(() => users.id),
+    endedByLabel: text('ended_by_label'),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('bank_instruments_company_number_uq').on(t.companyId, t.kind, t.number),
+    index('bank_instruments_facility_idx').on(t.facilityId, t.status),
+    check('bank_instruments_amount_ck', sql`${t.amount} > 0 AND (${t.amendAmount} IS NULL OR ${t.amendAmount} > 0)`),
+    check('bank_instruments_dates_ck', sql`${t.expiryDate} > ${t.issueDate} AND (${t.claimExpiryDate} IS NULL OR ${t.claimExpiryDate} >= ${t.expiryDate})`),
+    check('bank_instruments_tolerance_ck', sql`${t.tolerancePercent} BETWEEN 0 AND 10`),
+    check(
+      'bank_instruments_kind_ck',
+      sql`(${t.kind} = 'GUARANTEE' AND ${t.guaranteeType} IS NOT NULL AND ${t.supplierId} IS NULL AND ${t.purchaseOrderId} IS NULL AND ${t.latestShipmentDate} IS NULL AND ${t.tolerancePercent} = 0)
+        OR (${t.kind} = 'LC' AND ${t.guaranteeType} IS NULL AND ${t.supplierId} IS NOT NULL AND ${t.customerId} IS NULL AND ${t.claimExpiryDate} IS NULL AND ${t.claimAmount} IS NULL)`
+    ),
+    check('bank_instruments_text_ck', sql`length(trim(${t.beneficiary})) > 0`)
+  ]
+);
+
+/** A presentation of documents under an opened letter of credit (D-194). Recorded only: the supplier is still paid by a supplier payment. */
+export const lcDrawings = pgTable(
+  'lc_drawings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    instrumentId: uuid('instrument_id')
+      .notNull()
+      .references(() => bankInstruments.id),
+    drawingDate: date('drawing_date').notNull(),
+    amount: money('amount').notNull(),
+    reference: text('reference').notNull().default(''),
+    supplierInvoiceId: uuid('supplier_invoice_id').references(() => supplierInvoices.id),
+    status: lcDrawingStatus('status').notNull().default('ACCEPTED'),
+    settledDate: date('settled_date'),
+    reason: text('reason'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    settledBy: uuid('settled_by').references(() => users.id),
+    settledByLabel: text('settled_by_label'),
+    createdAt: createdAt()
+  },
+  t => [index('lc_drawings_instrument_idx').on(t.instrumentId, t.status), check('lc_drawings_amount_ck', sql`${t.amount} > 0`)]
+);

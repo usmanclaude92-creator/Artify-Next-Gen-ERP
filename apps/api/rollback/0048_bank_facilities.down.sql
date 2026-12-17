@@ -1,0 +1,15 @@
+-- ROLLBACK for migration 0048_bank_facilities (plan T-19g). DESTRUCTIVE: it deletes the registers of bank facilities, utilisation
+-- notes, guarantees, letters of credit and LC drawings. Nothing on the ledger is touched (D-188). Run only after the 0049 down script,
+-- only when the rows were exported, and only with the owner's written approval. Also delete the 0048 row from
+-- drizzle.__drizzle_migrations.
+--   DROP TABLE lc_drawings;
+--   DROP TABLE bank_instruments;
+--   DROP TABLE facility_utilisation_notes;
+--   DROP TABLE bank_facilities;
+--   DROP TYPE lc_drawing_status;
+--   DROP TYPE instrument_status;
+--   DROP TYPE guarantee_type;
+--   DROP TYPE instrument_kind;
+--   DROP TYPE facility_status;
+--   DROP TYPE facility_type;
+SELECT 'destructive statements are commented out on purpose' AS note;
