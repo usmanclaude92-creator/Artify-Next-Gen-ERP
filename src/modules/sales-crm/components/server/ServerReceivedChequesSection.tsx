@@ -163,7 +163,7 @@ export const ReceivedChequesSection: React.FC<{ companyId?: string; customers: A
                   )}
                   {c.receiptId && (
                     <div>
-                      Receipt <span className="font-mono">{c.receiptNumber ?? 'draft'}</span> ({(c.receiptStatus ?? '').toLowerCase()})
+                      Receipt {c.receiptNumber && <span className="font-mono">{c.receiptNumber} </span>}({(c.receiptStatus ?? '').toLowerCase()})
                     </div>
                   )}
                   {c.creditedOnStatement && <div className="text-emerald-700 dark:text-emerald-300">Credited on a bank statement</div>}
