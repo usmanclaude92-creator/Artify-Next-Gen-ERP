@@ -253,7 +253,8 @@ export interface ApiSupplierPayment {
   method?: ApiPaymentMethod;
   supplierBankAccount?: ApiRunSupplierBank | null;
   chequeNumber?: string | null;
-  chequeStatus?: 'ISSUED' | 'VOID' | null;
+  /** T-19f (D-184): POST_DATED while a post-dated cheque is out and the payment is not yet released. */
+  chequeStatus?: 'ISSUED' | 'VOID' | 'POST_DATED' | null;
 }
 
 /** T-19c: TRANSFER or CHEQUE; T-19d (D-163): CASH, only from a cash account (never in a run). */

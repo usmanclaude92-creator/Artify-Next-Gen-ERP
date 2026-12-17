@@ -14,6 +14,7 @@ import {
   supplierPaymentPostingLines,
   formatChequeNumber,
   maskAccountNumber,
+  postDatedIssueErrors,
   type PaymentItem,
   type PaymentMethod
 } from '@artify/domain';
@@ -23,8 +24,8 @@ import { apOpenItems, approvalRequests, bankAccountSignatories, bankAccounts, gl
 import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
-import { issueCheque, voidChequeOfPayment } from './cheques.ts';
-import { baseCurrencyOf, findPostingEvent, openPeriodFor, recordPostingEvent, reversalPeriod, settingsOf, sodRefused, treasuryAudit, treasuryRefused, yearOf } from './common.ts';
+import { issueCheque, issuePostDatedLeaf, postDatedLeafOf, voidChequeOfPayment, voidPostDatedLeaf } from './cheques.ts';
+import { baseCurrencyOf, findPostingEvent, openPeriodFor, recordPostingEvent, reversalPeriod, settingsOf, sodRefused, today, treasuryAudit, treasuryRefused, yearOf } from './common.ts';
 
 // Supplier payments (plan T-19a, defaults D-132 to D-135). A payment pays one supplier from one bank account; its lines name the AP
 // open items it settles (credit and debit notes are netted as negative lines). It is entered by one person, approved by a second
@@ -71,7 +72,9 @@ export async function paymentDto(db: Database, p: Payment) {
   const [bank] = await db.select({ code: bankAccounts.code, name: bankAccounts.name, glAccountId: bankAccounts.glAccountId }).from(bankAccounts).where(eq(bankAccounts.id, p.bankAccountId));
   const [gl] = bank ? await db.select({ code: glAccounts.code }).from(glAccounts).where(eq(glAccounts.id, bank.glAccountId)) : [];
   const [sba] = p.supplierBankAccountId ? await db.select().from(supplierBankAccounts).where(eq(supplierBankAccounts.id, p.supplierBankAccountId)) : [];
-  const [cheque] = await db.select().from(issuedCheques).where(eq(issuedCheques.paymentId, p.id));
+  // T-19f (D-185): a voided post-dated leaf may sit beside the leaf that replaced it; the live (or latest) one is shown.
+  const leaves = await db.select().from(issuedCheques).where(eq(issuedCheques.paymentId, p.id)).orderBy(desc(issuedCheques.chequeNumber));
+  const cheque = leaves.find(c => c.status !== 'VOID') ?? leaves[0];
   const lines = await db
     .select({ a: paymentAllocations, item: apOpenItems, invoiceNumber: supplierInvoices.number, supplierInvoiceNo: supplierInvoices.supplierInvoiceNo, noteNumber: supplierCreditNotes.number })
     .from(paymentAllocations)
@@ -340,10 +343,12 @@ export async function postPayment(db: Database, session: Session, companyId: str
     if (p.status !== 'APPROVED') throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; only an approved payment can be released`]);
     if (p.createdBy === session.user.id) throw sodRefused('You entered this payment; a signatory who neither entered nor approved it must release it (default D-132)');
     if (p.approvedBy === session.user.id) throw sodRefused('You approved this payment; a signatory who neither entered nor approved it must release it (default D-132)');
-    const { account, gl } = await payingAccount(tx, companyId, p.bankAccountId, base.code, p.method);
-    const signatories = await tx.select().from(bankAccountSignatories).where(eq(bankAccountSignatories.bankAccountId, account.id));
-    const signErrors = signatoryErrors(signatories.map(x => ({ userId: x.userId, isActive: x.isActive, validFrom: x.validFrom, validTo: x.validTo, limit: x.signingLimit })), session.user.id, p.amount, p.paymentDate, s);
-    if (signErrors.length) throw forbidden('not_signatory', signErrors.join('; '));
+    // T-19f (D-184): a cheque dated after today is handed over as a post-dated cheque and released on or after its date.
+    if (p.method === 'CHEQUE' && p.paymentDate > today()) {
+      const pdc = await postDatedLeafOf(tx, id);
+      throw treasuryRefused([pdc ? `Post-dated cheque ${formatChequeNumber(pdc.chequeNumber)} is dated ${p.paymentDate}; release the payment on or after that date (default D-184)` : `The cheque is dated ${p.paymentDate}, after today; issue it as a post-dated cheque and release it on or after that date (default D-184)`]);
+    }
+    const { account, gl } = await requireSignatory(tx, session, companyId, p, base.code, s);
     if (p.method === 'TRANSFER') {
       const verifiedAt = await verifiedAtOf(tx, p);
       if (verifiedAt?.getTime() !== p.bankDetailsVerifiedAt?.getTime()) throw treasuryRefused(['The supplier bank details changed after approval; cancel the payment and enter it again (default D-153)']);
@@ -374,6 +379,49 @@ export async function postPayment(db: Database, session: Session, companyId: str
     await recordPostingEvent(tx, session, companyId, { sourceType: PAYMENT_SOURCE, sourceId: id, eventType: 'SUPPLIER_PAYMENT_POSTED', ruleId: SUPPLIER_PAYMENT_RULE, journalId: journal.id });
     await treasuryAudit(tx, session, companyId, 'supplier_payment', id, 'POST', { status: p.status }, { status: 'POSTED', number, journal: journal.number, amount: p.amount, bankAccount: account.code, method: p.method, ...(cheque ? { cheque: cheque.number } : {}) });
     return paymentDto(tx, after!);
+  });
+}
+
+/** The paying account, provided the session is an active signatory of it within limit on the payment date (D-132). */
+async function requireSignatory(tx: Database, session: Session, companyId: string, p: Payment, baseCode: string, scale: number) {
+  const { account, gl } = await payingAccount(tx, companyId, p.bankAccountId, baseCode, p.method);
+  const signatories = await tx.select().from(bankAccountSignatories).where(eq(bankAccountSignatories.bankAccountId, account.id));
+  const signErrors = signatoryErrors(signatories.map(x => ({ userId: x.userId, isActive: x.isActive, validFrom: x.validFrom, validTo: x.validTo, limit: x.signingLimit })), session.user.id, p.amount, p.paymentDate, scale);
+  if (signErrors.length) throw forbidden('not_signatory', signErrors.join('; '));
+  return { account, gl };
+}
+
+/**
+ * Hands over a post-dated cheque for an approved cheque payment dated after today (T-19f, D-184): under the release rule (a signatory
+ * within limit who neither entered nor approved it) the next leaf is taken as POST_DATED. Nothing posts; the items stay open and
+ * reserved by the payment until it is released on or after its date.
+ */
+export async function issuePostDatedCheque(db: Database, session: Session, companyId: string, id: string) {
+  const base = await baseCurrencyOf(db, companyId);
+  return db.transaction(async tx => {
+    const p = await getPayment(tx, companyId, id, true);
+    const errors = postDatedIssueErrors({ status: p.status, method: p.method, paymentDate: p.paymentDate, inRun: !!p.runId }, today());
+    if (await postDatedLeafOf(tx, id)) errors.push('A post-dated cheque is already issued for this payment');
+    if (errors.length) throw treasuryRefused(errors);
+    if (p.createdBy === session.user.id) throw sodRefused('You entered this payment; a signatory who neither entered nor approved it must issue its cheque (default D-184)');
+    if (p.approvedBy === session.user.id) throw sodRefused('You approved this payment; a signatory who neither entered nor approved it must issue its cheque (default D-184)');
+    await requireSignatory(tx, session, companyId, p, base.code, base.scale);
+    const [supplier] = await tx.select({ name: suppliers.name }).from(suppliers).where(eq(suppliers.id, p.supplierId));
+    const cheque = await issuePostDatedLeaf(tx, session, companyId, p, supplier!.name);
+    await treasuryAudit(tx, session, companyId, 'supplier_payment', id, 'ISSUE_POST_DATED_CHEQUE', null, { cheque: cheque.number, date: p.paymentDate, amount: p.amount });
+    return paymentDto(tx, p);
+  });
+}
+
+/** Voids the post-dated cheque of an approved payment before it is released (T-19f, D-185); the payment stays approved. */
+export async function voidPostDatedCheque(db: Database, session: Session, companyId: string, id: string, reason: string) {
+  return db.transaction(async tx => {
+    const p = await getPayment(tx, companyId, id, true);
+    if (p.status !== 'APPROVED') throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; a released payment's cheque is voided by reversing the payment (default D-152)`]);
+    if (!reason.trim()) throw treasuryRefused(['Say why the cheque is voided']);
+    const number = await voidPostDatedLeaf(tx, session, companyId, id, reason.trim());
+    await treasuryAudit(tx, session, companyId, 'supplier_payment', id, 'VOID_POST_DATED_CHEQUE', null, { cheque: number, reason: reason.trim() });
+    return paymentDto(tx, p);
   });
 }
 
@@ -414,6 +462,7 @@ export async function cancelPayment(db: Database, session: Session, companyId: s
     if (p.runId && !viaRun) throw inRun(p);
     if (!(OPEN_STATUSES as readonly string[]).includes(p.status)) throw treasuryRefused([`The payment is ${p.status.toLowerCase()}; only a payment not yet released can be cancelled (reverse a released one)`]);
     if (p.createdBy !== session.user.id && !mayCancelOthers) throw forbidden('not_creator', `Only ${p.createdByLabel}, who entered this payment, or a payment approver can cancel it`);
+    if (await postDatedLeafOf(tx, id)) throw treasuryRefused(['A post-dated cheque is out for this payment; void it before cancelling the payment (default D-185)']);
     if (p.approvalRequestId) {
       await tx.update(approvalRequests).set({ status: 'CANCELLED', decidedBy: session.user.id, decidedAt: new Date(), decisionNote: reason }).where(and(eq(approvalRequests.id, p.approvalRequestId), eq(approvalRequests.status, 'PENDING')));
     }

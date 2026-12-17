@@ -11,14 +11,25 @@ import { getProcurementRepository } from '../../services/procurementRepository';
 import type { ApiBankAccount, ApiOpenItem, ApiSupplierPayment } from '../../types/p2pApi';
 import { actionButton, money, panel, primaryButton, ReasonDialog, ServerStatus, td, th, today } from './serverShared';
 
-type Action = 'submit' | 'approve' | 'reject' | 'post' | 'reverse' | 'cancel';
-const LABEL: Record<Action, string> = { submit: 'Submit', approve: 'Approve', reject: 'Reject', post: 'Release', reverse: 'Reverse', cancel: 'Cancel' };
+type Action = 'submit' | 'approve' | 'reject' | 'post' | 'reverse' | 'cancel' | 'issue-cheque' | 'void-cheque';
+const LABEL: Record<Action, string> = { submit: 'Submit', approve: 'Approve', reject: 'Reject', post: 'Release', reverse: 'Reverse', cancel: 'Cancel', 'issue-cheque': 'Issue post-dated cheque', 'void-cheque': 'Void cheque' };
 const NEXT: Record<string, Action[]> = { DRAFT: ['submit', 'cancel'], SUBMITTED: ['approve', 'reject', 'cancel'], APPROVED: ['post', 'cancel'], POSTED: ['reverse'] };
 const NEEDS_TEXT: Partial<Record<Action, { title: string; label: string; required: boolean }>> = {
   approve: { title: 'Approve the payment', label: 'Note (optional)', required: false },
   reject: { title: 'Reject the payment', label: 'Why it goes back to draft', required: false },
   reverse: { title: 'Reverse the released payment', label: 'Reason', required: true },
-  cancel: { title: 'Cancel the payment', label: 'Reason', required: true }
+  cancel: { title: 'Cancel the payment', label: 'Reason', required: true },
+  'void-cheque': { title: 'Void the post-dated cheque', label: 'Reason', required: true }
+};
+
+/**
+ * T-19f (D-184, D-185): an approved cheque payment dated after today is handed over as a post-dated cheque and released on or after
+ * its date; while the cheque is out it can only be voided (the payment stays approved). The server decides; this only offers.
+ */
+const actionsFor = (p: ApiSupplierPayment): Action[] => {
+  if (p.status !== 'APPROVED' || p.method !== 'CHEQUE') return NEXT[p.status] ?? [];
+  if (p.chequeStatus === 'POST_DATED') return p.paymentDate > today() ? ['void-cheque'] : ['post', 'void-cheque'];
+  return p.paymentDate > today() ? ['issue-cheque', 'cancel'] : ['post', 'cancel'];
 };
 
 const reasons = (error: unknown) => (error instanceof HttpError ? error.reasons.join('; ') : 'The server could not be reached; nothing was saved');
@@ -46,7 +57,7 @@ export const SupplierPaymentsPanel: React.FC<{ companyId?: string; openItems: Ap
     if (!api) return false;
     try {
       const after = await api.paymentAction(payment.id, action, text, { companyId });
-      notify(`${after.number ?? 'Payment'} is ${after.status.toLowerCase()}`, 'success');
+      notify(action === 'issue-cheque' ? `Post-dated cheque ${after.chequeNumber ?? ''} handed over; nothing posts until release` : action === 'void-cheque' ? 'Post-dated cheque voided; the payment stays approved' : `${after.number ?? 'Payment'} is ${after.status.toLowerCase()}`, 'success');
       await load();
       onChanged();
       return true;
@@ -137,7 +148,11 @@ export const SupplierPaymentsPanel: React.FC<{ companyId?: string; openItems: Ap
                 <td className={`${td} font-mono`}>
                   {p.bankAccountCode} ({p.bankGlAccountCode})
                   {p.method === 'CASH' && <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">In cash</div>}
-                  {p.method === 'CHEQUE' && <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">{p.chequeNumber ? `Cheque ${p.chequeNumber}${p.chequeStatus === 'VOID' ? ' (void)' : ''}` : 'By cheque'}</div>}
+                  {p.method === 'CHEQUE' && (
+                    <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">
+                      {p.chequeNumber ? `Cheque ${p.chequeNumber}${p.chequeStatus === 'VOID' ? ' (void)' : p.chequeStatus === 'POST_DATED' ? `, post-dated ${p.paymentDate}` : ''}` : 'By cheque'}
+                    </div>
+                  )}
                   {p.method === 'TRANSFER' && p.supplierBankAccount && <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">To {p.supplierBankAccount.accountMasked}</div>}
                 </td>
                 <td className={td}>
@@ -159,7 +174,7 @@ export const SupplierPaymentsPanel: React.FC<{ companyId?: string; openItems: Ap
                 <td className={td}>
                   <div className="flex flex-wrap gap-1">
                     {p.runId && p.status !== 'POSTED' && <span className="text-[11px] text-slate-500 dark:text-slate-400">In a payment run</span>}
-                    {(p.runId && p.status !== 'POSTED' ? [] : NEXT[p.status] ?? []).map(action => (
+                    {(p.runId && p.status !== 'POSTED' ? [] : actionsFor(p)).map(action => (
                       <button key={action} type="button" className={actionButton} onClick={() => (NEEDS_TEXT[action] ? setAsking({ payment: p, action }) : void run(p, action))}>
                         {LABEL[action]}
                       </button>
@@ -209,7 +224,7 @@ const NewPaymentDialog: React.FC<{
   bankAccounts: ApiBankAccount[];
   openItems: ApiOpenItem[];
   onClose: () => void;
-  onSubmit: (draft: { supplierId: string; bankAccountId: string; paymentDate: string; reference?: string; method?: 'CASH' }) => Promise<boolean>;
+  onSubmit: (draft: { supplierId: string; bankAccountId: string; paymentDate: string; reference?: string; method?: 'CASH' | 'CHEQUE' }) => Promise<boolean>;
 }> = ({ bankAccounts, openItems, onClose, onSubmit }) => {
   const suppliers = useMemo(() => {
     const open = openItems.filter(o => o.status === 'OPEN' && !o.onHold && o.currency === (bankAccounts[0]?.currency ?? 'OMR'));
@@ -225,6 +240,7 @@ const NewPaymentDialog: React.FC<{
   const [bankAccountId, setBankAccountId] = useState(bankAccounts[0]?.id ?? '');
   const [paymentDate, setPaymentDate] = useState(today());
   const [reference, setReference] = useState('');
+  const [byCheque, setByCheque] = useState(false);
   const [sending, setSending] = useState(false);
   return (
     <FormModal
@@ -239,7 +255,7 @@ const NewPaymentDialog: React.FC<{
         setSending(true);
         // T-19d (D-163): a cash account pays only in cash.
         const cash = bankAccounts.find(a => a.id === bankAccountId)?.kind === 'CASH';
-        const ok = await onSubmit({ supplierId, bankAccountId, paymentDate, ...(cash ? { method: 'CASH' as const } : {}), ...(reference.trim() ? { reference: reference.trim() } : {}) });
+        const ok = await onSubmit({ supplierId, bankAccountId, paymentDate, ...(cash ? { method: 'CASH' as const } : byCheque ? { method: 'CHEQUE' as const } : {}), ...(reference.trim() ? { reference: reference.trim() } : {}) });
         setSending(false);
         if (ok) onClose();
       }}
@@ -254,6 +270,12 @@ const NewPaymentDialog: React.FC<{
           options={suppliers.map(([id, r]) => ({ value: id, label: `${r.name}: ${money(String(r.total), r.currency)} open` }))}
         />
         <SelectField label="From bank account" required value={bankAccountId} onChange={e => setBankAccountId(e.target.value)} options={bankAccounts.map(a => ({ value: a.id, label: a.kind === 'CASH' ? `${a.name} (cash)` : `${a.name} (${a.accountNumberMasked})` }))} />
+        {bankAccounts.find(a => a.id === bankAccountId)?.kind !== 'CASH' && (
+          <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+            <input type="checkbox" checked={byCheque} onChange={e => setByCheque(e.target.checked)} className="rounded border-slate-300 dark:border-slate-600" />
+            Pay by cheque (dated after today: handed over as a post-dated cheque and released on its date)
+          </label>
+        )}
         <TextField label="Payment date" type="date" required value={paymentDate} onChange={e => setPaymentDate(e.target.value)} />
         <TextField label="Reference" value={reference} onChange={e => setReference(e.target.value)} hint="For example the bank transfer reference" />
         <p className="text-xs text-slate-500 dark:text-slate-400">Every open item of the supplier that is not on hold is paid in full, credit notes netted. Another person approves it and a signatory of the account releases it.</p>

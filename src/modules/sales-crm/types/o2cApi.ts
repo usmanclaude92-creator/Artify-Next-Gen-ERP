@@ -529,6 +529,59 @@ export interface O2CSnapshot {
   accounts: ApiAccountOption[];
 }
 
+/** A cheque received from a customer (T-19f, D-178 to D-183): off the ledger until deposited as a customer receipt. */
+export type ApiReceivedChequeStatus = 'HELD' | 'DEPOSITED' | 'CLEARED' | 'BOUNCED' | 'RETURNED' | 'CANCELLED';
+export interface ApiReceivedCheque {
+  id: string;
+  number: string;
+  customerId: string;
+  customerCode: string;
+  customerName: string;
+  drawerBank: string;
+  chequeNumber: string;
+  currency: string;
+  amount: string;
+  chequeDate: string;
+  receivedDate: string;
+  notes: string;
+  status: ApiReceivedChequeStatus;
+  depositBankAccountId: string | null;
+  depositBankAccountCode: string | null;
+  depositBankAccountName: string | null;
+  receiptId: string | null;
+  receiptNumber: string | null;
+  receiptStatus: string | null;
+  /** The bank credited the deposit on a statement; it is shown, not taken as clearance. */
+  creditedOnStatement: boolean;
+  replacedById: string | null;
+  replacedByNumber: string | null;
+  bounceDate: string | null;
+  reason: string | null;
+  createdByLabel: string;
+  depositedByLabel: string | null;
+  decidedByLabel: string | null;
+}
+export interface ApiReceivedCheques {
+  data: ApiReceivedCheque[];
+  heldByCustomer: { customerId: string; customerName: string; count: number; amount: string }[];
+  depositAccounts: { id: string; code: string; name: string }[];
+}
+export interface ApiChequesDue {
+  today: string;
+  days: number;
+  received: (ApiReceivedCheque & { overdue: boolean })[];
+  issued: { id: string; paymentId: string | null; number: string; bankAccountCode: string; payee: string; amount: string; chequeDate: string; overdue: boolean }[];
+}
+export interface ReceivedChequeDraft {
+  customerId: string;
+  drawerBank: string;
+  chequeNumber: string;
+  amount: string;
+  chequeDate: string;
+  receivedDate: string;
+  notes?: string;
+}
+
 export const EMPTY_O2C_SNAPSHOT: O2CSnapshot = {
   customers: [],
   orders: [],

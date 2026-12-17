@@ -1029,3 +1029,23 @@ describe('petty cash on the server (T-19e)', () => {
     await waitFor(() => expect(posts[2]).toEqual({ path: '/v1/treasury/settings', body: { pettyCashDifferenceAccountCode: '6020' } }));
   });
 });
+
+describe('post-dated supplier cheques (T-19f)', () => {
+  it('issues without a body and voids with a reason', async () => {
+    const sent: { path: string; body: unknown }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        sent.push({ path: new URL(String(input)).pathname, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+        return new Response(JSON.stringify({ id: 'p-1', status: 'APPROVED', chequeStatus: 'POST_DATED' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      })
+    );
+    const api = createHttpProcurementRepository('https://api.test').p2p!;
+    await api.paymentAction('p-1', 'issue-cheque', undefined);
+    await api.paymentAction('p-1', 'void-cheque', 'Supplier lost it');
+    expect(sent).toEqual([
+      { path: '/v1/payables/payments/p-1/issue-cheque', body: {} },
+      { path: '/v1/payables/payments/p-1/void-cheque', body: { reason: 'Supplier lost it' } }
+    ]);
+  });
+});

@@ -2021,7 +2021,7 @@ export const bankReconciliations = pgTable(
 
 export const paymentRunStatus = pgEnum('payment_run_status', ['DRAFT', 'SUBMITTED', 'APPROVED', 'RELEASED', 'CANCELLED']);
 export const chequeBookStatus = pgEnum('cheque_book_status', ['ACTIVE', 'EXHAUSTED']);
-export const chequeStatus = pgEnum('cheque_status', ['ISSUED', 'VOID']);
+export const chequeStatus = pgEnum('cheque_status', ['ISSUED', 'VOID', 'POST_DATED']);
 export const paymentFileFormat = pgEnum('payment_file_format', ['PAIN001', 'CSV']);
 
 /**
@@ -2153,7 +2153,8 @@ export const issuedCheques = pgTable(
   },
   t => [
     uniqueIndex('issued_cheques_account_number_uq').on(t.bankAccountId, t.chequeNumber),
-    uniqueIndex('issued_cheques_payment_uq').on(t.paymentId),
+    // T-19f (D-185): a voided post-dated leaf keeps its payment; the payment then takes a new leaf.
+    uniqueIndex('issued_cheques_payment_uq').on(t.paymentId).where(sql`${t.status} <> 'VOID'`),
     check('issued_cheques_void_ck', sql`${t.status} <> 'VOID' OR length(trim(coalesce(${t.voidReason}, ''))) > 0`),
     check('issued_cheques_issued_ck', sql`${t.paymentId} IS NOT NULL OR ${t.status} = 'VOID'`)
   ]
@@ -2475,3 +2476,56 @@ export const pettyCashCounts = pgTable(
   ]
 );
 
+
+// ---------- post-dated cheques received (plan T-19f, defaults D-178 to D-187) ----------
+
+export const receivedChequeStatus = pgEnum('received_cheque_status', ['HELD', 'DEPOSITED', 'CLEARED', 'BOUNCED', 'RETURNED', 'CANCELLED']);
+
+/**
+ * The register of cheques received from customers (D-178): kept off the ledger until deposited; a deposit creates one draft customer
+ * receipt (D-179); cleared (D-180), bounced (D-181, D-182), returned or cancelled (D-183). OMR only (D-187).
+ */
+export const receivedCheques = pgTable(
+  'received_cheques',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    number: text('number').notNull(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    drawerBank: text('drawer_bank').notNull(),
+    chequeNumber: text('cheque_number').notNull(),
+    currency: char('currency', { length: 3 }).notNull().references(() => currencies.code),
+    amount: money('amount').notNull(),
+    chequeDate: date('cheque_date').notNull(),
+    receivedDate: date('received_date').notNull(),
+    notes: text('notes').notNull().default(''),
+    status: receivedChequeStatus('status').notNull().default('HELD'),
+    depositBankAccountId: uuid('deposit_bank_account_id').references(() => bankAccounts.id),
+    receiptId: uuid('receipt_id').references(() => customerReceipts.id),
+    replacedById: uuid('replaced_by_id').references((): AnyPgColumn => receivedCheques.id),
+    bounceDate: date('bounce_date'),
+    reason: text('reason'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdByLabel: text('created_by_label').notNull(),
+    depositedBy: uuid('deposited_by').references(() => users.id),
+    depositedByLabel: text('deposited_by_label'),
+    depositedAt: timestamp('deposited_at', { withTimezone: true }),
+    decidedBy: uuid('decided_by').references(() => users.id),
+    decidedByLabel: text('decided_by_label'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    createdAt: createdAt()
+  },
+  t => [
+    uniqueIndex('received_cheques_company_number_uq').on(t.companyId, t.number),
+    uniqueIndex('received_cheques_receipt_uq').on(t.receiptId),
+    uniqueIndex('received_cheques_cheque_uq').on(t.companyId, t.drawerBank, t.chequeNumber).where(sql`${t.status} <> 'CANCELLED'`),
+    index('received_cheques_customer_idx').on(t.customerId, t.status),
+    check('received_cheques_amount_ck', sql`${t.amount} > 0`),
+    check('received_cheques_text_ck', sql`length(trim(${t.drawerBank})) > 0 AND length(trim(${t.chequeNumber})) > 0`)
+  ]
+);

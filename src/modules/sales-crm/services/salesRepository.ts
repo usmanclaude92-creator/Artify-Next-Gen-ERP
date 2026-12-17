@@ -37,7 +37,11 @@ import type {
   ApiSalesQuotation,
   ReceiptAllocationDraft,
   ReceiptDraft,
-  SalesOrderDraft
+  SalesOrderDraft,
+  ApiReceivedCheque,
+  ApiReceivedCheques,
+  ApiChequesDue,
+  ReceivedChequeDraft
 } from '../types/o2cApi';
 
 /** The order-to-cash documents on the server. Each action returns the document as the server stored it. */
@@ -78,6 +82,12 @@ export interface O2CApi {
   createReceipt(draft: ReceiptDraft, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
   postReceipt(id: string, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
   allocateReceipt(id: string, allocation: ReceiptAllocationDraft, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
+  /** T-19f: cheques received from customers (register, deposit, clear, bounce, return, cancel) and the maturity list. */
+  loadReceivedCheques(scope?: RepositoryScope): Promise<ApiReceivedCheques>;
+  loadChequesDue(days: number, scope?: RepositoryScope): Promise<ApiChequesDue>;
+  createReceivedCheque(draft: ReceivedChequeDraft, scope?: RepositoryScope): Promise<ApiReceivedCheque>;
+  depositCheque(id: string, bankAccountId: string, depositDate: string | undefined, scope?: RepositoryScope): Promise<ApiReceivedCheque>;
+  chequeAction(id: string, action: 'clear' | 'bounce' | 'return' | 'cancel', reason: string | undefined, scope?: RepositoryScope): Promise<ApiReceivedCheque>;
   reverseReceipt(id: string, reason: string, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
   cancelReceipt(id: string, reason: string, scope?: RepositoryScope): Promise<ApiCustomerReceipt>;
 
@@ -203,6 +213,11 @@ export const createHttpSalesRepository = (apiBaseUrl: string): SalesRepository =
     createReceipt: (draft, scope) => post('/v1/receivables/receipts', scope, draft),
     postReceipt: (receiptId, scope) => post(`/v1/receivables/receipts/${id(receiptId)}/post`, scope, {}),
     allocateReceipt: (receiptId, allocation, scope) => post(`/v1/receivables/receipts/${id(receiptId)}/allocate`, scope, allocation),
+    loadReceivedCheques: scope => get('/v1/cheques/received', scope),
+    loadChequesDue: (days, scope) => get(`/v1/cheques/received/due?days=${Math.max(0, Math.min(366, Math.trunc(days)))}`, scope),
+    createReceivedCheque: (draft, scope) => post('/v1/cheques/received', scope, draft),
+    depositCheque: (chequeId, bankAccountId, depositDate, scope) => post(`/v1/cheques/received/${id(chequeId)}/deposit`, scope, depositDate ? { bankAccountId, depositDate } : { bankAccountId }),
+    chequeAction: (chequeId, action, reason, scope) => post(`/v1/cheques/received/${id(chequeId)}/${action}`, scope, action === 'clear' ? {} : { reason: reason ?? '' }),
     reverseReceipt: (receiptId, reason, scope) => post(`/v1/receivables/receipts/${id(receiptId)}/reverse`, scope, { reason }),
     cancelReceipt: (receiptId, reason, scope) => post(`/v1/receivables/receipts/${id(receiptId)}/cancel`, scope, { reason }),
 

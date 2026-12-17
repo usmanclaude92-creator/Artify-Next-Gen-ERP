@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import { CUSTOMER_RECEIPT_RULE, addDecimal, ageReceivables, allocateOldestFirst, allocationErrors, compareDecimal, customerReceiptPostingLines, normalizeDecimal, subtractDecimal, sumDecimal, type AllocatableItem } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { allocateNumber } from '../db/numbering.ts';
-import { arOpenItems, bankAccounts, customerCreditNotes, customerInvoices, customerReceipts, customers, glAccounts, journalEntries, receiptAllocations } from '../db/schema.ts';
+import { arOpenItems, bankAccounts, customerCreditNotes, customerInvoices, customerReceipts, customers, glAccounts, journalEntries, receiptAllocations, receivedCheques } from '../db/schema.ts';
 import { notFound } from '../errors.ts';
 import { getJournal, postReversal, postSystemJournal } from '../finance/ledger.ts';
 import type { Session } from '../session.ts';
@@ -245,7 +245,7 @@ export async function releaseAllocations(tx: Database, source: SettlementSource,
 }
 
 /** Reverses a posted receipt (D-105): its allocations are released, then an equal and opposite journal is posted. */
-export async function reverseReceipt(db: Database, session: Session, companyId: string, id: string, reason: string) {
+export async function reverseReceipt(db: Database, session: Session, companyId: string, id: string, reason: string, opts: { bouncedCheque?: boolean } = {}) {
   const base = await baseCurrencyOf(db, companyId);
   return db.transaction(async tx => {
     const r = await getReceipt(tx, companyId, id, true);
@@ -253,7 +253,7 @@ export async function reverseReceipt(db: Database, session: Session, companyId: 
     const released = await releaseAllocations(tx, { receiptId: id }, base.scale);
     const { period, date } = await reversalPeriod(tx, companyId);
     const original = await getJournal(tx, companyId, r.journalId);
-    const reversal = await postReversal(tx, session, companyId, original, period, date, reason);
+    const reversal = await postReversal(tx, session, companyId, original, period, date, reason, opts);
     const [after] = await tx.update(customerReceipts).set({ status: 'REVERSED', reversalJournalId: reversal.id, allocatedAmount: '0' }).where(eq(customerReceipts.id, id)).returning();
     await recordPostingEvent(tx, session, companyId, { sourceType: RECEIPT_SOURCE, sourceId: id, eventType: 'CUSTOMER_RECEIPT_REVERSED', ruleId: CUSTOMER_RECEIPT_RULE, journalId: reversal.id });
     await o2cAudit(tx, session, companyId, 'customer_receipt', id, 'REVERSE', { status: 'POSTED', allocatedAmount: r.allocatedAmount }, { status: 'REVERSED', journal: reversal.number, released, reason });
@@ -261,11 +261,20 @@ export async function reverseReceipt(db: Database, session: Session, companyId: 
   });
 }
 
-export async function cancelReceipt(db: Database, session: Session, companyId: string, id: string, reason: string) {
+export async function cancelReceipt(db: Database, session: Session, companyId: string, id: string, reason: string, opts: { bouncedCheque?: boolean } = {}) {
   return db.transaction(async tx => {
     const r = await getReceipt(tx, companyId, id, true);
     if (r.status !== 'DRAFT') throw o2cRefused([`The receipt is ${r.status.toLowerCase()}; only a draft can be cancelled`]);
     const [after] = await tx.update(customerReceipts).set({ status: 'CANCELLED' }).where(eq(customerReceipts.id, id)).returning();
+    // T-19f (D-179): cancelling the draft receipt of a deposited cheque puts the cheque back to HELD (unless it is bouncing).
+    const [cheque] = await tx.select().from(receivedCheques).where(and(eq(receivedCheques.receiptId, id), eq(receivedCheques.status, 'DEPOSITED'))).for('update');
+    if (cheque && !opts.bouncedCheque) {
+      await tx
+        .update(receivedCheques)
+        .set({ status: 'HELD', receiptId: null, depositBankAccountId: null, depositedBy: null, depositedByLabel: null, depositedAt: null })
+        .where(eq(receivedCheques.id, cheque.id));
+      await o2cAudit(tx, session, companyId, 'received_cheque', cheque.id, 'UNDEPOSIT', { status: 'DEPOSITED' }, { status: 'HELD', reason });
+    }
     await o2cAudit(tx, session, companyId, 'customer_receipt', id, 'CANCEL', { status: r.status }, { status: 'CANCELLED', reason });
     return receiptDto(tx, after!);
   });

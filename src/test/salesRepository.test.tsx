@@ -496,3 +496,94 @@ describe('sales server screens', () => {
     await waitFor(() => expect(calls).toContain('completeActivity:a-1'));
   });
 });
+
+describe('received cheques on the server (T-19f)', () => {
+  const cheque = {
+    id: uuid(901),
+    number: 'CHQR-2026-0001',
+    customerId: 'c-1',
+    customerCode: 'CUS-0001',
+    customerName: 'Al Noor Trading LLC (demo)',
+    drawerBank: 'Bank Dhofar (demo)',
+    chequeNumber: '700001',
+    currency: 'OMR',
+    amount: '1050.000',
+    chequeDate: '2026-12-05',
+    receivedDate: '2026-11-28',
+    notes: '',
+    status: 'HELD',
+    depositBankAccountId: null,
+    depositBankAccountCode: null,
+    depositBankAccountName: null,
+    receiptId: null,
+    receiptNumber: null,
+    receiptStatus: null,
+    creditedOnStatement: false,
+    replacedById: null,
+    replacedByNumber: null,
+    bounceDate: null,
+    reason: null,
+    createdByLabel: 'Huda',
+    depositedByLabel: null,
+    decidedByLabel: null
+  };
+
+  it('lists the register and the due list, and deposits a held cheque into a bank account through the API', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    const sent: { path: string; body: unknown; company: string | null; key: string | null }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        const headers = new Headers(init?.headers);
+        if (init?.method === 'POST') {
+          sent.push({ path: url.pathname, body: JSON.parse(String(init.body)), company: headers.get('X-Company-Id'), key: headers.get('Idempotency-Key') });
+          return json({ ...cheque, status: 'DEPOSITED', depositBankAccountCode: 'BA-OPER', receiptId: 'r-1', receiptStatus: 'DRAFT' });
+        }
+        if (url.pathname === '/v1/cheques/received/due') return json({ today: '2026-12-17', days: 7, received: [{ ...cheque, overdue: true }], issued: [] });
+        if (url.pathname === '/v1/cheques/received') return json({ data: [cheque], heldByCustomer: [{ customerId: 'c-1', customerName: cheque.customerName, count: 1, amount: '1050.000' }], depositAccounts: [{ id: 'b-1', code: 'BA-OPER', name: 'Operating account (demo)' }] });
+        return json({ data: [] });
+      })
+    );
+    const { ReceivedChequesSection } = await import('@/src/modules/sales-crm/components/server/ServerReceivedChequesSection');
+    const changed = vi.fn();
+    render(
+      <>
+        <FeedbackHost />
+        <ReceivedChequesSection companyId="c-1" customers={[]} onChanged={changed} />
+      </>
+    );
+    const row = (await screen.findByText('CHQR-2026-0001')).closest('tr')!;
+    expect(screen.getByText(/Due within 7 days or overdue \(1\)/)).toBeTruthy();
+    expect(screen.getByText('Overdue')).toBeTruthy();
+    fireEvent.click(within(row).getByText('Deposit'));
+    expect(await screen.findByLabelText(/Into bank account/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Deposit date/), { target: { value: '2026-12-10' } });
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Deposit' }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ path: `/v1/cheques/received/${cheque.id}/deposit`, body: { bankAccountId: 'b-1', depositDate: '2026-12-10' }, company: 'c-1' });
+    expect(sent[0]!.key).toBeTruthy();
+    await waitFor(() => expect(changed).toHaveBeenCalled());
+  });
+
+  it('sends clear without a body and bounce, return and cancel with a reason', async () => {
+    const sent: { path: string; body: unknown }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        sent.push({ path: new URL(String(input)).pathname, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+        return json(cheque);
+      })
+    );
+    const api = createHttpSalesRepository('https://api.test').o2c!;
+    await api.chequeAction('x', 'clear', undefined);
+    await api.chequeAction('x', 'bounce', 'Refer to drawer');
+    await api.createReceivedCheque({ customerId: 'c-1', drawerBank: 'B', chequeNumber: '1', amount: '1', chequeDate: '2026-12-20', receivedDate: '2026-12-17' });
+    expect(sent).toEqual([
+      { path: '/v1/cheques/received/x/clear', body: {} },
+      { path: '/v1/cheques/received/x/bounce', body: { reason: 'Refer to drawer' } },
+      { path: '/v1/cheques/received', body: { customerId: 'c-1', drawerBank: 'B', chequeNumber: '1', amount: '1', chequeDate: '2026-12-20', receivedDate: '2026-12-17' } }
+    ]);
+  });
+});
