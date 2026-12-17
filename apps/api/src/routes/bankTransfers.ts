@@ -5,6 +5,7 @@ import { defineRoute } from '../route.ts';
 import { cancelEntry, createEntry, getEntryDto, getTreasurySettings, listEntries, postEntry, putTreasurySettings, reverseEntry } from '../treasury/bankEntries.ts';
 import { canDoTreasury, today, treasuryCompany } from '../treasury/common.ts';
 import { cashPosition } from '../treasury/position.ts';
+import { cashForecast } from '../treasury/forecast.ts';
 import { cancelTransfer, createTransfer, decideTransfer, getTransferDto, listTransfers, releaseTransfer, reverseTransfer, submitTransfer } from '../treasury/transfers.ts';
 import { idParams, isoDate } from './finance.ts';
 
@@ -12,6 +13,45 @@ import { idParams, isoDate } from './finance.ts';
 // own accounts, bank entries (charges, interest, other receipts) and the cash position. Reading needs `view` in treasury.
 
 const TAG = 'Banking and treasury';
+
+const money = z.string();
+const forecastDocument = z.object({ kind: z.enum(['PAYABLE', 'PAYMENT', 'RECEIVABLE', 'CHEQUE']), id: z.uuid(), number: z.string(), party: z.string(), date: isoDate, amount: money, note: z.string().optional() });
+const forecastSchema = z.object({
+  asOf: isoDate,
+  currency: z.string(),
+  weeks: z.number().int(),
+  opening: money,
+  accounts: z.array(z.object({ id: z.uuid(), code: z.string(), name: z.string(), kind: z.enum(['BANK', 'CASH']), bookBalance: money, lastReconciledDate: isoDate.nullable(), lastReconciledBalance: money.nullable(), neverReconciled: z.boolean() })),
+  rows: z.array(
+    z.object({
+      week: z.number().int(),
+      startDate: isoDate,
+      endDate: isoDate,
+      opening: money,
+      receivables: money,
+      cheques: money,
+      inflows: money,
+      payables: money,
+      payments: money,
+      outflows: money,
+      net: money,
+      closing: money,
+      negative: z.boolean(),
+      documents: z.array(forecastDocument)
+    })
+  ),
+  totals: z.object({ receivables: money, cheques: money, payables: money, payments: money, inflows: money, outflows: money, net: money, closing: money }),
+  negativeWeeks: z.array(z.number().int()),
+  afterHorizon: z.object({ inflows: money, outflows: money }),
+  excluded: z.object({
+    heldPayables: money,
+    overdueReceivables: money,
+    unapprovedPayments: money,
+    foreignCurrency: z.array(z.object({ currency: z.string(), payables: money, payments: money, receivables: money, cheques: money })),
+    notIncluded: z.array(z.string())
+  })
+});
+
 const positive = z.string().regex(/^\d{1,15}(\.\d{1,3})?$/, 'Use a positive amount with at most 3 decimals');
 const text = (max: number) => z.string().trim().max(max);
 const reasonBody = z.object({ reason: z.string().trim().min(3).max(500) });
@@ -136,6 +176,22 @@ export function bankTransferRoutes(_db: Database) {
       query: z.object({ asOf: isoDate.optional() }),
       success: { status: 200, schema: positionSchema },
       handler: async ({ session, db, query }) => cashPosition(db, treasuryCompany(session, 'view'), query.asOf ?? today())
+    }),
+    // ---------- 13-week cash-flow forecast (T-19h, D-198 to D-207) ----------
+    defineRoute({
+      method: 'get',
+      url: '/v1/treasury/forecast',
+      tag: TAG,
+      summary: 'The 13-week cash-flow forecast, computed on request from server data; read only, nothing stored (D-198 to D-207)',
+      auth: 'user',
+      query: z.object({ asOf: isoDate.optional(), weeks: z.coerce.number().int().min(1).max(13).default(13) }),
+      success: { status: 200, schema: forecastSchema },
+      handler: async ({ session, db, query }) => {
+        const companyId = treasuryCompany(session, 'view');
+        const now = today();
+        // D-199: the forecast starts today or later, never in the past.
+        return cashForecast(db, companyId, query.asOf && query.asOf > now ? query.asOf : now, query.weeks);
+      }
     }),
     // ---------- transfers (D-159) ----------
     defineRoute({

@@ -3,7 +3,7 @@
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
 **T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). **T-19d
-APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). T-19h to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0047 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). **T-19h APPROVED (2026-12-17, "Approve T-19h plan") and BUILT** with D-198 to D-207 (sections 31 and 32), computed only, no migration. T-19i and T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0047 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -944,7 +944,7 @@ with rollback scripts; not applied to any hosted database. Nothing in T-19g post
    `instrument.approve`. An LC with drawings is closed, not cancelled, and closes without being fully drawn only with a reason.
 
 
-## 31. T-19h plan: 13-week cash-flow forecast (PROPOSED)
+## 31. T-19h plan: 13-week cash-flow forecast (APPROVED 2026-12-17, built: section 32)
 
 Assessed on 2026-12-17, `main` at `896ffd0` (T-19g merged, PR #40). Blocked by BT-20 (recommendation in section 12: 13 weeks from
 the last reconciled balances, due dates as they are). The defaults below would be recorded as D-198 to D-207, each "Owner may
@@ -1002,3 +1002,26 @@ with the OpenAPI schema. Nothing is written, so no audit row and no idempotency 
 **Out of scope:** stored or named scenarios and manual forecast lines (they would need a table and the owner's rules on who may
 enter them); collection or payment delay assumptions other than zero; payroll (Wave 8) and project schedules (Wave 6); VAT and
 loan schedules; foreign currency (T-19i); module 04 screens (T-19j).
+
+## 32. T-19h as built (2026-12-17)
+
+Approved by the owner on 2026-12-17 ("Approve T-19h plan") with the defaults D-198 to D-207 as proposed in section 31. No table,
+no migration and no RLS change.
+
+- **Domain:** `@artify/domain` `cashForecast.ts`: `forecastWeeks`, `weekIndex` (a past date falls in week 1, a date after the horizon
+  is totalled as "after the horizon"), `applyHeldCheques` (D-204) and `buildForecast`, pure functions over decimal strings at the base
+  currency's scale. Foreign-currency items are totalled per currency at three decimals and never converted.
+- **API:** `apps/api/src/treasury/forecast.ts` (`cashForecast`) gathers the inputs through `withRls` and calls `buildForecast`; route
+  `GET /v1/treasury/forecast?asOf&weeks` in `routes/bankTransfers.ts` beside the cash position, treasury `view`, `weeks` 1 to 13
+  (default 13). An `asOf` in the past is moved to today (D-199). Nothing is written: no audit row, no idempotency key.
+- **As built, beyond the plan:** an unposted supplier payment has no PAY number yet, so its forecast document is labelled by its
+  reference ("Payment <reference>", or "Payment (no number yet)"). An AP item partly taken by an approved, unreleased payment is
+  split: the part in the payment is counted by the payment date, the rest by the item's due date. Credit notes in an approved payment
+  reduce it, as they do at release.
+- **Web:** `CashForecastPanel` (`src/modules/procurement/components/server/ServerCashForecast.tsx`) on Finance 16.02 in http mode,
+  after the cash position: totals, a weekly table (4, 8 or 13 weeks) with negative weeks in red and a warning, the documents behind
+  each week, what is left out with its totals, and accounts never reconciled. Module 04 (04.07.01.01) stays demo data until T-19j.
+- **Tests:** domain `cashForecast.test.ts` (weeks, buckets, the cheque rule, exclusions, documents summing to the weekly figures) and
+  API `cashForecast.test.ts` (flat weeks equal the position, the AP item by due date, a draft payment totalled and the approved payment
+  counted by date without its item, a held cheque replacing the customer's items, 403 without treasury `view`, another company sees
+  nothing, nothing written); web test in `src/test/procurementRepository.test.tsx`.

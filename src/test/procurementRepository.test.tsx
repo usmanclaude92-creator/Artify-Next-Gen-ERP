@@ -16,6 +16,7 @@ import { PaymentRunsPanel } from '@/src/modules/procurement/components/server/Se
 import { BankEntriesPanel, CashPositionPanel, TransfersPanel } from '@/src/modules/procurement/components/server/ServerTreasury';
 import { PettyCashPanel } from '@/src/modules/procurement/components/server/ServerPettyCash';
 import { FacilitiesPanel } from '@/src/modules/procurement/components/server/ServerFacilities';
+import { CashForecastPanel } from '@/src/modules/procurement/components/server/ServerCashForecast';
 import { FeedbackHost } from '@/src/components/common/Feedback';
 import { EMPTY_P2P_SNAPSHOT, type ApiGoodsReceipt, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
 
@@ -1127,5 +1128,43 @@ describe('bank facilities, guarantees and letters of credit (T-19g)', () => {
     });
     await waitFor(() => expect(posts[3]).toMatchObject({ path: '/v1/treasury/letters-of-credit', body: { facilityId: 'f-2', supplierId: 's-1', amount: '25000', expiryDate: '2027-03-31', tolerancePercent: '5' } }));
     expect((posts[3]!.body as Record<string, unknown>).guaranteeType).toBeUndefined();
+  });
+});
+
+describe('13-week cash-flow forecast (T-19h)', () => {
+  const week = (n: number, over: Record<string, unknown> = {}) => ({ week: n, startDate: `2026-12-${String(16 + n).padStart(2, '0')}`, endDate: `2026-12-${String(16 + n).padStart(2, '0')}`, opening: '1000.000', receivables: '0.000', cheques: '0.000', inflows: '0.000', payables: '0.000', payments: '0.000', outflows: '0.000', net: '0.000', closing: '1000.000', negative: false, documents: [], ...over });
+  it('shows the weeks, flags a negative week and opens the documents behind a week', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        if (url.pathname === '/v1/treasury/forecast') {
+          expect(url.searchParams.get('weeks')).toBe('13');
+          return json({
+            asOf: '2026-12-17', currency: 'OMR', weeks: 2, opening: '1000.000',
+            accounts: [{ id: 'b-1', code: 'BA-OPER', name: 'Operating', kind: 'BANK', bookBalance: '1000.000', lastReconciledDate: null, lastReconciledBalance: null, neverReconciled: true }],
+            rows: [
+              week(1, { payables: '1500.000', outflows: '1500.000', net: '-1500.000', closing: '-500.000', negative: true, documents: [{ kind: 'PAYABLE', id: 'i-1', number: 'SINV-2026-0007', party: 'Sahil Office Supplies LLC (demo)', date: '2026-12-20', amount: '1500.000' }] }),
+              week(2, { opening: '-500.000', receivables: '2000.000', inflows: '2000.000', net: '2000.000', closing: '1500.000' })
+            ],
+            totals: { receivables: '2000.000', cheques: '0.000', payables: '1500.000', payments: '0.000', inflows: '2000.000', outflows: '1500.000', net: '500.000', closing: '1500.000' },
+            negativeWeeks: [1], afterHorizon: { inflows: '0.000', outflows: '0.000' },
+            excluded: { heldPayables: '300.000', overdueReceivables: '450.000', unapprovedPayments: '0.000', foreignCurrency: [{ currency: 'USD', payables: '100.00', payments: '0.00', receivables: '0.00', cheques: '0.00' }], notIncluded: ['Payroll'] }
+          });
+        }
+        return json({ data: [] });
+      })
+    );
+    render(<CashForecastPanel companyId="c-1" />);
+    expect(await screen.findByText('Cash-flow forecast (server)')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('week 1');
+    expect(screen.getAllByText('−OMR 500.000').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Overdue customer invoices.*OMR 450.000/)).toBeTruthy();
+    expect(screen.getByText(/Items in USD/)).toBeTruthy();
+    expect(screen.getByText(/Never reconciled: BA-OPER/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '1 doc' }));
+    expect(screen.getByText('SINV-2026-0007')).toBeTruthy();
   });
 });

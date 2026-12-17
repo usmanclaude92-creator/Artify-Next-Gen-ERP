@@ -1083,3 +1083,50 @@ export type InstrumentAction =
   | { action: 'cancel'; reason: string }
   | { action: 'expire' | 'release' | 'close'; endDate: string; reason?: string }
   | { action: 'claim'; endDate: string; claimAmount: string; reason: string };
+
+// T-19h (ADR 0008 section 31, defaults D-198 to D-207): the 13-week cash-flow forecast, computed on request, never stored.
+export interface ApiForecastDocument {
+  kind: 'PAYABLE' | 'PAYMENT' | 'RECEIVABLE' | 'CHEQUE';
+  id: string;
+  number: string;
+  party: string;
+  date: string;
+  amount: string;
+  note?: string;
+}
+
+export interface ApiForecastWeek {
+  week: number;
+  startDate: string;
+  endDate: string;
+  opening: string;
+  receivables: string;
+  cheques: string;
+  inflows: string;
+  payables: string;
+  payments: string;
+  outflows: string;
+  net: string;
+  closing: string;
+  negative: boolean;
+  documents: ApiForecastDocument[];
+}
+
+export interface ApiCashForecast {
+  asOf: string;
+  currency: string;
+  weeks: number;
+  opening: string;
+  accounts: { id: string; code: string; name: string; kind: 'BANK' | 'CASH'; bookBalance: string; lastReconciledDate: string | null; lastReconciledBalance: string | null; neverReconciled: boolean }[];
+  rows: ApiForecastWeek[];
+  totals: { receivables: string; cheques: string; payables: string; payments: string; inflows: string; outflows: string; net: string; closing: string };
+  negativeWeeks: number[];
+  afterHorizon: { inflows: string; outflows: string };
+  excluded: {
+    heldPayables: string;
+    overdueReceivables: string;
+    unapprovedPayments: string;
+    foreignCurrency: { currency: string; payables: string; payments: string; receivables: string; cheques: string }[];
+    notIncluded: string[];
+  };
+}

@@ -39,6 +39,7 @@ import type {
   ApiCashPosition,
   ApiTreasurySettings,
   ApiBankFacility,
+  ApiCashForecast,
   ApiBankInstrument,
   ApiExpiringList,
   ApiInstrumentKind,
@@ -180,6 +181,8 @@ export interface P2PApi {
   instrumentAction(kind: ApiInstrumentKind, instrumentId: string, change: InstrumentAction, scope?: RepositoryScope): Promise<ApiBankInstrument>;
   addDrawing(lcId: string, draft: { drawingDate: string; amount: string; reference?: string }, scope?: RepositoryScope): Promise<ApiBankInstrument>;
   drawingAction(lcId: string, drawingId: string, action: 'settle' | 'cancel', reason: string | undefined, scope?: RepositoryScope): Promise<ApiBankInstrument>;
+  // T-19h: the 13-week cash-flow forecast (Finance 16.02), read only.
+  loadForecast(weeks: number, scope?: RepositoryScope): Promise<ApiCashForecast>;
 }
 
 export interface ProcurementRepository {
@@ -362,6 +365,7 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
       return post(`/v1/treasury/${kind === 'GUARANTEE' ? 'guarantees' : 'letters-of-credit'}/${id(instrumentId)}/${action}`, scope, body);
     },
     addDrawing: (lcId, draft, scope) => post(`/v1/treasury/letters-of-credit/${id(lcId)}/drawings`, scope, draft),
+    loadForecast: (weeks, scope) => get<ApiCashForecast>(`/v1/treasury/forecast?weeks=${Math.min(13, Math.max(1, Math.trunc(weeks)))}`, scope),
     drawingAction: (lcId, drawingId, action, reason, scope) => post(`/v1/treasury/letters-of-credit/${id(lcId)}/drawings/${id(drawingId)}/${action}`, scope, action === 'settle' ? {} : { reason: reason ?? '' })
   };
 
