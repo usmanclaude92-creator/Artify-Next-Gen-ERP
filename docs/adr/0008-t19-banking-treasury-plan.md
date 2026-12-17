@@ -3,7 +3,7 @@
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
 **T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). **T-19d
-APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). T-19h to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0047 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). **T-19h APPROVED (2026-12-17, "Approve T-19h plan") and BUILT** with D-198 to D-207 (sections 31 and 32), computed only, no migration. T-19i and T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0047 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -943,3 +943,85 @@ with rollback scripts; not applied to any hosted database. Nothing in T-19g post
 7. **Approval is refused when the facility has expired.** A claim and the cancellation of an opened LC (no drawings yet) need
    `instrument.approve`. An LC with drawings is closed, not cancelled, and closes without being fully drawn only with a reason.
 
+
+## 31. T-19h plan: 13-week cash-flow forecast (APPROVED 2026-12-17, built: section 32)
+
+Assessed on 2026-12-17, `main` at `896ffd0` (T-19g merged, PR #40). Blocked by BT-20 (recommendation in section 12: 13 weeks from
+the last reconciled balances, due dates as they are). The defaults below would be recorded as D-198 to D-207, each "Owner may
+change", only once the owner approves this plan.
+
+**What exists:** the cash position (T-19d, `GET /v1/treasury/position`: book balance per BANK and CASH account, last statement, last
+signed reconciliation, approved but unreleased payments and transfers); AP open items with due dates, the hold flag and the payment
+proposal (T-17g); AR open items with due dates and their aging (T-18c); supplier payments and payment runs approved but not
+released, including post-dated cheque payments (T-19a, T-19c, T-19f); received cheques HELD until deposited (T-19f); transfers
+between own accounts (T-19d). Module 04 (04.07.01.01) shows a 13-week forecast as browser demo data only (`CashFlowForecastItem`,
+with POS sales, interest, payroll, rent, tax and loan lines that have no source on the server). There is no payroll, no VAT
+return, no loan schedule and no budget on the server, and none is assumed.
+
+**Gap:** a forecast computed from server data, week by week, that a treasurer can trust: each figure traceable to the documents
+behind it, nothing invented, and what is left out stated on the screen.
+
+**Proposed defaults (DECISION NEEDED, recommendation shown):**
+
+| Id | Subject | Recommended default |
+| --- | --- | --- |
+| D-198 | Computed only (BT-20) | The forecast is computed on request from server data and never stored: no table, no migration, no scenarios, no manual lines. Asking twice on the same day with the same data gives the same answer |
+| D-199 | Horizon and weeks | 13 weeks by default (1 to 13 allowed). Week 1 runs from the as-at date (today by default, never in the past) to the following Sunday; later weeks run Monday to Sunday. Dates are in the company's calendar (UTC dates as everywhere in the API) |
+| D-200 | Opening balance | The book (GL) balance of every active BANK and CASH account at the as-at date, as the cash position computes it. **This differs from the BT-20 recommendation** (last reconciled balance): starting from a reconciliation would drop everything posted since. The last reconciled balance and date of each account are shown beside it, and an account never reconciled is flagged |
+| D-201 | Outflows: payables | Open AP items in the base currency, outstanding amount (amount − settled), by due date. Overdue items fall in week 1 (conservative). Items on hold are left out and shown as a separate total. An item already in an approved but unreleased payment or run is counted once, by that payment's date, not by its due date |
+| D-202 | Outflows: approved payments | Supplier payments and payment-run payments APPROVED but not released, by payment date (a past date falls in week 1), post-dated cheque payments included at their cheque date. Drafts and submitted payments are not counted (they may never be approved); their total is shown as a note |
+| D-203 | Inflows: receivables | Open AR items in the base currency, outstanding amount, by due date, with **no collection delay** (BT-20: due dates as they are). Overdue receivables are **not** assumed to arrive: they are left out of the weekly inflows and shown as a separate "overdue, timing unknown" total (conservative). Unapplied customer credits are not counted |
+| D-204 | Inflows: post-dated cheques | HELD received cheques by cheque date (a past date falls in week 1). To avoid counting a customer twice, a held cheque takes the place of that customer's open AR items for the same amount, earliest due first; any excess of the cheques over the items is still counted. DEPOSITED cheques are already in the opening balance once their receipt posts; a deposited cheque whose receipt is still a draft is counted in week 1 |
+| D-205 | Left out, and said so | Uninvoiced sales and purchase orders, recurring journals, payroll, VAT returns, loan and interest repayments, facility drawdowns (records only, D-188), guarantee claims, bank entries not yet posted, and items in a foreign currency (until T-19i). Transfers between own accounts net to zero and are not shown. The response lists each exclusion with its total where one exists (held invoices, foreign items per currency, draft payments, overdue receivables) |
+| D-206 | Warnings | A week whose projected closing balance is below zero is flagged. No minimum balance or other threshold is invented; the owner can set one later. No alerts or scheduler (B6) |
+| D-207 | Access and screens | `GET /v1/treasury/forecast?asOf&weeks`, read only, with the treasury `view` action (finance_manager, ap_clerk, cfo, ceo, coo, auditor and the others that hold it today). Each week lists the documents behind each figure (number, party, date, amount) so every figure can be traced. Web: Finance 16.02 in http mode gains a forecast panel beside the cash position (weekly table, totals, warnings, exclusions, drill-down per week). Module 04 (04.07.01.01) stays demo data until T-19j |
+
+**Data model:** none. No new table, no migration, no RLS change. The forecast reads tables that already have RLS (56-80) through
+`withRls`, so another company's or tenant's data never enters it.
+
+**Domain (PROPOSED):** `@artify/domain` `cashForecast.ts`: `forecastWeeks(asOf, weeks)`, `bucketByWeek`, `applyHeldCheques`
+(the replacement rule of D-204) and `buildForecast(input)`, pure functions over decimal strings with the base currency's scale,
+tested without a database.
+
+**API (PROPOSED):** service `treasury/forecast.ts` gathers the inputs (cash position, AP and AR open items, approved payments,
+held and deposited cheques) and calls `buildForecast`; route `GET /v1/treasury/forecast` in `routes/treasury.ts` (or its own file),
+with the OpenAPI schema. Nothing is written, so no audit row and no idempotency key.
+
+**Acceptance criteria:**
+1. With no open items or payments the forecast is the opening balance carried through 13 flat weeks.
+2. The opening balance equals the cash position's book total on the same date.
+3. AP items fall in the week of their due date, overdue ones in week 1; held items are left out and totalled; an item in an approved
+   payment is counted once, by the payment date.
+4. AR items fall in the week of their due date; overdue ones are left out and totalled; a held cheque replaces the same customer's
+   items as D-204, never counting cash twice.
+5. Approved payments (including post-dated cheques) are counted by date; drafts are not.
+6. Foreign-currency items are left out and totalled per currency; a negative closing week is flagged.
+7. Every weekly figure equals the sum of the documents listed under it.
+8. Another company or tenant sees none of it; a user without treasury `view` gets 403. The forecast changes nothing in the database.
+
+**Out of scope:** stored or named scenarios and manual forecast lines (they would need a table and the owner's rules on who may
+enter them); collection or payment delay assumptions other than zero; payroll (Wave 8) and project schedules (Wave 6); VAT and
+loan schedules; foreign currency (T-19i); module 04 screens (T-19j).
+
+## 32. T-19h as built (2026-12-17)
+
+Approved by the owner on 2026-12-17 ("Approve T-19h plan") with the defaults D-198 to D-207 as proposed in section 31. No table,
+no migration and no RLS change.
+
+- **Domain:** `@artify/domain` `cashForecast.ts`: `forecastWeeks`, `weekIndex` (a past date falls in week 1, a date after the horizon
+  is totalled as "after the horizon"), `applyHeldCheques` (D-204) and `buildForecast`, pure functions over decimal strings at the base
+  currency's scale. Foreign-currency items are totalled per currency at three decimals and never converted.
+- **API:** `apps/api/src/treasury/forecast.ts` (`cashForecast`) gathers the inputs through `withRls` and calls `buildForecast`; route
+  `GET /v1/treasury/forecast?asOf&weeks` in `routes/bankTransfers.ts` beside the cash position, treasury `view`, `weeks` 1 to 13
+  (default 13). An `asOf` in the past is moved to today (D-199). Nothing is written: no audit row, no idempotency key.
+- **As built, beyond the plan:** an unposted supplier payment has no PAY number yet, so its forecast document is labelled by its
+  reference ("Payment <reference>", or "Payment (no number yet)"). An AP item partly taken by an approved, unreleased payment is
+  split: the part in the payment is counted by the payment date, the rest by the item's due date. Credit notes in an approved payment
+  reduce it, as they do at release.
+- **Web:** `CashForecastPanel` (`src/modules/procurement/components/server/ServerCashForecast.tsx`) on Finance 16.02 in http mode,
+  after the cash position: totals, a weekly table (4, 8 or 13 weeks) with negative weeks in red and a warning, the documents behind
+  each week, what is left out with its totals, and accounts never reconciled. Module 04 (04.07.01.01) stays demo data until T-19j.
+- **Tests:** domain `cashForecast.test.ts` (weeks, buckets, the cheque rule, exclusions, documents summing to the weekly figures) and
+  API `cashForecast.test.ts` (flat weeks equal the position, the AP item by due date, a draft payment totalled and the approved payment
+  counted by date without its item, a held cheque replacing the customer's items, 403 without treasury `view`, another company sees
+  nothing, nothing written); web test in `src/test/procurementRepository.test.tsx`.
