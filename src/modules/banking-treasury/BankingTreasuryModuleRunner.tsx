@@ -29,6 +29,8 @@ import {
   Layers
 } from 'lucide-react';
 import { formatOMR } from '@/src/utils/money';
+import { getDataSourceConfig } from '@/src/services/dataSource';
+import { BankingServerScreen } from './components/server/ServerBankingScreens';
 
 interface BankingTreasuryModuleRunnerProps {
   module: ERPModule;
@@ -39,6 +41,7 @@ interface BankingTreasuryModuleRunnerProps {
   isFavorite: boolean;
   onToggleFavorite: () => void;
   activeRole: ERPUserRole;
+  companyId?: string;
 }
 
 const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> = ({
@@ -49,8 +52,11 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
   onNavigate,
   isFavorite,
   onToggleFavorite,
-  activeRole
+  activeRole,
+  companyId
 }) => {
+  // T-19j: with the API, the functional areas show the server panels and the browser demo (persona bar, demo views) is not shown.
+  const onServer = getDataSourceConfig().kind === 'http';
   const {
     activeActor,
     setActiveActor,
@@ -83,7 +89,41 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
     });
   };
 
+  const AREAS: [string, string][] = [
+    ['04.01', 'Bank Management & Mandates'],
+    ['04.02', 'Cash Management & Vaults'],
+    ['04.03', 'Payment Management'],
+    ['04.04', 'Receipt Management & Allocations'],
+    ['04.05', 'Bank Reconciliation'],
+    ['04.06', 'Petty Cash & Imprest Floats'],
+    ['04.07', 'Treasury Management & Forecast']
+  ];
+
   const renderActiveSubView = () => {
+    if (onServer) {
+      if (!functionalArea) {
+        return (
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3">
+            <p role="status" className="text-sm text-slate-700 dark:text-slate-300">
+              Banking &amp; Treasury runs on the server. Open a functional area; every figure comes from the API and the server decides who may act.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {AREAS.map(([code, name]) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => handleAreaNavigate(code)}
+                  className="text-start px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  {code} {name}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      }
+      return <BankingServerScreen areaId={functionalArea.id} companyId={companyId} />;
+    }
     if (!functionalArea) {
       return <BankingTreasuryDashboardView onNavigateToSubView={handleAreaNavigate} />;
     }
@@ -145,7 +185,7 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
                 >
                   <Star className={`w-4 h-4 ${isFavorite ? 'fill-amber-400 text-amber-700 dark:text-amber-400' : ''}`} />
                 </button>
-                {pendingApprovalsCount > 0 && (
+                {!onServer && pendingApprovalsCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-200">
                     {pendingApprovalsCount} Approvals Pending
                   </span>
@@ -195,6 +235,8 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
         </div>
       </div>
 
+      {!onServer && (
+        <>
       {/* 2. High-Contrast Actor Simulation & Segregation of Duties (SoD) Bar */}
       <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-md">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -297,6 +339,9 @@ const BankingTreasuryContentRunner: React.FC<BankingTreasuryModuleRunnerProps> =
           </div>
         </div>
       </div>
+
+        </>
+      )}
 
       {/* Policy Modal */}
       {showPolicyModal && (

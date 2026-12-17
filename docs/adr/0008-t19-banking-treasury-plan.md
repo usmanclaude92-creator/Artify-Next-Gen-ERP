@@ -3,7 +3,7 @@
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
 **T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). **T-19d
-APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). **T-19h APPROVED (2026-12-17, "Approve T-19h plan") and BUILT** with D-198 to D-207 (sections 31 and 32), computed only, no migration. **T-19i APPROVED (2026-12-17, "Yes" to the plan as written) and BUILT** with D-208 to D-217 (sections 33 and 34), migrations 0050-0051. T-19j remains PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0051 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). **T-19h APPROVED (2026-12-17, "Approve T-19h plan") and BUILT** with D-198 to D-207 (sections 31 and 32), computed only, no migration. **T-19i APPROVED (2026-12-17, "Yes" to the plan as written) and BUILT** with D-208 to D-217 (sections 33 and 34), migrations 0050-0051. **T-19j APPROVED (2026-12-17, "go ahead") and BUILT** with D-218 to D-221 (section 35), web only. No hosted database, production setting or deployment was touched; migrations 0036-0051 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -1132,3 +1132,15 @@ database**. Where the build differs from the plan above, the build is what holds
 - **Tests.** `packages/domain/src/fxSettlement.test.ts` (8), `apps/api/src/fxSettlement.test.ts` (11, including two-part payments
   with a loss and a gain, reversal, the refusals and the database guards) and a web test; the older D-127 test no longer expects a
   refused receipt.
+
+## 35. T-19j: module 04 on the API (APPROVED 2026-12-17, "go ahead"; built, no migration)
+
+Web only. With `VITE_DATA_SOURCE=http` the Banking & Treasury module (04) shows the server panels built in T-19a to T-19i; in demo
+mode it is unchanged. The server decides every action; nothing is written to `localStorage` in http mode.
+
+| Id | Decision | Default applied |
+| --- | --- | --- |
+| D-218 | Screens per area | 04.01 bank and cash accounts (read only list with masked numbers and signatories); 04.02 cash position; 04.03 supplier payments, runs, transfers, forecast, facilities, aging and proposal (the Finance 16.02 panel); 04.04 receivables (the Finance 16.03 panel); 04.05 statements, reconciliation and bank entries; 04.06 petty cash; 04.07 forecast, transfers and facilities. **Owner may change.** |
+| D-219 | Demo views in http mode | The browser demo views, the persona and SoD bar and the demo approval badge are not shown, so no figure comes from demo data; the module landing page lists the seven areas. **Owner may change.** |
+| D-220 | Not built | Creating or editing banks, accounts, signatories and limits from the screen (no web form yet; the API routes exist) and demo-only content (WPS, mandates, MT940 simulation). **Owner may change.** |
+| D-221 | Reuse | The panels are the ones Finance uses; one implementation per screen. **Owner may change.** |
