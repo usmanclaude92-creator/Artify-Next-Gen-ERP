@@ -3,7 +3,7 @@
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
 **T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). **T-19d
-APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). T-19f to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0045 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). T-19g to T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0047 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -725,7 +725,7 @@ with rollback scripts; not applied to any hosted database.
 6. **Replenishment is entered by any `transfer.enter` holder** (the AP clerk, who may also be the custodian, the finance manager or
    the CFO); approval and release still need two other people under the transfer rule.
 
-## 27. T-19f plan: post-dated cheques received and issued (PROPOSED)
+## 27. T-19f plan: post-dated cheques received and issued (APPROVED 2026-12-17, built: section 28)
 
 Assessed on 2026-12-17, `main` at `8a622ce` (T-19e merged, PR #38). Blocked by BT-11. The defaults below would be recorded as D-178
 to D-187, each "Owner may change", only once the owner approves this plan.
@@ -795,3 +795,50 @@ post-dated leaves. Module 04 stays demo data until T-19j.
 **Out of scope:** a PDC receivable or payable account on the ledger (needs the owner's accounting, BT-11); charging bounce fees to
 customers; cheques received from anyone but customers; PDCs in payment runs; cheque images or scanning; foreign currency (T-19i);
 alerts or a scheduler (B6); module 04 screens (T-19j).
+
+## 28. T-19f as built (2026-12-17)
+
+Built on branch `claude/eager-cerf-k8qrkr` with D-178 to D-187. Migrations 0046 (generated) and 0047 (custom: RLS, grants, guards)
+with rollback scripts; not applied to any hosted database.
+
+- **Domain** (`@artify/domain` `postDatedCheques.ts`): received cheque statuses and moves (`canMoveReceivedCheque`),
+  `receivedChequeErrors`, `depositErrors`, `chequesDue` (window, overdue flag, by date) and `postDatedIssueErrors`.
+- **Database:** RLS table 80 `received_cheques` (insert as HELD by the session user only; UPDATE only on the workflow columns; no
+  DELETE grant); `cheque_status` gains POST_DATED and `issued_cheques` keeps at most one live (not VOID) leaf per payment. Guard
+  `received_cheque_guard`: the customer is active, of the company and in its base currency; received no later than today; the
+  cheque's details never change; final statuses stay final; only the moves of section 27; DEPOSITED needs a DRAFT receipt of the same
+  customer and amount, dated from the cheque date to today, on an active BANK account whose GL account is the receipt's; CLEARED needs
+  the receipt POSTED; BOUNCED, RETURNED and CANCELLED need a reason; a receipt belongs to one cheque. Deferred check
+  `received_cheque_bounce_check`: a bounced cheque's receipt is cancelled or reversed. `bank_matched_reversal_guard` lets through
+  only the reversal of a posted receipt whose cheque is BOUNCED (D-182). `treasury_cheque_guard` adds the POST_DATED leaf (an APPROVED
+  CHEQUE payment of the same account and amount, not in a run, dated after today, cheque date = payment date; ISSUED only once the
+  payment posts; VOID while the payment is APPROVED). New `treasury_post_dated_payment_guard`: a CHEQUE payment dated after today is
+  not posted, and while a POST_DATED leaf is live the payment's supplier, account, method, amount and date stay fixed and it is not
+  cancelled.
+- **API:** `/v1/cheques/received` (GET with `heldByCustomer` and `depositAccounts`; POST), `/v1/cheques/received/due?days`,
+  `/v1/cheques/received/:id` (GET; `/deposit`, `/clear`, `/bounce`, `/return`, `/cancel`); `POST /v1/payables/payments/:id/issue-cheque`
+  and `/void-cheque`. The cheque register `GET /v1/cheques?status=POST_DATED` lists issued PDCs. Series CHQR (seeded), allocated at
+  entry. Bouncing a cheque puts its customer on credit hold ("Cheque {number} bounced ({CHQR})") unless already held.
+- **Web:** Finance 16.03 in http mode shows the received cheques register (`components/server/ServerReceivedChequesSection.tsx`):
+  new cheque, held total per customer, the due list, deposit (to a chosen bank account), clear, bounce, return (with an optional
+  replacement) and cancel, and whether the deposit has been matched on a statement. Finance 16.02 supplier payments gain "Pay by
+  cheque", "Issue post-dated cheque" and "Void post-dated cheque", and show "post-dated {date}". Module 04 stays demo data until T-19j.
+
+**Differences from the approved plan (recorded as built, Owner may change):**
+1. **No automatic clearing on a statement match (D-180).** A matched cheque that cleared automatically could no longer bounce, which
+   contradicts D-181/D-182 (a cheque may bounce after its deposit was matched). Clearing is always by hand; the register shows
+   "credited on statement" once the receipt's bank line is matched, so the person clearing can see it.
+2. **The bounce date is today.** The receipt reversal is dated today in its open period, as every receipt reversal; the bounce date
+   is recorded as the day it is marked.
+3. **The deferred bounce check also accepts a POSTED receipt whose journal already has its reversal**, because the ledger runs the
+   deferred checks right after posting the reversal, before the receipt is marked REVERSED. The receipt is marked REVERSED in the
+   same transaction.
+4. **`GET /v1/cheques/received` also returns the active bank accounts to deposit to**, because an AR clerk holds no treasury view and
+   cannot list bank accounts.
+5. **Any CHEQUE payment dated after today is refused at release, also in a payment run** (the plan said runs are unchanged); run
+   payments take the run's date, which is not in the future in practice.
+6. **The issued PDC list is the existing cheque register filtered by status** (`GET /v1/cheques?status=POST_DATED`), and the routes
+   sit under `/v1/payables/payments/:id`, where the other payment actions are, not `/v1/treasury/payments`.
+7. **An approved payment's date already could not change** (existing T-19a guard), so a PDC's date is fixed from approval, not only
+   from issue.
+

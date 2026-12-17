@@ -45,12 +45,47 @@ async function takeLeaf(tx: Database, session: Session, book: Book, values: Pick
 
 /** Issues the next cheque of the paying account's active book for a released cheque payment (called inside its release). */
 export async function issueCheque(tx: Database, session: Session, companyId: string, payment: typeof supplierPayments.$inferSelect, payee: string) {
+  // T-19f (D-184): a post-dated cheque handed over before the payment date keeps its leaf; releasing the payment issues it.
+  const pdc = await postDatedLeafOf(tx, payment.id, true);
+  if (pdc) {
+    await tx.update(issuedCheques).set({ status: 'ISSUED' }).where(eq(issuedCheques.id, pdc.id));
+    const number = formatChequeNumber(pdc.chequeNumber);
+    await treasuryAudit(tx, session, companyId, 'issued_cheque', pdc.id, 'ISSUE', { status: 'POST_DATED' }, { status: 'ISSUED', number, payment: payment.number });
+    return { id: pdc.id, number };
+  }
   const book = await activeBook(tx, companyId, payment.bankAccountId, true);
   if (!book) throw treasuryRefused(['The paying bank account has no cheque book with leaves left; record one before releasing a cheque payment (default D-152)']);
   const cheque = await takeLeaf(tx, session, book, { paymentId: payment.id, payee, amount: payment.amount, chequeDate: payment.paymentDate, status: 'ISSUED', voidReason: null });
   const number = formatChequeNumber(cheque.chequeNumber);
   await treasuryAudit(tx, session, companyId, 'issued_cheque', cheque.id, 'ISSUE', null, { number, payment: payment.number, payee, amount: payment.amount, date: payment.paymentDate });
   return { id: cheque.id, number };
+}
+
+/** The live post-dated leaf of a payment (D-184), if any. */
+export async function postDatedLeafOf(tx: Database, paymentId: string, lock = false) {
+  const query = tx.select().from(issuedCheques).where(and(eq(issuedCheques.paymentId, paymentId), eq(issuedCheques.status, 'POST_DATED')));
+  const [leaf] = lock ? await query.for('update') : await query;
+  return leaf ?? null;
+}
+
+/** Hands over a post-dated cheque for an approved payment (D-184): the next leaf of the account's book, status POST_DATED. */
+export async function issuePostDatedLeaf(tx: Database, session: Session, companyId: string, payment: typeof supplierPayments.$inferSelect, payee: string) {
+  const book = await activeBook(tx, companyId, payment.bankAccountId, true);
+  if (!book) throw treasuryRefused(['The paying bank account has no cheque book with leaves left; record one first (default D-152)']);
+  const cheque = await takeLeaf(tx, session, book, { paymentId: payment.id, payee, amount: payment.amount, chequeDate: payment.paymentDate, status: 'POST_DATED', voidReason: null });
+  const number = formatChequeNumber(cheque.chequeNumber);
+  await treasuryAudit(tx, session, companyId, 'issued_cheque', cheque.id, 'ISSUE_POST_DATED', null, { number, payee, amount: payment.amount, date: payment.paymentDate });
+  return { id: cheque.id, number };
+}
+
+/** Voids a post-dated leaf before its payment is released (D-185); the payment stays approved and a new issue takes a new leaf. */
+export async function voidPostDatedLeaf(tx: Database, session: Session, companyId: string, paymentId: string, reason: string) {
+  const leaf = await postDatedLeafOf(tx, paymentId, true);
+  if (!leaf) throw treasuryRefused(['The payment has no post-dated cheque to void']);
+  await tx.update(issuedCheques).set({ status: 'VOID', voidReason: reason, voidedBy: session.user.id, voidedByLabel: session.actorLabel, voidedAt: new Date() }).where(eq(issuedCheques.id, leaf.id));
+  const number = formatChequeNumber(leaf.chequeNumber);
+  await treasuryAudit(tx, session, companyId, 'issued_cheque', leaf.id, 'VOID', { status: 'POST_DATED' }, { status: 'VOID', number, reason });
+  return number;
 }
 
 /** Voids the issued cheque of a payment that is being reversed (D-152); nothing happens for a transfer. */
@@ -145,5 +180,7 @@ export async function chequeNumbersOfJournals(db: Database, journalIds: readonly
     .from(issuedCheques)
     .innerJoin(supplierPayments, eq(supplierPayments.id, issuedCheques.paymentId))
     .where(inArray(supplierPayments.journalId, [...journalIds]));
+  // A voided post-dated leaf (D-185) and the leaf that replaced it share the payment: the later (higher) number wins.
+  rows.sort((a, b) => a.number - b.number);
   return new Map(rows.filter(r => r.journalId).map(r => [r.journalId!, formatChequeNumber(r.number)]));
 }

@@ -551,15 +551,16 @@ export async function postSystemJournal(
 }
 
 /** The equal and opposite journal of `original`, at the original rates, posted on `date` in `period`. */
-export async function postReversal(tx: Database, session: Session, companyId: string, original: JournalDto, period: PostingPeriod, date: string, reason: string | undefined): Promise<JournalDto> {
-  // A bank line matched to a statement is unmatched before its journal is reversed (plan T-19b, default D-144; migration 0039).
+export async function postReversal(tx: Database, session: Session, companyId: string, original: JournalDto, period: PostingPeriod, date: string, reason: string | undefined, opts: { bouncedCheque?: boolean } = {}): Promise<JournalDto> {
+  // A bank line matched to a statement is unmatched before its journal is reversed (plan T-19b, default D-144; migration 0039),
+  // except the receipt of a cheque that bounced (T-19f, D-182): the deposit stays matched and the reversal meets the bank's return.
   const [matched] = await tx
     .select({ id: bankMatchItems.id })
     .from(bankMatchItems)
     .innerJoin(journalLines, eq(journalLines.id, bankMatchItems.journalLineId))
     .where(and(eq(bankMatchItems.isActive, true), eq(journalLines.entryId, original.id)))
     .limit(1);
-  if (matched) throw refused([`${original.number} has a bank line matched to a bank statement; undo the match before reversing it (default D-144)`]);
+  if (matched && !opts.bouncedCheque) throw refused([`${original.number} has a bank line matched to a bank statement; undo the match before reversing it (default D-144)`]);
   const lines = reversalLines(
     original.lines.map(l => ({
       ...l,

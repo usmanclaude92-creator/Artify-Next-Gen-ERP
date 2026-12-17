@@ -11,6 +11,7 @@ import { EMPTY_O2C_SNAPSHOT, type ApiArOpenItem, type ApiArReconciliation, type 
 import { CreditNotesSection } from './ServerCreditNotesSection';
 import { CustomerStatementSection, DunningSection } from './ServerDunningSection';
 import { ReceiptsSection, ReceivablesAgingTable, type ReceiptAct } from './ServerReceiptsSection';
+import { ReceivedChequesSection } from './ServerReceivedChequesSection';
 
 export const ReceivablesSubLedger: React.FC<{ openItems: ApiArOpenItem[]; reconciliation: ApiArReconciliation | null }> = ({ openItems, reconciliation }) => {
   const baseCurrency = reconciliation?.currency ?? 'OMR';
@@ -176,6 +177,7 @@ export const ServerReceivablesPanel: React.FC<{ companyId?: string }> = ({ compa
     <div className="space-y-4">
       <ReceivablesAgingTable aging={data.aging} />
       <ReceiptsSection data={data} act={act} busy={busy} />
+      <ReceivedChequesSection companyId={companyId} customers={data.customers} onChanged={() => void load()} />
       <CreditNotesSection data={data} act={act} busy={busy} />
       <DunningSection data={data} act={act} busy={busy} />
       <CustomerStatementSection data={data} act={act} busy={busy} />

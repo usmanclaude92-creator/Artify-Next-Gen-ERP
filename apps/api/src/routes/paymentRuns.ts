@@ -107,7 +107,7 @@ const chequeSchema = z.object({
   payee: z.string(),
   amount: z.string().nullable(),
   date: isoDate,
-  status: z.enum(['ISSUED', 'VOID']),
+  status: z.enum(['ISSUED', 'VOID', 'POST_DATED']),
   presented: z.boolean(),
   voidReason: z.string().nullable(),
   createdByLabel: z.string(),
@@ -351,7 +351,7 @@ export const paymentRunRoutes = (_db: Database) => [
     tag: TAG,
     summary: 'The cheque register, newest number first; presented once the payment is matched on a statement',
     auth: 'user',
-    query: z.object({ bankAccountId: z.uuid().optional(), status: z.enum(['ISSUED', 'VOID']).optional() }),
+    query: z.object({ bankAccountId: z.uuid().optional(), status: z.enum(['ISSUED', 'VOID', 'POST_DATED']).optional() }),
     success: { status: 200, schema: z.object({ data: z.array(chequeSchema) }) },
     handler: async ({ session, db, query }) => ({ data: await listCheques(db, treasuryCompany(session, 'view'), query) })
   })

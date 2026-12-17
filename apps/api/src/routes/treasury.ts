@@ -62,7 +62,7 @@ export const paymentSchema = z.object({
   supplierBankAccountId: z.uuid().nullable(),
   supplierBankAccount: z.object({ bankName: z.string(), beneficiaryName: z.string(), accountMasked: z.string(), verified: z.boolean() }).nullable(),
   chequeNumber: z.string().nullable(),
-  chequeStatus: z.enum(['ISSUED', 'VOID']).nullable(),
+  chequeStatus: z.enum(['ISSUED', 'VOID', 'POST_DATED']).nullable(),
   createdBy: z.uuid(),
   createdByLabel: z.string(),
   approvedByLabel: z.string().nullable(),

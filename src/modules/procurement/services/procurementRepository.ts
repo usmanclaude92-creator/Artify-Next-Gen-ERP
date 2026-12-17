@@ -115,7 +115,7 @@ export interface P2PApi {
   /** T-19a: bank accounts and supplier payments (entered, approved, released by three people). */
   loadTreasury(scope?: RepositoryScope): Promise<{ bankAccounts: ApiBankAccount[]; payments: ApiSupplierPayment[] }>;
   createPayment(draft: SupplierPaymentDraft, scope?: RepositoryScope): Promise<ApiSupplierPayment>;
-  paymentAction(id: string, action: 'submit' | 'approve' | 'reject' | 'post' | 'reverse' | 'cancel', text: string | undefined, scope?: RepositoryScope): Promise<ApiSupplierPayment>;
+  paymentAction(id: string, action: 'submit' | 'approve' | 'reject' | 'post' | 'reverse' | 'cancel' | 'issue-cheque' | 'void-cheque', text: string | undefined, scope?: RepositoryScope): Promise<ApiSupplierPayment>;
   /** T-19c: payment runs, supplier bank details, cheque books and the cheque register; payment files for download. */
   loadRuns(scope?: RepositoryScope): Promise<ApiPaymentRun[]>;
   previewRun(payBy: string, method: 'TRANSFER' | 'CHEQUE', scope?: RepositoryScope): Promise<ApiRunPreview>;
@@ -270,7 +270,7 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     },
     createPayment: (draft, scope) => post('/v1/payables/payments', scope, draft),
     paymentAction: (paymentId, action, text, scope) =>
-      post(`/v1/payables/payments/${id(paymentId)}/${action}`, scope, action === 'reverse' || action === 'cancel' ? { reason: text ?? '' } : action === 'approve' || action === 'reject' ? note(text) : {}),
+      post(`/v1/payables/payments/${id(paymentId)}/${action}`, scope, action === 'reverse' || action === 'cancel' || action === 'void-cheque' ? { reason: text ?? '' } : action === 'approve' || action === 'reject' ? note(text) : {}),
     loadRuns: scope => list<ApiPaymentRun>('/v1/payables/payment-runs', scope),
     previewRun: (payBy, method, scope) => get<ApiRunPreview>(`/v1/payables/payment-runs/preview?payBy=${day(payBy)}&method=${method}`, scope),
     buildRun: (draft, scope) => post('/v1/payables/payment-runs', scope, draft),

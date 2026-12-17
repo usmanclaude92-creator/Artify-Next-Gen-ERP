@@ -16,3 +16,4 @@ export * from './bankStatements.ts';
 export * from './paymentRuns.ts';
 export * from './bankEntries.ts';
 export * from './pettyCash.ts';
+export * from './postDatedCheques.ts';
