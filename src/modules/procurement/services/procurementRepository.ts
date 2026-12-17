@@ -38,6 +38,13 @@ import type {
   ApiBankTransfer,
   ApiCashPosition,
   ApiTreasurySettings,
+  ApiBankFacility,
+  ApiBankInstrument,
+  ApiExpiringList,
+  ApiInstrumentKind,
+  BankFacilityDraft,
+  BankInstrumentDraft,
+  InstrumentAction,
   ApiPettyCashCount,
   ApiPettyCashFund,
   ApiPettyCashVoucher,
@@ -163,6 +170,16 @@ export interface P2PApi {
   voucherAction(voucherId: string, action: 'submit' | 'post' | 'return' | 'reverse' | 'cancel', reason: string | undefined, scope?: RepositoryScope): Promise<ApiPettyCashVoucher>;
   recordCount(draft: { fundId: string; countDate: string; countedAmount: string; note?: string }, scope?: RepositoryScope): Promise<ApiPettyCashCount>;
   countAction(countId: string, action: 'sign' | 'cancel', reason: string | undefined, scope?: RepositoryScope): Promise<ApiPettyCashCount>;
+  // T-19g: bank facilities, guarantees and letters of credit, records only (Finance 16.02).
+  loadFacilities(scope?: RepositoryScope): Promise<{ facilities: ApiBankFacility[]; guarantees: ApiBankInstrument[]; lettersOfCredit: ApiBankInstrument[]; expiring: ApiExpiringList; banks: { id: string; code: string; name: string }[]; suppliers: { id: string; code: string; name: string }[]; customers: { id: string; code: string; name: string }[] }>;
+  createFacility(draft: BankFacilityDraft, scope?: RepositoryScope): Promise<ApiBankFacility>;
+  updateFacility(facilityId: string, change: { name?: string; bankReference?: string; limitAmount?: string; expiryDate?: string; marginPercent?: string | null; ratePercent?: string | null; collateral?: string; reason?: string }, scope?: RepositoryScope): Promise<ApiBankFacility>;
+  closeFacility(facilityId: string, reason: string, scope?: RepositoryScope): Promise<ApiBankFacility>;
+  recordUtilisation(facilityId: string, change: { asOfDate: string; amount: string; note?: string }, scope?: RepositoryScope): Promise<ApiBankFacility>;
+  createInstrument(kind: ApiInstrumentKind, draft: BankInstrumentDraft, scope?: RepositoryScope): Promise<ApiBankInstrument>;
+  instrumentAction(kind: ApiInstrumentKind, instrumentId: string, change: InstrumentAction, scope?: RepositoryScope): Promise<ApiBankInstrument>;
+  addDrawing(lcId: string, draft: { drawingDate: string; amount: string; reference?: string }, scope?: RepositoryScope): Promise<ApiBankInstrument>;
+  drawingAction(lcId: string, drawingId: string, action: 'settle' | 'cancel', reason: string | undefined, scope?: RepositoryScope): Promise<ApiBankInstrument>;
 }
 
 export interface ProcurementRepository {
@@ -321,7 +338,31 @@ export const createHttpProcurementRepository = (apiBaseUrl: string): Procurement
     createVoucher: (draft, scope) => post('/v1/petty-cash/vouchers', scope, draft),
     voucherAction: (voucherId, action, reason, scope) => post(`/v1/petty-cash/vouchers/${id(voucherId)}/${action}`, scope, action === 'submit' || action === 'post' ? {} : { reason: reason ?? '' }),
     recordCount: (draft, scope) => post('/v1/petty-cash/counts', scope, draft),
-    countAction: (countId, action, reason, scope) => post(`/v1/petty-cash/counts/${id(countId)}/${action}`, scope, action === 'sign' ? {} : { reason: reason ?? '' })
+    countAction: (countId, action, reason, scope) => post(`/v1/petty-cash/counts/${id(countId)}/${action}`, scope, action === 'sign' ? {} : { reason: reason ?? '' }),
+    loadFacilities: async scope => {
+      const pick = (r: { id: string; code: string; name: string }) => ({ id: r.id, code: r.code, name: r.name });
+      const [facilities, guarantees, lettersOfCredit, expiring, banks, suppliers, customers] = await Promise.all([
+        list<ApiBankFacility>('/v1/treasury/facilities', scope),
+        list<ApiBankInstrument>('/v1/treasury/guarantees', scope),
+        list<ApiBankInstrument>('/v1/treasury/letters-of-credit', scope),
+        get<ApiExpiringList>('/v1/treasury/instruments/expiring?days=30', scope),
+        list<{ id: string; code: string; name: string }>('/v1/banks', scope),
+        optional<ApiSupplier>('/v1/suppliers', scope),
+        optional<{ id: string; code: string; name: string }>('/v1/customers', scope)
+      ]);
+      return { facilities, guarantees, lettersOfCredit, expiring, banks: banks.map(pick), suppliers: suppliers.map(pick), customers: customers.map(pick) };
+    },
+    createFacility: (draft, scope) => post('/v1/treasury/facilities', scope, draft),
+    updateFacility: (facilityId, change, scope) => patch(`/v1/treasury/facilities/${id(facilityId)}`, scope, change),
+    closeFacility: (facilityId, reason, scope) => post(`/v1/treasury/facilities/${id(facilityId)}/close`, scope, { reason }),
+    recordUtilisation: (facilityId, change, scope) => post(`/v1/treasury/facilities/${id(facilityId)}/utilisation`, scope, change),
+    createInstrument: (kind, draft, scope) => post(kind === 'GUARANTEE' ? '/v1/treasury/guarantees' : '/v1/treasury/letters-of-credit', scope, draft),
+    instrumentAction: (kind, instrumentId, change, scope) => {
+      const { action, ...body } = change;
+      return post(`/v1/treasury/${kind === 'GUARANTEE' ? 'guarantees' : 'letters-of-credit'}/${id(instrumentId)}/${action}`, scope, body);
+    },
+    addDrawing: (lcId, draft, scope) => post(`/v1/treasury/letters-of-credit/${id(lcId)}/drawings`, scope, draft),
+    drawingAction: (lcId, drawingId, action, reason, scope) => post(`/v1/treasury/letters-of-credit/${id(lcId)}/drawings/${id(drawingId)}/${action}`, scope, action === 'settle' ? {} : { reason: reason ?? '' })
   };
 
   return { kind: 'http', p2p };

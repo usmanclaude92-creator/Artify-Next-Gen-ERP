@@ -5,7 +5,7 @@ import { bankAccountSignatories, bankAccounts, banks, glAccounts, numberSeries, 
 /**
  * Banking and treasury demo data (plan T-19a, defaults D-129 and D-131) in the finance demo company (HOLD-01): a fictional bank, the
  * operating current account on GL 1011 (marked BANK, so only payments and receipts post to it) and two signatories; T-19d adds the
- * payroll account on GL 1012 with the same signatories (D-164) and the XFER, BNK and ORC number series (D-167), and the PCV and PCD series of petty cash (T-19e, D-177; no fund is seeded), and the CHQR series of received cheques (T-19f, D-187). Loaded on the
+ * payroll account on GL 1012 with the same signatories (D-164) and the XFER, BNK and ORC number series (D-167), and the PCV and PCD series of petty cash (T-19e, D-177; no fund is seeded), and the CHQR series of received cheques (T-19f, D-187), and the BG and LC series of guarantees and letters of credit (T-19g, D-197; no facility is seeded). Loaded on the
  * owner connection after the O2C seed. Safe to run repeatedly. The bank, the account number and the limits are invented.
  */
 export const BANK_GL_CODE = '1011';
@@ -29,7 +29,7 @@ export async function seedTreasuryDemo(db: Database, tenantId: string, companyId
     const [account] = await tx.select().from(bankAccounts).where(eq(bankAccounts.glAccountId, gl.id));
     await tx.insert(numberSeries).values({ companyId, documentType: 'PRUN', prefix: 'PRUN', padding: 4 }).onConflictDoNothing();
     // T-19d (D-167): transfers, bank entries (charges and interest) and other receipts are numbered at posting.
-    for (const series of ['XFER', 'BNK', 'ORC', 'PCV', 'PCD', 'CHQR']) await tx.insert(numberSeries).values({ companyId, documentType: series, prefix: series, padding: 4 }).onConflictDoNothing();
+    for (const series of ['XFER', 'BNK', 'ORC', 'PCV', 'PCD', 'CHQR', 'BG', 'LC']) await tx.insert(numberSeries).values({ companyId, documentType: series, prefix: series, padding: 4 }).onConflictDoNothing();
     await seedSupplierBankDetails(tx, tenantId, companyId);
     await seedSignatories(tx, tenantId, companyId, account!.id);
     // T-19d (D-164): a second account on the existing GL 1012 (payroll account), so transfers can be shown. Number invented.

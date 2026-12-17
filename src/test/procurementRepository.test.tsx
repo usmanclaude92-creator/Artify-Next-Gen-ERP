@@ -2,7 +2,7 @@
 // error, company switch, no localStorage) and the demo-only screens refusing changes. Demo mode stays as it was.
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createHttpProcurementRepository, getProcurementRepository, mockProcurementRepository, type P2PApi, type ProcurementRepository } from '@/src/modules/procurement/services/procurementRepository';
 import { DEMO_READ_ONLY_MESSAGE, ProcurementProvider, useProcurement } from '@/src/modules/procurement/services/procurementStore';
 import { ServerGoodsReceiptsView } from '@/src/modules/procurement/components/server/ServerGoodsReceiptsView';
@@ -15,6 +15,7 @@ import { BankReconciliationPanel } from '@/src/modules/procurement/components/se
 import { PaymentRunsPanel } from '@/src/modules/procurement/components/server/ServerPaymentRuns';
 import { BankEntriesPanel, CashPositionPanel, TransfersPanel } from '@/src/modules/procurement/components/server/ServerTreasury';
 import { PettyCashPanel } from '@/src/modules/procurement/components/server/ServerPettyCash';
+import { FacilitiesPanel } from '@/src/modules/procurement/components/server/ServerFacilities';
 import { FeedbackHost } from '@/src/components/common/Feedback';
 import { EMPTY_P2P_SNAPSHOT, type ApiGoodsReceipt, type ApiPurchaseOrder, type ApiPurchaseReturn, type ApiRequisition, type ApiSupplierInvoice, type ApiSupplierNote, type P2PSnapshot } from '@/src/modules/procurement/types/p2pApi';
 
@@ -1047,5 +1048,84 @@ describe('post-dated supplier cheques (T-19f)', () => {
       { path: '/v1/payables/payments/p-1/issue-cheque', body: {} },
       { path: '/v1/payables/payments/p-1/void-cheque', body: { reason: 'Supplier lost it' } }
     ]);
+  });
+});
+
+describe('bank facilities, guarantees and letters of credit (T-19g)', () => {
+  const oper = { id: 'b-1', code: 'BA-OPER', name: 'Operating current account (demo)', kind: 'BANK', bankName: 'Muscat Demo Bank SAOG (demo)', accountNumberMasked: '••••••••1011', ibanMasked: '', currency: 'OMR', glAccountCode: '1011', glAccountName: 'Operating', status: 'ACTIVE', signatories: [] };
+  const facility = (over: Record<string, unknown> = {}) => ({ id: 'f-1', code: 'BG-LINE', name: 'Guarantee line (demo)', bankId: 'k-1', bankCode: 'BMD', bankName: 'Muscat Demo Bank SAOG (demo)', facilityType: 'GUARANTEE_LINE', bankReference: '', currency: 'OMR', limitAmount: '100000.000', utilisedAmount: '40000.000', headroom: '60000.000', liveInstruments: 1, openInstruments: 2, advisedUtilisation: null, startDate: '2026-01-01', expiryDate: '2027-12-31', marginPercent: null, ratePercent: '1.2500', collateral: '', bankAccountId: null, bankAccountCode: null, status: 'ACTIVE', createdByLabel: 'Zaid', updatedByLabel: null, updatedAt: null, closedAt: null, reason: null, createdAt: '2026-12-01T08:00:00Z', ...over });
+  const instrument = (over: Record<string, unknown> = {}) => ({ id: 'g-1', kind: 'GUARANTEE', number: 'BG-2026-0001', facilityId: 'f-1', facilityCode: 'BG-LINE', facilityName: 'Guarantee line', guaranteeType: 'PERFORMANCE', beneficiary: 'Ministry of Housing (demo)', customerId: null, customerName: null, supplierId: null, supplierName: null, purchaseOrderId: null, purchaseOrderNumber: null, purpose: 'Tender T-77 (demo)', currency: 'OMR', amount: '40000.000', tolerancePercent: '0.00', ceiling: '40000.000', drawnAmount: '0.000', settledAmount: '0.000', utilisedAmount: '40000.000', issueDate: '2026-12-01', expiryDate: '2027-06-30', claimExpiryDate: null, effectiveExpiry: '2027-06-30', latestShipmentDate: null, incoterm: '', port: '', bankReference: 'BMCT/BG/0001', status: 'ISSUED', pendingAmendment: null, amendedAt: null, claimAmount: null, endDate: null, reason: null, createdBy: 'u-3', createdByLabel: 'Maryam Al-Kindi <m@demo>', approvedByLabel: 'Zaid Al-Habsi <z@demo>', issuedByLabel: 'Maryam', endedByLabel: null, createdAt: '2026-12-01T08:00:00Z', drawings: [], ...over });
+  const draft = instrument({ id: 'g-2', number: null, status: 'SUBMITTED', bankReference: '', utilisedAmount: '0.000', beneficiary: 'Port authority (demo)' });
+  const lc = instrument({ id: 'l-1', kind: 'LC', number: 'LC-2026-0001', facilityId: 'f-2', facilityCode: 'LC-LINE', guaranteeType: null, beneficiary: 'Sahil Office Supplies LLC (demo)', supplierId: 's-1', supplierName: 'SUP-0001 Sahil Office Supplies LLC (demo)', amount: '10000.000', tolerancePercent: '5.00', ceiling: '10500.000', drawnAmount: '6000.000', utilisedAmount: '10500.000', incoterm: 'CIF', drawings: [{ id: 'd-1', drawingDate: '2026-12-10', amount: '6000.000', reference: 'Docs set 1', supplierInvoiceId: null, supplierInvoiceNumber: null, status: 'ACCEPTED', settledDate: null, reason: null, createdByLabel: 'Maryam', settledByLabel: null }] });
+
+  it('shows limits, headroom and the registers, and sends the actions the server decides', async () => {
+    vi.stubEnv('VITE_DATA_SOURCE', 'http');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+    const posts: { path: string; body: unknown }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        if (init?.method === 'POST' || init?.method === 'PATCH') {
+          posts.push({ path: url.pathname, body: JSON.parse(String(init.body ?? '{}')) });
+          expect(new Headers(init.headers).get('X-Company-Id')).toBe('c-1');
+          expect(new Headers(init.headers).get('Idempotency-Key')).toBeTruthy();
+          return json({});
+        }
+        if (url.pathname === '/v1/bank-accounts') return json({ data: [oper] });
+        if (url.pathname === '/v1/treasury/facilities') return json({ data: [facility(), facility({ id: 'f-2', code: 'LC-LINE', name: 'Import LC line (demo)', facilityType: 'LC_LINE', limitAmount: '500000.000', utilisedAmount: '10500.000', headroom: '489500.000' })] });
+        if (url.pathname === '/v1/treasury/guarantees') return json({ data: [instrument(), draft] });
+        if (url.pathname === '/v1/treasury/letters-of-credit') return json({ data: [lc] });
+        if (url.pathname === '/v1/treasury/instruments/expiring') {
+          expect(url.searchParams.get('days')).toBe('30');
+          return json({ today: '2026-12-17', days: 30, instruments: [{ id: 'g-1', kind: 'GUARANTEE', number: 'BG-2026-0009', beneficiary: 'Water board (demo)', amount: '5000.000', status: 'ISSUED', facilityCode: 'BG-LINE', expiryDate: '2026-12-27', daysLeft: 10, overdue: false }], facilities: [] });
+        }
+        if (url.pathname === '/v1/banks') return json({ data: [{ id: 'k-1', code: 'BMD', name: 'Muscat Demo Bank SAOG (demo)' }] });
+        if (url.pathname === '/v1/suppliers') return json({ data: [{ id: 's-1', code: 'SUP-0001', name: 'Sahil Office Supplies LLC (demo)' }] });
+        return json({ data: [] });
+      })
+    );
+    render(
+      <>
+        <FeedbackHost />
+        <FacilitiesPanel companyId="c-1" />
+      </>
+    );
+    expect(await screen.findByText('Bank facilities, guarantees and letters of credit (server)')).toBeTruthy();
+    expect(screen.getByText('OMR 60,000.000')).toBeTruthy();
+    expect(screen.getByText(/BG-2026-0009 \(Water board \(demo\)\) in 10 day\(s\)/)).toBeTruthy();
+    expect(screen.getByText('OPENED')).toBeTruthy();
+    expect(screen.getByText(/±5% · CIF/)).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    });
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Approve' }));
+    });
+    await waitFor(() => expect(posts[0]).toEqual({ path: '/v1/treasury/guarantees/g-2/approve', body: {} }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Claim' }));
+    fireEvent.change(screen.getByLabelText(/Amount claimed/), { target: { value: '12000' } });
+    fireEvent.change(screen.getByLabelText(/^Reason/), { target: { value: 'Advance not repaid' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Record claim' }));
+    });
+    await waitFor(() => expect(posts[1]).toMatchObject({ path: '/v1/treasury/guarantees/g-1/claim', body: { claimAmount: '12000', reason: 'Advance not repaid' } }));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Settled' }));
+    });
+    await waitFor(() => expect(posts[2]).toEqual({ path: '/v1/treasury/letters-of-credit/l-1/drawings/d-1/settle', body: {} }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'New letter of credit' }));
+    fireEvent.change(screen.getByLabelText(/^Amount \(OMR\)/), { target: { value: '25000' } });
+    fireEvent.change(screen.getByLabelText(/^Expiry date/), { target: { value: '2027-03-31' } });
+    fireEvent.change(screen.getByLabelText(/^Tolerance/), { target: { value: '5' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    });
+    await waitFor(() => expect(posts[3]).toMatchObject({ path: '/v1/treasury/letters-of-credit', body: { facilityId: 'f-2', supplierId: 's-1', amount: '25000', expiryDate: '2027-03-31', tolerancePercent: '5' } }));
+    expect((posts[3]!.body as Record<string, unknown>).guaranteeType).toBeUndefined();
   });
 });

@@ -932,3 +932,154 @@ export interface ApiPettyCashCount {
   reason: string | null;
   createdAt: string;
 }
+
+// T-19g (ADR 0008 section 29, defaults D-188 to D-197): bank facilities, guarantees and letters of credit, records only.
+export type ApiFacilityType = 'OVERDRAFT' | 'GUARANTEE_LINE' | 'LC_LINE' | 'SHORT_TERM_LOAN' | 'REVOLVING';
+
+/** A facility the bank has granted (D-189); utilisation and headroom are computed by the server (D-190). */
+export interface ApiBankFacility {
+  id: string;
+  code: string;
+  name: string;
+  bankId: string;
+  bankCode: string;
+  bankName: string;
+  facilityType: ApiFacilityType;
+  bankReference: string;
+  currency: string;
+  limitAmount: string;
+  utilisedAmount: string;
+  headroom: string;
+  liveInstruments: number;
+  openInstruments: number;
+  advisedUtilisation: { asOfDate: string; amount: string; note: string; createdByLabel: string } | null;
+  startDate: string;
+  expiryDate: string;
+  marginPercent: string | null;
+  ratePercent: string | null;
+  collateral: string;
+  bankAccountId: string | null;
+  bankAccountCode: string | null;
+  status: 'ACTIVE' | 'CLOSED';
+  createdByLabel: string;
+  updatedByLabel: string | null;
+  updatedAt: string | null;
+  closedAt: string | null;
+  reason: string | null;
+  createdAt: string;
+}
+
+export interface BankFacilityDraft {
+  code: string;
+  name: string;
+  bankId: string;
+  facilityType: ApiFacilityType;
+  bankReference?: string;
+  limitAmount: string;
+  startDate: string;
+  expiryDate: string;
+  marginPercent?: string | null;
+  ratePercent?: string | null;
+  collateral?: string;
+  bankAccountId?: string | null;
+}
+
+export type ApiInstrumentKind = 'GUARANTEE' | 'LC';
+export type ApiInstrumentStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'ISSUED' | 'RELEASED' | 'EXPIRED' | 'CLAIMED' | 'CLOSED' | 'CANCELLED';
+export type ApiGuaranteeType = 'BID' | 'PERFORMANCE' | 'ADVANCE_PAYMENT' | 'RETENTION' | 'FINANCIAL' | 'OTHER';
+
+export interface ApiLcDrawing {
+  id: string;
+  drawingDate: string;
+  amount: string;
+  reference: string;
+  supplierInvoiceId: string | null;
+  supplierInvoiceNumber: string | null;
+  status: 'ACCEPTED' | 'SETTLED' | 'CANCELLED';
+  settledDate: string | null;
+  reason: string | null;
+  createdByLabel: string;
+  settledByLabel: string | null;
+}
+
+/** A guarantee (D-191) or a letter of credit (D-193): approved once by someone else, issued by the bank, then ended. */
+export interface ApiBankInstrument {
+  id: string;
+  kind: ApiInstrumentKind;
+  number: string | null;
+  facilityId: string;
+  facilityCode: string;
+  facilityName: string;
+  guaranteeType: ApiGuaranteeType | null;
+  beneficiary: string;
+  customerId: string | null;
+  customerName: string | null;
+  supplierId: string | null;
+  supplierName: string | null;
+  purchaseOrderId: string | null;
+  purchaseOrderNumber: string | null;
+  purpose: string;
+  currency: string;
+  amount: string;
+  tolerancePercent: string;
+  ceiling: string;
+  drawnAmount: string;
+  settledAmount: string;
+  utilisedAmount: string;
+  issueDate: string;
+  expiryDate: string;
+  claimExpiryDate: string | null;
+  effectiveExpiry: string;
+  latestShipmentDate: string | null;
+  incoterm: string;
+  port: string;
+  bankReference: string;
+  status: ApiInstrumentStatus;
+  pendingAmendment: { amount: string | null; expiryDate: string | null; reason: string } | null;
+  amendedAt: string | null;
+  claimAmount: string | null;
+  endDate: string | null;
+  reason: string | null;
+  createdBy: string;
+  createdByLabel: string;
+  approvedByLabel: string | null;
+  issuedByLabel: string | null;
+  endedByLabel: string | null;
+  createdAt: string;
+  drawings: ApiLcDrawing[];
+}
+
+export interface BankInstrumentDraft {
+  facilityId: string;
+  amount: string;
+  issueDate: string;
+  expiryDate: string;
+  beneficiary?: string;
+  purpose?: string;
+  guaranteeType?: ApiGuaranteeType;
+  customerId?: string | null;
+  claimExpiryDate?: string | null;
+  supplierId?: string;
+  purchaseOrderId?: string | null;
+  tolerancePercent?: string;
+  latestShipmentDate?: string | null;
+  incoterm?: string;
+  port?: string;
+}
+
+export interface ApiExpiringList {
+  today: string;
+  days: number;
+  instruments: { id: string; kind: ApiInstrumentKind; number: string | null; beneficiary: string; amount: string; status: ApiInstrumentStatus; facilityCode: string; expiryDate: string; daysLeft: number; overdue: boolean }[];
+  facilities: { id: string; code: string; name: string; facilityType: ApiFacilityType; limitAmount: string; expiryDate: string; daysLeft: number; overdue: boolean }[];
+}
+
+export type InstrumentAction =
+  | { action: 'submit' }
+  | { action: 'approve' | 'reject'; note?: string }
+  | { action: 'issue'; bankReference: string }
+  | { action: 'amend'; amount?: string; expiryDate?: string; reason: string }
+  | { action: 'amendment/approve' | 'amendment/reject' | 'amendment/cancel'; note?: string }
+  | { action: 'cancel'; reason: string }
+  | { action: 'expire' | 'release' | 'close'; endDate: string; reason?: string }
+  | { action: 'claim'; endDate: string; claimAmount: string; reason: string };

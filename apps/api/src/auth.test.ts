@@ -57,7 +57,7 @@ beforeAll(async () => {
   ({ publicKey, privateKey } = await generateKeyPair('ES256'));
   conn = await freshDb();
   await seedDemo(conn.db);
-  const config = loadConfig({ ...env, NODE_ENV: 'test', REQUIRE_MFA: 'true' });
+  const config = loadConfig({ ...env, NODE_ENV: 'test', REQUIRE_MFA: 'true', RATE_LIMIT_MAX: '2000' }); // the route sweep below sends one request per route (over 300 since T-19g)
   app = await buildApp({ config, db: conn.db, verify: createTokenVerifier(config, { keys: async () => publicKey }) });
   await app.ready();
 });
