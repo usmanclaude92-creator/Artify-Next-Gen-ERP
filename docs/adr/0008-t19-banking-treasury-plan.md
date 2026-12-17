@@ -842,3 +842,64 @@ with rollback scripts; not applied to any hosted database.
 7. **An approved payment's date already could not change** (existing T-19a guard), so a PDC's date is fixed from approval, not only
    from issue.
 
+
+## 29. T-19g plan: bank facilities, guarantees and letters of credit (PROPOSED)
+
+Assessed on 2026-12-17, `main` at `e554e82` (T-19f merged, PR #39). Blocked by BT-19 (recommendation: records only). The defaults
+below would be recorded as D-188 to D-197, each "Owner may change", only once the owner approves this plan.
+
+**What exists:** bank accounts with signatories and limits (T-19a); a cash position computed from the GL (T-19d); bank charges and
+interest booked by hand as T-19d bank entries; supplier invoices, purchase orders and customers on the server. Module 04 (04.07.01.03)
+shows facilities as browser demo data only (`BankFacilityRecord`: type, sanctioned limit, utilised, headroom, margin %, rate,
+tenure, expiry, renewal status, collateral, DSCR covenant). There is **no loan, margin deposit, commission or contingent liability
+account** in the demo chart, and none is assumed.
+
+**Gap:** a server record of the credit lines the company holds with its banks, the guarantees and letters of credit drawn on them,
+how much of each limit is used and what expires soon, with the same separation of duties as payments. No accounting for these
+instruments is defined (BT-19), so the plan keeps them **off the ledger**.
+
+**Proposed defaults (DECISION NEEDED, recommendation shown):**
+
+| Id | Subject | Recommended default |
+| --- | --- | --- |
+| D-188 | Records only (BT-19) | Facilities, guarantees and LCs are registers: nothing posts to the ledger. Commissions, interest, margin deposits and loan drawdowns are booked by hand as T-19d bank entries (or not at all) until the owner defines their accounts. A guarantee claim or an LC payment is recorded, never posted |
+| D-189 | Facilities | A facility belongs to one bank of the company: type (OVERDRAFT, GUARANTEE_LINE, LC_LINE, SHORT_TERM_LOAN, REVOLVING), the bank's reference, sanctioned limit, start and expiry dates, margin % and commission or interest rate as text-free numbers for information, collateral note, optional linked bank account (overdrafts). Set up, changed and closed by a `bank.manage` holder; changing the limit or expiry is audited with a reason; a facility closes only with no live instrument on it |
+| D-190 | Utilisation | Computed on request, never stored: for guarantee and LC lines, the sum of live instruments (approved, issued or opened and not yet released, expired, cancelled or closed) less LC drawings already settled; for an overdraft, the credit balance of its linked bank account's GL account (0 when in debit); for loans and revolving lines, an amount recorded by hand with a date ("as advised by the bank"), because no loan ledger exists. Headroom = limit − utilisation |
+| D-191 | Guarantees | Bank guarantees **given** by the company (bid, performance, advance payment, retention, financial, other): facility, beneficiary name (optionally a customer of the master), purpose, amount, issue and expiry dates, optional claim expiry. Entered (DRAFT) by an `instrument.enter` holder, approved once within limit by an `instrument.approve` holder who is not the creator (`bank_guarantee` request; `/v1/approvals` refuses the type), then marked ISSUED with the bank's reference by someone who holds `instrument.enter`. Guarantees received from suppliers are out of scope |
+| D-192 | Guarantee end | An issued guarantee is RELEASED (beneficiary returned it, with the date), EXPIRED (on or after the claim expiry, by hand; no scheduler) or CLAIMED (amount and date, never more than the guarantee; recorded only, D-188). Amount increases or extensions are an amendment: a new approval within limit on the new amount, and the old values are kept in the history |
+| D-193 | Letters of credit | Import LCs opened by the company for a supplier (optionally a purchase order): facility, supplier, amount, latest shipment and expiry dates, Incoterm and port as text, tolerance % (0 by default). Same three steps as guarantees (DRAFT, approved within limit by someone else under `letter_of_credit`, OPENED with the bank's reference). OMR only (D-138); foreign LCs wait for T-19i |
+| D-194 | LC drawings | Each presentation of documents is a drawing on an opened LC: date, amount, optional supplier invoice of the same supplier; drawings never exceed the LC amount plus tolerance; a drawing is ACCEPTED then SETTLED (recorded only: the supplier invoice is still paid by a supplier payment, and nothing stops a duplicate except a warning that the invoice is linked to a drawing). An LC is CLOSED when fully drawn and settled or by hand with a reason, EXPIRED after its expiry by hand, or CANCELLED before any drawing |
+| D-195 | Approval limits | Approval of a guarantee, an LC or an amendment counts against the approver's approval limit (as payments) and is refused when the facility's headroom would go below zero; the facility limit itself is never exceeded by the database |
+| D-196 | Roles | `facility.manage` finance_manager, cfo, admin; `instrument.enter` finance_manager, ap_clerk; `instrument.approve` finance_manager, cfo, admin, never for their own entry; CEO, COO and auditor view only |
+| D-197 | Lists and numbering | `GET /v1/treasury/facilities/exposure` (utilisation and headroom per facility and bank) and `/v1/treasury/instruments/expiring?days` (default 30) are computed on request, no alerts (B6). Yearly series BG and LC, allocated at approval; facilities use a code chosen by the user. OMR only |
+
+**Data model (PROPOSED):** RLS tables 81-85 `bank_facilities`, `facility_utilisation_notes` (insert-only, loans and revolving lines),
+`bank_guarantees`, `letters_of_credit`, `lc_drawings`; amendments kept as audit history with their approval request. No DELETE grant.
+Migrations 0048 (generated) and 0049 (custom: RLS, grants, guards), with rollback scripts.
+
+**Database guards:** a facility's bank is of its company and its linked account (if any) is that bank's; a guarantee or LC is on an
+active facility of the right type and company, with expiry after issue and amount positive; APPROVED needs an approved request of its
+type by someone other than the creator, and ISSUED/OPENED needs the bank's reference; final statuses stay final; the sum of live
+instruments on a facility never exceeds its limit (deferred check); drawings stay within the LC amount plus tolerance and only on an
+OPENED LC; a facility closes only with nothing live on it.
+
+**API (PROPOSED):** `/v1/treasury/facilities` (GET, POST; `/:id` GET, PATCH; `/close`; `/utilisation` POST for loans), `/v1/treasury/facilities/exposure`;
+`/v1/treasury/guarantees` (GET, POST; `/:id` GET; `/submit`, `/approve`, `/reject`, `/issue`, `/amend`, `/release`, `/expire`, `/claim`, `/cancel`);
+`/v1/treasury/letters-of-credit` (same steps plus `/drawings`, `/drawings/:id/settle`, `/close`); `/v1/treasury/instruments/expiring`.
+
+**Web:** Finance 16.02 in http mode gains a facilities panel (limits, utilisation, headroom, expiring instruments) with guarantee and
+LC registers and their actions. Module 04 (04.07.01.03) stays demo data until T-19j.
+
+**Acceptance criteria:**
+1. A facility is set up with a limit and dates; its exposure shows utilisation and headroom computed as D-190; nothing posts.
+2. A guarantee or LC is entered, approved within limit by someone else and issued or opened with the bank's reference; approval
+   beyond the approver's limit or the facility's headroom is refused, also by the database.
+3. Release, expiry, claim, amendment and cancellation follow D-192 and D-194, with final statuses kept final and history kept.
+4. Drawings never exceed the LC amount plus tolerance; settling them changes nothing on the ledger.
+5. A facility with a live instrument cannot close.
+6. The expiring list shows instruments due within the window.
+7. Isolation (other company, other tenant), permissions and the rollback tests pass as for every table since T-09.
+
+**Out of scope:** any posting for these instruments (needs the owner's accounting, BT-19); guarantees received; export LCs, standby
+LCs and back-to-back LCs; foreign currency (T-19i); loan schedules and interest accrual; covenant tracking (DSCR) beyond a note;
+alerts or a scheduler (B6); module 04 screens (T-19j).
