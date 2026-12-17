@@ -36,6 +36,7 @@ const NewReceiptDialog: React.FC<{ data: O2CSnapshot; act: ReceiptAct; busy: boo
   const [errors, setErrors] = useState<Record<string, string>>({});
   const open = data.openItems.filter(o => o.customerId === customerId && o.status === 'OPEN');
   const owed = open.reduce((sum, o) => sum + Number(o.outstanding), 0);
+  const customerCurrency = customers.find(c => c.id === customerId)?.currency ?? 'OMR';
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,7 +63,15 @@ const NewReceiptDialog: React.FC<{ data: O2CSnapshot; act: ReceiptAct; busy: boo
           <TextField label="Received into (account code)" required value={bankAccountCode} error={errors.bank} onChange={e => setBank(e.target.value)} hint="A bank or cash account, for example 1011." />
         )}
         <TextField label="Receipt date" type="date" required value={receiptDate} onChange={e => setDate(e.target.value)} />
-        <TextField label="Amount (OMR)" inputMode="decimal" required value={amount} error={errors.amount} onChange={e => setAmount(e.target.value)} hint={customerId ? `Open on this customer's invoices: ${money(String(owed))}` : undefined} />
+        <TextField
+          label={`Amount (${customerCurrency})`}
+          inputMode="decimal"
+          required
+          value={amount}
+          error={errors.amount}
+          onChange={e => setAmount(e.target.value)}
+          hint={customerId ? `Open on this customer's invoices: ${money(String(owed), customerCurrency)}${customerCurrency !== 'OMR' ? '. Allocated in full to the oldest invoices when posted; the bank amount is at the rate of the receipt date.' : ''}` : undefined}
+        />
         <TextField label="Bank reference" value={reference} onChange={e => setReference(e.target.value)} />
       </div>
     </FormModal>
@@ -201,15 +210,26 @@ export const ReceiptsSection: React.FC<{ data: O2CSnapshot; act: ReceiptAct; bus
                   <td className={td}>
                     <ServerStatus value={r.status} />
                   </td>
-                  <td className={`${td} text-end font-mono`}>{money(r.amount, r.currency)}</td>
-                  <td className={`${td} text-end font-mono`}>{r.status === 'POSTED' ? money(r.unallocatedAmount, r.currency) : '—'}</td>
+                  <td className={`${td} text-end font-mono`}>
+                    {r.foreignCurrency && r.foreignAmount ? (
+                      <>
+                        <div>{money(r.foreignAmount, r.foreignCurrency)}</div>
+                        <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">
+                          Bank {money(r.amount, r.currency)} at {Number(r.exchangeRate)}
+                        </div>
+                      </>
+                    ) : (
+                      money(r.amount, r.currency)
+                    )}
+                  </td>
+                  <td className={`${td} text-end font-mono`}>{r.status === 'POSTED' ? money(r.unallocatedAmount, r.foreignCurrency ?? r.currency) : '—'}</td>
                   <td className={td}>
                     {live.length === 0 ? (
                       <span className="text-slate-500 dark:text-slate-400">{r.allocations.length ? 'Released' : '—'}</span>
                     ) : (
                       live.map(a => (
                         <span key={a.id} className="block">
-                          <span className="font-mono">{a.invoiceNumber}</span> {money(a.amount, r.currency)}
+                          <span className="font-mono">{a.invoiceNumber}</span> {money(a.amount, r.foreignCurrency ?? r.currency)}
                         </span>
                       ))
                     )}

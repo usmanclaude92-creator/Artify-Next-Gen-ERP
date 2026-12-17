@@ -60,6 +60,11 @@ export interface JournalLineInput {
   counterparty?: string;
   /** A fixed rate for a foreign-currency line (a reversal keeps the original rate); otherwise the rate in force is used. */
   rate?: string;
+  /**
+   * The line's amount in the base currency, for a foreign-currency line whose base value is not its amount at one rate (T-19i, D-211:
+   * the carrying amount of a settled open item). Used as given, in the base currency's decimals; `rate` is then only informative.
+   */
+  baseAmount?: string;
 }
 
 export interface PreparedLine {
@@ -198,8 +203,8 @@ export function prepareJournalLines(input: readonly JournalLineInput[], ctx: Jou
       rate,
       debit,
       credit,
-      baseDebit: currency === base ? normalizeDecimal(debit, baseScale) : convertToBase(debit, rate, baseScale),
-      baseCredit: currency === base ? normalizeDecimal(credit, baseScale) : convertToBase(credit, rate, baseScale),
+      baseDebit: currency === base ? normalizeDecimal(debit, baseScale) : line.baseAmount !== undefined && !debitZero ? normalizeDecimal(line.baseAmount, baseScale) : convertToBase(debit, rate, baseScale),
+      baseCredit: currency === base ? normalizeDecimal(credit, baseScale) : line.baseAmount !== undefined && !creditZero ? normalizeDecimal(line.baseAmount, baseScale) : convertToBase(credit, rate, baseScale),
       description: (line.description ?? '').trim(),
       ...(line.costCenter ? { costCenter: line.costCenter } : {}),
       ...(line.profitCenter ? { profitCenter: line.profitCenter } : {}),
@@ -267,6 +272,8 @@ export function reversalLines(lines: readonly PreparedLine[]): JournalLineInput[
     credit: l.debit,
     currency: l.currency,
     rate: l.rate,
+    // A foreign line keeps its base value in the reversal, which is not always its amount at its rate (T-19i); ignored for base lines.
+    baseAmount: isZeroDecimal(l.baseDebit, decimalPlaces(l.baseDebit)) ? l.baseCredit : l.baseDebit,
     description: `Reversal: ${l.description}`.trim(),
     ...(l.costCenter ? { costCenter: l.costCenter } : {}),
     ...(l.profitCenter ? { profitCenter: l.profitCenter } : {}),

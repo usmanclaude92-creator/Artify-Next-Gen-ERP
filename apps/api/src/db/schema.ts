@@ -1385,13 +1385,23 @@ export const customerReceipts = pgTable(
     postedBy: uuid('posted_by').references(() => users.id),
     postedByLabel: text('posted_by_label'),
     postedAt: timestamp('posted_at', { withTimezone: true }),
+    /**
+     * T-19i (D-208 to D-212): a receipt from a customer kept in a foreign currency. `amount` stays the bank leg in the base currency;
+     * these hold the amount in the customer's currency, the rate fixed at entry and the allocation plan (oldest first, or the items
+     * chosen) that is applied in full when the receipt posts. Null and 1 on a base-currency receipt.
+     */
+    foreignCurrency: char('foreign_currency', { length: 3 }).references(() => currencies.code),
+    foreignAmount: money('foreign_amount'),
+    exchangeRate: numeric('exchange_rate', { precision: 18, scale: 8 }).notNull().default('1'),
+    plannedAllocations: jsonb('planned_allocations'),
     createdAt: createdAt()
   },
   t => [
     uniqueIndex('customer_receipts_company_number_uq').on(t.companyId, t.number),
     index('customer_receipts_customer_idx').on(t.customerId, t.status),
     check('customer_receipts_number_ck', sql`(${t.number} IS NULL) = (${t.status} IN ('DRAFT', 'CANCELLED'))`),
-    check('customer_receipts_amounts_ck', sql`${t.amount} > 0 AND ${t.allocatedAmount} >= 0 AND ${t.allocatedAmount} <= ${t.amount}`)
+    check('customer_receipts_amounts_ck', sql`${t.amount} > 0 AND ${t.allocatedAmount} >= 0 AND ${t.allocatedAmount} <= coalesce(${t.foreignAmount}, ${t.amount})`),
+    check('customer_receipts_foreign_ck', sql`(${t.foreignCurrency} IS NULL) = (${t.foreignAmount} IS NULL) AND ${t.exchangeRate} > 0 AND (${t.foreignAmount} IS NULL OR ${t.foreignAmount} > 0)`)
   ]
 );
 
@@ -1411,6 +1421,8 @@ export const receiptAllocations = pgTable(
       .notNull()
       .references(() => arOpenItems.id),
     amount: money('amount').notNull(),
+    /** T-19i (D-211): the base carrying amount this allocation released from the item, fixed when it is made; null on older rows (equal to the amount). */
+    baseAmount: money('base_amount'),
     allocatedBy: uuid('allocated_by')
       .notNull()
       .references(() => users.id),
@@ -1796,6 +1808,14 @@ export const supplierPayments = pgTable(
     supplierBankAccountId: uuid('supplier_bank_account_id').references((): AnyPgColumn => supplierBankAccounts.id),
     /** When the supplier bank account was verified, as seen at approval; release needs it unchanged (D-153). */
     bankDetailsVerifiedAt: timestamp('bank_details_verified_at', { withTimezone: true }),
+    /**
+     * T-19i (D-208 to D-210): a payment to a supplier kept in a foreign currency. `amount` stays the bank leg in the base currency
+     * (what leaves the bank, so approval and signing limits and every base report keep working); these three hold the amount owed in
+     * the supplier's currency and the rate fixed at entry. Null and 1 on a base-currency payment.
+     */
+    foreignCurrency: char('foreign_currency', { length: 3 }).references(() => currencies.code),
+    foreignAmount: money('foreign_amount'),
+    exchangeRate: numeric('exchange_rate', { precision: 18, scale: 8 }).notNull().default('1'),
     createdAt: createdAt()
   },
   t => [
@@ -1804,7 +1824,8 @@ export const supplierPayments = pgTable(
     uniqueIndex('supplier_payments_company_number_uq').on(t.companyId, t.number),
     index('supplier_payments_company_status_idx').on(t.companyId, t.status),
     check('supplier_payments_number_ck', sql`(${t.number} IS NULL) = (${t.status} NOT IN ('POSTED', 'REVERSED'))`),
-    check('supplier_payments_amount_ck', sql`${t.amount} > 0`)
+    check('supplier_payments_amount_ck', sql`${t.amount} > 0`),
+    check('supplier_payments_foreign_ck', sql`(${t.foreignCurrency} IS NULL) = (${t.foreignAmount} IS NULL) AND ${t.exchangeRate} > 0 AND (${t.foreignAmount} IS NULL OR ${t.foreignAmount} > 0)`)
   ]
 );
 
@@ -1825,6 +1846,8 @@ export const paymentAllocations = pgTable(
       .notNull()
       .references(() => apOpenItems.id),
     amount: money('amount').notNull(),
+    /** T-19i (D-211): the base carrying amount this line released from the item, fixed at release; null before (and, as the amount, on older rows). */
+    baseAmount: money('base_amount'),
     releasedAt: timestamp('released_at', { withTimezone: true }),
     createdAt: createdAt()
   },

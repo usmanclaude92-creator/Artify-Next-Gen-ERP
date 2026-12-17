@@ -382,6 +382,19 @@ describe('sales server screens', () => {
     await waitFor(() => expect(calls).toContain('postReceipt:r-1'));
   });
 
+  it('shows a receipt in a foreign currency with its face amount and the bank leg at the rate (T-19i)', async () => {
+    const usd: ApiCustomerReceipt = {
+      id: 'r-usd', number: 'RCPT-2026-0009', customerId: 'c-1', customerName: 'Al Noor Trading LLC (demo)', receiptDate: '2026-12-10', bankAccountCode: '1011', bankAccountName: 'Bank', currency: 'OMR',
+      amount: '1046.479', foreignCurrency: 'USD', foreignAmount: '2683.280', exchangeRate: '0.39000000', allocatedAmount: '2683.280', unallocatedAmount: '0.00', reference: 'TT-USD', notes: '', status: 'POSTED',
+      journalId: 'j-1', journalNumber: 'JV-2026-0060', reversalJournalId: null, reversalJournalNumber: null, createdByLabel: 'Huda', postedByLabel: 'Laila', postedAt: '2026-12-10T08:00:00.000Z', allocations: []
+    };
+    const { repository } = fakeApi(() => snapshot({ receipts: [usd] }));
+    renderWith(repository, <ServerDeliveryBillingView />);
+    const row = (await screen.findByText('RCPT-2026-0009')).closest('tr')!;
+    expect(within(row).getByText(/USD 2,683\.28/)).toBeTruthy();
+    expect(within(row).getByText(/Bank OMR 1,046\.479 at 0\.39/)).toBeTruthy();
+  });
+
   it('raises a credit note on a posted invoice with returned goods, and posts a draft', async () => {
     const released = order('SO-2026-0001', { status: 'RELEASED' });
     const posted = invoice({ id: 'i-2', number: 'INV-2026-0001', status: 'POSTED', orderId: released.id, lines: [{ id: 'il-1', lineNo: 1, orderLineId: released.lines[0].id, description: 'Display shelving units', quantity: '60.000', unitPrice: '80', discountPercent: '10', taxCode: 'VAT-STD', vatRate: '5', netAmount: '4320.000', vatAmount: '216.000' }] } as never);

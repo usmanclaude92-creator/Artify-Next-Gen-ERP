@@ -18,4 +18,5 @@ export * from './bankEntries.ts';
 export * from './pettyCash.ts';
 export * from './postDatedCheques.ts';
 export * from './facilities.ts';
+export * from './fxSettlement.ts';
 export * from './cashForecast.ts';

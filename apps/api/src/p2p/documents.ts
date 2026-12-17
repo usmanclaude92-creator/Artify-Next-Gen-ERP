@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, lte, sql } from 'drizzle-orm';
 import {
+  normalizeDecimal,
   INVOICE_RULE,
   RECEIPT_RULE,
   inspectionErrors,
@@ -48,6 +49,7 @@ import { getJournal, loadPeriods, postReversal, postSystemJournal } from '../fin
 import type { Session } from '../session.ts';
 import { apAccountFor, baseCurrencyOf, currencyScaleOf, findPostingEvent, p2pAudit, p2pRefused, pgCode, rateInForce, recordPostingEvent, settingsOf, sodRefused, today, yearOf } from './common.ts';
 import { assertOrderOpen, getPurchaseOrder, poLines } from './purchasing.ts';
+import { apSettledBase } from '../db/settledBase.ts';
 
 // Goods receipts, supplier invoices and the AP sub-ledger (plan T-17a, defaults D-40, D-42, D-43, D-45, D-47 to D-53), posted
 // through the first slice of the posting layer (plan T-26): a document event posts exactly once, under a named rule, and the
@@ -737,7 +739,7 @@ export const getInvoiceDto = async (db: Database, companyId: string, id: string)
 export async function listOpenItems(db: Database, companyId: string, filter: { status?: 'OPEN' | 'CLOSED' | 'REVERSED' | undefined; dueBy?: string | undefined; readyOnly?: boolean }) {
   // A credit or debit note's item (T-17d, D-64) is listed with the invoice it reduces: it is ready for payment when that invoice is.
   const rows = await db
-    .select({ item: apOpenItems, invoice: supplierInvoices, note: supplierCreditNotes, supplier: suppliers })
+    .select({ item: apOpenItems, invoice: supplierInvoices, note: supplierCreditNotes, supplier: suppliers, settledBase: apSettledBase })
     .from(apOpenItems)
     .leftJoin(supplierCreditNotes, eq(supplierCreditNotes.id, apOpenItems.creditNoteId))
     .innerJoin(supplierInvoices, eq(supplierInvoices.id, sql`coalesce(${apOpenItems.invoiceId}, ${supplierCreditNotes.invoiceId})`))
@@ -769,6 +771,9 @@ export async function listOpenItems(db: Database, companyId: string, filter: { s
     /** T-19a (D-133): what posted supplier payments settled, and what is still open (payments are in the base currency only). */
     settledAmount: r.item.settledAmount,
     outstanding: subtractDecimal(r.item.amount, r.item.settledAmount, 3),
+    /** T-19i (D-211): the booked base value payments released, and what is still carried. */
+    settledBase: normalizeDecimal(r.settledBase, 3),
+    outstandingBase: subtractDecimal(r.item.baseAmount, r.settledBase, 3),
     status: r.item.status,
     onHold: r.invoice.onHold
   }));
@@ -797,7 +802,7 @@ export async function reconciliation(db: Database, companyId: string) {
   };
   const apAccounts = (await db.select().from(glAccounts).where(and(eq(glAccounts.companyId, companyId), eq(glAccounts.controlKind, 'AP')))).sort((a, b) => a.code.localeCompare(b.code));
   const apIds = [...new Set([settings.apAccountId, ...apAccounts.map(a => a.id)])];
-  const [open] = await db.select({ total: sql<string>`coalesce(sum(${apOpenItems.baseAmount} - ${apOpenItems.settledAmount}), 0)::text` }).from(apOpenItems).where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.status, 'OPEN')));
+  const [open] = await db.select({ total: sql<string>`coalesce(sum(${apOpenItems.baseAmount} - ${apSettledBase}), 0)::text` }).from(apOpenItems).where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.status, 'OPEN')));
   const [grir] = await db
     .select({ total: sql<string>`coalesce(sum(${purchaseOrderLines.receivedBase} - ${purchaseOrderLines.clearedBase}), 0)::text` })
     .from(purchaseOrderLines)
@@ -821,7 +826,7 @@ export async function reconciliation(db: Database, companyId: string) {
       .innerJoin(journalEntries, eq(journalEntries.id, journalLines.entryId))
       .where(and(eq(journalLines.accountId, account.id), eq(journalEntries.status, 'POSTED'), fromSubLedger));
     const [items] = await db
-      .select({ amount: sql<string>`coalesce(sum(${apOpenItems.amount} - ${apOpenItems.settledAmount}), 0)::text`, base: sql<string>`coalesce(sum(${apOpenItems.baseAmount} - ${apOpenItems.settledAmount}), 0)::text` })
+      .select({ amount: sql<string>`coalesce(sum(${apOpenItems.amount} - ${apOpenItems.settledAmount}), 0)::text`, base: sql<string>`coalesce(sum(${apOpenItems.baseAmount} - ${apSettledBase}), 0)::text` })
       .from(apOpenItems)
       .where(and(eq(apOpenItems.companyId, companyId), eq(apOpenItems.status, 'OPEN'), eq(apOpenItems.currency, currency)));
     const ledgerAmount = addDecimal(ledger!.amount, '0', scale);

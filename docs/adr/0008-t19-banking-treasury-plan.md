@@ -3,7 +3,7 @@
 Status: **T-19a APPROVED by the owner (2026-12-16, "Approve T-19a plan") and BUILT** with the recommended defaults recorded as
 D-129 to D-138 (section 18). **T-19b APPROVED (2026-12-16, "Go ahead") and BUILT** with D-139 to D-147 (sections 19 and 20).
 **T-19c APPROVED (2026-12-16, "Approve T-19c plan") and BUILT** with D-148 to D-157 (sections 21 and 22). **T-19d
-APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). **T-19h APPROVED (2026-12-17, "Approve T-19h plan") and BUILT** with D-198 to D-207 (sections 31 and 32), computed only, no migration. T-19i (plan in section 33) and T-19j remain PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0047 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
+APPROVED (2026-12-16, "Approve T-19d plan") and BUILT** with D-158 to D-167 (sections 23 and 24). **T-19e APPROVED (2026-12-16, "Yes" to the plan) and BUILT** with D-168 to D-177 (sections 25 and 26). **T-19f APPROVED (2026-12-17, "Yes" to the plan, including the D-182 exception) and BUILT** with D-178 to D-187 (sections 27 and 28). **T-19g APPROVED (2026-12-17, "Yes" to the plan as records only) and BUILT** with D-188 to D-197 (sections 29 and 30). **T-19h APPROVED (2026-12-17, "Approve T-19h plan") and BUILT** with D-198 to D-207 (sections 31 and 32), computed only, no migration. **T-19i APPROVED (2026-12-17, "Yes" to the plan as written) and BUILT** with D-208 to D-217 (sections 33 and 34), migrations 0050-0051. T-19j remains PROPOSED. No hosted database, production setting or deployment was touched; migrations 0036-0051 are not applied to any hosted database. Every proposal below is marked PROPOSED; every question the owner must answer is in section 12
 (BT-1 to BT-20) and marked DECISION NEEDED. Where a recommendation leaves a value open, the plan does not invent one. The
 assessment is as inspected on 2026-12-16, `main` at `a6ac69b` (Wave 3 merged, PRs #26 to #33).
 
@@ -1026,7 +1026,7 @@ no migration and no RLS change.
   counted by date without its item, a held cheque replacing the customer's items, 403 without treasury `view`, another company sees
   nothing, nothing written); web test in `src/test/procurementRepository.test.tsx`.
 
-## 33. T-19i plan: realised exchange differences on foreign payments and receipts (PROPOSED)
+## 33. T-19i plan: realised exchange differences on foreign payments and receipts (APPROVED 2026-12-17, built: section 34)
 
 Assessed on 2026-12-17, `main` at `532b6b8` (T-19h merged, PR #41). Blocked by BT-13 (recommendation in section 12: posting-date rate,
 finance FX gain/loss account, lift D-82 and D-127 once approved). The defaults below would be recorded as D-208 to D-217, each "Owner
@@ -1095,3 +1095,40 @@ first in, first out) and the owner's rule for realised differences on cash held;
 a EUR account); foreign credit notes, returns, dunning and statements; foreign payment runs and files; converting foreign items in the
 forecast; module 04 screens (T-19j).
 
+## 34. T-19i as built (2026-12-17)
+
+Approved by the owner on 2026-12-17 ("Yes" to the plan as written) with the defaults D-208 to D-217 of section 33. Migrations 0050
+(columns and checks) and 0051 (guards, grants) are written and tested on the embedded database; they are **not applied to any hosted
+database**. Where the build differs from the plan above, the build is what holds:
+
+- **`amount` stays the bank leg.** `supplier_payments.amount` and `customer_receipts.amount` are in the base currency, so approval,
+  signing limits, the cash position, the forecast, statements and cheques are unchanged. The foreign side is in new columns:
+  `foreign_currency`, `foreign_amount`, `exchange_rate` (default 1; no `base_amount` column on the document). The database checks
+  that the supplier or customer is kept in that currency, that the amount is the foreign amount at the rate within half a unit of
+  the last decimal, that the rate is positive, and that the foreign columns, amount and date never change after entry. A foreign
+  document dated after today is refused and its date cannot be edited (cancel and enter again).
+- **Allocation amounts stay in the item's currency**; the carrying amount released is the new nullable `base_amount` on
+  `payment_allocations` and `receipt_allocations` (null means equal to `amount`, so no backfill; read as `coalesce(base_amount,
+  amount)`). A payment line's `base_amount` is set once, at release, before the payment goes POSTED; a receipt allocation's is set when
+  it is inserted. A closed item's allocations in force must sum to its booked `base_amount` (triggers on `ap_open_items` and
+  `ar_open_items`). `settled_amount` stays in the item's currency; what is still carried in base is `base_amount` less the allocation
+  base amounts (`apSettledBase`, `arSettledBase`), now used by the credit exposure, the reconciliations and both aging reports; the
+  open-item DTOs carry `settledBase` and `outstandingBase`.
+- **Carrying and posting.** `carryingBase` (`@artify/domain` `fxSettlement.ts`): the booked base times portion over item amount,
+  rounded, the last portion taking the remainder. Rule `TR-FX-1`: payment Dr the AP control account in the currency (foreign amount,
+  carrying base), Cr the base bank leg, the difference to the finance FX gain/loss account; the receipt is the mirror. A new optional
+  `baseAmount` on `JournalLineInput` fixes the base value of a foreign line, so the control account clears exactly, and reversals
+  carry it back. The FX account must be set in the finance settings.
+- **Receipts.** A foreign receipt stores its allocation plan (`planned_allocations`, oldest first or chosen items), checks at entry
+  that the plan covers the whole face amount, resolves it again when posted and allocates in full in the same transaction (a deferred
+  trigger refuses a posted foreign receipt that is not allocated in full); `allocated_amount` is in the foreign currency, and
+  `receipt allocate` is refused for it. A foreign receipt is dated today or before.
+- **Narrowed refusals.** D-138 now refuses only a foreign supplier in a payment run, paid in cash or dated after today; D-127 now
+  refuses credit notes, dunning, statements and received cheques for foreign customers. D-82, foreign bank, cash and petty cash
+  accounts, transfers, facilities and the forecast conversion are unchanged. A foreign TRANSFER needs a verified supplier bank
+  account in the foreign currency (D-153); a CHEQUE is drawn on the base account for the bank leg.
+- **Web.** Finance 16.02 shows the foreign amount, the bank leg and the rate on a foreign payment; Finance 16.03 does the same on a
+  receipt, and the new-receipt dialog is in the customer's currency. No new inputs.
+- **Tests.** `packages/domain/src/fxSettlement.test.ts` (8), `apps/api/src/fxSettlement.test.ts` (11, including two-part payments
+  with a loss and a gain, reversal, the refusals and the database guards) and a web test; the older D-127 test no longer expects a
+  refused receipt.

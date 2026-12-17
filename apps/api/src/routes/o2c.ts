@@ -306,6 +306,8 @@ const openItemDto = z.object({
   amount: z.string(),
   baseAmount: z.string(),
   settledAmount: z.string(),
+  settledBase: z.string(),
+  outstandingBase: z.string(),
   outstanding: z.string(),
   status: z.enum(openItemStatus.enumValues)
 });
@@ -331,7 +333,12 @@ const receiptInput = z.object({
   bankAccountCode: code,
   amount: money,
   reference: z.string().trim().max(100).optional(),
-  notes: z.string().trim().max(1000).optional()
+  notes: z.string().trim().max(1000).optional(),
+  /** T-19i (D-212): for a customer kept in a foreign currency, how the receipt is allocated when it posts (oldest first when omitted). */
+  allocation: z.discriminatedUnion('mode', [
+    z.object({ mode: z.literal('OLDEST_FIRST') }),
+    z.object({ mode: z.literal('MANUAL'), allocations: z.array(z.object({ openItemId: z.uuid(), amount: money })).min(1).max(100) })
+  ]).optional()
 });
 const allocationInput = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('OLDEST_FIRST') }),
@@ -347,6 +354,9 @@ const receiptDtoSchema = z.object({
   bankAccountName: z.string(),
   currency: z.string(),
   amount: z.string(),
+  foreignCurrency: z.string().nullable(),
+  foreignAmount: z.string().nullable(),
+  exchangeRate: z.string(),
   allocatedAmount: z.string(),
   unallocatedAmount: z.string(),
   reference: z.string(),
@@ -359,7 +369,7 @@ const receiptDtoSchema = z.object({
   createdByLabel: z.string(),
   postedByLabel: z.string().nullable(),
   postedAt: z.string().nullable(),
-  allocations: z.array(z.object({ id: z.uuid(), openItemId: z.uuid(), invoiceNumber: z.string(), amount: z.string(), allocatedByLabel: z.string(), allocatedAt: z.string(), releasedAt: z.string().nullable() }))
+  allocations: z.array(z.object({ id: z.uuid(), openItemId: z.uuid(), invoiceNumber: z.string(), amount: z.string(), baseAmount: z.string().nullable(), allocatedByLabel: z.string(), allocatedAt: z.string(), releasedAt: z.string().nullable() }))
 });
 const buckets = z.object({ CURRENT: z.string(), DAYS_1_30: z.string(), DAYS_31_60: z.string(), DAYS_61_90: z.string(), OVER_90: z.string() });
 const agingDto = z.object({
