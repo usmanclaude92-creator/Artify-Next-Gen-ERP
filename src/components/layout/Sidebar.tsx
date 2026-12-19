@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Home,
-  Sparkles,
   Star,
   Clock,
   ChevronRight,
@@ -187,25 +186,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <Home className="w-4 h-4 shrink-0" />
             {!isCollapsed && <span>{t('nav.dashboard')}</span>}
-          </button>
-
-          <button
-            onClick={() => onNavigate({ view: 'ai' })}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              currentRoute.view === 'ai'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-            {!isCollapsed && (
-              <div className="flex items-center justify-between w-full">
-                <span>{t('nav.ai')}</span>
-                <span className="text-[9px] font-bold bg-indigo-100 text-indigo-700 border-indigo-300 dark:bg-indigo-500/30 dark:text-white dark:border-indigo-400/30 px-1.5 py-0.5 rounded border">
-                  PROMPT
-                </span>
-              </div>
-            )}
           </button>
 
           {/* Favorites Section Switcher (Expanded) */}
