@@ -4,6 +4,9 @@ State snapshot script `apps/api/rehearsal/state.sql` was checked on the embedded
 Status: **not started, waiting for owner actions (section 1).** Nothing here has been run against any Supabase project.
 Applies to PR #7 only. Never run any of this against `Ecosystem` or production.
 
+## 0. One-command version (laptop)
+`bash apps/api/rehearsal/run-rehearsal.sh` applies every migration, seeds the demo data, runs the serial isolation tests, checks the start-up and revoked-role behaviour and missing or invalid context, and compares the state with `apps/api/rehearsal/expected-state.txt`, printing PASS or FAIL per check. With `--rollback` (it asks you to type ROLLBACK) it removes the whole security layer, the 24 migrations in `apps/api/rehearsal/security-layer.txt`, with the reviewed down scripts newest first, checks it is gone and that the data is unchanged, applies the up files again and requires an identical fingerprint (`apps/api/rehearsal/fingerprint.sql`: policies, functions, triggers, privileges, columns). The same cycle is proven on the embedded database by `src/rlsReapply.test.ts`. Tables are never dropped. The script refuses any database whose connection string does not contain the Ecosystem project ref. It has not been run against a hosted database.
+
 ## 1. Owner actions (all required)
 
 | # | Action | Why |
