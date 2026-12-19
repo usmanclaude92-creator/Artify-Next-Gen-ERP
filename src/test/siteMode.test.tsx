@@ -17,6 +17,8 @@ describe('dev-only interface details', () => {
   it('hides the phase badge, architecture heading and menu numbers on production', () => {
     vi.stubEnv('VITE_SITE_MODE', '');
     show();
+    expect(document.querySelector('header')!.className).not.toContain('bg-red');
+    expect(screen.getByTestId('header-stack').innerHTML).not.toContain('bg-red-500');
     expect(screen.queryByText('Phase 1 Architecture Active')).toBeNull();
     expect(screen.queryByText('AFE Architecture (17 Modules)')).toBeNull();
     expect(screen.getByText('System Management')).toBeTruthy();
@@ -28,6 +30,8 @@ describe('dev-only interface details', () => {
   it('shows them on the development site', () => {
     vi.stubEnv('VITE_SITE_MODE', 'dev');
     show();
+    expect(document.querySelector('header')!.className).toContain('bg-red-500');
+    expect(screen.getByTestId('header-stack').innerHTML.match(/bg-red-500/g)!.length).toBe(2);
     expect(screen.getByText('Phase 1 Architecture Active')).toBeTruthy();
     expect(screen.getByText('AFE Architecture (17 Modules)')).toBeTruthy();
     expect(within(document.getElementById('app-sidebar')!).getByText('01')).toBeTruthy();

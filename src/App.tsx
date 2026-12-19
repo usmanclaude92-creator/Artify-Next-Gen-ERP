@@ -21,6 +21,7 @@ import {
   ENTERPRISE_BRANCHES,
   MOCK_USER_ROLES
 } from './navigation/erpHierarchy';
+import { isDevSite } from './utils/siteMode';
 import { Pin, PinOff } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
 import { useMediaQuery } from './hooks/useMediaQuery';
@@ -389,7 +390,7 @@ export default function App() {
         />
 
         {/* Breadcrumb Navigation Strip */}
-        <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2 flex items-center justify-between gap-3 transition-colors">
+        <div className={`${isDevSite() ? 'bg-red-500/95 dark:bg-red-800/95' : 'bg-white dark:bg-slate-900'} border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2 flex items-center justify-between gap-3 transition-colors`}>
           <div className="min-w-0 flex-1 overflow-x-auto">
             <Breadcrumbs items={breadcrumbs} onNavigate={navigateTo} />
           </div>

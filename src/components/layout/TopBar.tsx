@@ -123,7 +123,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   };
 
   return (
-    <header ref={headerRef} className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 select-none transition-colors">
+    <header ref={headerRef} className={`h-16 border-b border-slate-200 dark:border-slate-800 ${isDevSite() ? 'bg-red-500/95 dark:bg-red-800/95' : 'bg-white/90 dark:bg-slate-900/90'} backdrop-blur-md sticky top-0 z-30 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 select-none transition-colors`}>
       {/* Left Section: Company & Branch Selectors + Fiscal Period Indicator */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {/* Mobile navigation toggle */}
