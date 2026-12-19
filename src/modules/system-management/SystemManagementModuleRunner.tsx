@@ -8,6 +8,7 @@ import {
   ERPUserRole
 } from '../../types/erp';
 import { SystemManagementProvider } from './services/systemManagementStore';
+import { getDataSourceConfig } from '@/src/services/dataSource';
 import { ArrowLeft, Sparkles, Star, LayoutDashboard, Layers, ChevronRight } from 'lucide-react';
 
 // Each screen loads on demand so the module's first paint doesn't pull in all 18 views.
@@ -20,6 +21,9 @@ const FiscalYearSetupView = lazy(() => import('./components/FiscalYearSetupView'
 const PostingPeriodsSetupView = lazy(() => import('./components/PostingPeriodsSetupView').then(m => ({ default: m.PostingPeriodsSetupView })));
 const GroupHoldingManagementView = lazy(() => import('./components/GroupHoldingManagementView').then(m => ({ default: m.GroupHoldingManagementView })));
 const OrganizationManagementView = lazy(() => import('./components/OrganizationManagementView').then(m => ({ default: m.OrganizationManagementView })));
+const ServerUsersPanel = lazy(() => import('./components/server/ServerAdminScreens').then(m => ({ default: m.UsersPanel })));
+const ServerBranchesPanel = lazy(() => import('./components/server/ServerAdminScreens').then(m => ({ default: m.BranchesPanel })));
+const ServerFiscalPanel = lazy(() => import('./components/server/ServerAdminScreens').then(m => ({ default: m.FiscalPeriodsPanel })));
 const UserAccessManagementView = lazy(() => import('./components/UserAccessManagementView').then(m => ({ default: m.UserAccessManagementView })));
 const WorkflowApprovalManagementView = lazy(() => import('./components/WorkflowApprovalManagementView').then(m => ({ default: m.WorkflowApprovalManagementView })));
 const FinancialPeriodControlsView = lazy(() => import('./components/FinancialPeriodControlsView').then(m => ({ default: m.FinancialPeriodControlsView })));
@@ -81,6 +85,7 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
   };
 
   // Determine which sub-view to render based on functionalArea / process / transaction
+  const onServer = getDataSourceConfig().kind === 'http';
   const renderActiveSubView = () => {
     if (!functionalArea) {
       return <SystemDashboardView onNavigate={handleAreaNavigate} />;
@@ -105,6 +110,7 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
             );
           case 'branch-location-setup':
           case '01.01.02':
+            if (onServer) return <ServerBranchesPanel companyId={companyId} />;
             return (
               <BranchLocationSetupView
                 initialTransactionId={transaction?.id}
@@ -123,6 +129,7 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
           case 'fiscal-year':
           case 'fiscal-year-setup':
           case '01.01.04':
+            if (onServer) return <ServerFiscalPanel companyId={companyId} />;
             return (
               <FiscalYearSetupView
                 initialTransactionId={transaction?.id}
@@ -132,6 +139,7 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
           case 'posting-periods':
           case 'posting-periods-setup':
           case '01.01.05':
+            if (onServer) return <ServerFiscalPanel companyId={companyId} />;
             return (
               <PostingPeriodsSetupView
                 initialTransactionId={transaction?.id}
@@ -160,6 +168,7 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
         else if (transaction?.id === 'tx-access-restrictions' || process?.id === 'restrictions-proc') activeTab = 'restrictions';
         else if (transaction?.id === 'tx-user-groups' || transaction?.id === 'tx-roles-perms' || process?.id === 'roles-proc') activeTab = 'groups';
         else if (transaction?.id === 'tx-user-mgmt') activeTab = 'users';
+        if (onServer && (activeTab === undefined || activeTab === 'users' || transaction?.id === 'tx-roles-perms' || process?.id === 'roles-proc')) return <ServerUsersPanel />;
         return <UserAccessManagementView activeTab={activeTab} />;
       }
       case 'workflow-approval-mgmt':
@@ -174,6 +183,7 @@ export const SystemManagementModuleRunner: React.FC<SystemManagementModuleRunner
       }
       case 'fin-period-controls':
       case '01.04': {
+        if (onServer && (transaction?.id === 'tx-posting-periods' || transaction?.id === 'tx-fiscal-year' || transaction?.id === 'tx-period-lock' || transaction?.id === 'tx-period-locks' || process?.id === 'locks-proc')) return <ServerFiscalPanel companyId={companyId} />;
         let activeTab: string | undefined = undefined;
         if (transaction?.id === 'tx-doc-numbering' || process?.id === 'numbering-proc') activeTab = 'sequences';
         else if (transaction?.id === 'tx-posting-controls' || transaction?.id === 'tx-posting-ctrls' || process?.id === 'ctrls-proc') activeTab = 'controls';

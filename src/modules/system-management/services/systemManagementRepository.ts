@@ -112,6 +112,7 @@ export interface ApiUser {
   status: 'ACTIVE' | 'LOCKED' | 'DISABLED';
   isTenantAdmin: boolean;
   createdAt: string;
+  signInLinked?: boolean;
   memberships: { companyId: string; companyCode: string; roles: string[]; approvalLimit: string | null }[];
 }
 

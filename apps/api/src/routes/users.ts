@@ -22,6 +22,7 @@ const userDto = z.object({
   status: z.enum(['ACTIVE', 'LOCKED', 'DISABLED']),
   isTenantAdmin: z.boolean(),
   createdAt: z.iso.datetime(),
+  signInLinked: z.boolean(),
   memberships: z.array(z.object({ companyId: z.uuid(), companyCode: z.string(), roles: z.array(z.string()), approvalLimit: z.string().nullable() }))
 });
 
@@ -78,6 +79,7 @@ export const userRoutes = (_db: Database) => [
           status: u.status,
           isTenantAdmin: u.isTenantAdmin,
           createdAt: u.createdAt.toISOString(),
+          signInLinked: !u.subject.startsWith('pending:'),
           memberships: member.filter(m => m.userId === u.id).map(m => ({ companyId: m.companyId, companyCode: m.companyCode, roles: m.roles, approvalLimit: m.approvalLimit }))
         })),
         page: page.page

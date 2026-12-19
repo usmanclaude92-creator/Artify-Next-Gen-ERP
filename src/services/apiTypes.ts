@@ -38180,6 +38180,7 @@ export interface paths {
                                 isTenantAdmin: boolean;
                                 /** Format: date-time */
                                 createdAt: string;
+                                signInLinked: boolean;
                                 memberships: {
                                     /** Format: uuid */
                                     companyId: string;
