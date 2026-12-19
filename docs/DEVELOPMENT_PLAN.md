@@ -214,7 +214,7 @@ Built in Phase B, before any business module goes live.
 | B4 ✅ (policy) | Authorisation | Roles, permissions, approval limits and SoD checks in the API; policy tests | A user cannot approve their own document or exceed their limit, even by calling the API directly |
 | B5 ✅ | Audit log | Append-only table, written by the service layer for every state change | Every create, update, approve and post has an audit row with before/after values |
 | B6 | Workflow engine | Approval chain definitions, delegation, escalation timers in the worker | Configurable chains replace the hard-coded demo approvals |
-| B7 ✅ (typed web client pending) | API conventions | REST resource style, pagination, filtering, error format, idempotency keys for posting calls, OpenAPI document | Generated API docs; typed client used by the web app |
+| B7 ✅ (typed client: `src/services/apiClient.ts`, types from `npm run api:types`) | API conventions | REST resource style, pagination, filtering, error format, idempotency keys for posting calls, OpenAPI document | Generated API docs; typed client used by the web app |
 | B8 ✅ (companies, users, numbering, periods) | Demo tenant seeds | Convert current mock data into database seeds for a "Demo Holding" tenant | erp.artifysols.com can run on the database with the same demo content |
 | B9 (started: companies and audit viewer API) | System Management on real data | Companies, branches, users, roles, SoD rules, fiscal periods, number series, notifications, integrations, audit viewer | Module 01 runs on the API with no mock data |
 | B10 | Observability and backups | Sentry, logs, traces, uptime checks; automated daily backups with a tested restore | A restore drill succeeds on staging |

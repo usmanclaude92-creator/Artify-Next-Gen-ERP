@@ -13,6 +13,7 @@
     "seed": "tsx src/db/seed-cli.ts",
     "verify-restore": "tsx src/ops/verify-restore-cli.ts",
     "db:generate": "drizzle-kit generate",
+    "openapi": "tsx src/dev/openapi-cli.ts",
     "dev-token": "tsx src/dev/token-cli.ts",
     "start:prod": "node dist/server.js"
   },

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { HttpError, fetchJson, setAuthHooks } from '../services/dataSource';
-import { createSupabaseAuthClient, type AuthClient, type SessionInfo } from './authClient';
+import { createNeonAuthClient, createSupabaseAuthClient, type AuthClient, type SessionInfo } from './authClient';
 import { getAuthConfig, type AuthConfig } from './authConfig';
 
 // Real sign-in state for the whole app. In demo mode (the default) this does nothing: status is "demo", no calls are
@@ -68,7 +68,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, config: co
   /** Decide what a Supabase session allows: second factor first, then ask the API who this is. */
   const settle = useCallback(
     async (session: SessionInfo | null) => {
-      if (config.mode !== 'supabase') return;
+      if (config.mode !== 'supabase' && config.mode !== 'neon') return;
       if (!session) return signedOut();
       setEmail(session.email);
       const client = clientRef.current!;
@@ -96,12 +96,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, config: co
   );
 
   useEffect(() => {
-    if (config.mode !== 'supabase') return;
+    if (config.mode !== 'supabase' && config.mode !== 'neon') return;
     let cancelled = false;
     let unsubscribe = () => {};
     (async () => {
       try {
-        const client = (clientRef.current ??= await createSupabaseAuthClient(config.supabaseUrl, config.anonKey));
+        const client = (clientRef.current ??= config.mode === 'neon' ? await createNeonAuthClient(config.neonAuthUrl) : await createSupabaseAuthClient(config.supabaseUrl, config.anonKey));
         if (cancelled) return;
         setAuthHooks({
           getAccessToken: async () => (await client.getSession())?.accessToken ?? null,

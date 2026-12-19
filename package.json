@@ -13,6 +13,7 @@
     "size": "node scripts/check-bundle-size.mjs",
     "check:headers": "node scripts/check-security-headers.ts",
     "e2e": "playwright test",
+    "api:types": "npm run -s openapi -w @artify/api > /tmp/afe-openapi.json && openapi-typescript /tmp/afe-openapi.json -o src/services/apiTypes.ts",
     "lint:api": "npm run typecheck --workspaces --if-present",
     "test:api": "npm run test --workspaces --if-present",
     "api:dev": "npm run dev -w @artify/api",
@@ -20,6 +21,7 @@
     "api:seed": "npm run seed -w @artify/api"
   },
   "dependencies": {
+    "@neon/auth": "^0.9.0",
     "@supabase/auth-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.1",
@@ -40,6 +42,7 @@
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
     "jsdom": "^31.3.0",
+    "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "vitest": "^5.1.2"

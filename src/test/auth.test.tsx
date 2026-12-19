@@ -125,6 +125,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('neon auth configuration', () => {
+  const neon = { VITE_AUTH_MODE: 'neon', VITE_NEON_AUTH_URL: 'https://auth.neon.test/neondb/auth/', VITE_API_BASE_URL: 'https://api.test' };
+  it('reads the Neon Auth settings and needs no second factor', () => {
+    expect(getAuthConfig(neon)).toEqual({ mode: 'neon', neonAuthUrl: 'https://auth.neon.test/neondb/auth', apiBaseUrl: 'https://api.test', requireMfa: false });
+  });
+  it.each([
+    ['missing auth url', { ...neon, VITE_NEON_AUTH_URL: '' }],
+    ['insecure auth url', { ...neon, VITE_NEON_AUTH_URL: 'http://auth.neon.test' }],
+    ['missing api url', { ...neon, VITE_API_BASE_URL: '' }]
+  ])('fails closed on %s', (_n, env) => {
+    expect(getAuthConfig(env).mode).toBe('misconfigured');
+  });
+});
+
 describe('demo mode (no real sign-in)', () => {
   it('shows the app with no sign-in screen and a persona switcher that is labelled as a simulation', async () => {
     const fetchMock = mockApi(() => ({ status: 200, body: {} }));
