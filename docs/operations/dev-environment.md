@@ -7,7 +7,7 @@ Claude Code works only on `develop`. `main` is production and changes reach it t
 | Git branch | `develop` | `main` |
 | Database | Neon branch `dev` (project `afe-ecosystem`), role `afe_dev` | Neon branch `main` |
 | File storage | Neon bucket `afe-dev-documents` on the `dev` branch | separate, not created yet |
-| URL | dev-erp.artifysols.com (Step 6) | erp.artifysols.com |
+| URL | dev-erp.artifysols.com (Vercel project `afe-dev`, Vercel login required) | erp.artifysols.com (Vercel project `afe`) |
 
 Rules for Claude Code sessions:
 
