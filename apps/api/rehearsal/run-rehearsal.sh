@@ -24,17 +24,24 @@ check() { # check "name" "pattern" file
 case "$DATABASE_URL" in *"$REF"*) ;; *) echo "Refusing: DATABASE_URL does not contain the Ecosystem project ref. Nothing was run."; exit 2;; esac
 command -v psql >/dev/null || { echo "psql is required"; exit 2; }
 export AUTH_DEV_SECRET="${AUTH_DEV_SECRET:-rehearsal-only-secret-with-32-chars-minimum!}"
-S() { psql "$DATABASE_URL" -X -A -t -f apps/api/rehearsal/state.sql; }
-Q() { psql "$DATABASE_URL" -X -A -t -c "$1"; }
+S() { psql "$DATABASE_URL" -X -A -t -f apps/api/rehearsal/state.sql | tr -d '\r'; }
+Q() { psql "$DATABASE_URL" -X -A -t -c "$1" | tr -d '\r'; }
+
+free_port() { # Windows (Git Bash): a stopped npm can leave node listening; end whatever still holds the port.
+  if command -v netstat >/dev/null 2>&1 && command -v taskkill >/dev/null 2>&1; then
+    for p in $(netstat -ano 2>/dev/null | tr -d '\r' | awk '/:3100 .*LISTENING/ {print $5}' | sort -u); do taskkill //PID "$p" //F //T >/dev/null 2>&1; done
+  fi
+}
 
 start_api() { # start_api <url> <logfile> <expect: up|fail>
   local url="$1" out="$2" expect="$3" pid i
+  free_port
   if command -v setsid >/dev/null 2>&1; then
     DATABASE_URL="$url" AUTO_MIGRATE=false PORT=3100 setsid nohup npm run start -w @artify/api > "$out" 2>&1 & pid=$!
   else # macOS has no setsid
     DATABASE_URL="$url" AUTO_MIGRATE=false PORT=3100 nohup npm run start -w @artify/api > "$out" 2>&1 & pid=$!
   fi
-  stop_api() { kill -TERM -- "-$pid" 2>/dev/null; pkill -TERM -P "$pid" 2>/dev/null; kill -TERM "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; }
+  stop_api() { kill -TERM -- "-$pid" 2>/dev/null; pkill -TERM -P "$pid" 2>/dev/null; kill -TERM "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; free_port; }
   for i in $(seq 1 40); do
     sleep 1
     if curl -fsS "http://localhost:3100/readyz" > "$out.readyz" 2>/dev/null; then stop_api; [ "$expect" = up ] && return 0 || return 1; fi
@@ -53,11 +60,12 @@ say "-- step 1 apply every migration, 0000 to the latest (same role as the API)"
 npm run api:migrate > "$LOG/01-migrate.txt" 2>&1 && ok "migrate exit 0" || bad "migrate failed (see $LOG/01-migrate.txt)"
 S | tee "$LOG/01-state.txt" > /dev/null
 grep -v '^connecting role:\|^row counts:' "$LOG/01-state.txt" > "$LOG/01-state-compare.txt"
-if diff "$LOG/01-state-compare.txt" apps/api/rehearsal/expected-state.txt > "$LOG/01-state.diff"; then ok "state equals the expected state of a freshly migrated database (tables with RLS, policies, functions, privileges, migrations)"; else bad "state differs from expected-state.txt (see $LOG/01-state.diff)"; fi
+tr -d '\r' < apps/api/rehearsal/expected-state.txt > "$LOG/expected-state.txt"
+if diff "$LOG/01-state-compare.txt" "$LOG/expected-state.txt" > "$LOG/01-state.diff"; then ok "state equals the expected state of a freshly migrated database (tables with RLS, policies, functions, privileges, migrations)"; else bad "state differs from expected-state.txt (see $LOG/01-state.diff)"; fi
 check "afe_app exists, no login/super/bypass" "role afe_app: exists login=f super=f bypassrls=f" "$LOG/01-state.txt"
 check "every table has RLS" "tables without RLS: \(none\)" "$LOG/01-state.txt"
 check "anon/authenticated have none" "anon/authenticated table privileges in public: 0" "$LOG/01-state.txt"
-psql "$DATABASE_URL" -X -A -t -f apps/api/rehearsal/fingerprint.sql > "$LOG/01-fingerprint.txt"
+psql "$DATABASE_URL" -X -A -t -f apps/api/rehearsal/fingerprint.sql | tr -d '\r' > "$LOG/01-fingerprint.txt"
 Q "select 'default ACL for anon/authenticated left in public: ' || count(*) from pg_default_acl d join pg_namespace n on n.oid=d.defaclnamespace where n.nspname='public' and pg_get_userbyid(d.defaclrole)=current_user and d.defaclacl::text ~ '(anon|authenticated)='" > "$LOG/01-defacl.txt"
 check "0004: no default grants to anon/authenticated for our objects" "left in public: 0" "$LOG/01-defacl.txt"
 
@@ -102,7 +110,7 @@ if [ "$ROLLBACK" = 1 ]; then
   printf 'Type ROLLBACK to remove the RLS policies, guards and grants of Ecosystem and apply them again: '; read -r answer
   [ "$answer" = "ROLLBACK" ] || { say "Rollback not confirmed; stopping."; exit 1; }
   [ "$FAIL" -eq 0 ] || { say "Earlier failures: not rolling back."; exit 1; }
-  LAYER=(); while IFS= read -r line; do LAYER+=("$line"); done < <(grep -v '^#' apps/api/rehearsal/security-layer.txt | grep .)
+  LAYER=(); while IFS= read -r line; do LAYER+=("$line"); done < <(grep -v '^#' apps/api/rehearsal/security-layer.txt | tr -d '\r' | grep .)
   Q "select 'rows before: ' || (select count(*) from tenants) || ',' || (select count(*) from companies) || ',' || (select count(*) from audit_log)" > "$LOG/08-before.txt"
   : > "$LOG/08-down.txt"; DOWN_OK=1
   for ((i=${#LAYER[@]}-1; i>=0; i--)); do
@@ -114,7 +122,7 @@ if [ "$ROLLBACK" = 1 ]; then
   check "rollback: 0 afe_ functions" "afe_ functions: 0" "$LOG/08-state.txt"
   check "rollback: no table has RLS" "tables with RLS: \(none\)" "$LOG/08-state.txt"
   check "rollback: afe_app role kept, no table privileges" "afe_app table privileges: 0" "$LOG/08-state.txt"
-  psql "$DATABASE_URL" -X -A -t -f apps/api/rehearsal/fingerprint.sql > "$LOG/08-fingerprint.txt"
+  psql "$DATABASE_URL" -X -A -t -f apps/api/rehearsal/fingerprint.sql | tr -d '\r' > "$LOG/08-fingerprint.txt"
   if diff -q "$LOG/01-fingerprint.txt" "$LOG/08-fingerprint.txt" > /dev/null; then bad "fingerprint did not change: the rollback removed nothing"; else ok "fingerprint changed (the layer is gone)"; fi
   Q "select 'rows after: ' || (select count(*) from tenants) || ',' || (select count(*) from companies) || ',' || (select count(*) from audit_log)" > "$LOG/08-after.txt"
   [ "$(sed 's/^rows before: //' "$LOG/08-before.txt")" = "$(sed 's/^rows after: //' "$LOG/08-after.txt")" ] && ok "row counts unchanged by rollback" || bad "row counts changed by rollback"
@@ -126,8 +134,8 @@ if [ "$ROLLBACK" = 1 ]; then
   [ "$UP_OK" = 1 ] && ok "${#LAYER[@]} up files applied again, oldest first"
   S | tee "$LOG/11-state.txt" > /dev/null
   grep -v '^connecting role:\|^row counts:' "$LOG/11-state.txt" > "$LOG/11-state-compare.txt"
-  if diff "$LOG/11-state-compare.txt" apps/api/rehearsal/expected-state.txt > "$LOG/11-state.diff"; then ok "state after reapply equals the expected state"; else bad "state after reapply differs (see $LOG/11-state.diff)"; fi
-  psql "$DATABASE_URL" -X -A -t -f apps/api/rehearsal/fingerprint.sql > "$LOG/11-fingerprint.txt"
+  if diff "$LOG/11-state-compare.txt" "$LOG/expected-state.txt" > "$LOG/11-state.diff"; then ok "state after reapply equals the expected state"; else bad "state after reapply differs (see $LOG/11-state.diff)"; fi
+  psql "$DATABASE_URL" -X -A -t -f apps/api/rehearsal/fingerprint.sql | tr -d '\r' > "$LOG/11-fingerprint.txt"
   if diff "$LOG/01-fingerprint.txt" "$LOG/11-fingerprint.txt" > "$LOG/11-fingerprint.diff"; then ok "fingerprint after reapply identical to step 1 (policies, functions, triggers, privileges, columns)"; else bad "fingerprint after reapply differs (see $LOG/11-fingerprint.diff)"; fi
   if start_api "$DATABASE_URL" "$LOG/12-start-ok.txt" up; then ok "API starts after reapply"; else bad "API did not start after reapply"; fi
 fi

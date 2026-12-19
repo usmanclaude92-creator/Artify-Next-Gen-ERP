@@ -1,0 +1,5 @@
+# The rehearsal reads these files from bash on every platform: keep LF line endings on Windows checkouts.
+*.sh text eol=lf
+apps/api/rehearsal/** text eol=lf
+apps/api/rollback/** text eol=lf
+apps/api/drizzle/** text eol=lf
