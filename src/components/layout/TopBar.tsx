@@ -1,3 +1,4 @@
+import { isDevSite } from '@/src/utils/siteMode';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Search,
@@ -246,10 +247,12 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
           )}
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/80 rounded-md text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
-            <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-            <span>{t('top.phaseActive')}</span>
-          </div>
+          {isDevSite() && (
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/80 rounded-md text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+              <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+              <span>{t('top.phaseActive')}</span>
+            </div>
+          )}
         </div>
       </div>
 
