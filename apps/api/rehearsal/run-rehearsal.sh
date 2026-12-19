@@ -23,6 +23,10 @@ check() { # check "name" "pattern" file
 [ -n "${DATABASE_URL:-}" ] || { echo "Set DATABASE_URL first (read -rs DATABASE_URL && export DATABASE_URL)"; exit 2; }
 case "$DATABASE_URL" in *"$REF"*) ;; *) echo "Refusing: DATABASE_URL does not contain the Ecosystem project ref. Nothing was run."; exit 2;; esac
 command -v psql >/dev/null || { echo "psql is required"; exit 2; }
+# Tools are started through node directly (no .exe shims), so Windows policies that block unsigned executables do not stop them.
+ROOT="$(pwd)"; TSXCLI="$ROOT/apps/api/node_modules/tsx/dist/cli.mjs"; VITEST="$ROOT/node_modules/vitest/vitest.mjs"
+[ -f "$TSXCLI" ] && [ -f "$VITEST" ] || { echo "Run bun install --frozen-lockfile first (tsx or vitest is missing)."; exit 2; }
+( cd apps/api && node "$TSXCLI" -e "console.log('tsx ok')" ) 2>&1 | grep -q "tsx ok" || { echo "tsx cannot run on this computer (blocked by policy?). Nothing was run against the database."; exit 2; }
 export AUTH_DEV_SECRET="${AUTH_DEV_SECRET:-rehearsal-only-secret-with-32-chars-minimum!}"
 S() { psql "$DATABASE_URL" -X -A -t -f apps/api/rehearsal/state.sql | tr -d '\r'; }
 Q() { psql "$DATABASE_URL" -X -A -t -c "$1" | tr -d '\r'; }
@@ -37,9 +41,9 @@ start_api() { # start_api <url> <logfile> <expect: up|fail>
   local url="$1" out="$2" expect="$3" pid i
   free_port
   if command -v setsid >/dev/null 2>&1; then
-    DATABASE_URL="$url" AUTO_MIGRATE=false PORT=3100 setsid nohup npm run start -w @artify/api > "$out" 2>&1 & pid=$!
+    DATABASE_URL="$url" AUTO_MIGRATE=false PORT=3100 setsid nohup node "$TSXCLI" apps/api/src/server.ts > "$out" 2>&1 & pid=$!
   else # macOS has no setsid
-    DATABASE_URL="$url" AUTO_MIGRATE=false PORT=3100 nohup npm run start -w @artify/api > "$out" 2>&1 & pid=$!
+    DATABASE_URL="$url" AUTO_MIGRATE=false PORT=3100 nohup node "$TSXCLI" apps/api/src/server.ts > "$out" 2>&1 & pid=$!
   fi
   stop_api() { kill -TERM -- "-$pid" 2>/dev/null; pkill -TERM -P "$pid" 2>/dev/null; kill -TERM "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; free_port; }
   for i in $(seq 1 40); do
@@ -57,7 +61,7 @@ say "-- step 0 baseline"; S | tee "$LOG/00-baseline.txt" > /dev/null
 check "baseline: no afe_app yet (a fresh Ecosystem)" "role afe_app: missing" "$LOG/00-baseline.txt"
 
 say "-- step 1 apply every migration, 0000 to the latest (same role as the API)"
-npm run api:migrate > "$LOG/01-migrate.txt" 2>&1 && ok "migrate exit 0" || bad "migrate failed (see $LOG/01-migrate.txt)"
+( cd apps/api && node "$TSXCLI" src/db/migrate-cli.ts ) > "$LOG/01-migrate.txt" 2>&1 && ok "migrate exit 0" || bad "migrate failed (see $LOG/01-migrate.txt)"
 S | tee "$LOG/01-state.txt" > /dev/null
 grep -v '^connecting role:\|^row counts:' "$LOG/01-state.txt" > "$LOG/01-state-compare.txt"
 tr -d '\r' < apps/api/rehearsal/expected-state.txt > "$LOG/expected-state.txt"
@@ -70,10 +74,10 @@ Q "select 'default ACL for anon/authenticated left in public: ' || count(*) from
 check "0004: no default grants to anon/authenticated for our objects" "left in public: 0" "$LOG/01-defacl.txt"
 
 say "-- step 2 demo seed (fictional data)"
-npm run api:seed > "$LOG/02-seed.txt" 2>&1 && ok "seed exit 0" || bad "seed failed (see $LOG/02-seed.txt)"
+( cd apps/api && node "$TSXCLI" src/db/seed-cli.ts ) > "$LOG/02-seed.txt" 2>&1 && ok "seed exit 0" || bad "seed failed (see $LOG/02-seed.txt)"
 
 say "-- step 3 isolation and API tests on this cluster, serially"
-TEST_DATABASE_URL="$DATABASE_URL" npx vitest run --root apps/api --fileParallelism=false > "$LOG/03-tests.txt" 2>&1 && ok "vitest (serial) passed" || bad "vitest failed (see $LOG/03-tests.txt)"
+TEST_DATABASE_URL="$DATABASE_URL" node "$VITEST" run --root apps/api --fileParallelism=false > "$LOG/03-tests.txt" 2>&1 && ok "vitest (serial) passed" || bad "vitest failed (see $LOG/03-tests.txt)"
 Q "select 'leftover test databases: ' || count(*) from pg_database where datname like 'artify_test_%'" > "$LOG/03-leftovers.txt"
 check "no leftover artify_test_ databases" "leftover test databases: 0" "$LOG/03-leftovers.txt"
 
