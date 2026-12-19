@@ -1,0 +1,26 @@
+# Migrations that make up the security layer (RLS, guards, grants), oldest first. One per line.
+# Each has a rollback/<name>.down.sql and a drizzle/<name>.sql. Used by run-rehearsal.sh and rlsReapply.test.ts.
+0003_rls_tenant_isolation
+0006_approval_requests_rls
+0009_finance_ledger_rls
+0011_finance_wave1_rls
+0013_p2p_guards_rls
+0015_p2p_requisitions_rls
+0017_p2p_returns_credit_notes_rls
+0019_p2p_service_inspection_close_rls
+0021_p2p_foreign_currency_rls
+0023_o2c_guards_rls
+0025_o2c_receipts_guards_rls
+0027_o2c_credit_notes_guards_rls
+0029_o2c_quotations_guards_rls
+0031_o2c_dunning_rls
+0033_crm_guards_rls
+0035_o2c_foreign_currency_guards
+0037_treasury_guards_rls
+0039_bank_reconciliation_guards_rls
+0041_payment_run_guards_rls
+0043_bank_transfers_entries_guards_rls
+0045_petty_cash_guards_rls
+0047_received_cheques_guards_rls
+0049_bank_facilities_guards_rls
+0051_fx_settlement_guards_rls

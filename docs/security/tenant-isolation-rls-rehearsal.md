@@ -4,6 +4,9 @@ State snapshot script `apps/api/rehearsal/state.sql` was checked on the embedded
 Status: **not started, waiting for owner actions (section 1).** Nothing here has been run against any Supabase project.
 Applies to PR #7 only. Never run any of this against `Ecosystem` or production.
 
+## 0. One-command version (laptop)
+`bash apps/api/rehearsal/run-rehearsal.sh` applies every migration, seeds the demo data, runs the serial isolation tests, checks the start-up and revoked-role behaviour and missing or invalid context, and compares the state with `apps/api/rehearsal/expected-state.txt`, printing PASS or FAIL per check. With `--rollback` (it asks you to type ROLLBACK) it removes the whole security layer, the 24 migrations in `apps/api/rehearsal/security-layer.txt`, with the reviewed down scripts newest first, checks it is gone and that the data is unchanged, applies the up files again and requires an identical fingerprint (`apps/api/rehearsal/fingerprint.sql`: policies, functions, triggers, privileges, columns). The same cycle is proven on the embedded database by `src/rlsReapply.test.ts`. Tables are never dropped. The script refuses any database whose connection string does not contain the Ecosystem project ref. It has not been run against a hosted database.
+
 ## 1. Owner actions (all required)
 
 | # | Action | Why |
@@ -51,7 +54,7 @@ Expected results are in the right-hand column. Any difference is a FAIL: stop, k
 | Step | Command | Expected |
 |---|---|---|
 | 0 Baseline | `$S \| tee rehearsal-logs/00-baseline.txt` | no `afe_app`, no policies, journal absent or empty |
-| 1 Apply 0000 to 0006 (the same role as the API) | `npm run api:migrate 2>&1 \| tee rehearsal-logs/01-migrate.txt; $S \| tee rehearsal-logs/01-state.txt` | exit 0; `afe_app` exists, login=f, super=f, bypassrls=f; 11 tables with RLS (the 10 of T-09 plus `approval_requests` from T-14); 17 policies; 6 afe_ functions; 15 `afe_app` table privileges; 7 migrations (0004 closes default privileges for future tables; 0005 and 0006 add approval requests); `anon/authenticated` table privileges 0 |
+| 1 Apply every migration, 0000 to the latest (the same role as the API) | `npm run api:migrate 2>&1 \| tee rehearsal-logs/01-migrate.txt; $S \| tee rehearsal-logs/01-state.txt` | exit 0; the state equals `apps/api/rehearsal/expected-state.txt` (every table has RLS, all policies, functions and privileges, all migrations applied); `afe_app` exists with login=f, super=f, bypassrls=f |
 | 2 Demo data | `npm run api:seed 2>&1 \| tee rehearsal-logs/02-seed.txt` | exit 0 (tenant `demo` and its companies) |
 | 3 Direct isolation tests on the scratch cluster | `TEST_DATABASE_URL="$DATABASE_URL" npx vitest run --root apps/api --fileParallelism=false 2>&1 \| tee rehearsal-logs/03-tests.txt` | all pass. Note below about this step |
 | 4 Start-up check, healthy | `AUTO_MIGRATE=false PORT=3100 npm run api:dev 2>&1 \| tee rehearsal-logs/04-start-ok.txt` (stop with Ctrl+C after "listening") | starts; no RLS error |

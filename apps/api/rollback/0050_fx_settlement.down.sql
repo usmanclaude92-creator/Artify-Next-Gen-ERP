@@ -1,0 +1,12 @@
+-- ROLLBACK for migration 0050_fx_settlement (plan T-19i). DESTRUCTIVE: it drops the foreign-currency columns of supplier payments
+-- and customer receipts and the base amounts of allocation lines, and puts back the base-currency-only amount check. Run only after
+-- the 0051 down script, only when no foreign-currency payment or receipt exists (or its rows were exported), and only with the
+-- owner's written approval. Also delete the 0050 row from drizzle.__drizzle_migrations.
+--   ALTER TABLE customer_receipts DROP CONSTRAINT customer_receipts_foreign_ck, DROP CONSTRAINT customer_receipts_amounts_ck;
+--   ALTER TABLE supplier_payments DROP CONSTRAINT supplier_payments_foreign_ck;
+--   ALTER TABLE customer_receipts DROP COLUMN foreign_currency, DROP COLUMN foreign_amount, DROP COLUMN exchange_rate, DROP COLUMN planned_allocations;
+--   ALTER TABLE supplier_payments DROP COLUMN foreign_currency, DROP COLUMN foreign_amount, DROP COLUMN exchange_rate;
+--   ALTER TABLE payment_allocations DROP COLUMN base_amount;
+--   ALTER TABLE receipt_allocations DROP COLUMN base_amount;
+--   -- then re-add customer_receipts_amounts_ck as in migration 0024
+SELECT 'destructive statements are commented out on purpose' AS note;
