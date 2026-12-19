@@ -25,6 +25,7 @@ import { paymentRunRoutes } from './routes/paymentRuns.ts';
 import { bankTransferRoutes } from './routes/bankTransfers.ts';
 import { pettyCashRoutes } from './routes/pettyCash.ts';
 import { postDatedChequeRoutes } from './routes/postDatedCheques.ts';
+import { branchRoutes } from './routes/branches.ts';
 import { userRoutes } from './routes/users.ts';
 import { facilityRoutes } from './routes/facilities.ts';
 import { p2pRoutes } from './routes/p2p.ts';
@@ -42,7 +43,7 @@ export const LOGGER_OPTIONS = { level: 'info', redact: ['req.headers.authorizati
 const SAFE_REQUEST_ID = /^[A-Za-z0-9._-]{1,100}$/;
 
 export function allRoutes(db: Database): AnyRoute[] {
-  return [healthRoute(db), readyRoute(db), meRoute(db), ...companyRoutes(db), ...auditRoutes(db), ...approvalRoutes(db), ...financeRoutes(db), ...financeSetupRoutes(db), ...p2pRoutes(db), ...o2cRoutes(db), ...crmRoutes(db), ...treasuryRoutes(db), ...bankStatementRoutes(db), ...paymentRunRoutes(db), ...bankTransferRoutes(db), ...pettyCashRoutes(db), ...postDatedChequeRoutes(db), ...facilityRoutes(db), ...userRoutes(db)] as AnyRoute[];
+  return [healthRoute(db), readyRoute(db), meRoute(db), ...companyRoutes(db), ...auditRoutes(db), ...approvalRoutes(db), ...financeRoutes(db), ...financeSetupRoutes(db), ...p2pRoutes(db), ...o2cRoutes(db), ...crmRoutes(db), ...treasuryRoutes(db), ...bankStatementRoutes(db), ...paymentRunRoutes(db), ...bankTransferRoutes(db), ...pettyCashRoutes(db), ...postDatedChequeRoutes(db), ...facilityRoutes(db), ...userRoutes(db), ...branchRoutes(db)] as AnyRoute[];
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {

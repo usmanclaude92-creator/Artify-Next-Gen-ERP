@@ -2725,3 +2725,27 @@ export const lcDrawings = pgTable(
   },
   t => [index('lc_drawings_instrument_idx').on(t.instrumentId, t.status), check('lc_drawings_amount_ck', sql`${t.amount} > 0`)]
 );
+
+/**
+ * A branch of a company (T-13e, slice 1): code, name, contact text and a status. Branches are never deleted, only set INACTIVE.
+ * A branch belongs to exactly one company (assumption A-1, to confirm with the owner).
+ */
+export const branches = pgTable(
+  'branches',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id),
+    companyId: uuid('company_id').notNull().references(() => companies.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    manager: text('manager').notNull().default(''),
+    address: text('address').notNull().default(''),
+    phone: text('phone').notNull().default(''),
+    email: text('email').notNull().default(''),
+    isTaxBranch: boolean('is_tax_branch').notNull().default(false),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  t => [uniqueIndex('branches_company_code_uq').on(t.companyId, t.code), check('branches_name_ck', sql`length(trim(${t.name})) > 0 AND length(trim(${t.code})) > 0`)]
+);

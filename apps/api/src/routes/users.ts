@@ -1,14 +1,19 @@
 import { and, asc, eq, gt, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { PERMISSIONS, ROLE_PERMISSIONS } from '@artify/domain';
+import { O2C_ROLE_ACTIONS, P2P_ROLE_ACTIONS, PERMISSIONS, ROLE_PERMISSIONS, TREASURY_ROLE_ACTIONS } from '@artify/domain';
 import type { Database } from '../db/connect.ts';
 import { companies, memberships, users } from '../db/schema.ts';
-import { forbidden } from '../errors.ts';
+import { writeAudit } from '../db/audit.ts';
+import { AppError, conflict, forbidden, notFound } from '../errors.ts';
 import { decodeCursor, pageInfo, pageQuery, toPage } from '../pagination.ts';
 import { defineRoute } from '../route.ts';
 
-// Plan T-13 (docs/adr/0003-module-01-on-the-api-plan.md), read-only slice: who has access to what. Nothing here changes a user,
-// a role or a membership; that needs the role catalogue and invitation rules the owner has not defined yet (D-03).
+// Plan T-13d (docs/adr/0003-module-01-on-the-api-plan.md): who has access to what. Organisation administrators create users, change
+// their status and set their company roles. DEFAULTS until the owner decides (D-03), each flagged in the ADR:
+//  A-2 the role catalogue is the fixed list in @artify/domain (ROLE_PERMISSIONS); no custom roles;
+//  A-3 a new user is created here, not invited by email; their sign-in id (`subject`) is linked later (PATCH) and until then the
+//      account cannot sign in;
+//  A-4 an administrator cannot lock, disable or demote themselves; users are never deleted, only set LOCKED or DISABLED.
 
 const userDto = z.object({
   id: z.uuid(),
@@ -19,6 +24,22 @@ const userDto = z.object({
   createdAt: z.iso.datetime(),
   memberships: z.array(z.object({ companyId: z.uuid(), companyCode: z.string(), roles: z.array(z.string()), approvalLimit: z.string().nullable() }))
 });
+
+const isUnique = (error: unknown) => (error as { cause?: { code?: string } })?.cause?.code === '23505';
+const requireAdmin = (session: { user: { isTenantAdmin: boolean } }) => {
+  if (!session.user.isTenantAdmin) throw forbidden('admin_required', 'Only an organisation administrator can do this');
+};
+/** Every role the domain rules know: the general permission roles plus the roles named by the procure-to-pay, order-to-cash and treasury rules. */
+const KNOWN_ROLES = new Set([...Object.keys(ROLE_PERMISSIONS), ...Object.keys(P2P_ROLE_ACTIONS), ...Object.keys(O2C_ROLE_ACTIONS), ...Object.keys(TREASURY_ROLE_ACTIONS)]);
+const roleName = z.string().refine(r => KNOWN_ROLES.has(r), 'Unknown role');
+const membershipBody = z.object({
+  companyId: z.uuid(),
+  roles: z.array(roleName).max(20).transform(r => [...new Set(r)]),
+  approvalLimit: z.string().regex(/^\d{1,15}(\.\d{1,3})?$/, 'Use a non-negative amount with up to 3 decimals').nullable().optional()
+});
+const userSnapshot = (u: typeof users.$inferSelect) => ({ email: u.email, fullName: u.fullName, status: u.status, isTenantAdmin: u.isTenantAdmin, linked: !u.subject.startsWith('pending:') });
+const baseUser = z.object({ id: z.uuid(), email: z.string(), fullName: z.string(), status: z.enum(['ACTIVE', 'LOCKED', 'DISABLED']), isTenantAdmin: z.boolean(), createdAt: z.iso.datetime(), signInLinked: z.boolean() });
+const toBase = (u: typeof users.$inferSelect) => ({ id: u.id, email: u.email, fullName: u.fullName, status: u.status, isTenantAdmin: u.isTenantAdmin, createdAt: u.createdAt.toISOString(), signInLinked: !u.subject.startsWith('pending:') });
 
 export const userRoutes = (_db: Database) => [
   defineRoute({
@@ -65,6 +86,130 @@ export const userRoutes = (_db: Database) => [
   }),
 
   defineRoute({
+    method: 'post',
+    url: '/v1/users',
+    tag: 'Users',
+    summary: 'Create a user (organisation administrators only); the sign-in id is linked afterwards',
+    auth: 'user',
+    idempotent: true,
+    body: z.object({
+      email: z.string().trim().toLowerCase().pipe(z.email()),
+      fullName: z.string().trim().min(2).max(200),
+      isTenantAdmin: z.boolean().optional()
+    }),
+    success: { status: 201, schema: baseUser },
+    handler: async ({ session, body, db }) => {
+      requireAdmin(session);
+      try {
+        const [created] = await db.insert(users).values({ tenantId: session.tenantId, subject: `pending:${body.email}`, email: body.email, fullName: body.fullName, isTenantAdmin: body.isTenantAdmin ?? false }).returning();
+        await writeAudit(db, { tenantId: session.tenantId, companyId: null, actorUserId: session.user.id, actorLabel: session.actorLabel, entity: 'user', entityId: created!.id, action: 'CREATE', after: userSnapshot(created!), requestId: session.requestId });
+        return toBase(created!);
+      } catch (error) {
+        if (isUnique(error)) throw conflict('user_email_taken', `A user with email ${body.email} already exists`);
+        throw error;
+      }
+    }
+  }),
+
+  defineRoute({
+    method: 'patch',
+    url: '/v1/users/:id',
+    tag: 'Users',
+    summary: 'Change a user’s name, status, administrator flag or linked sign-in id (organisation administrators only)',
+    auth: 'user',
+    params: z.object({ id: z.uuid() }),
+    body: z
+      .object({
+        fullName: z.string().trim().min(2).max(200).optional(),
+        status: z.enum(['ACTIVE', 'LOCKED', 'DISABLED']).optional(),
+        isTenantAdmin: z.boolean().optional(),
+        subject: z.string().trim().min(3).max(200).optional()
+      })
+      .refine(v => Object.values(v).some(x => x !== undefined), { message: 'Send at least one field to change' }),
+    success: { status: 200, schema: baseUser },
+    handler: async ({ session, params, body, db }) => {
+      requireAdmin(session);
+      if (params.id === session.user.id && ((body.status !== undefined && body.status !== 'ACTIVE') || body.isTenantAdmin === false)) {
+        throw new AppError(422, 'self_lockout', 'You cannot lock, disable or demote your own account');
+      }
+      const [before] = await db.select().from(users).where(and(eq(users.id, params.id), eq(users.tenantId, session.tenantId)));
+      if (!before) throw notFound('User');
+      try {
+        const [after] = await db
+          .update(users)
+          .set({
+            ...(body.fullName !== undefined ? { fullName: body.fullName } : {}),
+            ...(body.status !== undefined ? { status: body.status } : {}),
+            ...(body.isTenantAdmin !== undefined ? { isTenantAdmin: body.isTenantAdmin } : {}),
+            ...(body.subject !== undefined ? { subject: body.subject } : {})
+          })
+          .where(eq(users.id, before.id))
+          .returning();
+        await writeAudit(db, { tenantId: session.tenantId, companyId: null, actorUserId: session.user.id, actorLabel: session.actorLabel, entity: 'user', entityId: before.id, action: 'UPDATE', before: userSnapshot(before), after: userSnapshot(after!), requestId: session.requestId });
+        return toBase(after!);
+      } catch (error) {
+        if (isUnique(error)) throw conflict('subject_taken', 'That sign-in id is already linked to another user');
+        throw error;
+      }
+    }
+  }),
+
+  defineRoute({
+    method: 'post',
+    url: '/v1/users/:id/memberships',
+    tag: 'Users',
+    summary: 'Give a user access to a company with roles and an approval limit, or change them (organisation administrators only)',
+    auth: 'user',
+    idempotent: true,
+    params: z.object({ id: z.uuid() }),
+    body: membershipBody,
+    success: { status: 200, schema: z.object({ companyId: z.uuid(), roles: z.array(z.string()), approvalLimit: z.string().nullable() }) },
+    handler: async ({ session, params, body, db }) => {
+      requireAdmin(session);
+      const [user] = await db.select({ id: users.id }).from(users).where(and(eq(users.id, params.id), eq(users.tenantId, session.tenantId)));
+      const [company] = await db.select({ id: companies.id }).from(companies).where(and(eq(companies.id, body.companyId), eq(companies.tenantId, session.tenantId)));
+      if (!user) throw notFound('User');
+      if (!company) throw notFound('Company');
+      const [before] = await db.select().from(memberships).where(and(eq(memberships.userId, user.id), eq(memberships.companyId, company.id)));
+      const approvalLimit = body.approvalLimit ?? null;
+      const [after] = before
+        ? await db.update(memberships).set({ roles: body.roles, approvalLimit }).where(and(eq(memberships.userId, user.id), eq(memberships.companyId, company.id))).returning()
+        : await db.insert(memberships).values({ userId: user.id, companyId: company.id, roles: body.roles, approvalLimit }).returning();
+      await writeAudit(db, {
+        tenantId: session.tenantId,
+        companyId: company.id,
+        actorUserId: session.user.id,
+        actorLabel: session.actorLabel,
+        entity: 'membership',
+        entityId: user.id,
+        action: before ? 'UPDATE' : 'CREATE',
+        before: before ? { roles: before.roles, approvalLimit: before.approvalLimit } : undefined,
+        after: { roles: after!.roles, approvalLimit: after!.approvalLimit },
+        requestId: session.requestId
+      });
+      return { companyId: company.id, roles: after!.roles, approvalLimit: after!.approvalLimit };
+    }
+  }),
+
+  defineRoute({
+    method: 'post',
+    url: '/v1/users/:id/memberships/:companyId/remove',
+    tag: 'Users',
+    summary: 'Remove a user’s access to a company (organisation administrators only)',
+    auth: 'user',
+    idempotent: true,
+    params: z.object({ id: z.uuid(), companyId: z.uuid() }),
+    success: { status: 200, schema: z.object({ removed: z.boolean() }) },
+    handler: async ({ session, params, db }) => {
+      requireAdmin(session);
+      const removed = await db.delete(memberships).where(and(eq(memberships.userId, params.id), eq(memberships.companyId, params.companyId))).returning();
+      if (!removed.length) throw notFound('Membership');
+      await writeAudit(db, { tenantId: session.tenantId, companyId: params.companyId, actorUserId: session.user.id, actorLabel: session.actorLabel, entity: 'membership', entityId: params.id, action: 'DELETE', before: { roles: removed[0]!.roles, approvalLimit: removed[0]!.approvalLimit }, requestId: session.requestId });
+      return { removed: true };
+    }
+  }),
+
+  defineRoute({
     method: 'get',
     url: '/v1/roles',
     tag: 'Users',
@@ -82,7 +227,7 @@ export const userRoutes = (_db: Database) => [
       const rows = await db.select({ roles: memberships.roles }).from(memberships);
       const counts = new Map<string, number>();
       for (const r of rows) for (const role of r.roles) counts.set(role, (counts.get(role) ?? 0) + 1);
-      const names = [...new Set([...Object.keys(ROLE_PERMISSIONS), ...counts.keys()])].sort();
+      const names = [...new Set([...KNOWN_ROLES, ...counts.keys()])].sort();
       return {
         permissions: [...PERMISSIONS],
         data: names.map(role => ({ role, permissions: [...(ROLE_PERMISSIONS[role] ?? [])], memberCount: counts.get(role) ?? 0 }))

@@ -252,7 +252,7 @@ describe('OpenAPI document', () => {
   });
 });
 
-describe('users and roles (read only)', () => {
+describe('users, roles and branches', () => {
   it('lists users with their memberships for an administrator only', async () => {
     const admin = json(await h.app.inject({ url: '/v1/users?limit=100', headers: await h.auth('demo-cfo') }));
     expect(admin.data.length).toBeGreaterThanOrEqual(12);
@@ -274,5 +274,51 @@ describe('users and roles (read only)', () => {
     const seen = member.data.reduce((n: number, r: { memberCount: number }) => n + r.memberCount, 0);
     const all = admin.data.reduce((n: number, r: { memberCount: number }) => n + r.memberCount, 0);
     expect(seen).toBeLessThan(all);
+  });
+});
+
+describe('user and branch changes', () => {
+  const post = async (url: string, payload: unknown, key: string, who = 'demo-cfo', method: 'POST' | 'PATCH' = 'POST', extra: Record<string, string> = {}) =>
+    h.app.inject({ method, url, payload: payload as object, headers: { ...(await h.auth(who)), ...(method === 'POST' ? { 'idempotency-key': key } : {}), ...extra } });
+
+  it('creates a user, gives a company role, changes status and removes access, all audited', async () => {
+    const companyId = json(await h.app.inject({ url: '/v1/companies', headers: await h.auth('demo-cfo') })).data[0].id;
+    const created = await post('/v1/users', { email: 'New.Person@demo.artify.test', fullName: 'New Person' }, 'u-1');
+    expect(created.statusCode).toBe(201);
+    const user = json(created);
+    expect(user).toMatchObject({ email: 'new.person@demo.artify.test', status: 'ACTIVE', isTenantAdmin: false, signInLinked: false });
+    expect((await post('/v1/users', { email: 'new.person@demo.artify.test', fullName: 'Dup' }, 'u-2')).statusCode).toBe(409);
+    const bad = await post(`/v1/users/${user.id}/memberships`, { companyId, roles: ['wizard'] }, 'm-0');
+    expect(bad.statusCode).toBe(422);
+    const member = await post(`/v1/users/${user.id}/memberships`, { companyId, roles: ['buyer', 'buyer'], approvalLimit: '500.000' }, 'm-1');
+    expect(json(member)).toMatchObject({ roles: ['buyer'], approvalLimit: '500.000' });
+    const patched = await post(`/v1/users/${user.id}`, { status: 'LOCKED', fullName: 'New P.' }, '', 'demo-cfo', 'PATCH');
+    expect(json(patched)).toMatchObject({ status: 'LOCKED', fullName: 'New P.' });
+    const removed = await post(`/v1/users/${user.id}/memberships/${companyId}/remove`, {}, 'm-2');
+    expect(json(removed)).toEqual({ removed: true });
+    const audit = json(await h.app.inject({ url: '/v1/audit-log?limit=100', headers: await h.auth('demo-cfo') })).data.filter((e: { entityId: string }) => e.entityId === user.id);
+    expect(audit.map((e: { entity: string; action: string }) => `${e.entity}:${e.action}`).sort()).toEqual(['membership:CREATE', 'membership:DELETE', 'user:CREATE', 'user:UPDATE']);
+  });
+
+  it('keeps administrators from locking themselves out and non-administrators out of user changes', async () => {
+    const me = json(await h.app.inject({ url: '/v1/users?limit=100', headers: await h.auth('demo-cfo') })).data.find((u: { email: string }) => u.email === 'nasser.alharthy@demo.artify.test');
+    const self = await post(`/v1/users/${me.id}`, { status: 'LOCKED' }, '', 'demo-cfo', 'PATCH');
+    expect(self.statusCode).toBe(422);
+    expect(json(self).code).toBe('self_lockout');
+    expect((await post('/v1/users', { email: 'x@demo.artify.test', fullName: 'Xx' }, 'u-9', 'demo-procurement')).statusCode).toBe(403);
+  });
+
+  it('manages branches within a company and refuses duplicate codes and outsiders', async () => {
+    const companyId = json(await h.app.inject({ url: '/v1/companies', headers: await h.auth('demo-cfo') })).data[0].id;
+    const created = await post('/v1/branches', { companyId, code: 'MUSCAT-01', name: 'Muscat Branch' }, 'b-1');
+    expect(created.statusCode).toBe(201);
+    const branch = json(created);
+    expect(branch).toMatchObject({ code: 'MUSCAT-01', isActive: true, isTaxBranch: false });
+    expect((await post('/v1/branches', { companyId, code: 'MUSCAT-01', name: 'Again' }, 'b-2')).statusCode).toBe(409);
+    expect((await post('/v1/branches', { companyId, code: 'X-01', name: 'No' }, 'b-3', 'demo-procurement', 'POST', { 'x-company-id': companyId })).statusCode).toBe(403);
+    const changed = await post(`/v1/branches/${branch.id}`, { isActive: false, manager: 'A. Manager' }, '', 'demo-cfo', 'PATCH');
+    expect(json(changed)).toMatchObject({ isActive: false, manager: 'A. Manager' });
+    const list = json(await h.app.inject({ url: '/v1/branches', headers: await h.auth('demo-cfo') }));
+    expect(list.data.map((b: { code: string }) => b.code)).toContain('MUSCAT-01');
   });
 });

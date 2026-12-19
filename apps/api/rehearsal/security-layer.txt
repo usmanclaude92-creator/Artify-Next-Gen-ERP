@@ -24,3 +24,4 @@
 0047_received_cheques_guards_rls
 0049_bank_facilities_guards_rls
 0051_fx_settlement_guards_rls
+0053_users_branches_rls

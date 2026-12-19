@@ -32,7 +32,7 @@ afterAll(async () => {
 
 describe('security layer rollback and reapply', () => {
   it('has a down and an up file for every security migration', () => {
-    expect(SECURITY_LAYER.length).toBe(24);
+    expect(SECURITY_LAYER.length).toBe(25);
     for (const name of SECURITY_LAYER) {
       expect(() => read('rollback', name, '.down.sql'), name).not.toThrow();
       expect(() => read('drizzle', name, '.sql'), name).not.toThrow();
