@@ -1,6 +1,6 @@
 # AFE API as a Neon Function (dev branch)
 
-The API runs on the Neon `dev` branch as the function `afeapi` (`apps/api/src/function.ts`, a fetch handler around the Fastify app). Declared in `neon.ts`; the prebuilt bundle is `dist/fn/index.mjs` (`npm run build:function -w @artify/api`, `bundler: "none"`, `@electric-sql/pglite` is never loaded).
+The API runs on the Neon `dev` branch as the function `afeapi` (`apps/api/src/function.ts`, a fetch handler around the Fastify app). Declared in `neon.ts`; the prebuilt bundle is `deploy/neon-fn/index.mjs` (`npm run build:function -w @artify/api`, `bundler: "none"`, `@electric-sql/pglite` is never loaded).
 
 ## Deploy (needs the Neon CLI signed in; cannot be done from the cloud session)
 

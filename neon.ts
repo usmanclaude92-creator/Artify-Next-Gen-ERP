@@ -1,4 +1,4 @@
-// Neon infrastructure for the dev branch (docs/operations/neon-function.md). Build first: npm run build:function -w @artify/api
+// Neon infrastructure for the dev branch (docs/operations/neon-function.md). Build first: npm run build:function -w @artify/api (writes deploy/neon-fn/index.mjs, committed so it can be deployed without a build)
 // Deploy with: neon deploy --env <file with AFE_DATABASE_URL, OIDC_*, CORS_ORIGINS>
 import { defineConfig } from '@neon/config/v1';
 
@@ -6,7 +6,7 @@ export default defineConfig({
   functions: {
     afeapi: {
       name: 'AFE API',
-      source: './dist/fn',
+      source: './deploy/neon-fn',
       bundler: 'none',
       env: {
         AFE_DATABASE_URL: { value: process.env.AFE_DATABASE_URL, required: true },
