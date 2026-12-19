@@ -96,8 +96,14 @@ export async function createNeonAuthClient(url: string): Promise<AuthClient> {
   const load = async (): Promise<SessionInfo | null> => {
     const now = Math.floor(Date.now() / 1000);
     if (cached && cached.expiresAt - 60 > now) return cached;
-    const { data } = await auth.token();
-    const jwt = data?.token;
+    let jwt: string | undefined;
+    try {
+      // With no signed-in session Neon Auth answers 401; that simply means "signed out".
+      const { data } = await auth.token();
+      jwt = data?.token;
+    } catch {
+      jwt = undefined;
+    }
     if (!jwt) {
       cached = null;
       return null;
