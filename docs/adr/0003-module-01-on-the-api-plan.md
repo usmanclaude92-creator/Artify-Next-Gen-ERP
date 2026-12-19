@@ -36,3 +36,16 @@ Mock mode stays the default and byte-for-byte the same for the demo; no `fetch` 
 
 ## 4. Decisions needed before building beyond T-13a
 D-02 (API host), D-03 (identity, roles), D-01 (hierarchy, field lists), D-18 and D-24a (IP and user-agent storage), the company master data field list and validation rules, and the fiscal calendar rules.
+
+
+## 5. Built on develop (dev database only): users, roles, branches, fiscal periods
+
+Routes: `POST /v1/users`, `PATCH /v1/users/:id`, `POST /v1/users/:id/memberships`, `POST /v1/users/:id/memberships/:companyId/remove`, `GET /v1/roles`, `GET/POST /v1/branches`, `PATCH /v1/branches/:id`; periods use the T-16b routes. Migrations 0052 (branches) and 0053 (policies and grants). Screens: `components/server/ServerAdminScreens.tsx` (http mode only). Defaults used until the owner decides (each to confirm):
+
+- A-1 a branch belongs to one company, code unique per company; no locations, departments or operating units yet.
+- A-2 roles are the fixed catalogue in `@artify/domain` (general, procure-to-pay, order-to-cash, treasury roles); no custom roles.
+- A-3 users are created by an administrator, not invited by email; the sign-in id is linked afterwards and until then the account cannot sign in.
+- A-4 an administrator cannot lock, disable or demote themselves; users are never deleted.
+- A-5 branches are managed by an organisation administrator or anyone with ADMIN in the active company.
+- A-6 branches are set inactive, never deleted; the server does not yet block closing a company with active branches.
+- A-7 fiscal years are the twelve calendar months (D-31); close and reopen need POST and APPROVE, lock needs ADMIN and POST.

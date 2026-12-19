@@ -1,7 +1,7 @@
+import { isDevSite } from '@/src/utils/siteMode';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Home,
-  Sparkles,
   Star,
   Clock,
   ChevronRight,
@@ -189,25 +189,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!isCollapsed && <span>{t('nav.dashboard')}</span>}
           </button>
 
-          <button
-            onClick={() => onNavigate({ view: 'ai' })}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              currentRoute.view === 'ai'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-            {!isCollapsed && (
-              <div className="flex items-center justify-between w-full">
-                <span>{t('nav.ai')}</span>
-                <span className="text-[9px] font-bold bg-indigo-100 text-indigo-700 border-indigo-300 dark:bg-indigo-500/30 dark:text-white dark:border-indigo-400/30 px-1.5 py-0.5 rounded border">
-                  PROMPT
-                </span>
-              </div>
-            )}
-          </button>
-
           {/* Favorites Section Switcher (Expanded) */}
           {!isCollapsed && (
             <div className="flex items-center gap-1 pt-1">
@@ -249,7 +230,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Fixed Section Heading Above Scrollable Module List */}
-        {!isCollapsed && activeSection === 'all' && (
+        {!isCollapsed && activeSection === 'all' && isDevSite() && (
           <div className="px-3 py-1.5 bg-slate-50/40 dark:bg-slate-950/40 border-t border-slate-200/40 dark:border-slate-800/40 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             <span className="flex items-center gap-1.5">
               <Layers className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
@@ -365,8 +346,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     key={mod.id}
                     id={`nav-module-${mod.id}`}
                     onClick={() => onNavigate({ view: 'module', moduleId: mod.id })}
-                    title={`${mod.code} — ${moduleName(mod.id, mod.name)}`}
-                    aria-label={`${mod.code} — ${moduleName(mod.id, mod.name)}`}
+                    title={isDevSite() ? `${mod.code} — ${moduleName(mod.id, mod.name)}` : moduleName(mod.id, mod.name)}
+                    aria-label={isDevSite() ? `${mod.code} — ${moduleName(mod.id, mod.name)}` : moduleName(mod.id, mod.name)}
                     className={`w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                       isModuleActive
                         ? 'bg-indigo-600 text-white shadow-md'
@@ -403,9 +384,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-[10px] font-bold text-slate-600 dark:text-slate-400">
-                            {mod.code}
-                          </span>
+                          {isDevSite() && (
+                            <span className="font-mono text-[10px] font-bold text-slate-600 dark:text-slate-400">
+                              {mod.code}
+                            </span>
+                          )}
                           <span className="text-xs font-semibold truncate leading-tight">
                             {moduleName(mod.id, mod.shortName)}
                           </span>
@@ -454,7 +437,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             }`}
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <span className="font-mono text-[9px] text-slate-600 dark:text-slate-400">{fa.code}</span>
+                              {isDevSite() && <span className="font-mono text-[9px] text-slate-600 dark:text-slate-400">{fa.code}</span>}
                               <span dir="auto" className="truncate">{fa.name}</span>
                             </div>
                             <span className="font-mono text-[9px] text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-1 rounded">

@@ -3,7 +3,7 @@
  * `artify_*` keys (any letter case) and read it back on load. This clears all of that so every
  * module returns to its seed data. Theme and language are preferences, not demo data, so they stay.
  */
-const KEEP = new Set(['artify_erp_theme', 'artify_erp_locale']);
+const KEEP = new Set(['artify_erp_theme', 'artify_erp_locale', 'artify_erp_header_pinned']);
 
 export const isDemoDataKey = (key: string): boolean => {
   const k = key.toLowerCase();

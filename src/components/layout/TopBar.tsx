@@ -1,3 +1,4 @@
+import { isDevSite } from '@/src/utils/siteMode';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Search,
@@ -122,7 +123,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   };
 
   return (
-    <header ref={headerRef} className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 select-none transition-colors">
+    <header ref={headerRef} className={`h-16 border-b border-slate-200 dark:border-slate-800 ${isDevSite() ? 'bg-red-500/95 dark:bg-red-800/95' : 'bg-white/90 dark:bg-slate-900/90'} backdrop-blur-md sticky top-0 z-30 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 select-none transition-colors`}>
       {/* Left Section: Company & Branch Selectors + Fiscal Period Indicator */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {/* Mobile navigation toggle */}
@@ -246,10 +247,12 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
           )}
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/80 rounded-md text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
-            <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-            <span>{t('top.phaseActive')}</span>
-          </div>
+          {isDevSite() && (
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/80 rounded-md text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+              <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+              <span>{t('top.phaseActive')}</span>
+            </div>
+          )}
         </div>
       </div>
 

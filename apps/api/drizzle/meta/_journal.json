@@ -365,6 +365,20 @@
       "when": 1797495569253,
       "tag": "0051_fx_settlement_guards_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797709337576,
+      "tag": "0052_branches",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797709338963,
+      "tag": "0053_users_branches_rls",
+      "breakpoints": true
     }
   ]
 }
