@@ -8,8 +8,8 @@ describe('Neon Function entry point', () => {
     expect(health.status).toBe(200);
     const me = await handler.fetch(new Request('https://fn.test/v1/me'));
     expect(me.status).toBe(401);
-    expect((await me.json()).code).toBe('missing_token');
+    expect(((await me.json()) as { code: string }).code).toBe('missing_token');
     const spec = await handler.fetch(new Request('https://fn.test/openapi.json'));
-    expect((await spec.json()).openapi).toBe('3.1.0');
+    expect(((await spec.json()) as { openapi: string }).openapi).toBe('3.1.0');
   }, 60_000);
 });
