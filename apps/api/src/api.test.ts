@@ -251,3 +251,28 @@ describe('OpenAPI document', () => {
     expect(doc.paths['/healthz'].get.security).toEqual([]);
   });
 });
+
+describe('users and roles (read only)', () => {
+  it('lists users with their memberships for an administrator only', async () => {
+    const admin = json(await h.app.inject({ url: '/v1/users?limit=100', headers: await h.auth('demo-cfo') }));
+    expect(admin.data.length).toBeGreaterThanOrEqual(12);
+    const cfo = admin.data.find((u: { email: string }) => u.email === 'nasser.alharthy@demo.artify.test');
+    expect(cfo).toMatchObject({ status: 'ACTIVE', isTenantAdmin: true });
+    expect(cfo.memberships[0]).toMatchObject({ roles: ['cfo'] });
+    expect(JSON.stringify(admin)).not.toContain('demo-cfo'); // the identity provider's subject is not exposed
+    const denied = await h.app.inject({ url: '/v1/users', headers: await h.auth('demo-procurement') });
+    expect(denied.statusCode).toBe(403);
+    expect(json(denied).code).toBe('admin_required');
+  });
+
+  it('returns the role catalogue with the memberships the caller can see', async () => {
+    const admin = json(await h.app.inject({ url: '/v1/roles', headers: await h.auth('demo-cfo') }));
+    const cfo = admin.data.find((r: { role: string }) => r.role === 'cfo');
+    expect(cfo.permissions).toContain('POST');
+    expect(cfo.memberCount).toBeGreaterThan(0);
+    const member = json(await h.app.inject({ url: '/v1/roles', headers: await h.auth('demo-procurement') }));
+    const seen = member.data.reduce((n: number, r: { memberCount: number }) => n + r.memberCount, 0);
+    const all = admin.data.reduce((n: number, r: { memberCount: number }) => n + r.memberCount, 0);
+    expect(seen).toBeLessThan(all);
+  });
+});

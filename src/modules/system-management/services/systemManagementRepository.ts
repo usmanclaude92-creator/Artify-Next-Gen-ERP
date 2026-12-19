@@ -7,7 +7,7 @@
 // ==========================================
 
 import { fetchJson, getDataSourceConfig, scopeHeaders, type DataSourceKind, type RepositoryScope } from '@/src/services/dataSource';
-import type { AuditEvent, Company } from '../types';
+import type { AuditEvent, Company, FiscalYear, PostingPeriod, UserAccount } from '../types';
 
 /** A company as the API returns it. */
 export interface ApiCompany {
@@ -104,18 +104,124 @@ export const mapApiAuditEntry = (e: ApiAuditEntry): AuditEvent => {
   };
 };
 
+/** A user as GET /v1/users returns it. */
+export interface ApiUser {
+  id: string;
+  email: string;
+  fullName: string;
+  status: 'ACTIVE' | 'LOCKED' | 'DISABLED';
+  isTenantAdmin: boolean;
+  createdAt: string;
+  memberships: { companyId: string; companyCode: string; roles: string[]; approvalLimit: string | null }[];
+}
+
+const USER_STATUS: Record<ApiUser['status'], UserAccount['status']> = { ACTIVE: 'Active', LOCKED: 'Locked', DISABLED: 'Inactive' };
+
+/** One screen row per (user, company membership). Fields the API does not hold stay empty, never invented. */
+export const mapApiUser = (u: ApiUser): UserAccount[] =>
+  (u.memberships.length ? u.memberships : [{ companyId: '', companyCode: '', roles: [], approvalLimit: null }]).map(m => ({
+    id: `${u.id}:${m.companyId}`,
+    userId: u.id,
+    username: u.email.split('@')[0],
+    fullName: u.fullName,
+    email: u.email,
+    mobile: '',
+    employeeRef: '',
+    companyId: m.companyId,
+    companyName: m.companyCode,
+    branchId: '',
+    departmentId: '',
+    departmentName: '',
+    position: u.isTenantAdmin ? 'Tenant administrator' : '',
+    roleId: m.roles[0] ?? '',
+    roleName: m.roles.join(', '),
+    userGroupId: '',
+    userGroupName: '',
+    status: USER_STATUS[u.status],
+    authMethod: 'Password',
+    mfaEnabled: false,
+    lastLogin: '',
+    lastLoginIp: '',
+    createdAt: u.createdAt
+  }));
+
+/** A posting period as GET /v1/finance/periods returns it. */
+export interface ApiPeriod {
+  id: string;
+  code: string;
+  fiscalYear: number;
+  periodNo: number;
+  startsOn: string;
+  endsOn: string;
+  status: 'OPEN' | 'CLOSED' | 'LOCKED';
+  statusChangedAt: string | null;
+  statusNote: string | null;
+}
+
+const PERIOD_STATUS: Record<ApiPeriod['status'], PostingPeriod['overallStatus']> = { OPEN: 'Open', CLOSED: 'Closed', LOCKED: 'Locked' };
+
+/**
+ * Maps API periods of one company to fiscal years and posting periods. The API holds ONE status per period, so every
+ * sub-ledger column shows that same status (not separate sub-ledger states).
+ */
+export const mapApiPeriods = (periods: ApiPeriod[], company: { id: string; code: string }, today = new Date().toISOString().slice(0, 10)): { fiscalYears: FiscalYear[]; postingPeriods: PostingPeriod[] } => {
+  const years = [...new Set(periods.map(p => p.fiscalYear))].sort((a, b) => a - b);
+  const fiscalYears: FiscalYear[] = years.map(year => {
+    const own = periods.filter(p => p.fiscalYear === year);
+    const starts = own.map(p => p.startsOn).sort();
+    const ends = own.map(p => p.endsOn).sort();
+    const open = own.filter(p => p.status === 'OPEN').length;
+    return {
+      id: `${company.id}:FY${year}`,
+      yearCode: `FY${year}`,
+      companyId: company.id,
+      companyName: company.code,
+      startDate: starts[0],
+      endDate: ends[ends.length - 1],
+      isCurrent: starts[0] <= today && today <= ends[ends.length - 1],
+      status: own.every(p => p.status === 'LOCKED') ? 'Locked' : open > 0 ? 'Open' : 'Closed',
+      totalPeriods: own.length,
+      openPeriodsCount: open
+    };
+  });
+  const postingPeriods: PostingPeriod[] = [...periods]
+    .sort((a, b) => a.fiscalYear - b.fiscalYear || a.periodNo - b.periodNo)
+    .map(p => {
+      const status = PERIOD_STATUS[p.status];
+      return {
+        id: p.id,
+        fiscalYearId: `${company.id}:FY${p.fiscalYear}`,
+        fiscalYearCode: `FY${p.fiscalYear}`,
+        periodNumber: p.periodNo,
+        periodName: p.code,
+        startDate: p.startsOn,
+        endDate: p.endsOn,
+        subLedgers: { gl: status, ap: status, ar: status, inventory: status, fixedAssets: status, payroll: status },
+        overallStatus: status,
+        ...(p.statusChangedAt ? { closedAt: p.statusChangedAt } : {})
+      };
+    });
+  return { fiscalYears, postingPeriods };
+};
+
 export interface SystemManagementRepository {
   readonly kind: DataSourceKind;
   /** The newest audit entries the signed-in user may read in the active company, or null in demo mode. */
   loadAuditTrail(scope?: RepositoryScope): Promise<AuditEvent[] | null>;
   /** The companies the signed-in user can access, or null in demo mode (the store keeps its own seed). */
   loadCompanies(): Promise<Company[] | null>;
+  /** Users with their company roles (tenant administrators only), or null in demo mode. */
+  loadUsers(scope?: RepositoryScope): Promise<UserAccount[] | null>;
+  /** Fiscal years and posting periods of one company, or null in demo mode. */
+  loadFiscal(company: { id: string; code: string }): Promise<{ fiscalYears: FiscalYear[]; postingPeriods: PostingPeriod[] } | null>;
 }
 
 export const mockSystemManagementRepository: SystemManagementRepository = {
   kind: 'mock',
   loadCompanies: async () => null,
-  loadAuditTrail: async () => null
+  loadAuditTrail: async () => null,
+  loadUsers: async () => null,
+  loadFiscal: async () => null
 };
 
 export const createHttpSystemManagementRepository = (apiBaseUrl: string): SystemManagementRepository => ({
@@ -132,6 +238,22 @@ export const createHttpSystemManagementRepository = (apiBaseUrl: string): System
       if (!cursor) break;
     }
     return all.map(mapApiCompany);
+  },
+  loadUsers: async scope => {
+    const all: ApiUser[] = [];
+    let cursor: string | null = null;
+    for (let i = 0; i < 20; i++) {
+      const url: string = `${apiBaseUrl}/v1/users?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
+      const page: { data: ApiUser[]; page: { nextCursor: string | null } } = await fetchJson(url, { headers: scopeHeaders(scope) });
+      all.push(...page.data);
+      cursor = page.page.nextCursor;
+      if (!cursor) break;
+    }
+    return all.flatMap(mapApiUser);
+  },
+  loadFiscal: async company => {
+    const page: { data: ApiPeriod[] } = await fetchJson(`${apiBaseUrl}/v1/finance/periods`, { headers: scopeHeaders({ companyId: company.id }) });
+    return mapApiPeriods(page.data, company);
   },
   loadAuditTrail: async scope => {
     // Newest first; up to 5 pages of 100 (the full history belongs on a paged screen, not in memory).

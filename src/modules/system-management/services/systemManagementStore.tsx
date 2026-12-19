@@ -95,6 +95,7 @@ import {
   INITIAL_SECURITY_EVENTS
 } from '../config/initialData';
 import { mockRandom } from '@/src/utils/mockRandom';
+import { notify } from '@/src/components/common/Feedback';
 import { getSystemManagementRepository, type SystemManagementRepository } from './systemManagementRepository';
 import type { ERPRouteState } from '@/src/types/erp';
 
@@ -292,6 +293,8 @@ interface SystemManagementContextType {
 
 const SystemManagementContext = createContext<SystemManagementContextType | undefined>(undefined);
 
+const API_READ_ONLY_MESSAGE = 'Read only: users and fiscal periods come from the server and cannot be changed here yet.';
+
 export const SystemManagementProvider: React.FC<{ children: React.ReactNode; repository?: SystemManagementRepository; companyId?: string }> = ({ children, repository: repositoryProp, companyId }) => {
   const repository = useMemo(() => repositoryProp ?? getSystemManagementRepository(), [repositoryProp]);
   const fromApi = repository.kind !== 'mock';
@@ -385,7 +388,7 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   const [operatingUnits, setOperatingUnits] = useState<OperatingUnit[]>(() => loadStored('artify_sm_operating_units', INITIAL_OPERATING_UNITS));
 
   // 01.02 User & Access
-  const [users, setUsers] = useState<UserAccount[]>(() => loadStored('artify_sm_users', INITIAL_USERS));
+  const [users, setUsers] = useState<UserAccount[]>(() => (fromApi ? [] : loadStored('artify_sm_users', INITIAL_USERS)));
   const [userGroups, setUserGroups] = useState<UserGroup[]>(() => loadStored('artify_sm_user_groups', INITIAL_USER_GROUPS));
   const [sodRules, setSodRules] = useState<SoDRule[]>(() => loadStored('artify_sm_sod_rules', INITIAL_SOD_RULES));
   const [accessRestrictions, setAccessRestrictions] = useState<AccessRestriction[]>(() => loadStored('artify_sm_access_restrictions', INITIAL_ACCESS_RESTRICTIONS));
@@ -398,8 +401,8 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   const [escalationRules, setEscalationRules] = useState<EscalationRule[]>(() => loadStored('artify_sm_escalation_rules', INITIAL_ESCALATION_RULES));
 
   // 01.04 Financial & Period Controls
-  const [fiscalYears, setFiscalYears] = useState<FiscalYear[]>(() => loadStored('artify_sm_fiscal_years', INITIAL_FISCAL_YEARS));
-  const [postingPeriods, setPostingPeriods] = useState<PostingPeriod[]>(() => loadStored('artify_sm_posting_periods', INITIAL_POSTING_PERIODS));
+  const [fiscalYears, setFiscalYears] = useState<FiscalYear[]>(() => (fromApi ? [] : loadStored('artify_sm_fiscal_years', INITIAL_FISCAL_YEARS)));
+  const [postingPeriods, setPostingPeriods] = useState<PostingPeriod[]>(() => (fromApi ? [] : loadStored('artify_sm_posting_periods', INITIAL_POSTING_PERIODS)));
   const [documentSequences, setDocumentSequences] = useState<DocumentSequence[]>(() => loadStored('artify_sm_doc_sequences', INITIAL_DOC_SEQUENCES));
   const [postingControls, setPostingControls] = useState<PostingControl>(() => loadStored('artify_sm_posting_controls', INITIAL_POSTING_CONTROLS));
   const [periodLocks, setPeriodLocks] = useState<PeriodLockRecord[]>(() => loadStored('artify_sm_period_locks', INITIAL_PERIOD_LOCKS));
@@ -440,6 +443,59 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
       cancelled = true;
     };
   }, [repository, fromApi, companyId]);
+  // 01.02 users and 01.05 fiscal periods from the API (read only; nothing is written back)
+  const [userDataStatus, setUserDataStatus] = useState<'ready' | 'loading' | 'error'>(fromApi ? 'loading' : 'ready');
+  useEffect(() => {
+    if (!fromApi) return;
+    let cancelled = false;
+    setUsers([]);
+    setUserDataStatus('loading');
+    repository
+      .loadUsers(companyId ? { companyId } : undefined)
+      .then(list => {
+        if (cancelled) return;
+        setUsers(list ?? []);
+        setUserDataStatus('ready');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setUsers([]);
+        setUserDataStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [repository, fromApi, companyId]);
+  const [fiscalDataStatus, setFiscalDataStatus] = useState<'ready' | 'loading' | 'error'>(fromApi ? 'loading' : 'ready');
+  const fiscalCompany = useMemo(() => (companyId ? companies.find(c => c.id === companyId) : companies[0]), [companies, companyId]);
+  useEffect(() => {
+    if (!fromApi) return;
+    if (!fiscalCompany) {
+      setFiscalYears([]);
+      setPostingPeriods([]);
+      setFiscalDataStatus(companyDataStatus === 'loading' ? 'loading' : 'ready');
+      return;
+    }
+    let cancelled = false;
+    setFiscalDataStatus('loading');
+    repository
+      .loadFiscal({ id: fiscalCompany.id, code: fiscalCompany.code })
+      .then(result => {
+        if (cancelled) return;
+        setFiscalYears(result?.fiscalYears ?? []);
+        setPostingPeriods(result?.postingPeriods ?? []);
+        setFiscalDataStatus('ready');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setFiscalYears([]);
+        setPostingPeriods([]);
+        setFiscalDataStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [repository, fromApi, fiscalCompany?.id, companyDataStatus]);
   const [loginHistory] = useState<LoginHistoryEvent[]>(INITIAL_LOGIN_HISTORY);
 
   // 01.08 Integrations & API
@@ -504,8 +560,9 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   }, [operatingUnits]);
 
   useEffect(() => {
+    if (fromApi) return; // API data is never written to browser storage
     localStorage.setItem('artify_sm_users', JSON.stringify(users));
-  }, [users]);
+  }, [users, fromApi]);
 
   useEffect(() => {
     localStorage.setItem('artify_sm_user_groups', JSON.stringify(userGroups));
@@ -540,12 +597,14 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   }, [escalationRules]);
 
   useEffect(() => {
+    if (fromApi) return; // API data is never written to browser storage
     localStorage.setItem('artify_sm_fiscal_years', JSON.stringify(fiscalYears));
-  }, [fiscalYears]);
+  }, [fiscalYears, fromApi]);
 
   useEffect(() => {
+    if (fromApi) return; // API data is never written to browser storage
     localStorage.setItem('artify_sm_posting_periods', JSON.stringify(postingPeriods));
-  }, [postingPeriods]);
+  }, [postingPeriods, fromApi]);
 
   useEffect(() => {
     localStorage.setItem('artify_sm_doc_sequences', JSON.stringify(documentSequences));
@@ -2100,6 +2159,10 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
 
   // 01.02 User & Access Handlers
   const addUser = (usr: Omit<UserAccount, 'id' | 'createdAt'>) => {
+    if (fromApi) {
+      notify(API_READ_ONLY_MESSAGE, 'error');
+      return;
+    }
     const newId = `usr-${users.length + 1}`;
     const newUser: UserAccount = {
       ...usr,
@@ -2123,6 +2186,10 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   };
 
   const updateUser = (id: string, patch: Partial<UserAccount>) => {
+    if (fromApi) {
+      notify(API_READ_ONLY_MESSAGE, 'error');
+      return;
+    }
     // Log from the current record, outside the state updater (React runs updaters twice in StrictMode).
     const current = users.find(u => u.id === id);
     if (current) {
@@ -2146,6 +2213,10 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   };
 
   const toggleUserLock = (id: string) => {
+    if (fromApi) {
+      notify(API_READ_ONLY_MESSAGE, 'error');
+      return;
+    }
     const current = users.find(u => u.id === id);
     if (current) {
       const newStatus = current.status === 'Locked' ? 'Active' : 'Locked';
@@ -2167,6 +2238,10 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   };
 
   const resetUserPassword = (id: string) => {
+    if (fromApi) {
+      notify(API_READ_ONLY_MESSAGE, 'error');
+      return;
+    }
     const user = users.find(u => u.id === id);
     if (!user) return;
     logAuditEvent({
@@ -2349,6 +2424,10 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
 
   // 01.04 Financial Controls Handlers
   const addFiscalYear = (fy: Omit<FiscalYear, 'id'>) => {
+    if (fromApi) {
+      notify(API_READ_ONLY_MESSAGE, 'error');
+      return;
+    }
     const newId = `fy-${fy.yearCode.toLowerCase()}`;
     const newFy: FiscalYear = { ...fy, id: newId };
     setFiscalYears(prev => [...prev, newFy]);
@@ -2372,6 +2451,10 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
     ledgerKey: 'gl' | 'ap' | 'ar' | 'inventory' | 'fixedAssets' | 'payroll',
     newStatus: 'Open' | 'Closed' | 'Locked'
   ) => {
+    if (fromApi) {
+      notify(API_READ_ONLY_MESSAGE, 'error');
+      return;
+    }
     const period = postingPeriods.find(p => p.id === periodId);
     if (period) {
       logAuditEvent({
@@ -2401,6 +2484,10 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   };
 
   const lockOrUnlockPeriod = (periodId: string, action: 'lock' | 'unlock', reason: string) => {
+    if (fromApi) {
+      notify(API_READ_ONLY_MESSAGE, 'error');
+      return;
+    }
     const newStatus = action === 'lock' ? 'Locked' : 'Open';
     const period = postingPeriods.find(p => p.id === periodId);
     if (period) {
@@ -2460,6 +2547,10 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   };
 
   const requestPeriodUnlock = (periodId: string, reason: string) => {
+    if (fromApi) {
+      notify(API_READ_ONLY_MESSAGE, 'error');
+      return;
+    }
     const period = postingPeriods.find(p => p.id === periodId);
     const newReqId = `ur-${Date.now().toString().slice(-4)}`;
     const newRecord: PeriodLockRecord = {
@@ -2498,6 +2589,10 @@ export const SystemManagementProvider: React.FC<{ children: React.ReactNode; rep
   };
 
   const approvePeriodUnlock = (lockId: string, requestId: string) => {
+    if (fromApi) {
+      notify(API_READ_ONLY_MESSAGE, 'error');
+      return;
+    }
     setPeriodLocks(prev =>
       prev.map(l => {
         if (l.id === lockId) {

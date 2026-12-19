@@ -6,6 +6,10 @@ import {
   createHttpSystemManagementRepository,
   mapApiAuditEntry,
   mapApiCompany,
+  mapApiPeriods,
+  mapApiUser,
+  type ApiPeriod,
+  type ApiUser,
   mockSystemManagementRepository,
   type ApiAuditEntry,
   type ApiCompany,
@@ -76,7 +80,7 @@ describe('demo mode (default)', () => {
 describe('API mode', () => {
   it('starts empty and loading, then shows the API companies without writing them to browser storage', async () => {
     let resolve!: (v: ReturnType<typeof mapApiCompany>[]) => void;
-    const repo: SystemManagementRepository = { kind: 'http', loadCompanies: () => new Promise(r => (resolve = r)), loadAuditTrail: async () => [] };
+    const repo: SystemManagementRepository = { kind: 'http', loadCompanies: () => new Promise(r => (resolve = r)), loadAuditTrail: async () => [], loadUsers: async () => [], loadFiscal: async () => null };
     show(repo);
     expect(screen.getByTestId('status').textContent).toBe('loading');
     expect(screen.getByTestId('codes').textContent).toBe('');
@@ -87,7 +91,7 @@ describe('API mode', () => {
   });
 
   it('shows an error state and no companies when the API fails', async () => {
-    show({ kind: 'http', loadCompanies: () => Promise.reject(new Error('down')), loadAuditTrail: () => Promise.reject(new Error('down')) });
+    show({ kind: 'http', loadCompanies: () => Promise.reject(new Error('down')), loadAuditTrail: () => Promise.reject(new Error('down')), loadUsers: async () => [], loadFiscal: async () => null });
     await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('error'));
     expect(screen.getByTestId('codes').textContent).toBe('');
     await waitFor(() => expect(screen.getByTestId('audit-status').textContent).toBe('error'));
@@ -125,7 +129,7 @@ describe('audit trail (T-13c)', () => {
   it('loads the audit rows in API mode, sends the active company, and never stores them in the browser', async () => {
     const loadAuditTrail = vi.fn(async () => [mapApiAuditEntry(entry(2)), mapApiAuditEntry(entry(1))]);
     render(
-      <SystemManagementProvider companyId="company-1" repository={{ kind: 'http', loadCompanies: async () => [], loadAuditTrail }}>
+      <SystemManagementProvider companyId="company-1" repository={{ kind: 'http', loadCompanies: async () => [], loadAuditTrail, loadUsers: async () => [], loadFiscal: async () => null }}>
         <Probe />
       </SystemManagementProvider>
     );
@@ -151,5 +155,26 @@ describe('audit trail (T-13c)', () => {
     show();
     expect(screen.getByTestId('audit-status').textContent).toBe('ready');
     expect(screen.getByTestId('audit').textContent).not.toBe('');
+  });
+});
+
+describe('users and fiscal periods (read only)', () => {
+  const user: ApiUser = {
+    id: 'u-1', email: 'nasser@demo.test', fullName: 'Nasser', status: 'LOCKED', isTenantAdmin: true, createdAt: '2026-01-01T00:00:00.000Z',
+    memberships: [{ companyId: 'c-1', companyCode: 'C1', roles: ['CFO', 'APPROVER'], approvalLimit: '1000.000' }, { companyId: 'c-2', companyCode: 'C2', roles: [], approvalLimit: null }]
+  };
+  it('maps one row per company membership without inventing fields', () => {
+    const rows = mapApiUser(user);
+    expect(rows.map(r => r.id)).toEqual(['u-1:c-1', 'u-1:c-2']);
+    expect(rows[0]).toMatchObject({ username: 'nasser', roleName: 'CFO, APPROVER', roleId: 'CFO', status: 'Locked', companyName: 'C1', mobile: '', mfaEnabled: false });
+  });
+  const period = (no: number, status: ApiPeriod['status']): ApiPeriod => ({ id: `p${no}`, code: `2026-${String(no).padStart(2, '0')}`, fiscalYear: 2026, periodNo: no, startsOn: `2026-${String(no).padStart(2, '0')}-01`, endsOn: `2026-${String(no).padStart(2, '0')}-28`, status, statusChangedAt: null, statusNote: null });
+  it('maps periods to fiscal years and posting periods', () => {
+    const { fiscalYears, postingPeriods } = mapApiPeriods([period(2, 'OPEN'), period(1, 'LOCKED')], { id: 'c-1', code: 'C1' }, '2026-02-10');
+    expect(fiscalYears).toHaveLength(1);
+    expect(fiscalYears[0]).toMatchObject({ yearCode: 'FY2026', status: 'Open', totalPeriods: 2, openPeriodsCount: 1, isCurrent: true, startDate: '2026-01-01', endDate: '2026-02-28' });
+    expect(postingPeriods.map(p => p.periodNumber)).toEqual([1, 2]);
+    expect(postingPeriods[0]).toMatchObject({ overallStatus: 'Locked', fiscalYearId: 'c-1:FY2026' });
+    expect(postingPeriods[0].subLedgers.ap).toBe('Locked');
   });
 });
