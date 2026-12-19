@@ -135,6 +135,14 @@ New modules or features should follow this same shape rather than introducing a 
 - Module store files (e.g. `financeStore.tsx`, ~1000 lines) are mostly large mock-data literals (chart of accounts, etc.) followed by a small amount of actual logic near the bottom — grep for the function/hook you need rather than reading the whole file.
 - Don't re-read a file immediately after editing it to "confirm" the change.
 
+## Communication (owner preference, all sessions)
+
+- Be short and concise. Answer first, then only what is needed to act.
+- No narration of reasoning or "why I suggested it" explanations unless the owner asks. State the action, the result, the blocker.
+- Steps for the owner: numbered, one command per block, expected output in one line. No background theory.
+- Report format stays: Completed, Important Issues, Validation, Next Action; keep each to the minimum. Skip the "Summary for ChatGPT" block unless asked.
+- Never ask the owner to paste secrets; warn once, briefly, if one is exposed.
+
 ## Scope discipline
 
 Modify only the files needed for the current task. Do not refactor unrelated modules or reformat untouched files as a side effect of an unrelated change.
