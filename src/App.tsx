@@ -21,6 +21,7 @@ import {
   ENTERPRISE_BRANCHES,
   MOCK_USER_ROLES
 } from './navigation/erpHierarchy';
+import { Pin, PinOff } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { BrandLogo } from './components/common/BrandLogo';
@@ -66,6 +67,13 @@ export default function App() {
     : ENTERPRISE_COMPANIES;
   const companyId = companies.find(c => c.id === selectedCompanyId)?.id ?? companies[0]?.id ?? selectedCompanyId;
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  // Pins the top bar and the breadcrumb strip while the page scrolls; remembered in this browser (key kept by "Reset demo data").
+  const [headerPinned, setHeaderPinned] = useState<boolean>(() => localStorage.getItem('artify_erp_header_pinned') === '1');
+  const toggleHeaderPinned = () => {
+    const next = !headerPinned;
+    setHeaderPinned(next);
+    localStorage.setItem('artify_erp_header_pinned', next ? '1' : '0');
+  };
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [isSearchModalOpen, setIsSearchModalOpen] = useState<boolean>(false);
@@ -359,7 +367,8 @@ export default function App() {
       />
 
       {/* Main Workspace Frame */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-100 dark:bg-slate-950">
+      <div className="flex-1 flex flex-col min-w-0 overflow-clip bg-slate-100 dark:bg-slate-950">
+        <div className={headerPinned ? 'sticky top-0 z-30 shadow-sm' : ''} data-testid="header-stack" data-pinned={headerPinned ? 'true' : 'false'}>
         {/* Enterprise Top Navigation Bar */}
         <TopBar
           currentRoute={routeState}
@@ -380,8 +389,25 @@ export default function App() {
         />
 
         {/* Breadcrumb Navigation Strip */}
-        <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2 overflow-x-auto transition-colors">
-          <Breadcrumbs items={breadcrumbs} onNavigate={navigateTo} />
+        <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2 flex items-center justify-between gap-3 transition-colors">
+          <div className="min-w-0 flex-1 overflow-x-auto">
+            <Breadcrumbs items={breadcrumbs} onNavigate={navigateTo} />
+          </div>
+          <button
+            type="button"
+            onClick={toggleHeaderPinned}
+            aria-pressed={headerPinned}
+            aria-label={headerPinned ? t('header.unpin') : t('header.pin')}
+            title={headerPinned ? t('header.unpin') : t('header.pin')}
+            className={`me-12 shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full border transition-all ${
+              headerPinned
+                ? 'bg-indigo-600 border-indigo-600 text-white shadow hover:bg-indigo-700'
+                : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-700 hover:text-indigo-700'
+            }`}
+          >
+            {headerPinned ? <Pin className="w-3.5 h-3.5 rotate-45" /> : <PinOff className="w-3.5 h-3.5" />}
+          </button>
+        </div>
         </div>
 
         {/* Dynamic Viewport Container */}
