@@ -29,13 +29,18 @@ Q() { psql "$DATABASE_URL" -X -A -t -c "$1"; }
 
 start_api() { # start_api <url> <logfile> <expect: up|fail>
   local url="$1" out="$2" expect="$3" pid i
-  DATABASE_URL="$url" AUTO_MIGRATE=false PORT=3100 setsid nohup npm run start -w @artify/api > "$out" 2>&1 & pid=$!
+  if command -v setsid >/dev/null 2>&1; then
+    DATABASE_URL="$url" AUTO_MIGRATE=false PORT=3100 setsid nohup npm run start -w @artify/api > "$out" 2>&1 & pid=$!
+  else # macOS has no setsid
+    DATABASE_URL="$url" AUTO_MIGRATE=false PORT=3100 nohup npm run start -w @artify/api > "$out" 2>&1 & pid=$!
+  fi
+  stop_api() { kill -TERM -- "-$pid" 2>/dev/null; pkill -TERM -P "$pid" 2>/dev/null; kill -TERM "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; }
   for i in $(seq 1 40); do
     sleep 1
-    if curl -fsS "http://localhost:3100/readyz" > "$out.readyz" 2>/dev/null; then kill -TERM -- "-$pid" 2>/dev/null; wait "$pid" 2>/dev/null; [ "$expect" = up ] && return 0 || return 1; fi
+    if curl -fsS "http://localhost:3100/readyz" > "$out.readyz" 2>/dev/null; then stop_api; [ "$expect" = up ] && return 0 || return 1; fi
     kill -0 "$pid" 2>/dev/null || { [ "$expect" = fail ] && return 0 || return 1; }
   done
-  kill -TERM -- "-$pid" 2>/dev/null; return 1
+  stop_api; return 1
 }
 
 say "== Ecosystem rehearsal $(date -u +%FT%TZ) (rollback: $ROLLBACK) =="
@@ -97,7 +102,7 @@ if [ "$ROLLBACK" = 1 ]; then
   printf 'Type ROLLBACK to remove the RLS policies, guards and grants of Ecosystem and apply them again: '; read -r answer
   [ "$answer" = "ROLLBACK" ] || { say "Rollback not confirmed; stopping."; exit 1; }
   [ "$FAIL" -eq 0 ] || { say "Earlier failures: not rolling back."; exit 1; }
-  mapfile -t LAYER < <(grep -v '^#' apps/api/rehearsal/security-layer.txt | grep .)
+  LAYER=(); while IFS= read -r line; do LAYER+=("$line"); done < <(grep -v '^#' apps/api/rehearsal/security-layer.txt | grep .)
   Q "select 'rows before: ' || (select count(*) from tenants) || ',' || (select count(*) from companies) || ',' || (select count(*) from audit_log)" > "$LOG/08-before.txt"
   : > "$LOG/08-down.txt"; DOWN_OK=1
   for ((i=${#LAYER[@]}-1; i>=0; i--)); do
