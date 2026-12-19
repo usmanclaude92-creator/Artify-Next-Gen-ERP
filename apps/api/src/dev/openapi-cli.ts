@@ -1,5 +1,5 @@
 // Prints the OpenAPI document built from the route definitions (no database needed): npm run openapi -w @artify/api > openapi.json
-import type { Database } from '../db/client.ts';
+import type { Database } from '../db/connect.ts';
 import { allRoutes } from '../app.ts';
 import { buildOpenApi } from '../openapi.ts';
 
