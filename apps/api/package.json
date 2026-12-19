@@ -7,7 +7,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "build": "esbuild src/server.ts --bundle --platform=node --format=esm --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --external:@electric-sql/pglite --external:pg-native --outfile=dist/server.js",
-    "build:function": "esbuild src/function.ts --bundle --platform=node --format=esm --target=node24 --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --external:@electric-sql/pglite --external:pg-native --minify --outfile=../../deploy/neon-fn/index.mjs",
+    "build:function": "esbuild src/function.ts --bundle --platform=node --format=esm --target=node24 --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --external:@electric-sql/pglite --external:drizzle-orm/pglite --external:drizzle-orm/pglite/migrator --external:pg-native --minify --outfile=../../deploy/neon-fn/index.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "migrate": "tsx src/db/migrate-cli.ts",
