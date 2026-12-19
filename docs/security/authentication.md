@@ -99,3 +99,13 @@ The company chosen in the top bar scopes what modules load and what the API is a
 ## Tests
 
 `apps/api/src/auth.test.ts` (provider-shaped ES256 tokens: aal2/TOTP accepted, aal1 rejected, `anon`/`service_role` rejected, no `exp`, expired, wrong issuer/audience/key, HS256 and unsigned tokens, tenant from `app_metadata` only; every protected route answers 401 without a token; permissions come from the database) and `src/test/auth.test.tsx` (fail-closed configuration, signed-out shows only the form, bearer token sent, generic failure message, second-factor step, no-factor block, 401/403 from the API shows no app, sign-out, session lost elsewhere, persona switcher hidden and role from the server, demo mode unchanged).
+
+## Neon Auth (dev branch, chosen 2026-12-19)
+
+The database and API host are on Neon, so the dev sign-in uses Neon Auth (managed Better Auth) instead of Supabase Auth. Supabase mode stays in the code.
+
+- **Web:** `VITE_AUTH_MODE=neon`, `VITE_NEON_AUTH_URL=<auth base url>`, `VITE_API_BASE_URL=<api>`. `createNeonAuthClient` (`src/auth/authClient.ts`) uses `@neon/auth`, loaded on demand; it signs in with email and password and sends the 15-minute EdDSA JWT from `token()` as the bearer token (cached until 60 s before expiry). The session cookie belongs to Neon Auth, not to this app.
+- **API:** `OIDC_ISSUER` and `OIDC_AUDIENCE` are both the Auth host origin (`https://<ep-id>.neonauth.<region>.aws.neon.tech`, no path), `OIDC_JWKS_URI=<auth base url>/.well-known/jwks.json`, `REQUIRE_MFA=false`. Verified against a real dev token: `sub` is the Neon Auth user id, `role` is `authenticated`.
+- **Linking:** the API finds the user by `users.subject` = the Neon Auth user id (and email for display). A new Neon Auth user has no AFE access until a `users` row and `memberships` exist.
+- **Limits:** Neon Auth has no second factor, so this setup cannot meet the production MFA rule (D-03); production needs an owner decision (self-managed Better Auth with the two-factor plugin, or another provider). Sign-up is open on the dev Auth branch: restrict it before sharing the dev URL.
+- **Origins to add to the CSP `connect-src` (not applied, the API URL is not known yet):** the Auth host origin and the API origin, in `vercel.json` and `src/test/securityPolicy.ts` together. The dev origin `https://dev-erp.artifysols.com` is already a trusted domain on the Auth branch.

@@ -73,7 +73,7 @@ export function findHeaderProblems(headers: HeaderMap): string[] {
   only('default-src', ["'self'"]);
   only('script-src', ["'self'"]);
   only('style-src', ["'self'"]);
-  only('connect-src', ["'self'"]);
+  only('connect-src', ["'self'", 'https://ep-proud-hill-bh5plk6f.neonauth.c-10.eu-central-1.aws.neon.tech', 'https://br-winter-leaf-bhnl7fxz-afeapi.compute.c-10.eu-central-1.aws.neon.tech']);
   only('font-src', ["'self'"]);
   only('frame-src', ["'none'"]);
   only('frame-ancestors', ["'none'"]);

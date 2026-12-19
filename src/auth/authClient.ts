@@ -73,3 +73,66 @@ export async function createSupabaseAuthClient(url: string, anonKey: string): Pr
     }
   };
 }
+
+/**
+ * Neon Auth (managed Better Auth) client. Email and password only: Neon Auth has no second factor yet, so the API of a
+ * deployment that uses it runs with REQUIRE_MFA=false (development) until that changes. The API receives the short-lived
+ * EdDSA JWT from `token()`; the session itself lives in Neon Auth's own cookie, never in this app.
+ */
+export async function createNeonAuthClient(url: string): Promise<AuthClient> {
+  const { createAuthClient } = await import('@neon/auth');
+  const auth = createAuthClient(url);
+  const listeners = new Set<(session: SessionInfo | null) => void>();
+  let cached: SessionInfo | null = null;
+
+  const decode = (jwt: string): { exp?: number; sub?: string; email?: string } => {
+    try {
+      return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    } catch {
+      return {};
+    }
+  };
+
+  const load = async (): Promise<SessionInfo | null> => {
+    const now = Math.floor(Date.now() / 1000);
+    if (cached && cached.expiresAt - 60 > now) return cached;
+    let jwt: string | undefined;
+    try {
+      // With no signed-in session Neon Auth answers 401; that simply means "signed out".
+      const { data } = await auth.token();
+      jwt = data?.token;
+    } catch {
+      jwt = undefined;
+    }
+    if (!jwt) {
+      cached = null;
+      return null;
+    }
+    const claims = decode(jwt);
+    cached = { accessToken: jwt, expiresAt: claims.exp ?? now + 600, userId: claims.sub ?? '', email: claims.email ?? '', aal: 'aal1' };
+    return cached;
+  };
+  const emit = (session: SessionInfo | null) => listeners.forEach(l => l(session));
+
+  return {
+    getSession: load,
+    signInWithPassword: async (email, password) => {
+      const { error } = await auth.signIn.email({ email, password });
+      if (error) throw new Error(error.message ?? 'sign-in failed');
+      cached = null;
+    },
+    totpFactorId: async () => null,
+    verifyTotp: async () => {
+      throw new Error('Neon Auth has no second factor');
+    },
+    signOut: async () => {
+      cached = null;
+      await auth.signOut();
+      emit(null);
+    },
+    onChange: listener => {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    }
+  };
+}

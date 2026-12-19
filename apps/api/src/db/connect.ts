@@ -1,8 +1,6 @@
-import { PGlite } from '@electric-sql/pglite';
+import type { PGlite as PGliteType } from '@electric-sql/pglite';
 import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
 import { migrate as migratePg } from 'drizzle-orm/node-postgres/migrator';
-import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
-import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
 import type { PgDatabase } from 'drizzle-orm/pg-core';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -39,7 +37,11 @@ export async function connect(url: string, options: ConnectOptions = {}): Promis
     const inMemory = target === 'memory' || target === '';
     // PGlite creates the data directory but not its parents.
     if (!inMemory) mkdirSync(dirname(target), { recursive: true });
-    const client = new PGlite(inMemory ? undefined : target);
+    // Loaded only for pglite:// so a hosted PostgreSQL deployment never bundles or installs the embedded database.
+    const { PGlite } = await import('@electric-sql/pglite');
+    const { drizzle: drizzlePglite } = await import('drizzle-orm/pglite');
+    const { migrate: migratePglite } = await import('drizzle-orm/pglite/migrator');
+    const client: PGliteType = new PGlite(inMemory ? undefined : target);
     await client.waitReady;
     const db = drizzlePglite(client, { schema });
     return {
